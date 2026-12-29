@@ -16,14 +16,14 @@ public partial class MainViewModel
             throw new ArgumentException("模拟服务端口无效。");
         var modbus = IsModbus ? Options() : null;
         modbus?.Validate();
-        var server = IsModbus ? ServerOptions() : null;
+        var server = IsModbus || IsFreedom ? ServerOptions() : null;
         server?.Validate();
-        return new(id, Page.Key, name.Trim(), Host, port, modbus, IsIndustrial ? IndustrialOptions() : null,
+        return new(id, Page.Key, name.Trim(), Host, port, modbus, IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
             ServerPort, SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
-            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot());
+            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot(), IsCjt ? WaterOptions() : null);
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -106,6 +106,7 @@ public partial class MainViewModel
         }
         if (saved.Plc is { } plc)
         {
+            if (IsFreedom) SeparateWriteAddress = true;
             if (SeriesNames.Contains(plc.Series)) PlcSeries = plc.Series;
             if (IsSerial)
             {
@@ -169,6 +170,13 @@ public partial class MainViewModel
             ServerFormatIndex = simulator.DataFormat;
         }
         LoopbackOnly = true;
+        if (IsCjt && saved.Cjt is { } meter)
+        {
+            Station = ServerStation = meter.Station;
+            CjtType = meter.Instrument.ToString("X2");
+            CjtMatch = meter.Match; MeterFe = meter.Fe;
+            MeterIdentifiers = Address;
+        }
         if (IsDlt && saved.Plc is { } meterClient) RestoreMeter(meterClient, saved.PlcServer);
         else LocalAddress = InitialAddress;
         ApplyTable(saved.Table);

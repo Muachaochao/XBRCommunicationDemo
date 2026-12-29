@@ -44,7 +44,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(WriteTarget));
     }
     partial void OnAddressChanged(string value) => OnPropertyChanged(nameof(WriteTarget));
-    partial void OnWriteAddressChanged(string value) => OnPropertyChanged(nameof(WriteTarget));
+    partial void OnWriteAddressChanged(string value) { OnPropertyChanged(nameof(WriteTarget)); if (IsFreedom) OnPropertyChanged(nameof(FreeTxPreview)); }
     partial void OnLengthChanged(string value) => OnPropertyChanged(nameof(InputLength));
     partial void OnStringLengthChanged(string value) => OnPropertyChanged(nameof(InputLength));
     partial void OnDataTypeChanged(string value)
@@ -74,7 +74,15 @@ public partial class MainViewModel
     {
         try
         {
-            var value = IsIndustrial
+            if (freedom != null)
+            {
+                FreeResponse = FreeInfo = "";
+                var exchange = await freedom.ExchangeAsync(address, type, count, encoding);
+                CaptureFreedom(exchange, false, address);
+                ReadSuccessCount++;
+                return exchange.Result;
+            }
+            var value = instrument != null ? await instrument.ReadAsync(address, type, count, encoding) : IsIndustrial
                 ? await industrial.ReadAsync(address, type, count, encoding: encoding)
                 : await service.ReadAsync(address, type, count, encoding);
             ReadSuccessCount++;
@@ -99,13 +107,26 @@ public partial class MainViewModel
     [RelayCommand]
     private Task Write() => Run(async () =>
     {
-        var address = WriteTarget;
+        var address = IsFreedom ? WriteAddress : WriteTarget;
         var type = DataType;
         var encoding = IsStringType ? WriteEncoding : null;
         if (string.IsNullOrWhiteSpace(address)) throw new ArgumentException("请输入写入地址。");
         try
         {
-            if (IsIndustrial)
+            if (freedom != null)
+            {
+                FreeResponse = FreeInfo = "";
+                var exchange = await freedom.ExchangeAsync(address, type, write: true);
+                CaptureFreedom(exchange, true, address);
+                Result = exchange.Result;
+            }
+            else if (IsCjt)
+            {
+                if (type != "Hex") throw new InvalidOperationException("CJ/T 188 写入需要 Hex 数据。");
+                await Cjt.WriteAsync(address, WriteValue);
+                Result = "已收到写应答，请读取确认设备值";
+            }
+            else if (IsIndustrial)
             {
                 await industrial.WriteAsync(address, type, WriteValue, encoding: encoding);
                 Result = IsDlt ? "写后回读一致" : "写入成功";

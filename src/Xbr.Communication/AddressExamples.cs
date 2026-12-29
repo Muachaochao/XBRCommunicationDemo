@@ -44,6 +44,13 @@ namespace Xbr.Communication
             if (key is "FormXinJETcpNet" or "FormXinJESerialOverTcp" or "FormXinJEXCSerial") return Plc.XINJE.Helper.GetXinJEAddress();
             DeviceAddressExample[] rows = key switch
             {
+                _ when CjtMeterService.Title(key) != null => CJT188Helper.GetCJT188Address(),
+                _ when FreedomService.Title(key) != null => [
+                    new(FreedomService.ReadRegister, "读取保持寄存器 0", false,true,"Modbus 示例，跳过前 9 字节，ABCD 按 UInt16 解码。", dataType: "ushort"),
+                    new(FreedomService.ReadPair,"读取保持寄存器 0、1",false,true,"长度填 2，读取两个 UInt16。",dataType: "ushort"),
+                    new("00 01 00 00 00 06 01 03 00 00 00 01","完整应答",false,true,"Hex，保留事务号和功能码。",dataType: "Hex"),
+                    new("stx=6;00 00 00 00 00 06 01 03 00 00 00 01","跳过 MBAP 前六个字节",false,true,"Hex，保留站号、功能码、字节数和内容。",dataType: "Hex")
+                ],
                 _ when driver?.IsDlt698 == true => DLTHelper.GetDlt698Address(),
                 _ when driver?.IsDlt1997 == true => DLTHelper.GetDlt6451997Address(),
                 _ when driver?.IsDlt == true => DLTHelper.GetDlt645Address(),

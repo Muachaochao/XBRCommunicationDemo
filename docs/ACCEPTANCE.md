@@ -10,7 +10,7 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 161 项通信示例核对本机交互，4 项本地工具核对转换结果。关闭后无连接或采集 | [165/165，另有 73 项走经典窗口](baseline/device-matrix.tsv) |
+| 原生入口 | 166 项通信示例核对本机交互，4 项本地工具核对转换结果。关闭后无连接或采集 | [170/170，另有 68 项走经典窗口](baseline/device-matrix.tsv) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
 | 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [15/15](baseline/monitoring-integration.json) |
@@ -22,6 +22,8 @@
 | 消息工具 | 订阅、保留消息、取消订阅、问答、广播与二进制帧 | [14/14](baseline/messaging.json) |
 | 纯本地工具 | 四种字节序、字宽边界、文本、正则、文件格式、流水号和四种校验码 | [71/71](baseline/utilities.json)，另测离屏二进制文件往返 |
 | 调试助手 | 单播、广播、串口参数、超时、握手、会话隔离、分段、记录上限与端口释放 | [15/15](baseline/terminal.json) |
+| 自由协议 | 三种传输、偏移、整帧写入、类型转换、数组、点表和异常 | [24/24](baseline/freedom.json) |
+| 水气表 | 网络与串口管道、前导码、错站、地址改写、抄表、累计流量与点表 | [21/21](baseline/cjt188.json) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
 | 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |
@@ -41,6 +43,8 @@ dotnet run --project probes/DesktopSmoke -- --meters
 dotnet run --project probes/DesktopSmoke -- --iec
 dotnet run --project probes/DesktopSmoke -- --utilities
 dotnet run --project probes/DesktopSmoke -- --terminal
+dotnet run --project probes/DesktopSmoke -- --freedom
+dotnet run --project probes/DesktopSmoke -- --cjt
 dotnet run -c Release --project probes/DesktopSmoke -- --timings
 dotnet run --project probes/MonitoringSoak -- 28800 10 20 500 artifacts/monitoring-soak-8h.json
 ```

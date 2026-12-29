@@ -9,7 +9,7 @@ public sealed record MeterReading(string Index, string Identifier, string Name, 
 
 public partial class MainViewModel
 {
-    public bool NumericWrite => !IsDlt || DataType == "Double";
+    public bool NumericWrite => IsCjt ? DataType == "Hex" : !IsDlt || DataType == "Double";
     public bool IsDlt => Driver?.IsDlt == true;
     public bool IsDlt698 => Driver?.IsDlt698 == true;
     public bool IsDlt1997 => Driver?.IsDlt1997 == true;

@@ -83,9 +83,9 @@
                 <TextBlock Text="端口" Classes="caption"/>
                 <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Port}"/>
               </StackPanel>
-              <StackPanel Spacing="4" Width="144" Grid.Column="2" IsVisible="{Binding IsDlt}">
+              <StackPanel Spacing="4" Width="154" Grid.Column="2" IsVisible="{Binding HasMeterId}">
               <TextBlock Text="表地址" Classes="caption"/>
-              <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="12"/>
+              <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
             </StackPanel>
             <StackPanel Spacing="4" Width="74" Grid.Column="2" IsVisible="{Binding HasStation}">
                 <TextBlock Text="站号" Classes="caption"/>
@@ -145,6 +145,14 @@
                         <TextBlock Text="PLC 地址映射" Classes="caption"/>
                         <ComboBox ItemsSource="{Binding AddressMappings}" SelectedIndex="{Binding AddressMappingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
                       </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel Classes="fields" IsVisible="{Binding IsCjt}">
+                      <StackPanel Width="112" Spacing="4">
+                        <TextBlock Classes="caption" Text="表类型 · Hex"/>
+                        <TextBox Text="{Binding CjtType}" MaxLength="2"/>
+                      </StackPanel>
+                      <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}" VerticalAlignment="Bottom"/>
+                      <CheckBox Content="匹配表地址" IsVisible="{Binding SupportsCjtMatch}" IsChecked="{Binding CjtMatch}" VerticalAlignment="Bottom"/>
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding IsDlt}">
                       <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}"/>

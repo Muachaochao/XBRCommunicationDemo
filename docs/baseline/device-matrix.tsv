@@ -179,9 +179,9 @@ CNC[数控机床]	FormFanucCncServer	Fanuc 0i Server [测试]	Avalonia	PASS CNC 
 Secs [半导体]	FormSecsGem	Secs Gem	Classic	See ClassicCatalog
 Secs [半导体]	FormSecsHsmsServer	Secs Server	Classic	See ClassicCatalog
 Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Classic	See ClassicCatalog
-Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Classic	See ClassicCatalog
-Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Classic	See ClassicCatalog
-Freedom[自由协议]	FormFreedomSerial	Serial [串口]	Classic	See ClassicCatalog
+Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Avalonia	PASS Freedom TCP Modbus raw request, stx=9, 123 to 456, table
+Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Avalonia	PASS Freedom UDP Modbus raw request, stx=9, 123 to 456, table
+Freedom[自由协议]	FormFreedomSerial	Serial [串口]	Avalonia	PASS Freedom Serial over TCP Modbus raw request, stx=9, 123 to 456, table
 Debug About[调试技术]	FormRegexTest	Regex [正则表达式]	Avalonia	PASS Local regex, three IPv4 matches and C# sample
 Debug About[调试技术]	FormCheck	Check [校验码调试]	Avalonia	PASS Local CRC16, 6-byte Modbus request plus 84 0A
 Debug About[调试技术]	FormSerialDebug	Serial [串口调试]	Avalonia	PASS Local serial debug over TCP request and reply with CRC16
@@ -223,8 +223,8 @@ Instrument [仪器仪表]	FormShineInLight	光源控制器	Classic	See ClassicCa
 Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
 Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
-Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Avalonia	PASS CJ/T 188 Serial over TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
+Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Avalonia	PASS CJ/T 188 TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
 Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Classic	See ClassicCatalog
 Toledo [托利多]	FormToledoTcpServer	Toledo Server [网口串口]	Classic	See ClassicCatalog
 Algorithms [算法]	FourierTransform	Fourier [傅立叶算法]	Classic	See ClassicCatalog

@@ -21,7 +21,7 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **165 个原生入口** 完成本机用例，**73 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **170 个原生入口** 完成本机用例，**68 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
@@ -34,6 +34,8 @@
 | [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |
 | [本地调试](docs/baseline/screenshots/byte-transform.png) | 字节、字节序、编码、校验码、正则表达式及流水号 |
 | [TCP、UDP 与串口调试](docs/baseline/screenshots/terminal-tcp.png) | 自定义收发、分段延时、单播及广播、握手、数据包 XML、暂停与筛选 |
+| [自由协议](docs/baseline/screenshots/freedom.png) | TCP、UDP 与串口完整帧收发，按 stx 偏移取数据，提供示例和写后回读 |
+| [CJ/T 188 水气表](docs/baseline/screenshots/cjt188-list.png) | 网络和串口、表地址、累计流量、历史用量、价格与金额，本机模拟表 |
 
 [逐项设备清单](docs/baseline/device-matrix.tsv) · [原版与新界面报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
 

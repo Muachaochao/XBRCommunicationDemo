@@ -61,6 +61,8 @@ public partial class MainViewModel
         SimulationPath = Path.Combine(directory, "simulation-table.xml");
         TablePath = Path.Combine(directory, "point-table.xml");
         HistoryPath = Path.Combine(directory, "trend.csv");
+        if (IsCjt) { Types = ["Double", "Float", "String", "Hex"]; InitializeCjt(); return; }
+        if (IsFreedom) { InitializeFreedom(); return; }
         if (IsTerminal) { InitializeTerminal(); return; }
         if (IsUtility) { InitializeUtility(directory); return; }
         if (IsIec) { InitializeIec(); return; }
@@ -154,7 +156,8 @@ public partial class MainViewModel
         {
             if (Terminal != null) { await Terminal.StartAsync(); return; }
             var port = int.Parse(ServerPort);
-            if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
+            if (IsCjt) StartCjtServer(port);
+            else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
             else if (IsMessaging) await StartMessageServer(port);
             else if (IsCnc) await Cnc.StartAsync(port, CncSnapshot());
             else if (IsRobot) { await StartRobotServer(port); port = Controller.Simulator.Port; }
@@ -164,7 +167,7 @@ public partial class MainViewModel
             var bind = LoopbackOnly ? (ServerIpv6 ? "[::1]" : "127.0.0.1") : "所有网卡";
             ServerStatus = $"{ServerTransports[ServerTransportIndex]} · {bind}:{port}" +
                 (HasSecondPort ? $"  /  UDP {ServerSecondaryPort}" : "");
-            if (ShowRegisterTabs) { RefreshServerDisplay(); AppendSimulationLog("服务端运行中 · " + ServerStatus); }
+            if (ShowRegisterTabs && !IsCjt) { RefreshServerDisplay(); AppendSimulationLog("服务端运行中 · " + ServerStatus); }
             Log("服务端运行中 · " + ServerStatus);
         }
         catch (Exception ex) { ServerStatus = ex.Message; throw; }
@@ -188,6 +191,19 @@ public partial class MainViewModel
         if (IsSerial) SerialKindIndex = 1;
         Host = ServerIpv6 ? "::1" : "127.0.0.1";
         Port = IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
+        if (IsCjt)
+        {
+            Station = ServerStation; SelectedTab = 0;
+            Log($"已填入本机模拟表 {Host}:{Port}。");
+            return;
+        }
+        if (IsFreedom)
+        {
+            FormatIndex = 0;
+            SelectedTab = 0;
+            Log($"已填入本机 Modbus {Host}:{Port}，按 ABCD 解码。");
+            return;
+        }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
             if (IsIec) { Station = ServerStation; IecTab = 0; }
@@ -243,6 +259,8 @@ public partial class MainViewModel
         if (!CanQuickStart || Tags.Count > 0) return;
         await Run(async () =>
         {
+            if (IsCjt) { await StartCjtDemo(); return; }
+            if (IsFreedom) { await StartFreedomDemo(); return; }
             if (Terminal != null) { await Terminal.StartAsync(true); return; }
             if (IsUtility) { await Utility!.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }
@@ -343,7 +361,7 @@ public partial class MainViewModel
                 throw;
             }
         });
-        if (CanOperate && ShowRegisterTabs) StartTable();
+        if (CanOperate && ShowRegisterTabs && !IsFreedom && !IsCjt) StartTable();
     }
     [RelayCommand]
     private void AddSimulationRow()
@@ -424,12 +442,13 @@ public partial class MainViewModel
     {
         if (Terminal != null) { await Terminal.StopAsync(); return; }
         if (IsUtility) return;
-        if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
+        if (IsCjt) await StopCjtServerAsync();
+        else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
         else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
         else if (IsCnc) await Cnc.StopAsync();
         else if (IsRobot) await Controller.Simulator.StopAsync();
         else await simulationServer.StopAsync();
-        if (IsServerRunning && ShowRegisterTabs) { RefreshServerDisplay(); AppendSimulationLog("服务端已停止"); }
+        if (IsServerRunning && ShowRegisterTabs && !IsCjt) { RefreshServerDisplay(); AppendSimulationLog("服务端已停止"); }
         IsSimulating = false; IsServerRunning = false; ServerStatus = "已停止";
     }
 }

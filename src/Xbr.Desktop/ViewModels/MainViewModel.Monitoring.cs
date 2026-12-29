@@ -72,7 +72,7 @@ public partial class MainViewModel
         Log(Result);
         var literal = System.Text.Json.JsonSerializer.Serialize(address);
         BatchCode = $"var bytes = Convert.FromHexString(\"{Convert.ToHexString(data)}\");" + Environment.NewLine +
-            $"OperateResult write = {(IsIndustrial ? "device" : "modbus")}.Write({literal}, bytes);";
+            $"OperateResult write = {(IsIndustrial || IsFreedom || IsCjt ? "device" : "modbus")}.Write({literal}, bytes);";
     });
     [RelayCommand]
     private void AddBatchParseRow()
@@ -254,7 +254,7 @@ public partial class MainViewModel
     }
     private async Task RefreshBatchAnalysisAsync()
     {
-        BatchCode = $"OperateResult<byte[]> read = {(IsIndustrial ? "device" : "modbus")}.Read( {System.Text.Json.JsonSerializer.Serialize(BatchAddress)}, {BatchCount} );";
+        BatchCode = $"OperateResult<byte[]> read = {(IsIndustrial || IsFreedom || IsCjt ? "device" : "modbus")}.Read( {System.Text.Json.JsonSerializer.Serialize(BatchAddress)}, {BatchCount} );";
         if (!BatchParseEnabled || BatchParseRows.Count == 0) return;
         var valid = new List<(BatchParseRow Row, BatchParseDefinition Definition)>();
         foreach (var row in BatchParseRows)
@@ -268,7 +268,7 @@ public partial class MainViewModel
         for (var index = 0; index < valid.Count; index++)
         {
             var row = valid[index].Row; var parsed = results[index]; row.Value = parsed.Value; row.Error = parsed.Error;
-            if (parsed.Success) codeLines.Add(parsed.Code.Replace("[变量名]", IsIndustrial ? "device" : "modbus"));
+            if (parsed.Success) codeLines.Add(parsed.Code.Replace("[变量名]", IsIndustrial || IsFreedom || IsCjt ? "device" : "modbus"));
         }
         codeLines.Add("}");
         BatchCode = string.Join(Environment.NewLine, codeLines);

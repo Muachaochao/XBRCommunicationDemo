@@ -87,7 +87,9 @@ public partial class MainViewModel : ViewModelBase
     private async Task ConnectCore()
     {
         if (Terminal != null) { await Terminal.StartAsync(); return; }
-        if (IsIec)
+        if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
+        else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
+        else if (IsIec)
         {
             await Iec.ConnectAsync(Host, int.Parse(Port), ushort.Parse(Station), int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout));
             RefreshIec(true);
@@ -118,7 +120,9 @@ public partial class MainViewModel : ViewModelBase
         if (IsUtility) return;
         await StopTableAsync();
         await StopPollingAsync();
-        if (IsIec) await Iec.DisconnectAsync();
+        if (instrument != null) await instrument.DisconnectAsync();
+        else if (freedom != null) await freedom.DisconnectAsync();
+        else if (IsIec) await Iec.DisconnectAsync();
         else if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
         else if (IsCnc) await Cnc.DisconnectAsync();
         else if (IsRobot) await Controller.DisconnectAsync();
@@ -132,7 +136,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private Task SendRaw() => Run(async () =>
     {
-        Result = IsIndustrial ? await industrial.RawAsync(RawHex, CoreMessage) : await service.RawAsync(RawHex, CoreMessage);
+        Result = instrument != null ? await instrument.RawAsync(RawHex, CoreMessage) : freedom != null ? await freedom.RawAsync(RawHex) : IsIndustrial ? await industrial.RawAsync(RawHex, CoreMessage) : await service.RawAsync(RawHex, CoreMessage);
         Log($"报文响应 → {Result}");
     });
     [RelayCommand] private void SaveConfig() { try { var o = Options(); o.Validate(); var file = Path.GetFullPath(ConfigPath); Directory.CreateDirectory(Path.GetDirectoryName(file)!); if (File.Exists(file)) File.Copy(file, file + "." + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".bak"); TableSnapshot().Save(ConfigurationStore.Save(o, imported)).Save(file); Log("配置已保存；消息号校验按原版不写入 XML。"); } catch (Exception ex) { Log(ex.Message); } }
@@ -143,6 +147,7 @@ public partial class MainViewModel : ViewModelBase
     {
         closing = true;
         cncTesting?.Cancel();
+        cjtScan?.Cancel();
         Utility?.Cancel();
         Terminal?.Cancel();
         Refresh();

@@ -1,0 +1,91 @@
+{
+  "total": 21,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "TCP 90-1F, two values, unit and time",
+      "passed": true
+    },
+    {
+      "name": "TCP 17 queries, 27 rows",
+      "passed": true
+    },
+    {
+      "name": "TCP explicit station and dynamic sample",
+      "passed": true
+    },
+    {
+      "name": "TCP batch and table",
+      "passed": true
+    },
+    {
+      "name": "TCP wake and re-read",
+      "passed": true
+    },
+    {
+      "name": "TCP station change and verification",
+      "passed": true
+    },
+    {
+      "name": "TCP identifier write and read-back",
+      "passed": true
+    },
+    {
+      "name": "TCP error response, canceled list",
+      "passed": true
+    },
+    {
+      "name": "TCP station match and new connection",
+      "passed": true
+    },
+    {
+      "name": "TCP FE-enabled matching rejects a valid reply from a different station",
+      "passed": true
+    },
+    {
+      "name": "TCP release",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP 90-1F, two values, unit and time",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP 17 queries, 27 rows",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP explicit station and dynamic sample",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP batch and table",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP wake and re-read",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP station change and verification",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP identifier write and read-back",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP error response, canceled list",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP station match and new connection",
+      "passed": true
+    },
+    {
+      "name": "Serial over TCP release",
+      "passed": true
+    }
+  ]
+}

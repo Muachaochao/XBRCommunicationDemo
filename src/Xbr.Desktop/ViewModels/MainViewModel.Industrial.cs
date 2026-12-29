@@ -10,15 +10,15 @@ public partial class MainViewModel
 {
     private readonly IndustrialPlcService industrial = new();
     private readonly int driverIndex;
-    private MonitoredDevice Monitor => IsIndustrial ? industrial : service;
+    private MonitoredDevice Monitor => instrument != null ? instrument : freedom != null ? freedom : IsIndustrial ? industrial : service;
     public DeviceNode Page { get; }
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
     public bool ShowRegisterTabs => !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
-    public bool IsModbus => !IsIndustrial && ShowRegisterTabs;
+    public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
     public bool IsModbusUdp => Page.Key == "FormModbusUdp";
     public bool IsRtu => Driver?.IsRtu == true;
-    public bool IsUdp => Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
+    public bool IsUdp => Page.Key == "FormFreedomUdpNet" || Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
     public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
     public bool HasStation => IsIec || IsModbus || IsRtu || IsEstun || (HasSerialStation && !IsDlt);
     public bool UsesCrc => IsRtu && !Page.Key.Contains("Ascii", StringComparison.Ordinal);
@@ -44,11 +44,11 @@ public partial class MainViewModel
     public bool IsFins => Driver?.IsFins == true;
     public bool IsFx => Driver?.Form is "FormMelsecSerialOverTcp" or "FormMelsecSerial";
     public bool IsFanuc => Driver?.IsFanuc == true;
-    public bool HasFormat => IsFins || IsModbus || IsRtu;
+    public bool HasFormat => IsFreedom || IsFins || IsModbus || IsRtu;
     public bool HasStringReverse => HasFormat || IsMc;
-    public string DeviceTitle => IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
+    public string DeviceTitle => IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
-    public string AddressHint => IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
+    public string AddressHint => IsCjt ? "90-1F 当前流量   ·   D1-20 上月结算量   ·   写入仅支持 Hex" : IsFreedom ? "stx=n; 表示跳过响应前 n 字节。写入值必须包含在报文内。" : IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
         IsS7 ? "M100   ·   M200.0   ·   DB1.0" :
         IsMc ? "D100   ·   M100   ·   X10   ·   Y10" :
         IsFins ? "D100   ·   D100.0   ·   W100   ·   H100" :

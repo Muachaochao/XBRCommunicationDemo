@@ -11,6 +11,8 @@ public abstract class MonitoredDevice
 {
     protected readonly SemaphoreSlim gate = new(1, 1);
     protected abstract IReadWriteNet? ActiveClient { get; }
+    protected virtual string PrepareRead(string address) => address;
+    protected virtual void RequireValueWrite() { }
     protected void ResetBatch() => batchBuffer = [];
 
     protected async Task<T> Execute<T>(Func<T> action)
@@ -30,7 +32,7 @@ public abstract class MonitoredDevice
     {
         var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。");
         if (count == 0) throw new ArgumentException("批量长度须大于零。");
-        batchBuffer = Value(c.Read(address, count)); return RenderBatchCore(display, reverse, lineCount);
+        batchBuffer = Value(c.Read(PrepareRead(address), count)); return RenderBatchCore(display, reverse, lineCount);
     });
     public Task<string> RenderBatchAsync(string display, bool reverse = false, int lineCount = -1) => Execute(() => RenderBatchCore(display, reverse, lineCount));
     private string RenderBatchCore(string display, bool reverse, int lineCount)
@@ -62,6 +64,7 @@ public abstract class MonitoredDevice
     }
     public Task<byte[]> WriteBatchBytesAsync(string address, string display, string text) => Execute(() =>
     {
+        RequireValueWrite();
         var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。"); var t = c.ByteTransform;
         if (DltMeter.Handles(c)) DltMeter.RequireNumeric();
         var parts = text.Trim().Trim('[', ']').Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
@@ -98,6 +101,7 @@ public abstract class MonitoredDevice
     });
     public Task WriteTagAsync(TagDefinition tag, string text) => Execute(() =>
     {
+        RequireValueWrite();
         tag.Validate(); var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。");
         var culture = CultureInfo.InvariantCulture; var array = tag.Length > 0;
         string[] Parts() => text.Trim().Trim('[', ']').Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
@@ -150,12 +154,13 @@ public abstract class MonitoredDevice
     }
     private TagSample ReadTagCore(TagDefinition tag)
     {
+        var address = PrepareRead(tag.Address);
         var c = ActiveClient!; var len = tag.Length; object result;
         object Read<T>(Func<string, OperateResult<T>> one, Func<string, ushort, OperateResult<T[]>> many)
         {
             var interpreter = new Interpreter();
             object Eval(T x) => string.IsNullOrWhiteSpace(tag.Expression) ? x! : interpreter.Eval(tag.Expression, new Parameter("x", x!));
-            return len <= 0 ? Eval(Value(one(tag.Address))) : Value(many(tag.Address, (ushort)len)).Select(Eval).ToArray();
+            return len <= 0 ? Eval(Value(one(address))) : Value(many(address, (ushort)len)).Select(Eval).ToArray();
         }
         result = tag.DataTypeCode switch
         {
@@ -168,8 +173,8 @@ public abstract class MonitoredDevice
             "ulong" => Read(c.ReadUInt64, c.ReadUInt64),
             "float" => Read(c.ReadFloat, c.ReadFloat),
             "double" => Read(c.ReadDouble, c.ReadDouble),
-            "string" => Value(c.ReadString(tag.Address, (ushort)Math.Max(0, len), GetEncoding(tag.StringEncoding))),
-            "byte" => len <= 0 ? Value(c.Read(tag.Address, 1))[0] : Value(c.Read(tag.Address, (ushort)len)).ToHexString(' '),
+            "string" => Value(c.ReadString(address, (ushort)Math.Max(0, len), GetEncoding(tag.StringEncoding))),
+            "byte" => len <= 0 ? Value(c.Read(address, 1))[0] : Value(c.Read(address, (ushort)len)).ToHexString(' '),
             _ => throw new ArgumentException("类型不受支持。")
         };
         double? numeric = null;

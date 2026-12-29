@@ -28,13 +28,15 @@
 | FINS TCP 客户端/服务端 | HslCommunicationDemo/PLC/Omron/FormOmron.cs、FormOmronServer.cs |
 | 设备树、双击与排序 | HslCommunicationDemo/DemoControl/FormPanelLeft.cs、FormMain.cs |
 | 串口与网络通道 | HslCommunicationDemo/DemoControl/PipeSelectControl.cs、PLC 各厂商对应窗体 |
-| 地址示例 | Xbr.Communication.csproj 用 Compile Link 链接原工程中的 26 个辅助文件 |
+| 地址示例 | Xbr.Communication.csproj 用 Compile Link 链接原工程中的 27 个辅助文件 |
 | DL/T 电表 | HslCommunicationDemo/Instrument/DLTHelper.cs、FormDLT645*、FormDLT698* |
 | IEC 60870-5-104 | HslCommunicationDemo/Instrument/FormIEC104.cs、FormIEC104Server.cs |
 | 机器人与数控 | FormFanucRobot、FormEstunTcp、FormABBWebApi、FormKuka、FormYRC1000、FormYamahaRCX、FormCncFanuc 等对应窗体 |
 | 消息通信 | FormMqttClient、FormMqttServer、FormMqttSyncClient、FormWebsocketClient、FormWebsocketServer、FormWebsocketQANet |
 | 本地调试 | FormByteTransfer、FormSeqCreate、HslDebug/FormCheck、FormRegexTest |
 | TCP、UDP、串口调试 | HslDebug/FormTcpDebug、FormTcpServer、FormSerialDebug、DebugControl 和 PacketMessageItem |
+| 自由协议 | PLC/Freedom 下的 FormFreedomTcpNet、FormFreedomUdpNet 与 FormFreedomSerial |
+| CJ/T 188 | Instrument 下的 FormCJT188 系列、CJT188Helper、CJT188Control 与 CJT188DataControl |
 | 已支持的入口、窗口类型和本机验收 | [按设备逐项查阅](baseline/device-matrix.tsv) |
 
 ## 组件和本地文件

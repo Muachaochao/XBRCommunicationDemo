@@ -1,0 +1,103 @@
+{
+  "total": 24,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "FormFreedomTcpNet full TX and RX",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet stx=6 and raw",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet array and batch",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet table read-only",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet invalid offset and partial command",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet actual FC06 write, server memory and read-back",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet reconnect DCBA",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomTcpNet release",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet full TX and RX",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet stx=6 and raw",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet array and batch",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet table read-only",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet invalid offset and partial command",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet actual FC06 write, server memory and read-back",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet reconnect DCBA",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomUdpNet release",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial full TX and RX",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial stx=6 and raw",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial array and batch",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial table read-only",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial invalid offset and partial command",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial actual FC06 write, server memory and read-back",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial reconnect DCBA",
+      "passed": true
+    },
+    {
+      "name": "FormFreedomSerial release",
+      "passed": true
+    }
+  ]
+}

@@ -82,11 +82,28 @@ public partial class RegisterView : UserControl
         var property = typeof(ChartBase).GetField("StrokeWidthProperty", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as Avalonia.StyledProperty<double>;
         if (property is not null) curveChart.SetValue(property, Math.Clamp(boundViewModel.CurveStrokeWidth, 1, 8));
     }
+    private async void ChangeWaterStation(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (boundViewModel is not { IsCjt: true, CanOperate: true } vm || TopLevel.GetTopLevel(this) is not Window owner) return;
+        var target = vm.CjtNextStation;
+        if (string.IsNullOrWhiteSpace(target)) { vm.LastAction = "请填写新表地址。"; return; }
+        if (await StudioDialog.Confirm(owner, "写入表地址", $"将当前表地址 {vm.Station} 修改为 {target} 并回读确认。", "写入并回读") &&
+            vm == boundViewModel && vm.CanOperate && target == vm.CjtNextStation)
+            await vm.CjtActionCommand.ExecuteAsync("assign");
+    }
+
     private async void ValueDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (boundViewModel is not { } session || sender is not Border { DataContext: TagRow row } ||
             TopLevel.GetTopLevel(this) is not Window owner) return;
         e.Handled = true;
+        if (!session.HasValueWrite)
+        {
+            session.Address = row.Address;
+            session.SelectedTab = 0;
+            session.LastAction = "已填入读取地址，尚未发送。";
+            return;
+        }
         if (!session.CanOperate)
         {
             session.LastAction = session.IsConnected ? "请暂停采集后再写入。" : "请先连接设备。";

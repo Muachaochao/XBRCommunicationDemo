@@ -13,6 +13,8 @@
     <Project Path="probes/ServerSimulationIntegration/ServerSimulationIntegration.csproj" />
     <Project Path="probes/UtilityIntegration/UtilityIntegration.csproj" />
     <Project Path="probes/TerminalIntegration/TerminalIntegration.csproj" />
+    <Project Path="probes/FreedomIntegration/FreedomIntegration.csproj" />
+    <Project Path="probes/CjtMeterIntegration/CjtMeterIntegration.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Xbr.Communication/Xbr.Communication.csproj" />

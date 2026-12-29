@@ -506,6 +506,8 @@ internal static partial class Program
         VerifyMeters(shell);
         VerifyIec(shell);
         VerifyUtilities(shell);
+        VerifyCjt(shell);
+        VerifyFreedom(shell);
         VerifyTerminal(shell);
         var server = window.OpenDevice("FormS7Server");
         Pump(180);
@@ -586,6 +588,8 @@ internal static partial class Program
                 string operation;
                 if (vm.IsUtility) operation = CheckUtility(vm);
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
+                else if (vm.IsFreedom) operation = CheckFreedom(vm);
+                else if (vm.IsCjt) operation = CheckCjt(vm);
                 else if (vm.IsIec)
                 {
                     Check(vm.IecTotal == 600 && vm.IecComplete == 1 && vm.IecRows[1].Value == "23.5", vm.LastAction);
@@ -721,6 +725,8 @@ internal static partial class Program
             window.Show();
             Pump(300);
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
+            if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
+            if (args.Contains("--cjt")) { VerifyCjt(shell); return 0; }
             if (args.Contains("--utilities")) { VerifyUtilities(shell); return 0; }
             if (args.Contains("--iec")) { VerifyIec(shell); return 0; }
             if (args.Contains("--meters")) { VerifyMeters(shell); return 0; }

@@ -77,7 +77,7 @@ public partial class MainViewModel
         if (!CanEditTable || IsPolling || SelectedExample is not { IsHeader: false } row ||
             string.IsNullOrWhiteSpace(row.Address)) return;
         Address = row.Address;
-        if (IsDlt) MeterIdentifiers = row.Address;
+        if (IsDlt || IsCjt) MeterIdentifiers = row.Address;
         var hint = row.DataType.ToLowerInvariant() switch
         {
             "short" => "Int16",
@@ -89,8 +89,9 @@ public partial class MainViewModel
             "single" => "Float",
             _ => Types.FirstOrDefault(t => t.Equals(row.DataType, StringComparison.OrdinalIgnoreCase))
         };
-        DataType = IsRkc ? "Double" : hint ?? (row.Bit && !row.Word ? "Bool" : (DataType == "Bool" && !row.Bit ? "Int16" : DataType));
+        DataType = IsRkc || IsCjt ? "Double" : hint ?? (row.Bit && !row.Word ? "Bool" : (DataType == "Bool" && !row.Bit ? "Int16" : DataType));
         Length = IsDlt698 && Address is "20-00-02-00" or "20-01-02-00" ? "3" : "1";
+        if (IsFreedom && Address == FreedomService.ReadPair) Length = "2";
         if (add) AddCurrentTag(row);
         else SelectedTab = 0;
         Log($"已填入 {Address} · {row.Meaning}");
