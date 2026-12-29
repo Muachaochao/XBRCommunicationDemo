@@ -265,43 +265,83 @@
       <views:DeferredPanel>
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
-            <StackPanel Spacing="10" Margin="0,14,0,8">
-              <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock Text="选择要绘制的点位" VerticalAlignment="Center" Classes="caption"/>
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10" Height="{Binding PlotPanelHeight}" Margin="0,14,0,8">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                <TextBlock Text="勾选点位显示曲线，点击色块调整线型" VerticalAlignment="Center" Classes="caption"/>
                 <arc:Button Variant="Secondary" Grid.Column="1" Content="开始采集" Command="{Binding StartTableCommand}" IsEnabled="{Binding CanOperate}" Margin="8,0"/>
                 <arc:Button Variant="Secondary" Grid.Column="2" Content="停止采集" Command="{Binding StopTableCommand}" IsEnabled="{Binding IsMonitoring}"/>
+                <arc:Button Variant="Secondary" Grid.Column="3" x:Name="PlotFocus" Content="{Binding PlotButtonTitle}" Margin="8,0,0,0" ToolTip.Tip="放大或还原曲线  F11" Command="{Binding TogglePlotCommand}"/>
               </Grid>
-              <ItemsControl ItemsSource="{Binding Tags}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel/>
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
+              <ScrollViewer Grid.Row="1" MaxHeight="130" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Tags}" x:Name="PlotChoices">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:TagRow">
+                      <Border CornerRadius="6" Margin="0,0,9,5" Background="{DynamicResource StudioMuted}" Padding="9,3,4,3">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <CheckBox IsChecked="{Binding IsPlotted, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="{Binding Address}">
+                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" MaxWidth="148"/>
+                          </CheckBox>
+                          <TextBlock Text="{Binding DisplaySample}" TextTrimming="CharacterEllipsis" MaxWidth="104" FontWeight="SemiBold" Foreground="{DynamicResource StudioInk}" VerticalAlignment="Center"/>
+                          <Button Classes="surface" Padding="6" AutomationProperties.Name="编辑曲线样式" Click="EditCurve" ToolTip.Tip="颜色与线型">
+                            <Grid Width="23" Height="13">
+                              <Line StartPoint="0,6" EndPoint="23,6" Stroke="{Binding CurveStroke}" StrokeThickness="3" IsVisible="{Binding !CurveDashed}"/>
+                              <Line StartPoint="0,6" EndPoint="23,6" Stroke="{Binding CurveStroke}" StrokeThickness="3" StrokeDashArray="2,1" IsVisible="{Binding CurveDashed}"/>
+                            </Grid>
+                          </Button>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <ContentControl Grid.Row="2" Content="{Binding EditingCurve}" HorizontalContentAlignment="Stretch" IsVisible="{Binding IsEditingCurve}">
+                <ContentControl.ContentTemplate>
                   <DataTemplate x:DataType="models:TagRow">
-                    <CheckBox IsChecked="{Binding IsPlotted, Mode=TwoWay}" Margin="0,0,16,6">
-                      <TextBlock Text="{Binding Name}"/>
-                    </CheckBox>
+                    <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="12,9" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1">
+                      <Grid ColumnDefinitions="*,172,Auto,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                          <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding Address}" TextTrimming="CharacterEllipsis" Classes="caption"/>
+                        </StackPanel>
+                        <arc:ColorPicker x:Name="LineColor" Grid.Column="1" Size="Small" VerticalAlignment="Center"
+                                         Color="{Binding LineColor,Mode=TwoWay}" DoneText="确定" InvalidColorText="请输入有效色值" AgainstBackgroundText="背景对比度"
+                                         AutomationProperties.Name="曲线颜色"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Text="虚线" VerticalAlignment="Center"/>
+                          <arc:Switch x:Name="LineDashed" IsChecked="{Binding CurveDashed,Mode=TwoWay}" AutomationProperties.Name="使用虚线" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <arc:Button Grid.Column="3" Variant="Secondary" Click="CloseCurveEditor" x:Name="CloseCurveStyle" VerticalAlignment="Center">完成</arc:Button>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <WrapPanel Classes="fields">
-                <TextBox Width="155" Text="{Binding CurveCaption}" MaxLength="64" PlaceholderText="图表标题" AutomationProperties.Name="图表标题"/>
-                <CheckBox Content="平滑曲线" IsChecked="{Binding CurveSmooth}"/>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+              <WrapPanel Grid.Row="3" Classes="fields" IsVisible="{Binding !ExpandCurve}">
+                <TextBox Width="137" Text="{Binding CurveCaption}" MaxLength="64" PlaceholderText="图表标题" AutomationProperties.Name="图表标题"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                  <arc:Switch x:Name="CurveSmooth" IsChecked="{Binding CurveSmooth,Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="平滑曲线"/>
+                  <TextBlock Text="平滑" VerticalAlignment="Center" Classes="caption"/>
+                </StackPanel>
                 <TextBlock Text="线宽" Classes="caption"/>
-                <NumericUpDown Width="90" Value="{Binding CurveStrokeWidth, Mode=TwoWay}" Minimum="1" Maximum="8" Increment="0.5"/>
+                <arc:NumberField x:Name="StrokeEditor" Width="88" Size="Small" Value="{Binding CurveStrokeWidth,Mode=TwoWay}" Minimum="1" Maximum="8" Step="0.5"
+                                 MaximumFractionDigits="1" IncreaseText="加粗" DecreaseText="减细" AutomationProperties.Name="线宽"/>
                 <TextBlock Text="时间窗 / 分钟" Classes="caption"/>
-                <TextBox Width="86" Text="{Binding CurveWindowMinutes}"/>
-                <TextBlock Text="0 显示全部，点表可调线型" Classes="caption"/>
+                <TextBox Width="69" x:Name="CurveMinutes" Text="{Binding CurveWindowMinutes}" ToolTip.Tip="0 显示全部数据" AutomationProperties.Name="时间窗（分钟）"/>
+                <arc:Button Variant="Ghost" x:Name="FullTrendWindow" Click="ResetCurveWindow" ToolTip.Tip="显示全部 4000 轮内的历史">全部</arc:Button>
               </WrapPanel>
-              <arc:LineChart x:Name="CurveChart" Loaded="CurveReady" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}" Height="300" ShowLegend="True" Curve="Linear"/>
-              <TextBlock Text="{Binding CurveSummary}" TextWrapping="Wrap" Classes="caption"/>
-              <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Grid.Row="4" Text="时间窗应为 0 至 525600 分钟，当前显示全部数据。" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding HasInvalidCurveWindow}"/>
+              <arc:LineChart Grid.Row="5" x:Name="CurveChart" VerticalAlignment="Stretch" MinHeight="140" Loaded="CurveReady" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}"
+                             Height="{Binding PlotHeight}" ShowLegend="True" Curve="Linear" EmptyLabel="从数据表勾选数值点位并开始采集"/>
+              <TextBlock Grid.Row="6" Text="{Binding CurveSummary}" TextWrapping="Wrap" Classes="caption"/>
+              <Grid Grid.Row="7" ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding !ExpandCurve}">
                 <views:FileLocation Text="{Binding HistoryPath, Mode=TwoWay}" Purpose="历史记录" Extension="csv" SaveOnly="True"/>
                 <arc:Button Variant="Secondary" Grid.Column="1" Content="导出历史CSV" Command="{Binding ExportHistoryCommand}" Margin="8,0"/>
                 <arc:Button Variant="Secondary" Grid.Column="2" Content="清空历史" Command="{Binding ClearHistoryCommand}" IsEnabled="{Binding CanEditTable}"/>
               </Grid>
-            </StackPanel>
+            </Grid>
           </DataTemplate>
         </views:DeferredPanel.Template>
       </views:DeferredPanel>

@@ -89,7 +89,7 @@
             <MenuFlyout>
               <MenuItem Header="起始页" Click="HomeClicked" InputGesture="Ctrl+Home"/>
               <MenuItem Header="设备列表" Click="ExplorerClicked"/>
-              <MenuItem Header="保存列表" Click="BookmarksClicked"/>
+              <MenuItem Header="保存列表" Click="BookmarksClicked" InputGesture="Ctrl+B"/>
               <Separator/>
               <MenuItem Header="锁定布局" ToggleType="CheckBox" IsChecked="{Binding LockLayout, Mode=TwoWay}"/>
               <MenuItem x:Name="ResetWorkspaceLayout" Header="恢复默认布局" Click="ResetLayout"/>
@@ -111,7 +111,7 @@
             <MenuFlyout>
               <MenuItem Header="设备图谱" Click="MapClicked"/>
               <MenuItem Header="版本说明" Click="InfoClicked" InputGesture="F1"/>
-              <MenuItem Header="快捷键" Click="KeysClicked"/>
+              <MenuItem Header="快捷键" Click="KeysClicked" InputGesture="Ctrl+Shift+K"/>
               <MenuItem Header="关于 XBR" Click="AboutClicked"/>
             </MenuFlyout>
           </Button.Flyout>

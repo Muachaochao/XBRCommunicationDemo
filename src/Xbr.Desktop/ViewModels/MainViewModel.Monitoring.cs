@@ -49,7 +49,29 @@ public partial class MainViewModel
     [ObservableProperty] private string curveSummary = "在数据表中勾选“曲线”列；最多保留 4000 轮采样。";
     [ObservableProperty] private bool curveSmooth = true;
     [ObservableProperty] private double curveStrokeWidth = 2;
-    [ObservableProperty] private string curveWindowMinutes = "5";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInvalidCurveWindow))] private string curveWindowMinutes = "5";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsEditingCurve))] private TagRow? editingCurve;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(PlotHeight), nameof(PlotButtonTitle))]
+    private bool expandCurve;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight))] private double plotViewport;
+    public bool CanExpandPlot => SelectedTab == 3 && ShowRegisterTabs;
+    public string PlotButtonTitle => ExpandCurve ? "还原" : "放大";
+    public double PlotPanelHeight => ExpandCurve ? Math.Max(368, PlotViewport - 106) : double.NaN;
+    public double PlotHeight => ExpandCurve ? double.NaN : 300;
+    partial void OnSelectedTabChanged(int value)
+    {
+        if (value != 3) ExpandCurve = false;
+    }
+    [RelayCommand]
+    private void TogglePlot()
+    {
+        if (!CanExpandPlot) return;
+        ExpandCurve = !ExpandCurve;
+    }
+
+    public bool IsEditingCurve => EditingCurve is not null;
+    public bool HasInvalidCurveWindow => !string.IsNullOrWhiteSpace(CurveWindowMinutes) &&
+        (!double.TryParse(CurveWindowMinutes, out var minutes) || !double.IsFinite(minutes) || minutes < 0 || minutes > 525600);
     public bool CanEditTable => !IsMonitoring && !IsBusy;
     partial void OnIsMonitoringChanged(bool value) { Refresh(); OnPropertyChanged(nameof(CanEditTable)); }
     [RelayCommand]
@@ -172,12 +194,12 @@ public partial class MainViewModel
                 $"{plotted.Length} 个点位不可绘制；仅标量数值或 Bool 点位可进入曲线。"; return;
         }
         // Arc maps NaN to zero. Show only completed rounds and keep errors in CSV.
-        var plot=trends.Project(plottable.Select(row=>row.Id),ParseCurveWindow());
-        CurveCategories=plot.Times;
-        for(int i=0;i<plottable.Length;i++)
+        var plot = trends.Project(plottable.Select(row => row.Id), ParseCurveWindow());
+        CurveCategories = plot.Times;
+        for (int i = 0; i < plottable.Length; i++)
         {
-            var row=plottable[i];
-            var values=plot.Columns[i];
+            var row = plottable[i];
+            var values = plot.Columns[i];
             if (curveSeriesByTag.TryGetValue(row.Id, out var series))
             {
                 series.Name = CurveLabel(row); series.Values = values;
@@ -227,10 +249,14 @@ public partial class MainViewModel
     private int ParseBatchLineCount() => string.IsNullOrWhiteSpace(BatchLineCount) ? -1 :
         int.TryParse(BatchLineCount, out var value) && value > 0 ? value : throw new ArgumentException("每行数量须为正整数或留空。");
     private void TrackRow(TagRow row) => row.PropertyChanged += TagRow_PropertyChanged;
-    private void UntrackRow(TagRow row) => row.PropertyChanged -= TagRow_PropertyChanged;
+    private void UntrackRow(TagRow row)
+    {
+        if (EditingCurve == row) EditingCurve = null;
+        row.PropertyChanged -= TagRow_PropertyChanged;
+    }
     private void TagRow_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(TagRow.IsPlotted) or nameof(TagRow.Name) or nameof(TagRow.Address) or nameof(TagRow.CurveColor) or nameof(TagRow.CurveDashed)) RefreshCurve();
+        if (e.PropertyName is nameof(TagRow.IsPlotted) or nameof(TagRow.Name) or nameof(TagRow.Address) or nameof(TagRow.CurveColor) or nameof(TagRow.CurveDashed) or nameof(TagRow.DataTypeCode) or nameof(TagRow.Length)) RefreshCurve();
     }
     private string CurveLabel(TagRow row)
     {
@@ -241,12 +267,11 @@ public partial class MainViewModel
     private static bool IsPlottable(TagRow row)
     {
         if (!string.IsNullOrWhiteSpace(row.Length) && int.TryParse(row.Length, out var length) && length > 0) return false;
-        return row.DataTypeCode is "bool" or "short" or "ushort" or "int" or "uint" or "long" or "ulong" or "float" or "double";
+        return row.DataTypeCode is "bool" or "byte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong" or "float" or "double";
     }
     private TimeSpan? ParseCurveWindow()
     {
-        if (string.IsNullOrWhiteSpace(CurveWindowMinutes) || CurveWindowMinutes == "0") return null;
-        if (!double.TryParse(CurveWindowMinutes, out var minutes) || !double.IsFinite(minutes) || minutes < 0 || minutes > 525600) return null;
+        if (HasInvalidCurveWindow || !double.TryParse(CurveWindowMinutes, out var minutes) || minutes == 0) return null;
         return TimeSpan.FromMinutes(minutes);
     }
     private async Task RefreshBatchAnalysisAsync()

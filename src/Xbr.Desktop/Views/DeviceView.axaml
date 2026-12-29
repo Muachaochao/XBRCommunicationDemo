@@ -57,7 +57,7 @@
   <Grid RowDefinitions="*,Auto">
     <ScrollViewer x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <StackPanel x:Name="PageBody" MinWidth="654" Spacing="12" Margin="16,14,16,12">
-        <Border Classes="panel">
+        <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
               <Image Width="23" Height="23" Source="{Binding Page.Icon}"/>
@@ -311,7 +311,7 @@
         <Border Classes="panel" Padding="14,4,14,8" x:Name="ProtocolHost"/>
       </StackPanel>
     </ScrollViewer>
-    <Border Grid.Row="1" Background="{DynamicResource StudioSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="16,5">
+    <Border Grid.Row="1" IsVisible="{Binding !ExpandCurve}" Background="{DynamicResource StudioSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="16,5">
       <Grid RowDefinitions="Auto,Auto">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <arc:Button Variant="Ghost" x:Name="LogToggle" Click="LogSizeChosen" Command="{Binding ToggleLogCommand}" ToolTip.Tip="展开或收起运行日志">

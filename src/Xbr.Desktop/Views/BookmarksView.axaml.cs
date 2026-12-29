@@ -11,7 +11,33 @@ namespace Xbr.Desktop.Views;
 public partial class BookmarksView : UserControl
 {
     private static readonly FilePickerFileType XmlType = new("HSL 设备列表") { Patterns = ["*.xml"] };
-    public BookmarksView() => InitializeComponent();
+    public BookmarksView()
+    {
+        InitializeComponent();
+        SearchBookmarks.AddHandler(KeyDownEvent, SearchKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private void SearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        var first = Model.SavedRows.FirstOrDefault(row => row.Entry is not null);
+        switch (e.Key)
+        {
+            case Key.Escape: Model.SavedQuery = ""; break;
+            case Key.Down: FocusRow(first ?? Model.SavedRows.FirstOrDefault()); break;
+            case Key.Enter when first?.Entry is { } entry:
+                if (string.IsNullOrWhiteSpace(Model.SavedQuery)) FocusRow(first);
+                else Model.OpenBookmark(entry, e.KeyModifiers.HasFlag(KeyModifiers.Control));
+                break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
+    public void FocusSearch()
+    {
+        SearchBookmarks.Focus();
+        SearchBookmarks.SelectAll();
+    }
     private WorkspaceViewModel Model => (WorkspaceViewModel)DataContext!;
 
     private void OpenSelected(object? sender, RoutedEventArgs e)

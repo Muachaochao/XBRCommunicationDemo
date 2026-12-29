@@ -23,6 +23,8 @@ public sealed partial class DeviceNode(string key, string label, string iconKey,
     public string Description => IsGroup ? $"{Label}  ·  {Children.Count} 项" :
         $"{Group}  /  {Label}  ·  {(IsNative ? "在工作台打开" : "在经典窗口打开")}";
     [ObservableProperty] private bool isExpanded;
+    [ObservableProperty] private bool isFavorite;
+    [ObservableProperty] private bool isSearchResult;
 }
 
 public static class DeviceCatalog

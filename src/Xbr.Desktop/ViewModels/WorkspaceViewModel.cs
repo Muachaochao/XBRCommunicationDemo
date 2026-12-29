@@ -107,6 +107,12 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
             else if (unavailable.Count > 0) Notify($"已保留 {unavailable.Count} 个暂缺对应组件的连接。");
             foreach (var item in state.History.Where(item => !string.IsNullOrWhiteSpace(item?.Form) && DeviceCatalog.Pages.ContainsKey(item.Form)).Take(8))
                 Recent.Add(item);
+            foreach (var key in state.Favorites ?? [])
+            {
+                if (string.IsNullOrWhiteSpace(key)) continue;
+                favorites.Add(key);
+                if (catalogRows.TryGetValue(key, out var entry)) entry.IsFavorite = true;
+            }
             Dark = state.Dark;
             ReduceMotion = state.ReduceMotion;
             LockLayout = state.LockLayout;
@@ -137,6 +143,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
             {
                 Saved = [.. Saved, .. unavailable],
                 History = Recent.ToList(),
+                Favorites = favorites.Order(StringComparer.Ordinal).ToList(),
                 Dark = Dark,
                 ReduceMotion = ReduceMotion,
                 SortOrder = SortOrder,
@@ -225,7 +232,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         Persist();
     }
     [RelayCommand] private void ChangeSort() => SortOrder = (SortOrder + 1) % 3;
-    [RelayCommand] private void ClearFilter() { Query = ""; OnlyNative = OnlyServers = UseRegex = false; }
+    [RelayCommand] private void ClearFilter() { Query = ""; OnlyNative = OnlyServers = OnlyFavorites = UseRegex = false; }
     [RelayCommand]
     private void CollapseGroups()
     {
@@ -233,13 +240,21 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         {
             group.PropertyChanged -= ExpansionChanged;
             group.IsExpanded = false;
+            if (!lastSearch) expandedGroups.Remove(group.Key);
             group.PropertyChanged += ExpansionChanged;
         }
         RebuildRows();
     }
     private void ExpansionChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(DeviceNode.IsExpanded)) RebuildRows();
+        if (args.PropertyName != nameof(DeviceNode.IsExpanded) || sender is not DeviceNode group) return;
+        if (!lastSearch)
+        {
+            if (group.IsExpanded) expandedGroups.Add(group.Key);
+            else expandedGroups.Remove(group.Key);
+        }
+        OnPropertyChanged(nameof(OpenAction));
+        RebuildRows();
     }
     private void RebuildRows()
     {
@@ -247,8 +262,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         var rows = new List<DeviceNode>(VisibleGroups.Count);
         foreach (var group in VisibleGroups)
         {
-            rows.Add(group);
-            if (group.IsExpanded) rows.AddRange(group.Children);
+            if (!FlatResults) rows.Add(group);
+            if (FlatResults || group.IsExpanded) rows.AddRange(group.Children);
         }
         VisibleRows = rows;
         Selection = selected != null && rows.Contains(selected) ? selected : null;
@@ -283,6 +298,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     {
         if (!initialized) return;
         SearchError = "";
+        OnPropertyChanged(nameof(FlatResults));
+        OnPropertyChanged(nameof(EmptyPrompt));
         var search = Query?.Trim() ?? "";
         Regex? regex = null;
         if (UseRegex && search.Length > 0)
@@ -303,21 +320,27 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         var filtered = new List<DeviceNode>();
         try
         {
-            foreach (var root in Sorted(DeviceCatalog.Groups))
+            foreach (var root in FlatResults ? DeviceCatalog.Groups : Sorted(DeviceCatalog.Groups))
             {
-                var matched = Matches(root.Label);
+                var matched = search.Length == 0 || !UseRegex && Matches(root.Label);
                 var branch = new DeviceNode(root.Key, root.Label, root.IconKey)
                 {
-                    IsExpanded = search.Length != 0 || OnlyServers || VisibleGroups.Any(g => g.Key == root.Key && g.IsExpanded && !lastSearch)
+                    IsExpanded = FlatResults || OnlyServers || expandedGroups.Contains(root.Key)
                 };
-                branch.Children.AddRange(Sorted(root.Children.Where(page => (!OnlyNative || page.IsNative)
-                    && (!OnlyServers || page.IsServer) && (matched || Matches(page.Label) || Matches(page.Key)))));
-                if (branch.Children.Count > 0 || (matched && !OnlyServers && !OnlyNative && root.Children.Count == 0))
+                foreach (var page in root.Children)
+                {
+                    var row = catalogRows[page.Key];
+                    if ((OnlyNative && !page.IsNative) || (OnlyServers && !page.IsServer) || (OnlyFavorites && !row.IsFavorite)) continue;
+                    if (!matched && !Matches(page.Label) && (UseRegex || !Matches(page.Key))) continue;
+                    row.IsSearchResult = FlatResults;
+                    branch.Children.Add(row);
+                }
+                if (branch.Children.Count > 0 || (matched && !FlatResults && !OnlyServers && !OnlyNative && root.Children.Count == 0))
                     filtered.Add(branch);
             }
         }
         catch (RegexMatchTimeoutException) { filtered.Clear(); SearchError = "匹配时间过长，请缩短表达式"; }
-        lastSearch = search.Length != 0 || OnlyServers;
+        lastSearch = FlatResults || OnlyServers;
         Selection = null;
         foreach (var previous in VisibleGroups) previous.PropertyChanged -= ExpansionChanged;
         VisibleGroups = filtered;

@@ -22,6 +22,22 @@ public partial class RegisterView : UserControl
         DataContextChanged += (_, _) => AttachViewModel(DataContext as MainViewModel);
     }
 
+    private void EditCurve(object? sender, RoutedEventArgs e)
+    {
+        if (boundViewModel is { } vm && sender is Control { DataContext: TagRow row })
+            vm.EditingCurve = row;
+    }
+
+    private void CloseCurveEditor(object? sender, RoutedEventArgs e)
+    {
+        if (boundViewModel is { } vm) vm.EditingCurve = null;
+    }
+
+    private void ResetCurveWindow(object? sender, RoutedEventArgs e)
+    {
+        if (boundViewModel is { } vm) vm.CurveWindowMinutes = "0";
+    }
+
     private void CurveReady(object? sender, RoutedEventArgs e)
     {
         curveChart = (LineChart)sender!;

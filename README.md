@@ -11,7 +11,15 @@
 3. 按 `Ctrl+P` 搜索设备、命令、已打开的文档或已保存的连接。按 `Ctrl+K` 在左侧按名称、型号或正则表达式筛选，输入 `S71200` 也能查找 `S7-S1200`。双击设备开新文档，拖动页签可并排比较。
 4. `F5` 新开当前协议的本机示例，不复用正在编辑的目标地址。按 `Ctrl+S` 保存连接与点表，`Ctrl+Shift+S` 另存，`Ctrl+W` 关闭当前文档并释放资源。
 
-![本机联调的两路曲线](docs/baseline/screenshots/arc-live-curve.png)
+在“实时曲线”里点击点位旁的线条更改颜色与虚线，采集中也能调整平滑、线宽和时间窗。时间窗填 0 会显示全部保留数据。按 `F11` [放大或还原曲线](docs/baseline/screenshots/curve-focus-small.png)。
+
+![本机联调的两路曲线](docs/baseline/screenshots/curve-styles.png)
+
+## 从设备列表找到协议
+
+- 按 `Ctrl+Home` 返回起始页。点击[设备图谱](docs/baseline/screenshots/device-map.png)中的品牌可筛选设备。`F1` 展示本地 HSL 版本和[原版更新摘要](docs/baseline/screenshots/versions.png)，`Ctrl+Shift+K` 查找[快捷键](docs/baseline/screenshots/shortcuts-small.png)。
+- 在左侧右键选中协议，选择新建本机联调或定位配套虚拟服务器。定位只会在管理面板选中对应协议。对常用协议按 `Ctrl+D`，用星标按钮在[常用设备](docs/baseline/screenshots/catalog-favorites.png)中筛选。
+- 用 `Ctrl+B` 搜索保存列表。设备列表保留协议入口，保存列表可为一个协议存储多组参数。[操作与原版对应关系](docs/DEVICE-LIST.md)
 
 ## 分开运行服务器和客户端
 

@@ -40,6 +40,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         ApplyTheme();
         explorer = new ExplorerView { DataContext = model };
+        explorer.ServerRequested += key =>
+        {
+            Model.Servers.Search = "";
+            Model.Servers.Choice = Model.Servers.Matches.FirstOrDefault(server => server.Page.Key == key);
+            OpenServerCenter();
+        };
+        explorer.ClassicRequested += LaunchClassic;
+        explorer.SavedRequested += key =>
+        {
+            Model.SavedQuery = key;
+            BookmarksClicked(this, new RoutedEventArgs());
+        };
         launchpad = new HomeView { DataContext = model };
         launchpad.BrowseRequested += Search;
         launchpad.ServerCenterRequested += OpenServerCenter;
@@ -341,17 +353,21 @@ public partial class MainWindow : Window
         void Add(string id, string label, string group, string detail, Action run, string hint = "", string keys = "") =>
             quickItems.Add(new(id, label, group, detail, NormalizeQuery($"{label} {detail} {keys}"), hint, run));
         Add("find", "查找设备", "工作台", "在左侧设备列表中筛选", () => Search(""), "Ctrl K");
+        Add("favorites", "常用设备", "工作台", "查看星标协议", () => { Search(""); Model.OnlyFavorites = true; }, keys: "收藏");
         Add("servers", "虚拟服务器", "工作台", "管理本机服务、端口与配套客户端", OpenServerCenter, "F6", "模拟器");
         Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
         Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
         Add("theme", Model.ThemeHint, "工作台", "更改工作台外观", () => Model.ToggleThemeCommand.Execute(null));
         Add("saved", "保存列表", "工作台", "管理已保存的连接", () => Workbench.Activate(bookmarkPane));
+        Add("map", "设备图谱", "帮助", "按品牌筛选 PLC 和机器人", () => MapClicked(this, e));
+        Add("keys", "快捷键", "帮助", "查找工作台快捷键", () => KeysClicked(this, e), "Ctrl Shift K");
+        Add("about", "版本与更新", "帮助", "查看 HSL 更新说明", () => InfoClicked(this, e), "F1");
         foreach (var (pane, vm) in documents)
             Add("tab-" + pane.Id, pane.Title ?? vm.DisplayName, "已打开", vm.Page.Group, () => Workbench.Activate(pane));
         foreach (var item in Model.Saved)
             Add("saved-" + item.Id, item.Name, "已保存", DeviceCatalog.Page(item.Form).Label, () => Model.OpenBookmark(item));
-        foreach (var page in DeviceCatalog.Pages.Values)
-            Add(page.Key, page.Label, page.Group, page.IsNative ? "原生页面" : "经典窗口",
+        foreach (var page in DeviceCatalog.Pages.Values.OrderByDescending(page => Model.IsFavorite(page.Key)))
+            Add(page.Key, page.Label, Model.IsFavorite(page.Key) ? "常用设备" : page.Group, page.IsNative ? "原生页面" : "经典窗口",
                 () => Model.OpenNode(page), keys: page.Key + " " + page.Group);
         QuickOpen.Query = "";
         FilterQuickItems();
@@ -411,6 +427,7 @@ public partial class MainWindow : Window
             {
                 case Key.P: QuickOpenClicked(sender, e); break;
                 case Key.K: case Key.F: FindDevice(sender, e); break;
+                case Key.B: BookmarksClicked(sender, e); break;
                 case Key.S: SaveClicked(sender, e); break;
                 case Key.W: CloseClicked(sender, e); break;
                 case Key.Home: HomeClicked(sender, e); break;
@@ -418,7 +435,10 @@ public partial class MainWindow : Window
             }
         }
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) SaveCopyClicked(sender, e);
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.K) KeysClicked(sender, e);
         else if (e.Key == Key.F1) InfoClicked(sender, e);
+        else if (e.Key == Key.F11 && e.KeyModifiers == KeyModifiers.None && Model.ActiveSession is { CanExpandPlot: true } plot)
+            plot.TogglePlotCommand.Execute(null);
         else if (e.Key == Key.F6 && e.KeyModifiers == KeyModifiers.None) OpenServerCenter();
         else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None) DemoClicked(sender, e);
         else return;
@@ -439,7 +459,11 @@ public partial class MainWindow : Window
     }
     private void FindDevice(object? sender, RoutedEventArgs e) => Search("");
     private void ExplorerClicked(object? sender, RoutedEventArgs e) => Workbench.Activate(devicePane);
-    private void BookmarksClicked(object? sender, RoutedEventArgs e) => Workbench.Activate(bookmarkPane);
+    private void BookmarksClicked(object? sender, RoutedEventArgs e)
+    {
+        Workbench.Activate(bookmarkPane);
+        Dispatcher.UIThread.Post(() => (bookmarkPane.Content as BookmarksView)?.FocusSearch(), DispatcherPriority.Loaded);
+    }
     private void HomeClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(0); Model.Notify("就绪"); }
     private void MapClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(1); }
     private void InfoClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(2); }
@@ -499,8 +523,12 @@ public partial class MainWindow : Window
         Model.Persist();
         Model.Notify("已恢复默认布局");
     }
-    private void KeysClicked(object? sender, RoutedEventArgs e) =>
-        Model.Notify("F5 本机联调    ·    F6 虚拟服务器    ·    Ctrl+P 设备与命令    ·    Ctrl+K 查找设备    ·    Ctrl+S 保存    ·    Ctrl+Shift+S 另存    ·    Ctrl+W 关闭    ·    Ctrl+Home 起始页    ·    F1 版本说明");
+    private void KeysClicked(object? sender, RoutedEventArgs e)
+    {
+        Workbench.Activate(home);
+        launchpad.Navigate(3);
+        Model.Notify("工作台快捷键");
+    }
     private void AboutClicked(object? sender, RoutedEventArgs e)
     {
         InfoClicked(sender, e);

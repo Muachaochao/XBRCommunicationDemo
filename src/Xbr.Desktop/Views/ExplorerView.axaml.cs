@@ -10,6 +10,33 @@ namespace Xbr.Desktop.Views;
 public partial class ExplorerView : UserControl
 {
     private WorkspaceViewModel Model => (WorkspaceViewModel)DataContext!;
+    public event Action<string>? ServerRequested;
+    public event Action<DeviceNode>? ClassicRequested;
+    public event Action<string>? SavedRequested;
+
+    private void SelectRightClick(object? sender, PointerPressedEventArgs args)
+    {
+        if (args.GetCurrentPoint(this).Properties.IsRightButtonPressed && sender is Grid { DataContext: DeviceNode row })
+            Model.Selection = row;
+    }
+    private void OpenSelected(object? sender, RoutedEventArgs args) => Model.OpenNode(Model.Selection);
+    private void DemoSelected(object? sender, RoutedEventArgs args)
+    {
+        if (Model.CanDemoSelection && Model.Selection is { } row) Model.SimulateCommand.Execute(row.Key);
+    }
+    private void ServerSelected(object? sender, RoutedEventArgs args)
+    {
+        if (Model.SelectedServerKey is { } key) ServerRequested?.Invoke(key);
+    }
+    private void ClassicSelected(object? sender, RoutedEventArgs args)
+    {
+        if (Model.CanOpenOriginal && Model.Selection is { } row) ClassicRequested?.Invoke(DeviceCatalog.Page(row.Key));
+    }
+    private void SavedSelected(object? sender, RoutedEventArgs args)
+    {
+        if (Model.Selection is { IsGroup: false } row) SavedRequested?.Invoke(row.Key);
+    }
+
     public ExplorerView()
     {
         InitializeComponent();
@@ -43,7 +70,12 @@ public partial class ExplorerView : UserControl
     private void TreeKeyDown(object? sender, KeyEventArgs e)
     {
         if (Model.Selection is not { } row) return;
-        if (e.Key == Key.Enter) { Model.OpenNode(row); e.Handled = true; }
+        if (e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control && !row.IsGroup)
+        {
+            Model.ToggleFavoriteCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter) { Model.OpenNode(row); e.Handled = true; }
         else if (e.Key == Key.Right && row.Expandable)
         {
             if (row.IsExpanded) FocusNode(row.Children[0]);
@@ -52,7 +84,8 @@ public partial class ExplorerView : UserControl
         }
         else if (e.Key == Key.Left)
         {
-            if (row.IsGroup) { row.IsExpanded = false; FocusNode(row); }
+            if (Model.FlatResults) FocusSearch();
+            else if (row.IsGroup) { row.IsExpanded = false; FocusNode(row); }
             else if (Model.VisibleGroups.FirstOrDefault(group => group.Children.Contains(row)) is { } parent)
                 FocusNode(parent);
             e.Handled = true;

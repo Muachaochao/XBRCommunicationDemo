@@ -18,7 +18,7 @@
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="CornerRadius" Value="4"/>
     </Style>
-    <Style Selector="Grid.leaf"><Setter Property="Margin" Value="16,0,0,0"/></Style>
+    <Style Selector="Grid.leaf:not(.result)"><Setter Property="Margin" Value="16,0,0,0"/></Style>
     <Style Selector="TextBlock.group"><Setter Property="FontWeight" Value="Medium"/></Style>
     <Style Selector="StackPanel > Grid > ToggleButton">
       <Setter Property="Padding" Value="7,3"/>
@@ -31,14 +31,18 @@
     <StackPanel Spacing="8" Margin="11,11,11,8">
       <arc:SearchField x:Name="SearchBox" Size="Small" Placeholder="搜索设备或协议  Ctrl+K"
                        Text="{Binding Query, Mode=TwoWay}" MaxLength="128"/>
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
         <ToggleButton IsChecked="{Binding OnlyNative}" Content="原生" ToolTip.Tip="只显示 Avalonia 设备页"/>
         <ToggleButton Grid.Column="1" IsChecked="{Binding OnlyServers}" Content="服务端" ToolTip.Tip="只显示模拟服务端"/>
         <ToggleButton Grid.Column="2" IsChecked="{Binding UseRegex}" Content=".*" FontFamily="Consolas" FontWeight="Bold" ToolTip.Tip="正则表达式"/>
-        <arc:Button Grid.Column="4" Variant="Ghost" Padding="4" Command="{Binding ChangeSortCommand}" ToolTip.Tip="{Binding SortHint}">
+        <ToggleButton Grid.Column="3" x:Name="OnlyFavorites" IsChecked="{Binding OnlyFavorites}" Padding="6,3"
+                      ToolTip.Tip="{Binding FavoriteHint}" AutomationProperties.Name="只看常用设备">
+          <i:LucideIcon Kind="Star" Size="13"/>
+        </ToggleButton>
+        <arc:Button Grid.Column="5" x:Name="SortCatalog" Variant="Ghost" Padding="4" Command="{Binding ChangeSortCommand}" IsEnabled="{Binding !FlatResults}" ToolTip.Tip="{Binding SortHint}">
           <i:LucideIcon Kind="ArrowDownAZ" Size="15"/>
         </arc:Button>
-        <arc:Button Grid.Column="5" Variant="Ghost" Padding="4" Command="{Binding CollapseGroupsCommand}" ToolTip.Tip="全部折叠">
+        <arc:Button Grid.Column="6" Variant="Ghost" Padding="4" Command="{Binding CollapseGroupsCommand}" IsEnabled="{Binding !FlatResults}" ToolTip.Tip="全部折叠">
           <i:LucideIcon Kind="ChevronsDownUp" Size="15"/>
         </arc:Button>
       </Grid>
@@ -49,13 +53,24 @@
         <ListBox x:Name="DeviceTree" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding Selection,Mode=TwoWay}"
                  Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="设备与协议"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{Binding OpenAction}" InputGesture="Enter" Click="OpenSelected" IsEnabled="{Binding !!Selection}"/>
+              <MenuItem Header="新建本机联调" Click="DemoSelected" IsEnabled="{Binding CanDemoSelection}"/>
+              <MenuItem Header="定位配套虚拟服务器" Click="ServerSelected" IsEnabled="{Binding CanManageSelected}"/>
+              <Separator/>
+              <MenuItem Header="{Binding FavoriteAction}" InputGesture="Ctrl+D" Command="{Binding ToggleFavoriteCommand}" IsEnabled="{Binding HasDeviceSelection}"/>
+              <MenuItem Header="查找已保存连接" Click="SavedSelected" IsEnabled="{Binding HasDeviceSelection}"/>
+              <MenuItem Header="在经典窗口打开" Click="ClassicSelected" IsEnabled="{Binding CanOpenOriginal}"/>
+            </ContextMenu>
+          </ListBox.ContextMenu>
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:DeviceNode">
-              <Grid ColumnDefinitions="14,20,*,Auto" ColumnSpacing="5" Height="28" Background="Transparent"
-                    Classes.leaf="{Binding !IsGroup}"
+              <Grid ColumnDefinitions="14,20,*,Auto,Auto" ColumnSpacing="5" Height="28" Background="Transparent"
+                    Classes.leaf="{Binding !IsGroup}" Classes.result="{Binding IsSearchResult}" PointerPressed="SelectRightClick"
                     ToolTip.Tip="{Binding Description}" Tapped="NodeTapped" DoubleTapped="NodeDoubleTapped">
                 <Grid IsVisible="{Binding Expandable}" VerticalAlignment="Center">
                   <i:LucideIcon Kind="ChevronDown" IsVisible="{Binding IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
@@ -66,7 +81,9 @@
                            TextTrimming="CharacterEllipsis" FontSize="13"/>
                 <TextBlock Grid.Column="3" IsVisible="{Binding Expandable}" Text="{Binding Children.Count}" Foreground="{DynamicResource StudioDim}"
                            Margin="0,0,6,0" VerticalAlignment="Center" FontSize="11"/>
-                <i:LucideIcon Grid.Column="3" Kind="ExternalLink" Size="11" VerticalAlignment="Center" Margin="0,0,5,0"
+                <i:LucideIcon Grid.Column="3" Kind="Star" Size="13" VerticalAlignment="Center" Margin="0,0,3,0"
+                              Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding IsFavorite}"/>
+                <i:LucideIcon Grid.Column="4" Kind="ExternalLink" Size="11" VerticalAlignment="Center" Margin="0,0,5,0"
                               Foreground="{DynamicResource StudioDim}" IsVisible="{Binding IsClassic}"/>
               </Grid>
             </DataTemplate>
@@ -74,17 +91,27 @@
         </ListBox>
         <StackPanel Spacing="10" IsVisible="{Binding Empty}" VerticalAlignment="Center" HorizontalAlignment="Center">
           <i:LucideIcon Kind="Search" Size="24" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center"/>
-          <TextBlock Classes="caption" Text="没有匹配的设备"/>
+          <TextBlock Classes="caption" Text="{Binding EmptyPrompt}"/>
           <arc:Button Variant="Secondary" Command="{Binding ClearFilterCommand}">清除筛选</arc:Button>
         </StackPanel>
       </Grid>
     </Border>
-    <Grid Grid.Row="2" Margin="12,9" ColumnDefinitions="*,Auto">
-      <TextBlock Text="{Binding CountLabel}" Classes="caption"/>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" ToolTip.Tip="带箭头的设备使用经典窗口打开">
+    <Grid Grid.Row="2" Margin="11,3" Height="30" IsVisible="{Binding !HasDeviceSelection}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+      <TextBlock Text="{Binding CountLabel}" Classes="caption" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" ToolTip.Tip="带箭头的设备使用经典窗口打开">
         <i:LucideIcon Kind="ExternalLink" Size="12" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
         <TextBlock Text="经典窗口" Classes="caption"/>
       </StackPanel>
+    </Grid>
+    <Grid Grid.Row="2" Margin="8,3" Height="30" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4" IsVisible="{Binding HasDeviceSelection}">
+      <arc:Button x:Name="FavoriteDevice" Command="{Binding ToggleFavoriteCommand}" Variant="Ghost" Padding="7,5" ToolTip.Tip="{Binding FavoriteAction}" AutomationProperties.Name="{Binding FavoriteAction}">
+        <i:LucideIcon Kind="Star" Size="15"/>
+      </arc:Button>
+      <arc:Button Grid.Column="1" x:Name="LocateServer" Variant="Ghost" Click="ServerSelected" IsEnabled="{Binding CanManageSelected}" ToolTip.Tip="在虚拟服务器中定位配套协议，不启动监听" AutomationProperties.Name="配套虚拟服务器">
+        <i:LucideIcon Kind="Server" Size="15"/>
+      </arc:Button>
+      <arc:Button Grid.Column="2" x:Name="ExplorerDemo" Variant="Secondary" Padding="9,4" IsEnabled="{Binding CanDemoSelection}" Click="DemoSelected" ToolTip.Tip="在新文档中启动本机示例">本机联调</arc:Button>
+      <arc:Button Grid.Column="3" x:Name="OpenFromCatalog" Padding="10,4" Click="OpenSelected" ToolTip.Tip="{Binding OpenAction}">打开</arc:Button>
     </Grid>
   </Grid>
 </UserControl>

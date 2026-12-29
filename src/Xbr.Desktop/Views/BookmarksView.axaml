@@ -16,11 +16,8 @@ Background="{DynamicResource StudioSurface}" Foreground="{DynamicResource Studio
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,*,Auto">
     <StackPanel Spacing="8" Margin="12,9,12,10">
-      <TextBox x:Name="SearchBookmarks" Text="{Binding SavedQuery}" PlaceholderText="搜索名称、协议或地址" MaxLength="160">
-        <TextBox.InnerLeftContent>
-          <i:LucideIcon Kind="Search" Size="14" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
-        </TextBox.InnerLeftContent>
-      </TextBox>
+      <arc:SearchField x:Name="SearchBookmarks" Size="Small" Placeholder="搜索名称、协议或地址"
+                       Text="{Binding SavedQuery, Mode=TwoWay}" MaxLength="160" ToolTip.Tip="↓ 定位首条，Enter 打开，Esc 清除"/>
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2">
         <TextBlock Text="{Binding SavedCount}" FontWeight="SemiBold" VerticalAlignment="Center"/>
         <arc:Button Grid.Column="1" x:Name="ImportBookmarks" Variant="Ghost" Padding="6,4" Click="ImportList" ToolTip.Tip="导入 HSL 设备列表 XML" AutomationProperties.Name="导入设备列表">

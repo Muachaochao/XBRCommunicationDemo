@@ -3,6 +3,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Controls;
 using Xbr.Communication;
 using Xbr.Desktop.Models;
@@ -137,11 +138,14 @@ internal static partial class Program
         search.SetCurrentValue(TextBox.TextProperty, "s71200");
         Pump(120);
         Check(shell.SavedRows.Length == 3 && shell.CountInFolder(shell.SavedRows[0]) == 4, "Filtered count or collapsed search");
+        Shortcut(PhysicalKey.B);
+        Shortcut(PhysicalKey.ArrowDown, RawInputModifiers.None);
+        Check(shell.SelectedSavedRow?.Entry?.Form == "FormSiemensS1200" && shell.DocumentCount == 0, "Search shortcut opened device");
+        Shortcut(PhysicalKey.B);
         search.SetCurrentValue(TextBox.TextProperty, "9601");
         Pump(100);
         Check(shell.SavedRows.Last().Entry?.Form == "FormOmronUdp", "Endpoint search");
-        search.SetCurrentValue(TextBox.TextProperty, "");
-        Pump(100);
+        Shortcut(PhysicalKey.Escape, RawInputModifiers.None);
         Check(shell.SavedRows.Length == 5, "Filter changed original folds");
         Click(Container("装配车间"));
         Click(Container("主站 S7-1200"), 2);
@@ -158,6 +162,13 @@ internal static partial class Program
                 vm.BatchCount == "16" && vm.BatchDisplay == "Int16" && vm.TableInterval == "250", $"Restored parameters {vm.Address} {vm.WriteAddress} {vm.Slot} {vm.LocalTsap} {vm.DataType} {vm.CurveTitle} {vm.CurveStrokeWidth} {vm.BatchAddress} {vm.BatchCount} {vm.Tags.Count}");
         }
         CheckProfile(device);
+        Shortcut(PhysicalKey.B);
+        search.SetCurrentValue(TextBox.TextProperty, "s71200");
+        Pump(90);
+        Shortcut(PhysicalKey.Enter, RawInputModifiers.None);
+        Check(shell.ActiveSession == device && shell.DocumentCount == 1, "Enter duplicated the saved connection");
+        shell.SavedQuery = "";
+        Pump(100);
         Check(shell.SavedRows.Single(r => r.Title == "主站 S7-1200").Open, "Missing active marker");
         window.MouseMove(new Point(700, 46));
         Capture("saved-groups");

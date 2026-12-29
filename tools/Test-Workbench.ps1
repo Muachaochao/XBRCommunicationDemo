@@ -9,8 +9,8 @@ function Invoke-WorkbenchDotnet {
 
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
-    Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q')
-    Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q')
+    Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
+    Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
         'RobotIntegration','FanucCncIntegration','MessagingIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
@@ -32,6 +32,9 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--udp')
     Invoke-WorkbenchDotnet ($smoke + '--server-matrix')
     Invoke-WorkbenchDotnet ($smoke + '--bookmarks')
+    Invoke-WorkbenchDotnet ($smoke + '--help-ui')
+    Invoke-WorkbenchDotnet ($smoke + '--curve-ui')
+    Invoke-WorkbenchDotnet ($smoke + '--explorer')
     if ($SkipPublished) { Invoke-WorkbenchDotnet ($smoke + '--device-xml') }
     if (-not $SkipPublished) {
         Invoke-WorkbenchDotnet ($smoke + '--device-xml' + '--classic-xml')
@@ -40,7 +43,8 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--plc')
     }
     if ($Timings) {
-        $measure = @('run','-c','Release','--project','probes/DesktopSmoke','--','--timings')
+        Invoke-WorkbenchDotnet @('build','probes/DesktopSmoke','-c','Release','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
+        $measure = @('run','--no-build','-c','Release','--project','probes/DesktopSmoke','--','--timings')
         if ($Baseline) { $measure += '--baseline' }
         Invoke-WorkbenchDotnet $measure
     }

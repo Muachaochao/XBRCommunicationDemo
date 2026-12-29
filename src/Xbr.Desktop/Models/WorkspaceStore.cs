@@ -46,6 +46,7 @@ public sealed record WorkspaceSettings
 {
     public List<ConnectionBookmark> Saved { get; init; } = [];
     public List<RecentDevice> History { get; init; } = [];
+    public List<string> Favorites { get; init; } = [];
     public bool Dark { get; init; }
     public bool ReduceMotion { get; init; }
     public bool LockLayout { get; init; }

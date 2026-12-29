@@ -18,6 +18,7 @@ public partial class DeviceView : UserControl
         // Constrain the page to the dock viewport. Wide grids scroll inside their own bounds.
         BodyScroll.SizeChanged += (_, e) =>
         {
+            if (boundViewModel is { } vm) vm.PlotViewport = e.NewSize.Height;
             PageBody.Width = Math.Max(654, e.NewSize.Width - 32);
             Classes.Set("compact", e.NewSize.Width < 870);
             HeaderTitle.MaxWidth = e.NewSize.Width < 870 ? 218 : 258;
@@ -50,6 +51,7 @@ public partial class DeviceView : UserControl
     {
         if (ReferenceEquals(boundViewModel, viewModel)) return;
         boundViewModel = viewModel;
+        if (boundViewModel != null) boundViewModel.PlotViewport = BodyScroll.Bounds.Height;
         ProtocolHost.Child = viewModel switch
         {
             null => null,

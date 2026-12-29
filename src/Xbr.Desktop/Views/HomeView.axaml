@@ -50,6 +50,21 @@
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="Padding" Value="3,9"/>
     </Style>
+    <Style Selector="Button.brandTarget">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border CornerRadius="13" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="4"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.brandTarget:pointerover, Button.brandTarget:focus-visible">
+      <Setter Property="BorderBrush" Value="#216AE2"/>
+      <Setter Property="Background" Value="#14216AE2"/>
+    </Style>
   </UserControl.Styles>
   <ScrollViewer x:Name="HomeScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
     <StackPanel x:Name="LandingPage" Margin="18,17,18,24" Spacing="15" MaxWidth="1640" MinWidth="605">
@@ -207,8 +222,8 @@
   </Border>
       </Grid>
       <Border Classes="panel" Padding="17,4,17,14">
-        <TabControl x:Name="HomeTabs">
-          <TabItem Header="快速工具">
+        <arc:Tabs x:Name="HomeTabs" SelectedIndex="0" SelectionChanged="HelpSelected" Variant="Pill" ContentMargin="0,4,0,0">
+          <arc:TabItem Header="快速工具">
             <Grid Margin="0,12,0,0" ColumnDefinitions="*,*" ColumnSpacing="20">
               <StackPanel Spacing="7">
                 <Button Classes="surface" x:Name="ManageServersButton" Click="ManageServers" ToolTip.Tip="管理本机服务  F6">
@@ -261,33 +276,153 @@
                 </Grid>
               </Border>
             </Grid>
-          </TabItem>
-          <TabItem Header="设备图谱">
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="14" Margin="0,16,0,0">
-              <Image Source="avares://Xbr.Desktop/Assets/SupportDevice.png" Stretch="Uniform"/>
-              <Image Grid.Column="1" Source="avares://Xbr.Desktop/Assets/SupportRobot.png" Stretch="Uniform"/>
-            </Grid>
-          </TabItem>
-          <TabItem Header="版本说明">
-            <StackPanel Spacing="10" Margin="6,16,0,8">
-              <WrapPanel ItemSpacing="10" LineSpacing="6">
-                <TextBlock Classes="title" Text="XBR Communication Studio"/>
-                <arc:Badge Tone="Info" Content="{Binding Version}"/>
-                <arc:Badge Tone="Success" Content="经典窗口可用" IsVisible="{Binding HasClassic}"/>
-                <arc:Badge Content="未安装经典窗口" IsVisible="{Binding !HasClassic}"/>
-              </WrapPanel>
-              <TextBlock Text="{Binding Coverage}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,3"/>
-              <TextBlock Text="设备列表沿用 HSL 原版的分组与顺序。带箭头的条目在经典窗口中打开，原生页面也可以切回对应的经典窗口。" TextWrapping="Wrap" Classes="caption"/>
-              <TextBlock Text="按 Ctrl+P 查找设备、已打开的文档或已保存的连接。拖动页签并排对照客户端与服务端，按 Ctrl+S 保存参数、点表和曲线样式。" TextWrapping="Wrap" Classes="caption"/>
-              <TextBlock Text="按 F5 新开本机联调。PLC 示例会写入两路数据并采集曲线，机器人与数控示例回读控制器数据，消息示例收发测试消息。关闭该页释放连接和端口。" TextWrapping="Wrap" Classes="caption"/>
-              <TextBlock Text="模拟结果仅用于本机验证。协议能力取决于本地 HslCommunication.dll 的版本与授权。" TextWrapping="Wrap" Classes="caption"/>
-              <WrapPanel ItemSpacing="10" LineSpacing="6" Margin="0,3,0,0">
-                <arc:Button Variant="Secondary" Click="BrowseNative">查看原生设备</arc:Button>
-                <arc:Button Variant="Secondary" Click="BrowseServers">查找模拟服务端</arc:Button>
-              </WrapPanel>
+          </arc:TabItem>
+          <arc:TabItem Header="设备图谱">
+            <StackPanel Margin="0,14,0,0" Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="点击品牌筛选设备，双击左侧设备名打开文档。" Classes="caption" VerticalAlignment="Center"/>
+                <arc:Button Variant="Secondary" Grid.Column="1" Click="Browse" Tag="">全部设备</arc:Button>
+              </Grid>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <StackPanel Grid.Column="0" Spacing="8">
+                  <TextBlock Text="PLC 与控制器" FontWeight="SemiBold"/>
+                  <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+                    <Canvas Width="972" Height="678">
+                      <Image Width="972" Height="678" Source="avares://Xbr.Desktop/Assets/SupportDevice.png" Stretch="Fill"/>
+                      <Button x:Name="MapSiemens" Classes="brandTarget" Canvas.Left="10" Canvas.Top="10" Width="320" Height="77"
+                              AutomationProperties.Name="查找 SIEMENS" ToolTip.Tip="查找 SIEMENS" Click="Browse" Tag="西门子"/>
+                      <Button x:Name="MapPanasonic" Classes="brandTarget" Canvas.Left="364" Canvas.Top="17" Width="249" Height="67"
+                              AutomationProperties.Name="查找 Panasonic" ToolTip.Tip="查找 Panasonic" Click="Browse" Tag="松下"/>
+                      <Button x:Name="MapDelta" Classes="brandTarget" Canvas.Left="625" Canvas.Top="9" Width="138" Height="56"
+                              AutomationProperties.Name="查找 DELTA" ToolTip.Tip="查找 DELTA" Click="Browse" Tag="台达"/>
+                      <Button x:Name="MapFatek" Classes="brandTarget" Canvas.Left="771" Canvas.Top="9" Width="187" Height="61"
+                              AutomationProperties.Name="查找 FATEK" ToolTip.Tip="查找 FATEK" Click="Browse" Tag="永宏"/>
+                      <Button x:Name="MapMelsec" Classes="brandTarget" Canvas.Left="41" Canvas.Top="121" Width="163" Height="173"
+                              AutomationProperties.Name="查找 MITSUBISHI" ToolTip.Tip="查找 MITSUBISHI" Click="Browse" Tag="三菱"/>
+                      <Button x:Name="MapRockwell" Classes="brandTarget" Canvas.Left="237" Canvas.Top="106" Width="252" Height="78"
+                              AutomationProperties.Name="查找 Rockwell Automation" ToolTip.Tip="查找 Rockwell Automation" Click="Browse" Tag="罗克韦尔"/>
+                      <Button x:Name="MapFuji" Classes="brandTarget" Canvas.Left="589" Canvas.Top="97" Width="294" Height="67"
+                              AutomationProperties.Name="查找 Fuji" ToolTip.Tip="查找 Fuji" Click="Browse" Tag="富士"/>
+                      <Button x:Name="MapSick" Classes="brandTarget" Canvas.Left="15" Canvas.Top="318" Width="212" Height="83"
+                              AutomationProperties.Name="查找 SICK" ToolTip.Tip="查找 SICK" Click="Browse" Tag="Sick"/>
+                      <Button x:Name="MapLS" Classes="brandTarget" Canvas.Left="708" Canvas.Top="221" Width="250" Height="134"
+                              AutomationProperties.Name="查找 LS" ToolTip.Tip="查找 LS" Click="Browse" Tag="LSis"/>
+                      <Button x:Name="MapSchneider" Classes="brandTarget" Canvas.Left="691" Canvas.Top="371" Width="275" Height="99"
+                              AutomationProperties.Name="查找 Schneider Electric · Modbus" ToolTip.Tip="查找 Schneider Electric · Modbus" Click="Browse" Tag="Modbus"/>
+                      <Button x:Name="MapBeckhoff" Classes="brandTarget" Canvas.Left="12" Canvas.Top="438" Width="282" Height="106"
+                              AutomationProperties.Name="查找 BECKHOFF" ToolTip.Tip="查找 BECKHOFF" Click="Browse" Tag="倍福"/>
+                      <Button x:Name="MapModbus" Classes="brandTarget" Canvas.Left="381" Canvas.Top="421" Width="251" Height="92"
+                              AutomationProperties.Name="查找 Modbus" ToolTip.Tip="查找 Modbus" Click="Browse" Tag="Modbus"/>
+                      <Button x:Name="MapKeyence" Classes="brandTarget" Canvas.Left="39" Canvas.Top="566" Width="305" Height="79"
+                              AutomationProperties.Name="查找 KEYENCE" ToolTip.Tip="查找 KEYENCE" Click="Browse" Tag="基恩士"/>
+                      <Button x:Name="MapOmron" Classes="brandTarget" Canvas.Left="392" Canvas.Top="552" Width="291" Height="80"
+                              AutomationProperties.Name="查找 OMRON" ToolTip.Tip="查找 OMRON" Click="Browse" Tag="欧姆龙"/>
+                      <Button x:Name="MapInovance" Classes="brandTarget" Canvas.Left="722" Canvas.Top="491" Width="214" Height="156"
+                              AutomationProperties.Name="查找 Inovance" ToolTip.Tip="查找 Inovance" Click="Browse" Tag="汇川"/>
+                    </Canvas>
+                  </Viewbox>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="8">
+                  <TextBlock Text="机器人与通信" FontWeight="SemiBold"/>
+                  <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+                    <Canvas Width="973" Height="677">
+                      <Image Width="973" Height="677" Source="avares://Xbr.Desktop/Assets/SupportRobot.png" Stretch="Fill"/>
+                      <Button x:Name="MapRobot" Classes="brandTarget" Canvas.Left="58" Canvas.Top="26" Width="94" Height="125"
+                              AutomationProperties.Name="查找 机器人" ToolTip.Tip="查找 机器人" Click="Browse" Tag="机器人"/>
+                      <Button x:Name="MapKuka" Classes="brandTarget" Canvas.Left="272" Canvas.Top="59" Width="258" Height="70"
+                              AutomationProperties.Name="查找 KUKA" ToolTip.Tip="查找 KUKA" Click="Browse" Tag="Kuka"/>
+                      <Button x:Name="MapAbb" Classes="brandTarget" Canvas.Left="152" Canvas.Top="139" Width="171" Height="81"
+                              AutomationProperties.Name="查找 ABB" ToolTip.Tip="查找 ABB" Click="Browse" Tag="ABB"/>
+                      <Button x:Name="MapMelsecLink" Classes="brandTarget" Canvas.Left="45" Canvas.Top="222" Width="124" Height="133"
+                              AutomationProperties.Name="查找 MITSUBISHI" ToolTip.Tip="查找 MITSUBISHI" Click="Browse" Tag="三菱"/>
+                      <Button x:Name="MapWebsocket" Classes="brandTarget" Canvas.Left="695" Canvas.Top="238" Width="251" Height="69"
+                              AutomationProperties.Name="查找 WebSocket" ToolTip.Tip="查找 WebSocket" Click="Browse" Tag="WebSocket"/>
+                      <Button x:Name="MapMqtt" Classes="brandTarget" Canvas.Left="729" Canvas.Top="396" Width="221" Height="85"
+                              AutomationProperties.Name="查找 MQTT" ToolTip.Tip="查找 MQTT" Click="Browse" Tag="MQTT"/>
+                      <Button x:Name="MapFanuc" Classes="brandTarget" Canvas.Left="35" Canvas.Top="381" Width="250" Height="101"
+                              AutomationProperties.Name="查找 FANUC" ToolTip.Tip="查找 FANUC" Click="Browse" Tag="Fanuc"/>
+                      <Button x:Name="MapHyundai" Classes="brandTarget" Canvas.Left="20" Canvas.Top="509" Width="268" Height="76"
+                              AutomationProperties.Name="查找 HYUNDAI" ToolTip.Tip="查找 HYUNDAI" Click="Browse" Tag="Hyundai"/>
+                      <Button x:Name="MapEfort" Classes="brandTarget" Canvas.Left="337" Canvas.Top="490" Width="329" Height="81"
+                              AutomationProperties.Name="查找 EFORT" ToolTip.Tip="查找 EFORT" Click="Browse" Tag="EFORT"/>
+                      <Button x:Name="MapYaskawa" Classes="brandTarget" Canvas.Left="79" Canvas.Top="587" Width="337" Height="78"
+                              AutomationProperties.Name="查找 YASKAWA · YRC" ToolTip.Tip="查找 YASKAWA · YRC" Click="Browse" Tag="YRC"/>
+                      <Button x:Name="MapRedis" Classes="brandTarget" Canvas.Left="667" Canvas.Top="518" Width="296" Height="121"
+                              AutomationProperties.Name="查找 Redis" ToolTip.Tip="查找 Redis" Click="Browse" Tag="Redis"/>
+                    </Canvas>
+                  </Viewbox>
+                </StackPanel>
+              </Grid>
             </StackPanel>
-          </TabItem>
-        </TabControl>
+          </arc:TabItem>
+          <arc:TabItem Header="版本说明">
+            <StackPanel Spacing="12" Margin="4,14,4,8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <StackPanel Spacing="6">
+                  <WrapPanel ItemSpacing="9" LineSpacing="6">
+                    <TextBlock Classes="title" Text="XBR 通信工作台"/>
+                    <arc:Badge Tone="Info" Content="{Binding Version}"/>
+                    <arc:Badge Tone="Success" Content="经典窗口可用" IsVisible="{Binding HasClassic}"/>
+                    <arc:Badge Content="未安装经典窗口" IsVisible="{Binding !HasClassic}"/>
+                  </WrapPanel>
+                  <TextBlock Text="{Binding Coverage}" Classes="caption" TextWrapping="Wrap"/>
+                </StackPanel>
+                <arc:Button Grid.Column="1" Variant="Secondary" VerticalAlignment="Center" Click="BrowseNative">原生设备</arc:Button>
+              </Grid>
+              <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="13,11">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="15">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="本机联调与配置迁移" FontWeight="SemiBold"/>
+                    <TextBlock Text="按 F5 运行本机示例，按 F6 分别管理服务和客户端。保存列表支持多级分组与 HSL 设备 XML 导入。" Classes="caption" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <arc:Button Grid.Column="1" x:Name="VersionServers" Click="ManageServers" VerticalAlignment="Center">虚拟服务器</arc:Button>
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,6,0,0">
+                <TextBlock Text="HSL 13.0.4 更新摘要" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <arc:SearchField Grid.Column="1" x:Name="FindNote" Placeholder="筛选更新条目" Size="Small" Width="182" Text="{Binding ReleaseQuery, Mode=TwoWay}"/>
+              </Grid>
+              <TextBlock Text="原版示例的版本记录。点击条目可以定位设备，专用功能请以本机组件和授权为准。" Classes="caption" TextWrapping="Wrap"/>
+              <ItemsControl ItemsSource="{Binding ReleaseItems}" x:Name="ReleaseList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ReleaseItem">
+                    <Button Classes="surface" Click="Browse" Tag="{Binding Query}" Padding="9,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                      <Grid ColumnDefinitions="26,151,*,16" ColumnSpacing="10">
+                        <TextBlock Text="{Binding Number}" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center" FontFamily="Consolas"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Area}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
+                        <i:LucideIcon Grid.Column="3" Kind="ChevronRight" Size="14" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <arc:EmptyState Title="没有匹配的更新" Description="换一个协议名或清空筛选。" Size="Small" IsVisible="{Binding NoReleaseItems}"/>
+            </StackPanel>
+          </arc:TabItem>
+          <arc:TabItem Header="快捷键">
+            <StackPanel Spacing="12" Margin="4,14,4,8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="工作台快捷键" Classes="title" VerticalAlignment="Center"/>
+                <arc:SearchField Grid.Column="1" Size="Small" x:Name="FindKey" Width="196" Placeholder="搜索操作或按键" Text="{Binding KeyQuery, Mode=TwoWay}"/>
+              </Grid>
+              <ItemsControl x:Name="ShortcutList" ItemsSource="{Binding KeyItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:KeyGuide">
+                    <Grid ColumnDefinitions="100,*,Auto" ColumnSpacing="16" Margin="6,5">
+                      <TextBlock Text="{Binding Scope}" Classes="caption" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <Border Grid.Column="2" Background="{DynamicResource StudioMuted}" CornerRadius="5" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource StudioRule}" Padding="9,4" MinWidth="50">
+                        <TextBlock Text="{Binding Keys}" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <arc:EmptyState Title="没有匹配的快捷键" Description="换一个操作名或清空筛选。" Size="Small" IsVisible="{Binding NoKeyItems}"/>
+            </StackPanel>
+          </arc:TabItem>
+        </arc:Tabs>
       </Border>
     </StackPanel>
   </ScrollViewer>

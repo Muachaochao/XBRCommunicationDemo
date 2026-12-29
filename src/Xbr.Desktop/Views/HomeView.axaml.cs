@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.Interactivity;
 using Xbr.Desktop.Models;
 using Xbr.Desktop.ViewModels;
@@ -11,14 +13,57 @@ public partial class HomeView : UserControl
     public event Action<string>? BrowseRequested;
     public event Action? ServerCenterRequested;
     private void ManageServers(object? sender, RoutedEventArgs e) => ServerCenterRequested?.Invoke();
+    private bool alignSection;
     public HomeView()
     {
         InitializeComponent();
+        // The tab panel animates to its new height. Realign when the viewport
+        // grows, and let manual scrolling take precedence.
+        HomeScroll.PropertyChanged += (_, args) =>
+        {
+            if (alignSection && args.Property == ScrollViewer.ExtentProperty) AlignSection();
+        };
+        HomeScroll.AddHandler(PointerWheelChangedEvent, (_, _) => alignSection = false, RoutingStrategies.Tunnel);
+        HomeScroll.AddHandler(PointerPressedEvent, (_, _) => alignSection = false, RoutingStrategies.Tunnel);
         HomeScroll.SizeChanged += (_, args) => LandingPage.Width = Math.Max(605, args.NewSize.Width - 36);
     }
-    public void Navigate(int index) => HomeTabs.SelectedIndex = index;
-    private void Browse(object? sender, RoutedEventArgs e) =>
-        BrowseRequested?.Invoke((sender as Control)?.Tag as string ?? "");
+    public void Navigate(int index)
+    {
+        if (index == 2) Model.ReleaseQuery = "";
+        if (index == 3) Model.KeyQuery = "";
+        alignSection = false;
+        HomeTabs.SelectedIndex = index;
+        PositionHelp(index);
+    }
+    private void HelpSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, e.Source) && sender is TKCode.Arc.Tabs tabs && tabs.SelectedIndex > 0)
+            PositionHelp(tabs.SelectedIndex);
+    }
+    private void PositionHelp(int index)
+    {
+        alignSection = index > 0;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (HomeTabs.SelectedIndex != index) return;
+            if (index == 0) HomeScroll.ScrollToHome();
+            else if (alignSection) AlignSection();
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void AlignSection()
+    {
+        if (HomeTabs.TranslatePoint(default, LandingPage) is not { } point) return;
+        var top = Math.Max(0, point.Y - 1);
+        HomeScroll.Offset = new Vector(0, Math.Min(top, Math.Max(0, HomeScroll.Extent.Height - HomeScroll.Viewport.Height)));
+        if (HomeScroll.Offset.Y >= top - 1) alignSection = false;
+    }
+
+    private void Browse(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ReleaseItem { Query: "Server" } }) ManageServers(sender, e);
+        else BrowseRequested?.Invoke((sender as Control)?.Tag as string ?? "");
+    }
     private void BrowseNative(object? sender, RoutedEventArgs e)
     {
         BrowseRequested?.Invoke("");
