@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.TrendTile" x:DataType="vm:MainViewModel">
+  <Border Background="{DynamicResource StudioSurface}" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="9" Margin="8" Padding="12,10">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <Image Width="22" Height="22" Source="{Binding Page.Icon}"/>
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+          <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}"/>
+          <TextBlock x:Name="TileRemote" Classes="caption" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <arc:Button Content="停止" x:Name="TileStop" IsVisible="{Binding IsMonitoring}" Variant="Secondary" Command="{Binding StopTableCommand}" ToolTip.Tip="停止本页采集"/>
+          <arc:Button Content="采集" x:Name="TileStart" IsVisible="{Binding !IsMonitoring}" IsEnabled="{Binding CanOperate}" Variant="Primary" Command="{Binding StartTableCommand}" ToolTip.Tip="启动本页采集"/>
+          <arc:Button x:Name="TileZoom" Content="全页" Variant="Ghost" Click="OpenDocument" ToolTip.Tip="切换到完整页面，Ctrl+M 还原分屏"/>
+        </StackPanel>
+      </Grid>
+      <ScrollViewer Grid.Row="1" MaxHeight="116" x:Name="TilePoints" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Tags}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:TagRow">
+              <Border IsVisible="{Binding IsPlotted}" CornerRadius="6" Background="{DynamicResource StudioMuted}" Padding="10,6" Margin="0,0,7,5" ToolTip.Tip="{Binding Address}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                  <Border Width="4" CornerRadius="2" Background="{Binding CurveStroke}" Grid.RowSpan="2"/>
+                  <TextBlock Text="{Binding DisplayName}" Grid.Column="1" Classes="caption" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                  <TextBlock Text="{Binding DisplaySample}" Grid.Row="1" Grid.Column="1" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="18" MaxWidth="170"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <arc:LineChart Grid.Row="2" x:Name="TileChart" SizeChanged="FitPlot" VerticalAlignment="Stretch" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}" ShowLegend="False" Curve="Linear" EmptyLabel="请在完整页面选择曲线点位"/>
+      <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <arc:Badge Content="采集中" IsVisible="{Binding IsMonitoring}" Size="Small" Tone="Success" />
+        <arc:Badge Content="已暂停" IsVisible="{Binding !IsMonitoring}" Size="Small"/>
+        <TextBlock Grid.Column="1" Text="{Binding CurveSummary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurveSummary}" Classes="caption"/>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

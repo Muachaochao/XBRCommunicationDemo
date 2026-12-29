@@ -118,6 +118,23 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
+        <Button Classes="bar" Content="窗口" x:Name="DocumentMenu">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="活动文档" Click="MonitorClicked" InputGesture="F7"/>
+              <MenuItem Header="下一文档" Click="NextTab" InputGesture="Ctrl+Tab"/>
+              <MenuItem Header="上一文档" Click="PreviousTab" InputGesture="Ctrl+Shift+Tab"/>
+              <Separator/>
+              <MenuItem Header="复制当前连接" Click="CopyActive" InputGesture="Ctrl+Shift+D"/>
+              <MenuItem x:Name="RestoreTab" Header="重新打开已关闭的设备" Click="ReopenClosed" InputGesture="Ctrl+Shift+T" IsEnabled="False"/>
+              <Separator/>
+              <MenuItem Header="最大化或还原文档组" Click="ToggleGroup" InputGesture="Ctrl+M"/>
+              <MenuItem Header="当前文档移到右侧" Click="SplitRight"/>
+              <MenuItem Header="当前文档移到下方" Click="SplitBelow"/>
+              <MenuItem Header="移回主标签组" Click="MoveHome"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
         <Button Classes="bar" Content="帮助">
           <Button.Flyout>
             <MenuFlyout>

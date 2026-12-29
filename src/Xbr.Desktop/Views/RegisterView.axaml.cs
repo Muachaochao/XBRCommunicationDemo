@@ -125,6 +125,10 @@ public partial class RegisterView : UserControl
     private void SyncCurveSeries()
     {
         if (boundViewModel is null || curveChart is null) return;
+        UpdateSeries(curveChart, boundViewModel);
+    }
+    internal static void UpdateSeries(LineChart curveChart, MainViewModel boundViewModel)
+    {
         var desired = boundViewModel.CurveSeries;
         if (curveChart.Series.Count == desired.Count &&
            Enumerable.Range(0, desired.Count).All(index => ReferenceEquals(curveChart.Series[index], desired[index]))) return;
@@ -134,6 +138,10 @@ public partial class RegisterView : UserControl
     private void ApplyCurveStyle()
     {
         if (boundViewModel is null || curveChart is null) return;
+        UpdateStyle(curveChart, boundViewModel);
+    }
+    internal static void UpdateStyle(LineChart curveChart, MainViewModel boundViewModel)
+    {
         curveChart.Curve = boundViewModel.CurveSmooth ? ChartCurve.Smooth : ChartCurve.Linear;
         var property = typeof(ChartBase).GetField("StrokeWidthProperty", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as Avalonia.StyledProperty<double>;
         if (property is not null) curveChart.SetValue(property, Math.Clamp(boundViewModel.CurveStrokeWidth, 1, 8));

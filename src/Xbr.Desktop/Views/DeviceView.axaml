@@ -55,12 +55,13 @@
     </Style>
   </UserControl.Styles>
   <Panel>
+  <Panel x:Name="DocumentContent">
   <Grid RowDefinitions="*,Auto,Auto" IsVisible="{Binding !TableOverlay}">
     <ScrollViewer x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <StackPanel x:Name="PageBody" HorizontalAlignment="Left" MinWidth="654" Spacing="12" Margin="16,14,16,12">
         <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
           <StackPanel Spacing="12">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
               <Image Width="23" Height="23" Source="{Binding Page.Icon}"/>
               <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="{Binding DeviceTitle}" TextTrimming="CharacterEllipsis" MaxWidth="258" ToolTip.Tip="{Binding DeviceTitle}" FontSize="17" Classes="title"/>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" ClipToBounds="True">
@@ -69,6 +70,7 @@
                 <arc:Badge IsVisible="{Binding IsServerRunning}" Size="Small" Content="本机服务" Tone="Info"/>
                 <TextBlock Classes="caption" Text="{Binding Negotiated}" ToolTip.Tip="{Binding Negotiated}" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
+              <arc:Button Grid.Column="6" x:Name="ReturnToPair" Variant="Secondary" IsVisible="False" Click="ReturnToTiles" Content="恢复分屏" ToolTip.Tip="返回双文档对照  Ctrl+M"/>
               <arc:Button Grid.Column="3" x:Name="LocalDemo" AutomationProperties.Name="{Binding DemoLabel}" Variant="Ghost" Click="RunLocalDemo" IsVisible="{Binding HasLocalDemo}" ToolTip.Tip="{Binding DemoHint}">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <i:LucideIcon Kind="Play" Size="15"/>
@@ -401,5 +403,7 @@
       </DataTemplate>
     </views:DeferredPanel.Template>
   </views:DeferredPanel>
+  </Panel>
+  <Border x:Name="TileHost" IsVisible="False"/>
   </Panel>
 </UserControl>

@@ -31,6 +31,7 @@
 
 ## 从设备列表找到协议
 
+- 连按两次 `F5` 后，在“窗口”中选择“当前文档移到右侧”，可[并排对照两台设备](docs/DOCUMENTS.md)。`Ctrl+M` 还原分屏，`Ctrl+Shift+D` 复制参数，`Ctrl+Shift+T` 重新打开关闭的设备。
 - 按 `F7` 打开[活动文档](docs/ACTIVITY.md)，从底栏直接查看连接和采集。按 `Ctrl+L` 看[报文日志](docs/baseline/screenshots/journal.png)，可按文档和收发方向筛选，定位回原页面。
 - 用“调试 → [日志记录与分析](docs/LOG-WORKSHOP.md)”写入、筛选和分析 HSL 日志，支持独立示例、三线程并发测试与清空前备份。
 - 按 `Ctrl+,` 打开[工作台设置](docs/WORKBENCH-SETTINGS.md)，可设置窗口置顶、退出确认、时间精度、Bool 位串和定时读写失败后的行为。

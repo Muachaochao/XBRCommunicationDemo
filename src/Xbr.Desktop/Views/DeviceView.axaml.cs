@@ -7,6 +7,8 @@ namespace Xbr.Desktop.Views;
 
 public partial class DeviceView : UserControl
 {
+    public event Func<bool>? ZoomRequested;
+    private bool keepFullPage;
     public event Action? DemoRequested;
     private void RunLocalDemo(object? sender, RoutedEventArgs e) => DemoRequested?.Invoke();
     public event Action? SaveRequested;
@@ -26,6 +28,7 @@ public partial class DeviceView : UserControl
         };
         SizeChanged += (_, e) =>
         {
+            UpdateTile();
             if (e.NewSize.Height > 0 && !logSizeChosen && boundViewModel != null)
                 boundViewModel.ShowLog = e.NewSize.Height >= 665;
         };
@@ -54,8 +57,52 @@ public partial class DeviceView : UserControl
         PageBody.Width = boundViewModel is { FixedPanel: true, ExpandCurve: false } ? Math.Min(960, available) : available;
     }
 
+    private void UpdateTile()
+    {
+        if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        bool narrow = Bounds.Width < 688 || Bounds.Height < 432;
+        if (!narrow) keepFullPage = false;
+        bool enabled = narrow && !keepFullPage &&
+            boundViewModel is { SelectedTab: 3, ShowRegisterTabs: true, TableOverlay: false, ExpandCurve: false, WritingPeriodically: false };
+        if (TileHost.IsVisible == enabled) return;
+        if (enabled)
+        {
+            ReturnToPair.IsVisible = false;
+            var tile = new TrendTile { DataContext = boundViewModel };
+            tile.Zoom += ShowWholePage;
+            TileHost.Child = tile;
+        }
+        else if (TileHost.Child is TrendTile prior)
+        {
+            prior.Zoom -= ShowWholePage;
+            prior.DataContext = null;
+            TileHost.Child = null;
+        }
+        DocumentContent.IsVisible = !enabled;
+        TileHost.IsVisible = enabled;
+    }
+    private void ShowWholePage()
+    {
+        if (ZoomRequested?.Invoke() != true)
+        {
+            keepFullPage = true;
+            UpdateTile();
+        }
+        ReturnToPair.IsVisible = true;
+    }
+    private void ReturnToTiles(object? sender, RoutedEventArgs e)
+    {
+        if (keepFullPage)
+        {
+            keepFullPage = false;
+            UpdateTile();
+        }
+        else if (ZoomRequested?.Invoke() != true) return;
+        ReturnToPair.IsVisible = false;
+    }
     private void PageOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
+        if (args.PropertyName is nameof(MainViewModel.SelectedTab) or nameof(MainViewModel.ExpandCurve) or nameof(MainViewModel.TableOverlay) or nameof(MainViewModel.WritingPeriodically)) UpdateTile();
         if (args.PropertyName is nameof(MainViewModel.FixedPanel) or nameof(MainViewModel.ExpandCurve)) FitDocument();
     }
     private void AttachViewModel(MainViewModel? viewModel)
@@ -64,6 +111,7 @@ public partial class DeviceView : UserControl
         if (boundViewModel != null) boundViewModel.PropertyChanged -= PageOptionChanged;
         boundViewModel = viewModel;
         if (viewModel != null) viewModel.PropertyChanged += PageOptionChanged;
+        UpdateTile();
         FitDocument();
         if (boundViewModel != null) boundViewModel.PlotViewport = BodyScroll.Bounds.Height;
         ProtocolHost.Child = viewModel switch
@@ -77,7 +125,7 @@ public partial class DeviceView : UserControl
             { Secs: { } secs } => new SecsView { DataContext = secs },
             { Tightening: { } open } => new OpenProtocolView { DataContext = open },
             { IsReceiver: true } => new ReceiverView(),
-            { Field: { } field } => new FieldView { DataContext=field },
+            { Field: { } field } => new FieldView { DataContext = field },
             { IsReader: true } => new ReaderView(),
             { IsIec: true } => new Iec104View(),
             { IsMessaging: true } => new MessagingView(),

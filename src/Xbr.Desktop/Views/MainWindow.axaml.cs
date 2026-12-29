@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         model.SavedSessionRequested += ActivateSession;
         model.SavedNameChanged += RenameSavedPane;
         model.ThemeRequested += ApplyTheme;
+        TrackDocumentSizes();
         Workbench.PaneClosed += PaneClosed;
         Workbench.ActivePaneChanged += (_, args) => ActivateDocument(args.Pane);
         Workbench.Activate(home);
@@ -132,14 +133,20 @@ public partial class MainWindow : Window
             activeDocument = pane;
             Model.ActiveSession = session;
         }
+        SetWindowTitle();
+        QueueTitleLayout();
     }
 
-    public MainViewModel OpenDevice(string key, ConnectionBookmark? bookmark = null, string? documentFolder = null)
+    public MainViewModel OpenDevice(string key, ConnectionBookmark? bookmark = null, string? documentFolder = null, bool restoreClosed = false)
     {
         if (closing) throw new InvalidOperationException("工作台正在关闭。");
         var page = DeviceCatalog.Page(key);
         var vm = new MainViewModel(page, documentFolder);
-        if (bookmark != null) vm.Restore(bookmark);
+        if (bookmark != null)
+        {
+            vm.Restore(bookmark);
+            if (restoreClosed && !Model.Saved.Any(s => s.Id == bookmark.Id && s.Form == key)) vm.BookmarkId = null;
+        }
         AttachDocument(vm, true);
         return vm;
     }
@@ -159,13 +166,13 @@ public partial class MainWindow : Window
     private void RenameSavedPane(MainViewModel session)
     {
         var pane = documents.FirstOrDefault(pair => pair.Value == session).Key;
-        if (pane != null) pane.Title = UniqueTitle(session.DisplayName, pane);
+        if (pane != null) AssignTitle(pane, session, session.DisplayName);
     }
 
     private string UniqueTitle(string title, DockPane? except = null)
     {
         string candidate = title;
-        for (int suffix = 2; documents.Keys.Any(other => other != except && other.Title == candidate); suffix++)
+        for (int suffix = 2; documents.Keys.Any(other => other != except && FullTitle(other) == candidate); suffix++)
             candidate = $"{title}  ·  {suffix}";
         return candidate;
     }
@@ -188,7 +195,6 @@ public partial class MainWindow : Window
         var previous = Workbench.ActivePane;
         var view = new DeviceView { DataContext = vm };
         var title = showPort ? $"{(vm.CenterListener ? vm.DisplayName : vm.DeviceTitle)}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
-        title = UniqueTitle(title);
         var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
         {
             Icon = Lucide.Geometry(page.IsServer ? LucideIconKind.Server : vm.HasRobotData || vm.IsRobot ? LucideIconKind.Bot : LucideIconKind.Cpu),
@@ -197,21 +203,30 @@ public partial class MainWindow : Window
             CanMove = true,
             CanFloat = true
         };
+        view.ZoomRequested += () =>
+        {
+            if (Model.LockLayout || pane.Group is not { IsDocumentGroup: true } currentGroup || pane.State != DockPaneState.Docked) return false;
+            Workbench.Activate(pane);
+            Workbench.ToggleMaximize(currentGroup);
+            return true;
+        };
         view.DemoRequested += () => OpenPage(page, null, true);
         view.SaveRequested += () => SaveDocument(pane, vm, false);
         view.OriginalRequested += () => LaunchClassic(page);
         vm.InspectSnapshot += OpenSignalDocument;
         vm.WriteAccepted += OnWriteAccepted;
         documents.Add(pane, vm);
+        AssignTitle(pane, vm, title);
+        view.SizeChanged += (_, _) => QueueTitleLayout();
         Model.Track(vm);
-        ActivityMonitor?.Add(vm, () => pane.Title ?? vm.DisplayName);
+        ActivityMonitor?.Add(vm, () => FullTitle(pane));
         var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
         Workbench.Open(pane, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
         var selected = activate || previous == null ? pane : previous;
         Workbench.Activate(selected);
         ActivateDocument(selected);
         Model.Remember(page);
-        Model.Notify($"已打开 {title}  ·  {page.Group}");
+        Model.Notify($"已打开 {FullTitle(pane)}  ·  {page.Group}");
     }
     private async void OpenPage(DeviceNode page, ConnectionBookmark? saved, bool simulate)
     {
@@ -277,7 +292,7 @@ public partial class MainWindow : Window
                 if (name == null || !documents.ContainsKey(pane)) return;
             }
             Model.Save(session, name, copy);
-            pane.Title = UniqueTitle(session.DisplayName, pane);
+            AssignTitle(pane, session, session.DisplayName);
         }
         catch (Exception ex) { Model.Notify("保存失败 · " + ex.Message, true); }
     }
@@ -293,6 +308,9 @@ public partial class MainWindow : Window
             return;
         }
         if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
+        RememberClosed(vm);
+        titles.Remove(e.Pane);
+        QueueTitleLayout();
         vm.InspectSnapshot -= OpenSignalDocument;
         vm.WriteAccepted -= OnWriteAccepted;
         ActivityMonitor?.Remove(vm);
@@ -382,6 +400,8 @@ public partial class MainWindow : Window
         Add("find", "查找设备", "工作台", "在左侧设备列表中筛选", () => Search(""), "Ctrl K");
         Add("favorites", "常用设备", "工作台", "查看星标协议", () => { Search(""); Model.OnlyFavorites = true; }, keys: "收藏");
         Add("monitor", "活动文档", "工作台", "定位连接、服务端、采集和异常", () => OpenActivity(), "F7", "通信监视 文档列表");
+        if (recentClosed.Count > 0) Add("restore", "重新打开上次关闭的设备", "窗口", "恢复参数，保持断开", () => ReopenClosed(this,e), "Ctrl Shift T");
+        if (Model.ActiveSession is { IsUtility:false }) Add("copy-active", "复制当前连接", "窗口", "在独立文档中打开，不自动连接", () => CopyActive(this,e), "Ctrl Shift D");
         Add("journal", "报文日志", "工作台", "查看各页收发报文及运行事件", () => OpenActivity(1), "Ctrl L", "通信日志 TX RX");
         Add("servers", "虚拟服务器", "工作台", "管理本机服务、端口与配套客户端", OpenServerCenter, "F6", "模拟器");
         Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
@@ -397,7 +417,7 @@ public partial class MainWindow : Window
         Add("keys", "快捷键", "帮助", "查找工作台快捷键", () => KeysClicked(this, e), "Ctrl Shift K");
         Add("about", "版本与更新", "帮助", "查看 HSL 更新说明", () => InfoClicked(this, e), "F1");
         foreach (var (pane, vm) in documents)
-            Add("tab-" + pane.Id, pane.Title ?? vm.DisplayName, "已打开", vm.Page.Group, () => Workbench.Activate(pane));
+            Add("tab-" + pane.Id, FullTitle(pane), "已打开", vm.MonitorEndpoint + " · " + (vm.IsMonitoring || vm.IsPolling ? "采集中" : vm.IsConnected ? "已连接" : vm.IsServerRunning ? "服务中" : "空闲"), () => ActivateSession(vm), keys: vm.Page.Group);
         foreach (var item in Model.Saved)
             Add("saved-" + item.Id, item.Name, "已保存", DeviceCatalog.Page(item.Form).Label, () => Model.OpenBookmark(item));
         foreach (var page in DeviceCatalog.Pages.Values.OrderByDescending(page => Model.IsFavorite(page.Key)))
@@ -461,6 +481,7 @@ public partial class MainWindow : Window
             switch (e.Key)
             {
                 case Key.OemComma: OpenSettings(); break;
+                case Key.M: ToggleGroup(sender, e); break;
                 case Key.L: OpenActivity(1); break;
                 case Key.Tab: CycleDocument(1); break;
                 case Key.P: QuickOpenClicked(sender, e); break;
@@ -472,6 +493,8 @@ public partial class MainWindow : Window
                 default: return;
             }
         }
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.T) ReopenClosed(sender, e);
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.D) CopyActive(sender, e);
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) SaveCopyClicked(sender, e);
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.K) KeysClicked(sender, e);
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.Tab) CycleDocument(-1);

@@ -49,6 +49,7 @@
 | 设备树与起始页 | 右键定位、原版分组排序、正则平铺、恢复展开状态、常用设备跨工作台恢复、配套服务选中但保持停止 | [小窗筛选](baseline/screenshots/catalog-search-small.png)，[品牌图](baseline/screenshots/device-map-small.png) 26 个入口逐一点击，核对 14 项更新摘要 |
 | 曲线交互 | 双通道保持采集，两条曲线分别设置颜色、虚线、平滑、3.5 像素线宽、分钟窗、恢复设置，切离曲线自动还原 | [样式编辑](baseline/screenshots/curve-styles.png)，[1000×700 放大](baseline/screenshots/curve-focus-small.png) 可见横轴和失败计数 |
 | 日志记录与分析 | [原版 7 项默认值和 15 项结果](baseline/published-log-net.json)、[990,000 条逐行复核](baseline/log-throughput.json) | [操作、筛选和备份](LOG-WORKSHOP.md) |
+| [窗口和分屏](DOCUMENTS.md) | 同名设备切换、标题自适应、移动停靠组、独立停采和恢复、克隆与关闭后重开 | DesktopSmoke `--documents` 54 项通过，[小窗口双趋势](baseline/screenshots/documents-pair-small.png) |
 | 通信监视 | [多设备切换、两端四帧配对](baseline/activity.json)、[12 组原版日志输出](baseline/published-journal.json) | [F7、Ctrl+L 及操作说明](ACTIVITY.md) |
 | 工作台设置 | [7 个原版默认项、2 种时间格式、6 次 Bool 读数和报文](baseline/published-preferences.json) | [8 个开关、定时失败、跨页生效、退出与窗口恢复](WORKBENCH-SETTINGS.md) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |

@@ -791,6 +791,7 @@ internal static partial class Program
             if (args.Contains("--dam")) { CheckDam(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--documents")) { CheckDocumentLayout(shell); return 0; }
             if (args.Contains("--mpi")) { CheckMpi(shell); return 0; }
             if (args.Contains("--motor")) { CheckMotor(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--log-net")) { CheckLogWorkshop(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

@@ -23,7 +23,7 @@ public partial class MainWindow
         {
             var view = new ActivityView();
             var monitor = ActivityMonitor = new ActivityViewModel();
-            foreach (var (pane, vm) in documents) monitor.Add(vm, () => pane.Title ?? vm.DisplayName);
+            foreach (var (pane, vm) in documents) monitor.Add(vm, () => FullTitle(pane));
             monitor.Navigate += ActivateSession;
             monitor.Copy += DuplicateSession;
             monitor.Close += CloseSession;
