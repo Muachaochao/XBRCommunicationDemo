@@ -51,7 +51,8 @@
           </StackPanel>
         </Button>
         <Border Grid.Column="1" Width="1" Height="19" Background="#526986"/>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1">
+        <Grid Grid.Column="2" ColumnDefinitions="Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="1">
         <Button Classes="bar" Content="文件">
           <Button.Flyout>
             <MenuFlyout>
@@ -88,9 +89,12 @@
           <Button.Flyout>
             <MenuFlyout>
               <MenuItem Header="起始页" Click="HomeClicked" InputGesture="Ctrl+Home"/>
+              <MenuItem Header="HSL 起始页" Click="ReferenceClicked"/>
+              <MenuItem Header="联调工作台" Click="ModernClicked"/>
               <MenuItem Header="设备列表" Click="ExplorerClicked"/>
               <MenuItem Header="保存列表" Click="BookmarksClicked" InputGesture="Ctrl+B"/>
               <Separator/>
+              <MenuItem Header="经典设备栏" ToggleType="CheckBox" IsChecked="{Binding ClassicTree, Mode=TwoWay}"/>
               <MenuItem Header="锁定布局" ToggleType="CheckBox" IsChecked="{Binding LockLayout, Mode=TwoWay}"/>
               <MenuItem x:Name="ResetWorkspaceLayout" Header="恢复默认布局" Click="ResetLayout"/>
               <MenuItem Header="在经典窗口打开" Click="OriginalClicked"/>
@@ -117,6 +121,12 @@
           </Button.Flyout>
         </Button>
         </StackPanel>
+        <Grid Grid.Column="1" x:Name="CounterSlot" Margin="12,0,5,0" ClipToBounds="True">
+          <TextBlock x:Name="RuntimeStats" Text="{Binding Counters}" FontSize="13" FontFamily="Consolas"
+                     Foreground="#FFE09A" VerticalAlignment="Center" HorizontalAlignment="Right"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RuntimeHelp}"/>
+        </Grid>
+        </Grid>
         <Button Grid.Column="3" Classes="bar" Background="#2A4368" x:Name="OpenPalette" Click="QuickOpenClicked" Width="198" ToolTip.Tip="快速打开设备、文档和已保存连接  Ctrl+P" HorizontalContentAlignment="Stretch">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
             <i:LucideIcon Kind="Search" Size="15" Foreground="#CAD9F1" VerticalAlignment="Center"/>
@@ -134,7 +144,7 @@
           </Grid>
         </Button>
         <Border Grid.Column="6" Width="1" Height="19" Background="#526986"/>
-        <Button Grid.Column="7" Classes="bar" Click="InfoClicked" Padding="6,5" ToolTip.Tip="本机加载的 HslCommunication.dll 版本">
+        <Button Grid.Column="7" Classes="bar" Click="InfoClicked" Padding="6,5" ToolTip.Tip="{Binding RuntimeHelp}">
           <TextBlock Text="{Binding Version}" FontFamily="Segoe UI" FontWeight="SemiBold" Foreground="#BBD8FF"/>
         </Button>
       </Grid>

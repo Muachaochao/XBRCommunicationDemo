@@ -54,6 +54,23 @@ internal static partial class Program
         var root = shell.VisibleGroups.Single(g => g.Key == "siemensNode");
         Click(Row(root.Key));
         Check(root.IsExpanded, "Expand vendor");
+        double SearchPosition() => search.TranslatePoint(default, list)!.Value.Y;
+        var compact = Row(root.Key).Bounds.Height;
+        Check(shell.ClassicTree && compact <= 24 && SearchPosition() >= list.Bounds.Height, $"Classic tree {compact} {SearchPosition()}");
+        bool BranchLine() => Row("FormSiemensS1200").GetVisualDescendants()
+            .OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.Classes.Contains("indent")).IsEffectivelyVisible;
+        Check(BranchLine(), "Missing classic tree lines");
+        Capture("explorer-classic");
+        shell.ClassicTree = false;
+        Pump(240);
+        Check(!store.Load().ClassicTree && Row(root.Key).Bounds.Height >= compact + 4 && SearchPosition() < 0 &&
+            root.IsExpanded && shell.HslStart, "Modern tree changed the home layout or expansion");
+        Check(!BranchLine(), "Classic tree line visible in modern layout");
+        Capture("explorer-modern");
+        shell.ClassicTree = true;
+        Pump(240);
+        Check(store.Load().ClassicTree && Row(root.Key).Bounds.Height <= 24 && SearchPosition() >= list.Bounds.Height &&
+            root.IsExpanded, "Classic tree restoration");
         var first = root.Children.Select(c => c.Key).ToArray();
         Click(Named("SortCatalog"));
         var sorted = shell.VisibleGroups.Single(g => g.Key == "siemensNode");

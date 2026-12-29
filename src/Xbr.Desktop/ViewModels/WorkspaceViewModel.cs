@@ -52,6 +52,18 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     ];
     public string[] DemoForms { get; } = Demos.Select(d => d.Form).ToArray();
     public string[] DemoLabels { get; } = Demos.Select(d => d.Label).ToArray();
+    private readonly HslRuntimeCounters runtime = new();
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(RuntimeHelp))]
+    private string counters = "";
+    public string RuntimeHelp => Version + "    " + Counters +
+        "\nTimeout  检查中的超时对象 / 上个采样周期处理的对象数（并非故障数）" +
+        "\nLock  进入的锁数    Wait  正在等待的锁数    每秒刷新";
+    public void SampleRuntime()
+    {
+        var current = runtime.Sample();
+        Counters = $"Timeout:{current.Checked}/{current.Processed}  Lock:{current.Locks}  Wait:{current.Waiting}";
+    }
+
     public string Version => "HSL  " + PlcDrivers.LibraryVersion;
     public int PageCount => DeviceCatalog.Pages.Count;
     public int NativeCount => DeviceCatalog.Pages.Values.Count(page => page.IsNative);
@@ -76,6 +88,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     [ObservableProperty] private bool useRegex;
     [ObservableProperty] private bool onlyNative;
     [ObservableProperty] private bool onlyServers;
+    [ObservableProperty] private bool classicTree = true;
+    [ObservableProperty] private bool hslStart = true;
     [ObservableProperty] private bool dark;
     [ObservableProperty] private bool reduceMotion;
     [ObservableProperty] private bool lockLayout;
@@ -117,6 +131,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
                 if (catalogRows.TryGetValue(key, out var entry)) entry.IsFavorite = true;
             }
             Dark = state.Dark;
+            HslStart = state.HslStart;
+            ClassicTree = state.ClassicTree;
             ReduceMotion = state.ReduceMotion;
             LockLayout = state.LockLayout;
             SortOrder = Math.Clamp(state.SortOrder, 0, 2);
@@ -148,6 +164,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
                 History = Recent.ToList(),
                 Favorites = favorites.Order(StringComparer.Ordinal).ToList(),
                 Dark = Dark,
+                HslStart = HslStart,
+                ClassicTree = ClassicTree,
                 ReduceMotion = ReduceMotion,
                 SortOrder = SortOrder,
                 Layout = Layout,
@@ -295,6 +313,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     partial void OnSortOrderChanged(int value) { OnPropertyChanged(nameof(SortHint)); Filter(); Persist(); }
     partial void OnDarkChanged(bool value) { OnPropertyChanged(nameof(ThemeHint)); ThemeRequested?.Invoke(); Persist(); }
     partial void OnReduceMotionChanged(bool value) { ThemeRequested?.Invoke(); Persist(); }
+    partial void OnClassicTreeChanged(bool value) => Persist();
+    partial void OnHslStartChanged(bool value) => Persist();
     partial void OnLockLayoutChanged(bool value) => Persist();
 
     private void Filter()

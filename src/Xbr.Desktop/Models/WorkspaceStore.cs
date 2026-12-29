@@ -51,6 +51,8 @@ public sealed record WorkspaceSettings
     public List<RecentDevice> History { get; init; } = [];
     public List<string> Favorites { get; init; } = [];
     public bool Dark { get; init; }
+    public bool ClassicTree { get; init; } = true;
+    public bool HslStart { get; init; } = true;
     public bool ReduceMotion { get; init; }
     public bool LockLayout { get; init; }
     public int SortOrder { get; init; }

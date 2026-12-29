@@ -17,6 +17,11 @@ public partial class HomeView : UserControl
     public HomeView()
     {
         InitializeComponent();
+        HslLanding.ModernRequested += () => SetLayout(false);
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is WorkspaceViewModel vm) ShowLanding(vm.HslStart);
+        };
         // The tab panel animates to its new height. Realign when the viewport
         // grows, and let manual scrolling take precedence.
         HomeScroll.PropertyChanged += (_, args) =>
@@ -27,9 +32,24 @@ public partial class HomeView : UserControl
         HomeScroll.AddHandler(PointerPressedEvent, (_, _) => alignSection = false, RoutingStrategies.Tunnel);
         HomeScroll.SizeChanged += (_, args) => LandingPage.Width = Math.Max(605, args.NewSize.Width - 36);
     }
+    private void ReferenceClicked(object? sender, RoutedEventArgs args) => SetLayout(true);
+    public void SetLayout(bool reference)
+    {
+        Model.HslStart = reference;
+        Navigate(0);
+        Model.Notify(reference ? "HSL 布局 · 点击品牌可筛选设备" : "联调工作台");
+    }
+
+    private void ShowLanding(bool reference)
+    {
+        HslLanding.IsVisible = reference;
+        ModernLanding.IsVisible = !reference;
+    }
+
     public void Navigate(int index)
     {
-        if (index == 2) Model.ReleaseQuery = "";
+        ShowLanding(index == 0 && Model.HslStart);
+        if (index is 0 or 2) Model.ReleaseQuery = "";
         if (index == 3) Model.KeyQuery = "";
         alignSection = false;
         HomeTabs.SelectedIndex = index;

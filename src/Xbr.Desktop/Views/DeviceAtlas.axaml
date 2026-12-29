@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Xbr.Desktop.Views.DeviceAtlas">
+  <UserControl.Styles>
+    <Style Selector="Button.brandTarget">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border CornerRadius="13" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="4"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.brandTarget:pointerover, Button.brandTarget:focus-visible">
+      <Setter Property="BorderBrush" Value="#216AE2"/>
+      <Setter Property="Background" Value="#14216AE2"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+    <StackPanel Grid.Column="0" Spacing="8">
+      <TextBlock Text="PLC 与控制器" FontWeight="SemiBold"/>
+      <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+        <Canvas Width="972" Height="678">
+          <Image Width="972" Height="678" Source="avares://Xbr.Desktop/Assets/SupportDevice.png" Stretch="Fill"/>
+          <Button x:Name="MapSiemens" Classes="brandTarget" Canvas.Left="10" Canvas.Top="10" Width="320" Height="77"
+                  AutomationProperties.Name="查找 SIEMENS" ToolTip.Tip="查找 SIEMENS" Click="Browse" Tag="西门子"/>
+          <Button x:Name="MapPanasonic" Classes="brandTarget" Canvas.Left="364" Canvas.Top="17" Width="249" Height="67"
+                  AutomationProperties.Name="查找 Panasonic" ToolTip.Tip="查找 Panasonic" Click="Browse" Tag="松下"/>
+          <Button x:Name="MapDelta" Classes="brandTarget" Canvas.Left="625" Canvas.Top="9" Width="138" Height="56"
+                  AutomationProperties.Name="查找 DELTA" ToolTip.Tip="查找 DELTA" Click="Browse" Tag="台达"/>
+          <Button x:Name="MapFatek" Classes="brandTarget" Canvas.Left="771" Canvas.Top="9" Width="187" Height="61"
+                  AutomationProperties.Name="查找 FATEK" ToolTip.Tip="查找 FATEK" Click="Browse" Tag="永宏"/>
+          <Button x:Name="MapMelsec" Classes="brandTarget" Canvas.Left="41" Canvas.Top="121" Width="163" Height="173"
+                  AutomationProperties.Name="查找 MITSUBISHI" ToolTip.Tip="查找 MITSUBISHI" Click="Browse" Tag="三菱"/>
+          <Button x:Name="MapRockwell" Classes="brandTarget" Canvas.Left="237" Canvas.Top="106" Width="252" Height="78"
+                  AutomationProperties.Name="查找 Rockwell Automation" ToolTip.Tip="查找 Rockwell Automation" Click="Browse" Tag="罗克韦尔"/>
+          <Button x:Name="MapFuji" Classes="brandTarget" Canvas.Left="589" Canvas.Top="97" Width="294" Height="67"
+                  AutomationProperties.Name="查找 Fuji" ToolTip.Tip="查找 Fuji" Click="Browse" Tag="富士"/>
+          <Button x:Name="MapSick" Classes="brandTarget" Canvas.Left="15" Canvas.Top="318" Width="212" Height="83"
+                  AutomationProperties.Name="查找 SICK" ToolTip.Tip="查找 SICK" Click="Browse" Tag="Sick"/>
+          <Button x:Name="MapLS" Classes="brandTarget" Canvas.Left="708" Canvas.Top="221" Width="250" Height="134"
+                  AutomationProperties.Name="查找 LS" ToolTip.Tip="查找 LS" Click="Browse" Tag="LSis"/>
+          <Button x:Name="MapSchneider" Classes="brandTarget" Canvas.Left="691" Canvas.Top="371" Width="275" Height="99"
+                  AutomationProperties.Name="查找 Schneider Electric · Modbus" ToolTip.Tip="查找 Schneider Electric · Modbus" Click="Browse" Tag="Modbus"/>
+          <Button x:Name="MapBeckhoff" Classes="brandTarget" Canvas.Left="12" Canvas.Top="438" Width="282" Height="106"
+                  AutomationProperties.Name="查找 BECKHOFF" ToolTip.Tip="查找 BECKHOFF" Click="Browse" Tag="倍福"/>
+          <Button x:Name="MapModbus" Classes="brandTarget" Canvas.Left="381" Canvas.Top="421" Width="251" Height="92"
+                  AutomationProperties.Name="查找 Modbus" ToolTip.Tip="查找 Modbus" Click="Browse" Tag="Modbus"/>
+          <Button x:Name="MapKeyence" Classes="brandTarget" Canvas.Left="39" Canvas.Top="566" Width="305" Height="79"
+                  AutomationProperties.Name="查找 KEYENCE" ToolTip.Tip="查找 KEYENCE" Click="Browse" Tag="基恩士"/>
+          <Button x:Name="MapOmron" Classes="brandTarget" Canvas.Left="392" Canvas.Top="552" Width="291" Height="80"
+                  AutomationProperties.Name="查找 OMRON" ToolTip.Tip="查找 OMRON" Click="Browse" Tag="欧姆龙"/>
+          <Button x:Name="MapInovance" Classes="brandTarget" Canvas.Left="722" Canvas.Top="491" Width="214" Height="156"
+                  AutomationProperties.Name="查找 Inovance" ToolTip.Tip="查找 Inovance" Click="Browse" Tag="汇川"/>
+        </Canvas>
+      </Viewbox>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="8">
+      <TextBlock Text="机器人与通信" FontWeight="SemiBold"/>
+      <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+        <Canvas Width="973" Height="677">
+          <Image Width="973" Height="677" Source="avares://Xbr.Desktop/Assets/SupportRobot.png" Stretch="Fill"/>
+          <Button x:Name="MapRobot" Classes="brandTarget" Canvas.Left="58" Canvas.Top="26" Width="94" Height="125"
+                  AutomationProperties.Name="查找 机器人" ToolTip.Tip="查找 机器人" Click="Browse" Tag="机器人"/>
+          <Button x:Name="MapKuka" Classes="brandTarget" Canvas.Left="272" Canvas.Top="59" Width="258" Height="70"
+                  AutomationProperties.Name="查找 KUKA" ToolTip.Tip="查找 KUKA" Click="Browse" Tag="Kuka"/>
+          <Button x:Name="MapAbb" Classes="brandTarget" Canvas.Left="152" Canvas.Top="139" Width="171" Height="81"
+                  AutomationProperties.Name="查找 ABB" ToolTip.Tip="查找 ABB" Click="Browse" Tag="ABB"/>
+          <Button x:Name="MapMelsecLink" Classes="brandTarget" Canvas.Left="45" Canvas.Top="222" Width="124" Height="133"
+                  AutomationProperties.Name="查找 MITSUBISHI" ToolTip.Tip="查找 MITSUBISHI" Click="Browse" Tag="三菱"/>
+          <Button x:Name="MapWebsocket" Classes="brandTarget" Canvas.Left="695" Canvas.Top="238" Width="251" Height="69"
+                  AutomationProperties.Name="查找 WebSocket" ToolTip.Tip="查找 WebSocket" Click="Browse" Tag="WebSocket"/>
+          <Button x:Name="MapMqtt" Classes="brandTarget" Canvas.Left="729" Canvas.Top="396" Width="221" Height="85"
+                  AutomationProperties.Name="查找 MQTT" ToolTip.Tip="查找 MQTT" Click="Browse" Tag="MQTT"/>
+          <Button x:Name="MapFanuc" Classes="brandTarget" Canvas.Left="35" Canvas.Top="381" Width="250" Height="101"
+                  AutomationProperties.Name="查找 FANUC" ToolTip.Tip="查找 FANUC" Click="Browse" Tag="Fanuc"/>
+          <Button x:Name="MapHyundai" Classes="brandTarget" Canvas.Left="20" Canvas.Top="509" Width="268" Height="76"
+                  AutomationProperties.Name="查找 HYUNDAI" ToolTip.Tip="查找 HYUNDAI" Click="Browse" Tag="Hyundai"/>
+          <Button x:Name="MapEfort" Classes="brandTarget" Canvas.Left="337" Canvas.Top="490" Width="329" Height="81"
+                  AutomationProperties.Name="查找 EFORT" ToolTip.Tip="查找 EFORT" Click="Browse" Tag="EFORT"/>
+          <Button x:Name="MapYaskawa" Classes="brandTarget" Canvas.Left="79" Canvas.Top="587" Width="337" Height="78"
+                  AutomationProperties.Name="查找 YASKAWA · YRC" ToolTip.Tip="查找 YASKAWA · YRC" Click="Browse" Tag="YRC"/>
+          <Button x:Name="MapRedis" Classes="brandTarget" Canvas.Left="667" Canvas.Top="518" Width="296" Height="121"
+                  AutomationProperties.Name="查找 Redis" ToolTip.Tip="查找 Redis" Click="Browse" Tag="Redis"/>
+        </Canvas>
+      </Viewbox>
+    </StackPanel>
+  </Grid>
+</UserControl>

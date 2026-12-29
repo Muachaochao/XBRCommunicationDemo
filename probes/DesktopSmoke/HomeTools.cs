@@ -10,9 +10,101 @@ using Xbr.Desktop.Views;
 
 internal static partial class Program
 {
+    private static void CheckReferenceHome(WorkspaceViewModel shell, WorkspaceStore store)
+    {
+        var pane = (ScrollViewer)Named("HomeScroll");
+        Check(shell.HslStart, "HSL start page is not the default");
+        void Fits(string control)
+        {
+            var item = Named(control);
+            var bottom = item.TranslatePoint(new Point(item.Bounds.Width, item.Bounds.Height), pane)!.Value;
+            Check(bottom.Y <= pane.Viewport.Height + 2 && bottom.X <= pane.Viewport.Width + 2 &&
+                pane.Extent.Width <= pane.Viewport.Width + 2, $"Hidden item {control}: {bottom} / {pane.Viewport}, {pane.Extent}");
+        }
+
+        void Resize(int width, int height, double scale, bool dark)
+        {
+            shell.Dark = dark;
+            window.SetRenderScaling(scale);
+            window.Width = width; window.Height = height;
+            Shortcut(PhysicalKey.Home);
+            Pump(500);
+            window.MouseMove(new Point(542, 41));
+            Check(pane.Offset.Y < 1, "Stale home offset");
+            Fits("ReferenceAtlas");
+            Fits("CatalogSample");
+            Fits("StartFilter");
+        }
+
+        Resize(1420, 908, 1, false);
+        Capture("hsl-start");
+        Resize(1864, 1080, 1, false);
+        Check(Named("RuntimeStats").Bounds.Width > 100 && shell.Counters.StartsWith("Timeout:") &&
+            shell.Counters.Contains("Lock:") && shell.Counters.Contains("Wait:"), "Missing HSL runtime diagnostics");
+        Capture("hsl-wide");
+        var target = Named("ReferenceAtlas").GetVisualDescendants().OfType<Avalonia.Controls.Button>()
+            .Where(button => button.Classes.Contains("brandTarget")).ToList();
+        Check(target.Count == 26, "HSL atlas");
+        foreach (var button in target)
+        {
+            shell.Query = "";
+            Click(button);
+            Check(shell.Query == (string)button.Tag! && !shell.Empty && shell.DocumentCount == 0,
+                "HSL target " + button.Name + " " + shell.Query);
+        }
+        shell.ClearFilterCommand.Execute(null);
+
+        var search = (TextBox)Named("StartFilter");
+        search.SetCurrentValue(TextBox.TextProperty, "S7");
+        Pump(200);
+        var action = Named("StartNotes").GetVisualDescendants().OfType<Avalonia.Controls.Button>()
+            .Single(c => c.Classes.Contains("releaseRow"));
+        Click(action);
+        Check(shell.Query == "FormS7Server" && shell.DocumentCount == 0, "HSL filtered link " + shell.Query);
+        shell.ClearFilterCommand.Execute(null);
+        Shortcut(PhysicalKey.Home);
+        Check(shell.ReleaseItems.Length == 14 && shell.ReleaseQuery == "", "Reset release search");
+        Click(Named("StartManage"));
+        Pump(280);
+        Check(Named("ServerKinds").IsEffectivelyVisible && shell.ServerCount == 0, "F6 navigation");
+        Shortcut(PhysicalKey.Home);
+        Resize(1000, 700, 1, true);
+        Check(!window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "RuntimeStats").IsVisible,
+            "Runtime counters overlap the small title bar");
+        Capture("hsl-small-dark");
+        Click(Named("MapKuka"));
+        Check(shell.Query == "Kuka", "Small KUKA hit");
+        shell.ClearFilterCommand.Execute(null);
+        foreach (double scale in new[] { 1.25, 1.5, 2.0 })
+            Resize(1180, 780, scale, scale == 1.5);
+        Resize(1420, 908, 1, false);
+
+        Click(Named("CatalogSample"));
+        WaitUntil(() => shell.ActiveSession is { IsMonitoring: true, IsBusy: false } || shell.IsError, "Catalog sample");
+        var live = shell.ActiveSession;
+        Check(live is { IsConnected: true, IsServerRunning: true, Page.Key: "FormModbus" }, shell.Status);
+        Shortcut(PhysicalKey.Home);
+        Click(Named("ModernHome"));
+        Pump(380);
+        Check(!shell.HslStart && !store.Load().HslStart && Named("DemoProtocols").IsEffectivelyVisible, "Layout preference");
+        Click(Named("ReferenceHome"));
+        Pump(280);
+        Check(shell.HslStart && store.Load().HslStart && Named("ReferenceAtlas").IsEffectivelyVisible &&
+            live!.IsConnected && live.IsMonitoring && live.IsServerRunning, "Changed active connection while switching home");
+        Shortcut(PhysicalKey.F1, RawInputModifiers.None);
+        Pump(600);
+        Check(Named("FindNote").IsEffectivelyVisible && shell.HslStart, "F1 overwrote home preference");
+        Shortcut(PhysicalKey.Home);
+        Fits("StartFilter");
+        Await(window.CloseDocumentsAsync());
+        Check(shell.ServerCount == 0 && shell.ConnectedCount == 0, "Live document cleanup");
+        Console.WriteLine("HSL home: 26 links, notes, F5/F6, live layout switch and persistence, 1000/1180/1420/1864, 1x/1.25x/1.5x/2x passed.");
+    }
+
     private static void CheckHomeTools(WorkspaceViewModel shell)
     {
         var view = window.GetVisualDescendants().OfType<HomeView>().Single();
+        if (shell.HslStart) Click(Named("ModernHome"));
         var tabs = (Tabs)Named("HomeTabs");
         var pane = (ScrollViewer)Named("HomeScroll");
         var firstWidth = window.Width;

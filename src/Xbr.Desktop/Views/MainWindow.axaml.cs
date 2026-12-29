@@ -96,6 +96,11 @@ public partial class MainWindow : Window
         Workbench.ActivePaneChanged += (_, args) => ActivateDocument(args.Pane);
         Workbench.Activate(home);
         AddHandler(KeyDownEvent, KeyShortcut, RoutingStrategies.Tunnel);
+        var counterTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        counterTimer.Tick += (_, _) => Model.SampleRuntime();
+        Opened += (_, _) => { Model.SampleRuntime(); counterTimer.Start(); };
+        Closed += (_, _) => counterTimer.Stop();
+        CounterSlot.SizeChanged += (_, args) => RuntimeStats.IsVisible = args.NewSize.Width >= 255;
         Closing += ClosingWindow;
     }
 
@@ -358,6 +363,10 @@ public partial class MainWindow : Window
         Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
         Add("theme", Model.ThemeHint, "工作台", "更改工作台外观", () => Model.ToggleThemeCommand.Execute(null));
         Add("saved", "保存列表", "工作台", "管理已保存的连接", () => Workbench.Activate(bookmarkPane));
+        Add("hsl-start", "HSL 起始页", "视图", "设备图谱和版本记录", () => SelectHome(true), "", "经典布局");
+        Add("quick-start", "联调工作台", "视图", "常用设备与最近打开", () => SelectHome(false));
+        Add("classic-tree", Model.ClassicTree ? "使用宽松设备栏" : "使用经典设备栏", "视图", "切换设备行高和搜索栏位置",
+            () => Model.ClassicTree = !Model.ClassicTree, keys: "紧凑 经典设备栏 宽松 底部搜索");
         Add("map", "设备图谱", "帮助", "按品牌筛选 PLC 和机器人", () => MapClicked(this, e));
         Add("keys", "快捷键", "帮助", "查找工作台快捷键", () => KeysClicked(this, e), "Ctrl Shift K");
         Add("about", "版本与更新", "帮助", "查看 HSL 更新说明", () => InfoClicked(this, e), "F1");
@@ -464,6 +473,9 @@ public partial class MainWindow : Window
         Workbench.Activate(bookmarkPane);
         Dispatcher.UIThread.Post(() => (bookmarkPane.Content as BookmarksView)?.FocusSearch(), DispatcherPriority.Loaded);
     }
+    private void SelectHome(bool reference) { Workbench.Activate(home); launchpad.SetLayout(reference); }
+    private void ReferenceClicked(object? sender, RoutedEventArgs e) => SelectHome(true);
+    private void ModernClicked(object? sender, RoutedEventArgs e) => SelectHome(false);
     private void HomeClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(0); Model.Notify("就绪"); }
     private void MapClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(1); }
     private void InfoClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(2); }

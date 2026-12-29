@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.HslStartView" x:DataType="vm:WorkspaceViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.headerLink">
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Foreground" Value="#F3F8FF"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.headerLink:pointerover">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+    </Style>
+    <Style Selector="Button.releaseRow">
+      <Setter Property="Padding" Value="9,6"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="12">
+    <Border Background="#203D62" CornerRadius="9" ClipToBounds="True">
+      <Grid Height="66">
+        <Viewbox Stretch="Fill">
+          <Canvas Width="1000" Height="66">
+            <Path Data="M 0,0 L 1000,0 L 1000,66 L 0,66 Z">
+              <Path.Fill>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                  <GradientStop Color="#1A375F" Offset="0"/>
+                  <GradientStop Color="#446998" Offset="0.48"/>
+                  <GradientStop Color="#1A375F" Offset="1"/>
+                </LinearGradientBrush>
+              </Path.Fill>
+            </Path>
+            <Path Data="M 156,0 L 844,0 L 790,66 L 210,66 Z" Fill="#384F9CDE"/>
+            <Path Data="M 194,0 L 806,0 L 752,66 L 248,66 Z" Fill="#6396CC"/>
+            <Path Data="M 200,0 L 800,0 L 746,66 L 254,66 Z" Fill="#DDEEFF"/>
+            <Path Data="M 213,0 L 787,0 L 733,66 L 267,66 Z" Fill="#F3F8FF"/>
+          </Canvas>
+        </Viewbox>
+        <Grid ColumnDefinitions="*,Auto,*" Margin="8,0">
+          <Button x:Name="StartManage" Classes="headerLink" Click="Manage" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip.Tip="本机虚拟服务器  F6">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <i:LucideIcon Kind="Server" Size="16" VerticalAlignment="Center" Foreground="#B3D4FF"/>
+              <TextBlock Text="虚拟服务器" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="1" Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock HorizontalAlignment="Center" Text="XBRCommunication" FontSize="23" LineHeight="30" Foreground="#183358" FontWeight="SemiBold"/>
+            <TextBlock HorizontalAlignment="Center" Text="工业通信测试工具" Foreground="#486992" FontSize="12" LetterSpacing="2"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="headerLink" x:Name="ModernHome" Click="Modern" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="切换到联调工作台，显示常用设备和最近打开">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="PanelsTopLeft" Size="16" VerticalAlignment="Center" Foreground="#B3D4FF"/>
+              <TextBlock Text="联调工作台" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Grid>
+    </Border>
+    <Border Classes="panel" Padding="14,12,14,12">
+      <StackPanel Spacing="10">
+        <views:DeviceAtlas x:Name="ReferenceAtlas" FilterRequested="Browse" MaxWidth="1380"/>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <Button Classes="surface" Click="Browse" Tag="" HorizontalAlignment="Left" Padding="4,7" ToolTip.Tip="{Binding Coverage}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="全部设备" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}" FontWeight="SemiBold"/>
+              <arc:Badge Content="{Binding PageCount}" Size="Small" Tone="Info"/>
+              <i:LucideIcon Kind="ChevronRight" Size="14" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
+            </StackPanel>
+          </Button>
+          <ComboBox Grid.Column="1" x:Name="CatalogProtocols" SelectedIndex="0" ItemsSource="{Binding DemoLabels}" Width="174" VerticalAlignment="Center"/>
+          <arc:Button Grid.Column="2" x:Name="CatalogSample" Click="Sample" Variant="Primary" Height="32" VerticalAlignment="Center" ToolTip.Tip="在新的文档启动本机模拟">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="14" VerticalAlignment="Center"/>
+              <TextBlock Text="本机联调" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <Border Classes="panel" Padding="12,10,12,14">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="8,0">
+          <TextBlock Text="版本记录" Classes="title" VerticalAlignment="Center"/>
+          <arc:Badge Grid.Column="1" Content="{Binding Version}" Tone="Info" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+          <arc:SearchField Grid.Column="2" x:Name="StartFilter" Width="192" Size="Small" Placeholder="筛选更新条目" Text="{Binding ReleaseQuery, Mode=TwoWay}"/>
+        </Grid>
+        <Border Height="1" Background="{DynamicResource StudioRule}" Margin="6,0"/>
+        <ItemsControl ItemsSource="{Binding ReleaseItems}" x:Name="StartNotes">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:ReleaseItem">
+              <Button Classes="surface releaseRow" Click="Browse" Tag="{Binding Query}" ToolTip.Tip="定位相关设备">
+                <Grid ColumnDefinitions="26,128,*,16" ColumnSpacing="8">
+                  <TextBlock Text="{Binding Number}" FontFamily="Consolas" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Area}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Description}" Foreground="{DynamicResource StudioSubtle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                  <i:LucideIcon Grid.Column="3" Kind="ChevronRight" Size="14" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <arc:EmptyState Size="Small" Title="没有匹配的更新" Description="修改筛选内容或清空搜索框。" IsVisible="{Binding NoReleaseItems}"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

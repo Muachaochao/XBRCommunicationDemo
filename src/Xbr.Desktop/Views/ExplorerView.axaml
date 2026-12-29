@@ -26,9 +26,43 @@
       <Setter Property="MinHeight" Value="25"/>
       <Setter Property="CornerRadius" Value="4"/>
     </Style>
+    <Style Selector="StackPanel.find">
+      <Setter Property="Spacing" Value="8"/>
+      <Setter Property="Margin" Value="11,11,11,8"/>
+    </Style>
+    <Style Selector="Grid.branch">
+      <Setter Property="ColumnSpacing" Value="5"/>
+      <Setter Property="Height" Value="28"/>
+    </Style>
+    <Style Selector="Image.deviceMark">
+      <Setter Property="Width" Value="19"/>
+      <Setter Property="Height" Value="18"/>
+    </Style>
+    <Style Selector="StackPanel.classicSearch">
+      <Setter Property="Grid.Row" Value="2"/>
+      <Setter Property="Spacing" Value="5"/>
+      <Setter Property="Margin" Value="8,7,8,2"/>
+    </Style>
+    <Style Selector="ListBox.dense ListBoxItem">
+      <Setter Property="MinHeight" Value="23"/>
+      <Setter Property="Height" Value="23"/>
+      <Setter Property="CornerRadius" Value="2"/>
+    </Style>
+    <Style Selector="ListBox.dense Grid.branch">
+      <Setter Property="ColumnSpacing" Value="3"/>
+      <Setter Property="Height" Value="23"/>
+    </Style>
+    <Style Selector="ListBox.dense Image.deviceMark">
+      <Setter Property="Width" Value="17"/>
+      <Setter Property="Height" Value="17"/>
+    </Style>
+    <Style Selector="ListBox.dense Grid.arrows"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="ListBox:not(.dense) Border.expander"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="Path.indent"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="ListBox.dense Grid.leaf:not(.result) Path.indent"><Setter Property="IsVisible" Value="True"/></Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="Auto,*,Auto">
-    <StackPanel Spacing="8" Margin="11,11,11,8">
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <StackPanel Classes="find" Classes.classicSearch="{Binding ClassicTree}">
       <arc:SearchField x:Name="SearchBox" Size="Small" Placeholder="搜索设备或协议  Ctrl+K"
                        Text="{Binding Query, Mode=TwoWay}" MaxLength="128"/>
       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
@@ -50,7 +84,7 @@
     </StackPanel>
     <Border Grid.Row="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="0,1,0,1" Padding="4,5,2,3">
       <Grid>
-        <ListBox x:Name="DeviceTree" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding Selection,Mode=TwoWay}"
+        <ListBox x:Name="DeviceTree" Classes.dense="{Binding ClassicTree}" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding Selection,Mode=TwoWay}"
                  Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="设备与协议"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ContextMenu>
@@ -69,14 +103,27 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:DeviceNode">
-              <Grid ColumnDefinitions="14,20,*,Auto,Auto" ColumnSpacing="5" Height="28" Background="Transparent"
+              <Grid ColumnDefinitions="14,20,*,Auto,Auto" Classes="branch" Background="Transparent"
                     Classes.leaf="{Binding !IsGroup}" Classes.result="{Binding IsSearchResult}" PointerPressed="SelectRightClick"
                     ToolTip.Tip="{Binding Description}" Tapped="NodeTapped" DoubleTapped="NodeDoubleTapped">
+                <Canvas IsHitTestVisible="False">
+                  <Path Classes="indent" Canvas.Left="-10" Width="21" Height="23" Data="M0.5,0 L0.5,23 M0.5,11.5 L21,11.5"
+                        Stroke="{DynamicResource StudioDim}" StrokeDashArray="1,2" StrokeThickness="1"/>
+                </Canvas>
                 <Grid IsVisible="{Binding Expandable}" VerticalAlignment="Center">
-                  <i:LucideIcon Kind="ChevronDown" IsVisible="{Binding IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
-                  <i:LucideIcon Kind="ChevronRight" IsVisible="{Binding !IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
+                  <Grid Classes="arrows">
+                    <i:LucideIcon Kind="ChevronDown" IsVisible="{Binding IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
+                    <i:LucideIcon Kind="ChevronRight" IsVisible="{Binding !IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
+                  </Grid>
+                  <Border Classes="expander" Width="11" Height="11" BorderThickness="1" CornerRadius="1"
+                          BorderBrush="{DynamicResource StudioDim}" Background="{DynamicResource StudioSurface}">
+                    <Grid>
+                      <Border Height="1" Width="6" Background="{DynamicResource StudioInk}"/>
+                      <Border Height="6" Width="1" Background="{DynamicResource StudioInk}" IsVisible="{Binding !IsExpanded}"/>
+                    </Grid>
+                  </Border>
                 </Grid>
-                <Image Grid.Column="1" Source="{Binding Icon}" Height="18" Width="19" Stretch="Uniform" VerticalAlignment="Center"/>
+                <Image Grid.Column="1" Classes="deviceMark" Source="{Binding Icon}" Stretch="Uniform" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Label}" Classes.group="{Binding IsGroup}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" FontSize="13"/>
                 <TextBlock Grid.Column="3" IsVisible="{Binding Expandable}" Text="{Binding Children.Count}" Foreground="{DynamicResource StudioDim}"
@@ -96,14 +143,14 @@
         </StackPanel>
       </Grid>
     </Border>
-    <Grid Grid.Row="2" Margin="11,3" Height="30" IsVisible="{Binding !HasDeviceSelection}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+    <Grid Grid.Row="3" Margin="11,3" Height="30" IsVisible="{Binding !HasDeviceSelection}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
       <TextBlock Text="{Binding CountLabel}" Classes="caption" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" ToolTip.Tip="带箭头的设备使用经典窗口打开">
         <i:LucideIcon Kind="ExternalLink" Size="12" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
         <TextBlock Text="经典窗口" Classes="caption"/>
       </StackPanel>
     </Grid>
-    <Grid Grid.Row="2" Margin="8,3" Height="30" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4" IsVisible="{Binding HasDeviceSelection}">
+    <Grid Grid.Row="3" Margin="8,3" Height="30" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4" IsVisible="{Binding HasDeviceSelection}">
       <arc:Button x:Name="FavoriteDevice" Command="{Binding ToggleFavoriteCommand}" Variant="Ghost" Padding="7,5" ToolTip.Tip="{Binding FavoriteAction}" AutomationProperties.Name="{Binding FavoriteAction}">
         <i:LucideIcon Kind="Star" Size="15"/>
       </arc:Button>

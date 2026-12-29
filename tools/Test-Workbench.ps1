@@ -33,6 +33,7 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--udp')
     Invoke-WorkbenchDotnet ($smoke + '--server-matrix')
     Invoke-WorkbenchDotnet ($smoke + '--bookmarks')
+    Invoke-WorkbenchDotnet ($smoke + '--hsl-home')
     Invoke-WorkbenchDotnet ($smoke + '--help-ui')
     Invoke-WorkbenchDotnet ($smoke + '--curve-ui')
     Invoke-WorkbenchDotnet ($smoke + '--explorer')

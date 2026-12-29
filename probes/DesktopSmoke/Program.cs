@@ -751,6 +751,7 @@ internal static partial class Program
             if (args.Contains("--sheet")) { VerifyPointSheet(shell); return 0; }
             if (args.Contains("--explorer")) { VerifyExplorer(shell, store); return 0; }
             if (args.Contains("--curve-ui")) { CheckCurveTools(shell); return 0; }
+            if (args.Contains("--hsl-home")) { CheckReferenceHome(shell, store); return 0; }
             if (args.Contains("--help-ui")) { CheckHomeTools(shell); return 0; }
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
             if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
@@ -775,6 +776,11 @@ internal static partial class Program
             {
                 CheckPublished(args.Contains("--baseline"));
                 return 0;
+            }
+            if (shell.HslStart)
+            {
+                Capture("hsl-start");
+                Click(Named("ModernHome"));
             }
             Capture("workbench");
             if (!args.Contains("--home")) CheckPalette(shell);

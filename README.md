@@ -2,11 +2,13 @@
 
 从 [HslCommunication 示例](README.upstream.md) 迁移到 **Avalonia 12 桌面端**。工作台用 TKCode.Arc 的停靠布局、组件和图表，标准控件和数据表使用 Semi.Avalonia 主题。界面状态通过 CommunityToolkit.Mvvm 管理，通信服务调用本机 HSL 库。
 
-![起始页](docs/baseline/screenshots/workbench.png)
+![HSL 起始页](docs/baseline/screenshots/hsl-start.png)
+
+默认使用 [HSL 起始页](docs/baseline/screenshots/hsl-wide.png)，点击厂商图标可以筛选设备。右上角可切换到带有常用设备和最近记录的 [联调工作台](docs/baseline/screenshots/workbench.png)。在“视图”菜单中可独立切换 [经典设备栏](docs/baseline/screenshots/explorer-classic.png) 和 [宽松设备栏](docs/baseline/screenshots/explorer-modern.png)。两项偏好在重启后保留。
 
 ## 没有 PLC 也可以试
 
-1. 在起始页选择 Modbus TCP、西门子 S7-1200、三菱 MC 3E、欧姆龙 FINS 或其他示例，点“启动本机联调”。
+1. 在起始页选择 Modbus TCP、西门子 S7-1200、三菱 MC 3E、欧姆龙 FINS 或其他示例，点“本机联调”。
 2. PLC 示例在回环地址启动服务，生成两路示例数据并显示曲线。切到“数据表”可以核对当前值，停止采集后双击当前值可写入并回读。
 3. 按 `Ctrl+P` 搜索设备、命令、已打开的文档或已保存的连接。按 `Ctrl+K` 在左侧按名称、型号或正则表达式筛选，输入 `S71200` 也能查找 `S7-S1200`。双击设备开新文档，拖动页签可并排比较。
 4. `F5` 新开当前协议的本机示例，不复用正在编辑的目标地址。按 `Ctrl+S` 保存连接与点表，`Ctrl+Shift+S` 另存，`Ctrl+W` 关闭当前文档并释放资源。
