@@ -14,6 +14,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     private readonly HashSet<MainViewModel> documents = [];
     private bool initialized;
     private bool settingsRecovered;
+    // A connection can be temporarily unavailable when optional demo assemblies are missing.
+    private readonly List<ConnectionBookmark> unavailable = [];
     public string? Layout { get; set; }
     public ObservableCollection<ConnectionBookmark> Saved { get; } = [];
     public ObservableCollection<RecentDevice> Recent { get; } = [];
@@ -63,6 +65,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     public string ClassicPath => Path.Combine(AppContext.BaseDirectory, "Classic", "Xbr.Classic.exe");
     public bool HasClassic => File.Exists(ClassicPath);
     [ObservableProperty] private IReadOnlyList<DeviceNode> visibleGroups = [];
+    [ObservableProperty] private IReadOnlyList<DeviceNode> visibleRows = [];
     [ObservableProperty] private string query = "";
     [ObservableProperty] private bool useRegex;
     [ObservableProperty] private bool onlyNative;
@@ -86,9 +89,20 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         try
         {
             var state = store.Load();
-            foreach (var item in state.Saved.Where(item => item != null && DeviceCatalog.Pages.TryGetValue(item.Form, out var page) && page.IsNative))
-                Saved.Add(item);
-            foreach (var item in state.History.Where(item => item != null && DeviceCatalog.Pages.ContainsKey(item.Form)).Take(8))
+            foreach (var item in state.Saved)
+            {
+                if (item == null || string.IsNullOrWhiteSpace(item.Form) || item.Table?.Tags == null ||
+                    item.Series == null || string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Id))
+                {
+                    settingsRecovered = true;
+                    continue;
+                }
+                if (DeviceCatalog.Pages.TryGetValue(item.Form, out var page) && page.IsNative) Saved.Add(item);
+                else unavailable.Add(item);
+            }
+            if (settingsRecovered) Notify("部分连接格式无效，下次保存前会备份原配置。", true);
+            else if (unavailable.Count > 0) Notify($"已保留 {unavailable.Count} 个暂缺对应组件的连接。");
+            foreach (var item in state.History.Where(item => !string.IsNullOrWhiteSpace(item?.Form) && DeviceCatalog.Pages.ContainsKey(item.Form)).Take(8))
                 Recent.Add(item);
             Dark = state.Dark;
             ReduceMotion = state.ReduceMotion;
@@ -117,7 +131,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
             }
             store.Save(new()
             {
-                Saved = Saved.ToList(),
+                Saved = [.. Saved, .. unavailable],
                 History = Recent.ToList(),
                 Dark = Dark,
                 ReduceMotion = ReduceMotion,
@@ -199,7 +213,33 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     }
     [RelayCommand] private void ChangeSort() => SortOrder = (SortOrder + 1) % 3;
     [RelayCommand] private void ClearFilter() { Query = ""; OnlyNative = OnlyServers = UseRegex = false; }
-    [RelayCommand] private void CollapseGroups() { foreach (var group in VisibleGroups) group.IsExpanded = false; }
+    [RelayCommand]
+    private void CollapseGroups()
+    {
+        foreach (var group in VisibleGroups)
+        {
+            group.PropertyChanged -= ExpansionChanged;
+            group.IsExpanded = false;
+            group.PropertyChanged += ExpansionChanged;
+        }
+        RebuildRows();
+    }
+    private void ExpansionChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(DeviceNode.IsExpanded)) RebuildRows();
+    }
+    private void RebuildRows()
+    {
+        var selected = Selection;
+        var rows = new List<DeviceNode>(VisibleGroups.Count);
+        foreach (var group in VisibleGroups)
+        {
+            rows.Add(group);
+            if (group.IsExpanded) rows.AddRange(group.Children);
+        }
+        VisibleRows = rows;
+        Selection = selected != null && rows.Contains(selected) ? selected : null;
+    }
     [RelayCommand] private void ToggleTheme() => Dark = !Dark;
     [RelayCommand]
     private void Open(string key)
@@ -239,7 +279,9 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
             { SearchError = "表达式无效，已按普通文本查找"; }
         }
-        bool Matches(string text) => regex?.IsMatch(text) ?? text.Contains(search, StringComparison.OrdinalIgnoreCase);
+        var shorthand = DeviceCatalog.NormalizeQuery(search);
+        bool Matches(string text) => regex?.IsMatch(text) ?? (text.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            !UseRegex && shorthand.Length > 0 && DeviceCatalog.NormalizeQuery(text).Contains(shorthand, StringComparison.OrdinalIgnoreCase));
         IEnumerable<DeviceNode> Sorted(IEnumerable<DeviceNode> entries) => SortOrder switch
         {
             1 => entries.OrderBy(node => node.Label, StringComparer.CurrentCultureIgnoreCase),
@@ -265,7 +307,10 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         catch (RegexMatchTimeoutException) { filtered.Clear(); SearchError = "匹配时间过长，请缩短表达式"; }
         lastSearch = search.Length != 0 || OnlyServers;
         Selection = null;
+        foreach (var previous in VisibleGroups) previous.PropertyChanged -= ExpansionChanged;
         VisibleGroups = filtered;
+        foreach (var branch in VisibleGroups) branch.PropertyChanged += ExpansionChanged;
+        RebuildRows();
         OnPropertyChanged(nameof(CountLabel));
         OnPropertyChanged(nameof(Empty));
     }

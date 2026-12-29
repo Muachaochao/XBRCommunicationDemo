@@ -1,0 +1,246 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:i="using:TKCode.Arc.Icons.Lucide"
+             xmlns:views="using:Xbr.Desktop.Views"
+             xmlns:models="using:Xbr.Desktop.Models"
+             xmlns:vm="using:Xbr.Desktop.ViewModels"
+             xmlns:comm="using:Xbr.Communication"
+             x:Class="Xbr.Desktop.Views.SimulatorView" x:DataType="vm:MainViewModel"
+             Foreground="{DynamicResource StudioInk}">
+  <StackPanel Spacing="12" Margin="0,12">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="7">
+        <i:LucideIcon Kind="Server" Size="16" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center"/>
+        <TextBlock Classes="title" Text="虚拟设备" VerticalAlignment="Center"/>
+      </StackPanel>
+      <TextBlock Classes="caption" Grid.Column="1" VerticalAlignment="Center" Text="{Binding ServerStatus}"
+                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ServerStatus}"/>
+        <arc:Button Variant="Secondary" Command="{Binding UseSimulatorAsClientCommand}" Grid.Column="2" IsEnabled="{Binding CanEditConnection}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/>
+            <TextBlock Text="填入客户端" VerticalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+      <Grid Grid.Column="3">
+          <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" x:Name="StartServerButton" IsVisible="{Binding !IsServerRunning}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="启动服务端" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}" x:Name="StopServerButton" IsVisible="{Binding IsServerRunning}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="停止服务端" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+      </Grid>
+    </Grid>
+    <StackPanel IsVisible="{Binding !IsServerRunning}" Spacing="9">
+      <WrapPanel Classes="fields">
+        <StackPanel Spacing="4" Width="98">
+          <TextBlock Text="监听端口" Classes="caption"/>
+          <TextBox Text="{Binding ServerPort}"/>
+        </StackPanel>
+        <StackPanel Spacing="4" Width="120" IsVisible="{Binding IsModbus}">
+          <TextBlock Text="传输方式" Classes="caption"/>
+          <ComboBox ItemsSource="{Binding ServerTransports}" SelectedIndex="{Binding ServerTransportIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel Spacing="4" Width="98" IsVisible="{Binding HasSecondPort}">
+          <TextBlock Text="UDP 端口" Classes="caption"/>
+          <TextBox Text="{Binding ServerSecondaryPort}"/>
+        </StackPanel>
+        <StackPanel Spacing="4" Width="110" IsVisible="{Binding HasSeries}" IsEnabled="{Binding CanEditConnection}"><TextBlock Text="PLC 型号" Classes="caption"/><ComboBox ItemsSource="{Binding SeriesNames}" SelectedItem="{Binding PlcSeries, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+        <StackPanel Spacing="4" Width="76" IsVisible="{Binding HasStation}">
+          <TextBlock Text="站号" Classes="caption"/>
+          <TextBox Text="{Binding ServerStation}"/>
+        </StackPanel>
+        <StackPanel Spacing="4" Width="112" IsVisible="{Binding HasFormat}">
+          <TextBlock Text="字节序" Classes="caption"/>
+          <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding ServerFormatIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel Spacing="4" Width="184" IsVisible="{Binding IsModbus}">
+          <TextBlock Text="地址映射" Classes="caption"/>
+          <ComboBox ItemsSource="{Binding ServerMappings}" SelectedIndex="{Binding ServerMappingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+      </WrapPanel>
+      <WrapPanel Classes="fields">
+        <CheckBox Content="仅本机访问" IsChecked="{Binding LoopbackOnly}"/>
+        <CheckBox Content="允许客户端写入" IsChecked="{Binding ServerRemoteWrite}"/>
+        <CheckBox Content="字符串反转" IsChecked="{Binding ServerStringReverse}" IsVisible="{Binding HasStringReverse}"/>
+        <CheckBox Content="RTU over TCP" IsChecked="{Binding ServerRtuOverTcp}" IsVisible="{Binding IsModbus}"/>
+        <CheckBox Content="站号隔离" IsChecked="{Binding ServerStationIsolation}" IsVisible="{Binding IsModbus}"/>
+        <CheckBox Content="写掩码" IsChecked="{Binding ServerWriteMaskCode}" IsVisible="{Binding IsModbus}"/>
+        <CheckBox Content="IPv6" IsChecked="{Binding ServerIpv6}" IsVisible="{Binding IsModbus}"/>
+        <CheckBox Content="写入时自动创建标签" IsChecked="{Binding CreateTagWithWrite}" IsVisible="{Binding IsCip}"/>
+        <CheckBox Content="复制 SID" IsChecked="{Binding CopySid}" IsVisible="{Binding IsFins}"/>
+        <CheckBox Content="新版报文" IsChecked="{Binding FxNewVersion}" IsVisible="{Binding IsFx}"/>
+      </WrapPanel>
+      <TextBlock Text="关闭仅本机访问后，服务端会监听所有网卡。" IsVisible="{Binding !LoopbackOnly}" Foreground="{DynamicResource StudioWarm}"/>
+    </StackPanel>
+    <Border Background="{DynamicResource StudioCanvas}" CornerRadius="6" Padding="12,9" IsVisible="{Binding IsServerRunning}">
+      <WrapPanel Classes="fields">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <i:LucideIcon Kind="Network" Size="15" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+          <TextBlock Text="{Binding PeerCount}" Foreground="{DynamicResource StudioAccent}" FontWeight="SemiBold"/>
+        </StackPanel>
+        <TextBlock Text="{Binding TrafficSummary}" Classes="code" VerticalAlignment="Center"/>
+        <arc:Badge Size="Small" Tone="Success" IsVisible="{Binding IsSimulating}" Content="循环模拟中"/>
+      </WrapPanel>
+    </Border>
+    <Separator/>
+    <arc:SegmentedControl x:Name="ServerSections" SelectedIndex="{Binding ServerPane, Mode=TwoWay}" HorizontalAlignment="Left">
+      <arc:SegmentedItem x:Name="ShowMemory" Content="本地数据池"/>
+      <arc:SegmentedItem x:Name="ShowSimulation" Content="模拟写入"/>
+      <arc:SegmentedItem x:Name="ShowTraffic" Content="收发报文"/>
+      <arc:SegmentedItem x:Name="ShowPeers" Content="在线客户端"/>
+      <arc:SegmentedItem x:Name="ShowServiceLog" Content="服务日志"/>
+    </arc:SegmentedControl>
+    <views:DeferredPanel IsVisible="{Binding ShowMemory}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="11">
+            <Grid ColumnDefinitions="1.2*,1.1*,.7*,1.4*,Auto,Auto" ColumnSpacing="8">
+              <StackPanel Spacing="4">
+                <TextBlock Text="地址" Classes="caption"/>
+                <TextBox Text="{Binding LocalAddress}"/>
+              </StackPanel>
+              <StackPanel Spacing="4" Grid.Column="1">
+                <TextBlock Text="类型" Classes="caption"/>
+                <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding LocalType, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+              </StackPanel>
+              <StackPanel Spacing="4" Grid.Column="2">
+                <TextBlock Text="长度" Classes="caption"/>
+                <TextBox Text="{Binding LocalCount}"/>
+              </StackPanel>
+              <StackPanel Spacing="4" Grid.Column="3">
+                <TextBlock Text="写入值" Classes="caption"/>
+                <TextBox Text="{Binding LocalValue}"/>
+              </StackPanel>
+              <arc:Button Variant="Secondary" Command="{Binding LocalReadCommand}" Grid.Column="4" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}">本地读</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding LocalWriteCommand}" Grid.Column="5" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}">本地写</arc:Button>
+            </Grid>
+            <SelectableTextBlock Text="{Binding LocalResult}" IsVisible="{Binding !!LocalResult.Length}" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccent}"/>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <views:FileLocation Text="{Binding MemoryPath, Mode=TwoWay}" Purpose="数据池" Extension="bin"/>
+              <arc:Button Variant="Secondary" Command="{Binding LoadMemoryCommand}" Grid.Column="1" IsEnabled="{Binding IsServerRunning}">恢复数据池</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding SaveMemoryCommand}" Grid.Column="2" IsEnabled="{Binding IsServerRunning}">保存数据池</arc:Button>
+            </Grid>
+            <TextBlock Classes="caption" Text="启动后可直接在模拟器内读写数据。客户端只能在“允许客户端写入”打开时写入。" TextWrapping="Wrap"/>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+    <views:DeferredPanel IsVisible="{Binding ShowSimulations}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="11">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+              <TextBlock Text="模拟写入 · x 为次数，r 为随机数" VerticalAlignment="Center" Classes="caption"/>
+              <arc:Button Variant="Secondary" Grid.Column="1" Content="添加" Command="{Binding AddSimulationRowCommand}" Margin="8,0"/>
+              <arc:Button Variant="Secondary" Grid.Column="2" Content="删除选中" Command="{Binding RemoveSimulationRowCommand}" Margin="0,0,8,0"/>
+              <arc:Button Variant="Secondary" Grid.Column="3" Content="单次执行" Command="{Binding RunSimulationOnceCommand}" IsEnabled="{Binding IsServerRunning}" Margin="0,0,8,0"/>
+              <arc:Button Variant="Secondary" Grid.Column="4" Content="清空" Command="{Binding ClearSimulationRowsCommand}"/>
+            </Grid>
+            <DataGrid x:Name="SimulationGrid" ItemsSource="{Binding SimulationRows}" SelectedItem="{Binding SelectedSimulationRow}" AutoGenerateColumns="False" Height="190" CanUserResizeColumns="True" IsEnabled="{Binding !IsSimulating}">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="名称" Binding="{Binding Name}" Width="100"/>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="地址" Binding="{Binding Address}" Width="80"/>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="周期 / ms" Binding="{Binding TimeMilliseconds}" Width="90"/>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="表达式" Binding="{Binding Expression}" Width="220"/>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="当前值" Binding="{Binding CurrentValue}" Width="140" IsReadOnly="True"/>
+                <DataGridTemplateColumn Header="编码" Width="95">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="models:SimulationRow">
+                      <ComboBox ItemsSource="{Binding AvailableEncodings}" SelectedItem="{Binding Encoding, Mode=TwoWay}"/>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="备注" Binding="{Binding Mark}" Width="100"/>
+                <DataGridTextColumn x:DataType="models:SimulationRow" Header="错误" Binding="{Binding Error}" Width="180" IsReadOnly="True"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <arc:Button Variant="Primary" Command="{Binding StartSimulationCommand}" IsEnabled="{Binding IsServerRunning}" IsVisible="{Binding !IsSimulating}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="开始循环模拟" VerticalAlignment="Center"/>
+                </StackPanel>
+              </arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding StopSimulationCommand}" IsVisible="{Binding IsSimulating}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="停止模拟" VerticalAlignment="Center"/>
+                </StackPanel>
+              </arc:Button>
+              <TextBlock Classes="caption" Text="表达式示例 · x * 10 或 r.Next(0, 1000)"/>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <views:FileLocation Text="{Binding SimulationPath, Mode=TwoWay}" Purpose="模拟表"/>
+              <arc:Button Variant="Secondary" Grid.Column="1" Content="加载模拟表" Command="{Binding LoadSimulationTableCommand}" IsEnabled="{Binding !IsSimulating}" Margin="8,0"/>
+              <arc:Button Variant="Secondary" Grid.Column="2" Content="保存模拟表" Command="{Binding SaveSimulationTableCommand}"/>
+            </Grid>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+    <views:DeferredPanel IsVisible="{Binding ShowFrames}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="11">
+            <WrapPanel Classes="fields">
+              <CheckBox IsChecked="{Binding RecordFrames}" IsEnabled="{Binding IsServerRunning}" Content="记录报文"/>
+              <CheckBox IsChecked="{Binding PauseFrames}" Content="暂停刷新"/>
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding FrameCount}"/>
+              <arc:CopyButton Value="{Binding SelectedFrameHex}" Label="复制报文" CopiedLabel="已复制" FailedLabel="复制失败"
+                              IsEnabled="{Binding !!SelectedFrameHex.Length}" IsIconOnly="False"/>
+              <arc:Button Variant="Ghost" Content="清空记录" Command="{Binding ClearServerFramesCommand}"/>
+            </WrapPanel>
+            <DataGrid x:Name="ServerFrameList" ItemsSource="{Binding ServerFrames}" SelectedItem="{Binding SelectedFrame, Mode=TwoWay}"
+                      IsReadOnly="True" AutoGenerateColumns="False" Height="160" CanUserResizeColumns="True" FrozenColumnCount="1">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="序号" Binding="{Binding Sequence}" Width="68"/>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="时间" Binding="{Binding Time}" Width="125"/>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="方向" Binding="{Binding Direction}" Width="68"/>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="来源" Binding="{Binding Endpoint}" Width="166"/>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="字节" Binding="{Binding Length}" Width="66"/>
+                <DataGridTextColumn x:DataType="comm:ServerFrame" Header="十六进制" Binding="{Binding Preview}" Width="*" MinWidth="155"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Classes="caption" Text="{Binding SelectedFrameHint}"/>
+            <TextBox IsReadOnly="True" Text="{Binding SelectedFrameHex, Mode=OneWay}" Classes="mono" Height="60"
+                     TextWrapping="Wrap" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Classes="caption" Text="按 HSL 回调顺序显示，最新在上。记录仅保存在本次服务的内存中，单帧最多 4096 字节。" TextWrapping="Wrap"/>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+    <views:DeferredPanel IsVisible="{Binding ShowServerPeers}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="11">
+            <DataGrid x:Name="ServerPeerGrid" ItemsSource="{Binding ServerPeers}" IsReadOnly="True" AutoGenerateColumns="False" Height="212" CanUserResizeColumns="True">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="comm:ServerPeer" Header="客户端地址" Binding="{Binding Endpoint}" Width="1.1*"/>
+                <DataGridTextColumn x:DataType="comm:ServerPeer" Header="连接时间" Binding="{Binding Since}" Width="*"/>
+                <DataGridTextColumn x:DataType="comm:ServerPeer" Header="最近活动" Binding="{Binding LastSeen}" Width="0.8*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Classes="caption" Text="此处显示 TCP 会话。UDP 无持久连接，可在收发报文中查看数据来源。" TextWrapping="Wrap"/>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+    <views:DeferredPanel IsVisible="{Binding ShowServiceLog}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="11">
+            <arc:CopyButton Value="{Binding SimulationLog}" Label="复制服务日志" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" HorizontalAlignment="Left"/>
+            <TextBox x:Name="ServerEventLog" Text="{Binding SimulationLog, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Classes="mono" Height="228"/>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+  </StackPanel>
+</UserControl>

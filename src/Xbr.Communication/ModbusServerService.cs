@@ -42,6 +42,7 @@ public sealed class ModbusServerService
     private DeviceServer? server;
     private CancellationTokenSource? simulationCancellation;
     private Task? simulationTask;
+    public ServerTraffic Traffic { get; private set; } = new();
     public bool IsRunning { get; private set; }
     public bool IsSimulating { get; private set; }
     public int Port { get; private set; }
@@ -66,14 +67,16 @@ public sealed class ModbusServerService
             DataFormat = (DataFormat)options.DataFormat
         };
         next.RegisteredAddressMapping(ModbusAddressMappings.Resolve(options.AddressMapping));
-        next.OnDataReceived += (_, _, frame) => Message?.Invoke("客户端报文 " + Convert.ToHexString(frame));
+        var traffic = new ServerTraffic();
+        traffic.Attach(next, options.LoopbackOnly, Message);
         try
         {
             if (options.Transport == "TCP") next.ServerStart(options.Port, true);
             else if (options.Transport == "UDP") next.ServerStart(options.Port, false);
             else next.ServerStart(options.Port, options.SecondaryPort);
         }
-        catch { next.ServerClose(); throw; }
+        catch { traffic.Detached(); next.ServerClose(); next.Dispose(); throw; }
+        Traffic = traffic;
         server = next; Port = options.Port; IsRunning = true;
         Message?.Invoke($"Modbus {options.Transport} 服务端已启动，端口 {options.Port}");
     }));
@@ -85,9 +88,11 @@ public sealed class ModbusServerService
         next.LocalAddress = options.LoopbackOnly ? IPAddress.Loopback : IPAddress.Any;
         next.ActiveTimeSpan = TimeSpan.FromHours(1);
         next.EnableWrite = options.RemoteWrite;
-        next.OnDataReceived += (_, _, frame) => Message?.Invoke("RX " + Convert.ToHexString(frame));
+        var traffic = new ServerTraffic();
+        traffic.Attach(next, options.LoopbackOnly, Message);
         try { next.ServerStart(port, !driver.Udp); }
-        catch { next.ServerClose(); throw; }
+        catch { traffic.Detached(); next.ServerClose(); next.Dispose(); throw; }
+        Traffic = traffic;
         server = next;
         Port = port;
         IsRunning = true;
@@ -116,7 +121,12 @@ public sealed class ModbusServerService
             if (server is null) return;
             var instance = server;
             try { await Task.Run(instance.ServerClose); }
-            finally { server = null; IsRunning = false; Port = 0; }
+            finally
+            {
+                Traffic.Detached();
+                server = null; IsRunning = false; Port = 0;
+                instance.Dispose();
+            }
             Message?.Invoke("服务端已停止");
         });
     }

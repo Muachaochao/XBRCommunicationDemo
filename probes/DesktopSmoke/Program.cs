@@ -106,6 +106,8 @@ internal static partial class Program
             Await(vm.CloseAsync());
         }
         Console.WriteLine($"Catalog: {shell.FamilyCount} groups, {shell.PageCount} pages, {shell.NativeCount} native sessions, all icons decoded.");
+        shell.Query = "s71200";
+        Check(shell.VisibleRows.Any(x => x.Key == "FormSiemensS1200"), "Shorthand device search");
         shell.Query = "西门子";
         Check(shell.VisibleGroups.Single().Key == "siemensNode", "Chinese search");
         shell.UseRegex = true;
@@ -160,7 +162,7 @@ internal static partial class Program
         var family = shell.VisibleGroups.Single(g => g.Key == "siemensNode");
         var label = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == family.Label);
         Click(label);
-        Check(family.IsExpanded, "Single click did not expand the vendor");
+        Check(family.IsExpanded && shell.VisibleRows.Contains(family.Children[0]), "Single click did not expand the vendor");
         var target = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "S7-S1200");
         Click(target, 2);
         Check(shell.DocumentCount == 1 && shell.ActiveSession?.Page.Key == "FormSiemensS1200", "Double click did not open exactly one document");
@@ -235,6 +237,30 @@ internal static partial class Program
         Execute(mb.StopSimulationCommand);
         mb.SelectedTab = 4;
         Capture("arc-plc-simulator");
+        Check(mb.ServerPeers.Length == 1 && mb.PeerCount.EndsWith("1"), "Simulator peer list");
+        Click(Named("ShowSimulation"));
+        Check(mb.ShowSimulations && Named("SimulationGrid").IsEffectivelyVisible, "Service table did not open");
+        Capture("server-expressions");
+        Click(Named("ShowTraffic"));
+        WaitUntil(() => mb.ShowFrames && mb.ServerFrames.Length >= 2, "No server traffic");
+        Check(mb.ServerFrames.Any(f => f.IsReceive) && mb.ServerFrames.Any(f => !f.IsReceive) &&
+              mb.SelectedFrameHex.Length > 0 && Named("ServerFrameList").IsEffectivelyVisible, "Server frame details");
+        Capture("server-frames");
+        var frameSequence = mb.ServerFrames[0].Sequence;
+        mb.PauseFrames = true;
+        Execute(mb.ReadCommand);
+        Pump(500);
+        Check(mb.ServerFrames[0].Sequence == frameSequence, "Pause refresh changed the list");
+        mb.PauseFrames = false;
+        WaitUntil(() => mb.ServerFrames[0].Sequence > frameSequence, "Resume refresh did not catch up");
+        mb.ClearServerFramesCommand.Execute(null);
+        Check(mb.ServerFrames.Length == 0 && mb.SelectedFrame == null, "Clear left an old frame");
+        Click(Named("ShowPeers"));
+        Check(mb.ShowServerPeers && ((DataGrid)Named("ServerPeerGrid")).ItemsSource.Cast<ServerPeer>().Count() == 1, "Online TCP sessions");
+        Click(Named("ShowServiceLog"));
+        Check(mb.ShowServiceLog && ((TextBox)Named("ServerEventLog")).Text!.Contains("服务端运行中"), "Server log missing");
+        Click(Named("ShowMemory"));
+        Check(mb.ShowMemory && !mb.ShowFrames && !mb.ShowServiceLog, "Data pool not restored");
         mb.SelectedTab = 1;
         mb.BatchParseEnabled = true;
         mb.BatchParseRows.Add(new() { Name = "counter", Type = "long", ByteIndex = "0" });
@@ -292,12 +318,29 @@ internal static partial class Program
         var copy = new WorkspaceViewModel(store);
         var saved = copy.Saved.Single();
         Check(copy.Dark && copy.HasRecent, "Theme / recent work lost");
+        var optionalStore = new WorkspaceStore(Path.Combine(Path.GetDirectoryName(store.PathName)!, "optional.json"));
+        optionalStore.Save(new WorkspaceSettings { Saved = [saved, saved with { Form = "FutureModule", Id = "other" }] });
+        var optional = new WorkspaceViewModel(optionalStore);
+        Check(optional.Saved.Count == 1, "Unsupported page should not be offered");
+        optional.Persist();
+        Check(optionalStore.Load().Saved.Count == 2, "Saved profile lost while a module is unavailable");
+        File.Delete(optionalStore.PathName);
         var restored = window.OpenDevice(saved.Form, saved);
         Check(!restored.IsConnected && !restored.IsServerRunning && restored.Tags.Count == 2 && restored.Tags[1].CurveDashed, "Restored device is invalid");
         window.Dock.Activate(window.Dock.Workspace.FindPane("saved")!);
         Capture("saved");
         shell.Dark = false;
+        shell.LockLayout = true;
+        Pump(100);
+        Check(window.Dock.IsLocked, "Layout lock did not apply");
+        Shortcut(PhysicalKey.W);
+        WaitUntil(() => shell.DocumentCount == 1, "Ctrl+W blocked with locked layout");
+        Check(shell.LockLayout && window.Dock.IsLocked, "Closing a pane changed the layout preference");
         Await(window.CloseDocumentsAsync());
+        Check(shell.DocumentCount == 0 && window.Dock.IsLocked, "Close all did not release locked documents");
+        shell.LockLayout = false;
+        Pump(100);
+        Check(!window.Dock.IsLocked, "Closing a locked document detached the binding");
         Check(!demo.IsMonitoring && !demo.IsSimulating, "Sampling not stopped on close");
         shell.Delete(shell.Saved.Single());
         Check(!new WorkspaceViewModel(store).HasSaved, "Bookmark removal failed");
@@ -658,6 +701,11 @@ internal static partial class Program
             window = new MainWindow(shell);
             window.Show();
             Pump(300);
+            if (args.Contains("--timings"))
+            {
+                CheckTimings(shell, args.Contains("--baseline"));
+                return 0;
+            }
             if (args.Contains("--published"))
             {
                 CheckPublished(args.Contains("--baseline"));

@@ -1,0 +1,53 @@
+{
+  "runtime": "10.0.16",
+  "logicalProcessors": 24,
+  "surface": "Avalonia Headless Skia 1420x908, next frame, warm P95 limit, no device I/O",
+  "unit": "ms",
+  "limitMs": 200,
+  "firstOpen": {
+    "FormModbus": 231.94,
+    "FormSiemensS1200": 143.63,
+    "FormMcServer": 98.73,
+    "FormABBWebApi": 98.87,
+    "FormCncFanuc": 91.24,
+    "FormMqttServer": 112.23
+  },
+  "search": {
+    "count": 40,
+    "min": 6.79,
+    "p50": 30.16,
+    "p95": 53.35,
+    "max": 63.67
+  },
+  "open": {
+    "count": 30,
+    "min": 30.66,
+    "p50": 70.33,
+    "p95": 184.31,
+    "max": 197.77
+  },
+  "close": {
+    "count": 30,
+    "min": 25.71,
+    "p50": 43.83,
+    "p95": 131.79,
+    "max": 266.06
+  },
+  "tab": {
+    "count": 50,
+    "min": 8.67,
+    "p50": 29.55,
+    "p95": 97.41,
+    "max": 138.97
+  },
+  "document": {
+    "count": 20,
+    "min": 24.89,
+    "p50": 26.91,
+    "p95": 43.04,
+    "max": 60.73
+  },
+  "releasedSessions": 36,
+  "trackedSessions": 36,
+  "passed": true
+}

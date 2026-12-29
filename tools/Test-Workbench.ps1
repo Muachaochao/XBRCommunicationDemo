@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Baseline, [switch]$SkipPublished)
+param([switch]$Baseline, [switch]$SkipPublished, [switch]$Timings)
 $ErrorActionPreference = 'Stop'
 function Invoke-WorkbenchDotnet {
     param([string[]]$Arguments)
@@ -21,5 +21,10 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--matrix')
     Invoke-WorkbenchDotnet ($smoke + '--udp')
     if (-not $SkipPublished) { Invoke-WorkbenchDotnet ($smoke + '--published') }
+    if ($Timings) {
+        $measure = @('run','-c','Release','--project','probes/DesktopSmoke','--','--timings')
+        if ($Baseline) { $measure += '--baseline' }
+        Invoke-WorkbenchDotnet $measure
+    }
 }
 finally { Pop-Location }

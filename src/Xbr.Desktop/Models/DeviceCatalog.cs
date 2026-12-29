@@ -14,6 +14,7 @@ public sealed partial class DeviceNode(string key, string label, string iconKey,
     public string Group { get; } = group;
     public Bitmap Icon => DeviceCatalog.Image(IconKey);
     public bool IsGroup => Group.Length == 0;
+    public bool Expandable => IsGroup && Children.Count != 0;
     public bool IsClassic => !IsGroup && !IsNative;
     public bool IsNative => DeviceCatalog.IsNative(Key);
     public bool HasClassicPage => Key != "FormFanucCncServer";
@@ -31,6 +32,9 @@ public static class DeviceCatalog
     public static IReadOnlyDictionary<string, DeviceNode> Pages { get; } =
         Groups.SelectMany(group => group.Children).ToDictionary(page => page.Key, StringComparer.Ordinal);
     public static DeviceNode Page(string key) => Pages[key];
+    public static string NormalizeQuery(string input) =>
+        string.Concat(input.Where(char.IsLetterOrDigit)).Replace("S7S", "S7", StringComparison.OrdinalIgnoreCase);
+
     public static string? ModbusMapping(string form) => form switch
     {
         "FormModbus" or "FormModbusUdp" or "FormModbusServer" => "No Address Mapping",

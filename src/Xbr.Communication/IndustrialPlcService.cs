@@ -17,11 +17,15 @@ public sealed class IndustrialPlcService : MonitoredDevice
     protected override IReadWriteNet? ActiveClient => client;
     private DeviceCommunication? client;
     public ModbusServerService Simulator { get; } = new();
-    public IndustrialPlcService() => Simulator.Message += text => Message?.Invoke(text);
     public string Negotiated { get; private set; } = "";
     public bool IsConnected => client is not null;
     public bool IsServerRunning => Simulator.IsRunning;
-    public event Action<string>? Message;
+    private event Action<string>? connectionMessage;
+    public event Action<string>? Message
+    {
+        add { connectionMessage += value; Simulator.Message += value; }
+        remove { connectionMessage -= value; Simulator.Message -= value; }
+    }
     public static string DefaultAddress(int protocol) => PlcDrivers.All[protocol].Address;
 
     public Task ConnectAsync(int protocol, string host, int port, PlcOptions? options = null) => Run(() =>
@@ -59,7 +63,7 @@ public sealed class IndustrialPlcService : MonitoredDevice
             OmronFinsNet f => $"SA1 {f.SA1}  ·  DA1 {f.DA1}",
             _ => ""
         };
-        Message?.Invoke($"已连接 {Protocols[protocol]} {host}:{port}");
+        connectionMessage?.Invoke($"已连接 {Protocols[protocol]} {host}:{port}");
     });
     public Task DisconnectAsync() => Run(() => { CloseClient(); });
     public Task StartServerAsync(int protocol, int port, PlcOptions? options = null)

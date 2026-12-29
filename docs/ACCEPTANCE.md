@@ -14,11 +14,12 @@
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
 | 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [15/15](baseline/monitoring-integration.json) |
-| PLC 模拟器 | 协议握手、本地与远端读写、禁写、重连、边界与释放 | [172/172](baseline/server-simulation.json) |
+| PLC 模拟器 | 协议握手、本地与远端读写、禁写、重连、RX/TX、客户端列表、边界与释放 | [176/176](baseline/server-simulation.json) |
 | 机器人 | 变量读写、状态和坐标解析、UDP 接收、只读限制 | [102/102](baseline/robots.json)，未发送运动指令 |
 | FANUC 0i | 节点表、程序号、参数读取、XML 加载和自检 | [20/20 自检，45 个节点](baseline/fanuc-cnc.json) |
 | 消息工具 | 订阅、保留消息、取消订阅、问答、广播与二进制帧 | [14/14](baseline/messaging.json) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
+| 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |
 | 30 分钟压力 | 10 条连接，每条 20 个点，目标间隔 500 ms，0 失败 | [35,521 轮、710,420 个请求](baseline/monitoring-soak.json)，单连接一轮扫描 P50 2.72 ms、P95 5.37 ms |
 
@@ -32,8 +33,11 @@
 .\tools\Test-Workbench.ps1
 dotnet run --project probes/DesktopSmoke -- --published
 dotnet run --project probes/DesktopSmoke -- --matrix
+dotnet run -c Release --project probes/DesktopSmoke -- --timings
 dotnet run --project probes/MonitoringSoak -- 28800 10 20 500 artifacts/monitoring-soak-8h.json
 ```
+
+交互计时以应用主线程执行操作到下一次渲染为边界，强制绘制一次后读取最近的帧。不能用自动截屏 API 的耗时替代首帧，因为它会额外推进多次渲染。测试覆盖 6 类页面各 6 轮，首轮按页面单独记录。其余样本按最近秩法计算 P95。离屏结果受机器负载影响，实际系统输入和物理屏幕延迟需在用户桌面复核。
 
 长测运行期间每分钟更新同名 `.progress` 文件，记录请求、失败、CPU、私有内存、上次 GC 堆大小、句柄和线程。结束后校验全部点值和请求计数并输出完整报告。扫描耗时不等于 UI 操作响应时间。
 

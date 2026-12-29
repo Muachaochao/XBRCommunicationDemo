@@ -55,10 +55,6 @@ public partial class MainViewModel
         driverIndex = PlcDrivers.Find(page.Key);
         DisplayName = DeviceTitle + (page.IsServer ? " · 服务端" : "");
         simulationServer = IsIndustrial ? industrial.Simulator : new();
-        simulationServer.Message += message => Dispatcher.UIThread.Post(() =>
-        {
-            if (!closing) AppendSimulationLog(message);
-        });
         simulationServer.SimulationStateChanged += _ => Dispatcher.UIThread.Post(() => IsSimulating = simulationServer.IsSimulating);
         var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", Page.Key);
         MemoryPath = Path.Combine(directory, "memory.bin");
@@ -151,6 +147,7 @@ public partial class MainViewModel
             var bind = LoopbackOnly ? (ServerIpv6 ? "[::1]" : "127.0.0.1") : "所有网卡";
             ServerStatus = $"{ServerTransports[ServerTransportIndex]} · {bind}:{port}" +
                 (HasSecondPort ? $"  /  UDP {ServerSecondaryPort}" : "");
+            if (ShowRegisterTabs) { RefreshServerDisplay(); AppendSimulationLog("服务端运行中 · " + ServerStatus); }
             Log("服务端运行中 · " + ServerStatus);
         }
         catch (Exception ex) { ServerStatus = ex.Message; throw; }
@@ -398,6 +395,7 @@ public partial class MainViewModel
         else if (IsCnc) await Cnc.StopAsync();
         else if (IsRobot) await Controller.Simulator.StopAsync();
         else await simulationServer.StopAsync();
+        if (IsServerRunning && ShowRegisterTabs) { RefreshServerDisplay(); AppendSimulationLog("服务端已停止"); }
         IsSimulating = false; IsServerRunning = false; ServerStatus = "已停止";
     }
 }

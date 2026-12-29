@@ -8,21 +8,17 @@
              x:Class="Xbr.Desktop.Views.ExplorerView" x:DataType="vm:WorkspaceViewModel"
              Background="{DynamicResource StudioSurface}" Foreground="{DynamicResource StudioInk}">
   <UserControl.Styles>
-    <Style Selector="TreeViewItem">
-      <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}"/>
+    <Style Selector="ListBoxItem">
       <Setter Property="MinHeight" Value="28"/>
-      <Setter Property="Padding" Value="0,1"/>
-      <Setter Property="Foreground" Value="{DynamicResource StudioInk}"/>
-      <Setter Property="FontSize" Value="13"/>
-    </Style>
-    <Style Selector="TreeViewItem /template/ Grid#PART_Header">
       <Setter Property="Height" Value="29"/>
-      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="4,0,3,0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="CornerRadius" Value="4"/>
     </Style>
-    <Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
-      <Setter Property="MinHeight" Value="0"/>
-      <Setter Property="Height" Value="25"/>
-    </Style>
+    <Style Selector="Grid.leaf"><Setter Property="Margin" Value="16,0,0,0"/></Style>
     <Style Selector="TextBlock.group"><Setter Property="FontWeight" Value="Medium"/></Style>
     <Style Selector="StackPanel > Grid > ToggleButton">
       <Setter Property="Padding" Value="7,3"/>
@@ -50,21 +46,32 @@
     </StackPanel>
     <Border Grid.Row="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="0,1,0,1" Padding="4,5,2,3">
       <Grid>
-        <TreeView x:Name="DeviceTree" ItemsSource="{Binding VisibleGroups}" SelectedItem="{Binding Selection,Mode=TwoWay}"
-                  Background="Transparent" BorderThickness="0" Padding="0"
-                  ScrollViewer.HorizontalScrollBarVisibility="Auto">
-          <TreeView.ItemTemplate>
-            <TreeDataTemplate DataType="models:DeviceNode" x:DataType="models:DeviceNode" ItemsSource="{Binding Children}">
-              <Grid ColumnDefinitions="20,Auto,Auto" ColumnSpacing="7" MinHeight="22" Background="Transparent"
+        <ListBox x:Name="DeviceTree" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding Selection,Mode=TwoWay}"
+                 Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="设备与协议"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:DeviceNode">
+              <Grid ColumnDefinitions="14,20,*,Auto" ColumnSpacing="5" Height="28" Background="Transparent"
+                    Classes.leaf="{Binding !IsGroup}"
                     ToolTip.Tip="{Binding Description}" Tapped="NodeTapped" DoubleTapped="NodeDoubleTapped">
-                <Image Source="{Binding Icon}" Height="18" Width="19" Stretch="Uniform" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding Label}" Classes.group="{Binding IsGroup}" VerticalAlignment="Center" FontSize="13"/>
-                <i:LucideIcon Grid.Column="2" Kind="ExternalLink" Size="11" VerticalAlignment="Center"
+                <Grid IsVisible="{Binding Expandable}" VerticalAlignment="Center">
+                  <i:LucideIcon Kind="ChevronDown" IsVisible="{Binding IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
+                  <i:LucideIcon Kind="ChevronRight" IsVisible="{Binding !IsExpanded}" Size="14" Foreground="{DynamicResource StudioSubtle}"/>
+                </Grid>
+                <Image Grid.Column="1" Source="{Binding Icon}" Height="18" Width="19" Stretch="Uniform" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Label}" Classes.group="{Binding IsGroup}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" FontSize="13"/>
+                <TextBlock Grid.Column="3" IsVisible="{Binding Expandable}" Text="{Binding Children.Count}" Foreground="{DynamicResource StudioDim}"
+                           Margin="0,0,6,0" VerticalAlignment="Center" FontSize="11"/>
+                <i:LucideIcon Grid.Column="3" Kind="ExternalLink" Size="11" VerticalAlignment="Center" Margin="0,0,5,0"
                               Foreground="{DynamicResource StudioDim}" IsVisible="{Binding IsClassic}"/>
               </Grid>
-            </TreeDataTemplate>
-          </TreeView.ItemTemplate>
-        </TreeView>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
         <StackPanel Spacing="10" IsVisible="{Binding Empty}" VerticalAlignment="Center" HorizontalAlignment="Center">
           <i:LucideIcon Kind="Search" Size="24" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center"/>
           <TextBlock Classes="caption" Text="没有匹配的设备"/>

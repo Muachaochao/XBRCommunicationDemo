@@ -224,9 +224,21 @@ public partial class MainWindow : Window
             e.Pane.Content = null;
         }
     }
+    // Arc's layout lock also disables Close. The File menu and Ctrl+W should still
+    // release a document while preserving the user's layout preference.
+    private void CloseDocument(DockPane pane)
+    {
+        bool locked = Workbench.IsLocked;
+        try
+        {
+            if (locked) Workbench.SetCurrentValue(DockLayout.IsLockedProperty, false);
+            if (!Workbench.Close(pane)) Model.Notify("无法关闭此文档。", true);
+        }
+        finally { if (locked) Workbench.SetCurrentValue(DockLayout.IsLockedProperty, true); }
+    }
     public async Task CloseDocumentsAsync()
     {
-        foreach (var pane in documents.Keys.ToArray()) Workbench.Close(pane);
+        foreach (var pane in documents.Keys.ToArray()) CloseDocument(pane);
         await Task.WhenAll(pendingClosures.ToArray());
     }
 
@@ -292,7 +304,7 @@ public partial class MainWindow : Window
     }
 
     private static string NormalizeQuery(string input) =>
-        string.Concat(input.Where(char.IsLetterOrDigit)).Replace("S7S", "S7", StringComparison.OrdinalIgnoreCase);
+        DeviceCatalog.NormalizeQuery(input);
     private void FilterQuickItems()
     {
         var query = NormalizeQuery(QuickOpen.Query ?? "");
@@ -385,7 +397,7 @@ public partial class MainWindow : Window
         }
         Model.SimulateCommand.Execute(page.Key);
     }
-    private void CloseClicked(object? sender, RoutedEventArgs e) { if (activeDocument != null) Workbench.Close(activeDocument); }
+    private void CloseClicked(object? sender, RoutedEventArgs e) { if (activeDocument != null) CloseDocument(activeDocument); }
     private async void CloseAllClicked(object? sender, RoutedEventArgs e)
     {
         try { await CloseDocumentsAsync(); }

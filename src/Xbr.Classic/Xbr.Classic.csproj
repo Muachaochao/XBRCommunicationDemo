@@ -3,6 +3,8 @@
        settings and HSL authorization run as supplied by upstream. -->
   <PropertyGroup>
     <TargetFramework>net481</TargetFramework>
+    <!-- Preserve the classic x86 host when the Avalonia parent is published with -r win-x64. -->
+    <RuntimeIdentifiers>win-x86</RuntimeIdentifiers>
     <AppConfig>App.config</AppConfig>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>

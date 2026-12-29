@@ -8,10 +8,16 @@
 
 1. 在起始页选择 Modbus TCP、西门子 S7-1200、三菱 MC 3E、欧姆龙 FINS 或其他示例，点“启动本机联调”。
 2. PLC 示例在回环地址启动服务，生成两路示例数据并显示曲线。切到“数据表”可以核对当前值，停止采集后双击当前值可写入并回读。
-3. 按 `Ctrl+P` 搜索设备、命令、已打开的文档或已保存的连接。按 `Ctrl+K` 在左侧按名称、型号或正则表达式筛选。双击设备开新文档，拖动页签可并排比较。
+3. 按 `Ctrl+P` 搜索设备、命令、已打开的文档或已保存的连接。按 `Ctrl+K` 在左侧按名称、型号或正则表达式筛选，输入 `S71200` 也能查找 `S7-S1200`。双击设备开新文档，拖动页签可并排比较。
 4. `F5` 新开当前协议的本机示例，不复用正在编辑的目标地址。按 `Ctrl+S` 保存连接与点表，`Ctrl+Shift+S` 另存，`Ctrl+W` 关闭当前文档并释放资源。
 
 ![本机联调的两路曲线](docs/baseline/screenshots/arc-live-curve.png)
+
+## 查看模拟器通信
+
+打开“模拟服务端”，通过分段控件切换本地数据池、模拟写入、收发报文、在线客户端和服务日志。收发报文显示 HSL 服务端回调记录。暂停刷新可以固定当前表格，关闭记录仅保留收发计数。每个监听器在内存中保留最近 200 帧，单帧最多 4096 字节。详情见 [PLC 与服务端](docs/PLC-MIGRATION.md)。
+
+![模拟器报文](docs/baseline/screenshots/server-frames.png)
 
 ## 覆盖范围
 
@@ -41,7 +47,7 @@ dotnet run --project src/Xbr.Desktop
 脚本按白名单把依赖放入 Git 忽略的 `lib/hsl`。也可直接使用 `-p:HslReferenceDirectory=本机目录`。仅构建基础桌面端时，可使用 `-NativeOnly`，所需文件为 HslCommunication.dll 和 Newtonsoft.Json.dll。完整示例的依赖支持经典窗口，13.0.4 示例程序可为 FANUC 0i 提供模拟服务。
 
 ```powershell
-dotnet publish src/Xbr.Desktop -c Release --no-self-contained -o artifacts/XBRCommunicationStudio
+dotnet publish src/Xbr.Desktop -c Release -r win-x64 --no-self-contained -o artifacts/XBRCommunicationStudio
 .\tools\Test-Workbench.ps1
 ```
 

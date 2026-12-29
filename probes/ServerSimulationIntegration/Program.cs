@@ -27,6 +27,42 @@ try
         await Task.Delay(80); Equal(frozen, await client.ReadAsync("100", "Int64", 1));
     });
     await Check("Modbus client write/read", async () => { await client.WriteAsync("200", "UInt16", "4321"); Equal("4321", await client.ReadAsync("200", "UInt16", 1)); });
+    await Check("Live RX and TX callbacks, peer identity, counters", async () =>
+    {
+        await Task.Delay(40);
+        var counters = server.Traffic.Counters;
+        var frames = server.Traffic.Frames();
+        var peers = server.Traffic.Peers();
+        if (counters.Sent == 0 || counters.Received == 0 || counters.SentBytes == 0 || counters.ReceivedBytes == 0)
+            throw new Exception("No data in server callbacks");
+        if (!frames.Any(f => f.IsReceive && f.Hex.EndsWith("01 03 00 C8 00 01")) ||
+            !frames.Any(f => !f.IsReceive && f.Hex.EndsWith("01 03 02 10 E1")))
+            throw new Exception("Read 4321 not found in actual request and response");
+        if (peers.Length != 1 || frames.Where(f => f.IsReceive).Any(f => f.Endpoint != peers[0].Endpoint))
+            throw new Exception("Missing address of connected TCP peer");
+    });
+    await Check("Capture pause and clear leave counters running", async () =>
+    {
+        var trace = server.Traffic;
+        trace.Recording = false;
+        trace.ClearFrames();
+        var last = trace.Counters;
+        Equal("4321", await client.ReadAsync("200", "UInt16", 1));
+        await Task.Delay(40);
+        var now = trace.Counters;
+        if (trace.Frames().Length != 0 || now.Sent <= last.Sent || now.Received <= last.Received)
+            throw new Exception("Paused capture must not retain payloads");
+        trace.Recording = true;
+    });
+    await Check("Event ring bound and latest sequence", async () =>
+    {
+        for (int i = 0; i < ServerTraffic.MaxFrames / 2 + 6; i++)
+            Equal("4321", await client.ReadAsync("200", "UInt16", 1));
+        await Task.Delay(40);
+        var frames = server.Traffic.Frames();
+        if (frames.Length != ServerTraffic.MaxFrames || frames[0].Sequence - frames[^1].Sequence != frames.Length - 1)
+            throw new Exception("Traffic ring buffer mismatch");
+    });
     await Check("Modbus simulation stops on first write failure", async () =>
     {
         var failure = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -37,6 +73,18 @@ try
     });
 }
 finally { await client.DisconnectAsync(); await server.StopAsync(); }
+await Check("Stop clears peers and a restart creates a new capture", async () =>
+{
+    var previous = server.Traffic;
+    if (previous.Peers().Length != 0) throw new Exception("Stale TCP client");
+    try
+    {
+        await server.StartAsync(new(Port: FreePort()));
+        if (server.Traffic == previous || server.Traffic.Counters.Buffered != 0 || server.Traffic.Counters.Received != 0)
+            throw new Exception("New listener retained old traffic");
+    }
+    finally { await server.StopAsync(); }
+});
 foreach (var mapping in ModbusAddressMappings.Names)
 {
     await Check($"Modbus mapping: {mapping}", async () =>
@@ -63,6 +111,8 @@ await Check("Modbus UDP / local data / table / client", async () =>
         Equal("987", await server.ReadLocalAsync("100", "UInt16", 1));
         await server.WriteLocalAsync("100", "UInt16", "321");
         Equal("321", (await client.ReadTableAsync([new("UDP", "100", "ushort")])).Single().Value);
+        if (server.Traffic.Peers().Length != 0 || !server.Traffic.Frames().Any(f => f.IsReceive && f.Endpoint.StartsWith("127.0.0.1:")))
+            throw new Exception("UDP endpoint missing or counted as a TCP session");
     }
     finally { await client.DisconnectAsync(); await server.StopAsync(); }
 });
@@ -222,7 +272,7 @@ await File.WriteAllTextAsync("docs/baseline/server-simulation.json", JsonSeriali
     failures,
     checks,
     receivedFrames = messages.Count(message => message.StartsWith("RX ") || message.StartsWith("客户端报文 ")),
-    messages = messages.ToArray()
+    messages = messages.Take(80).ToArray()
 }, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Server simulation: {checks.Count - failures}/{checks.Count} passed");
 return failures == 0 ? 0 : 1;
