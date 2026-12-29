@@ -1,65 +1,60 @@
-# XBR Communication Studio
+# XBR 通信工作台
 
-基于 [dathlin/HslCommunication](https://github.com/dathlin/HslCommunication) Demo 的 Avalonia 桌面界面重构项目。显示名：**XBR 通信工作台**。
+从 [HslCommunication 示例](README.upstream.md) 迁移到 **Avalonia 12 桌面端**。工作台用 TKCode.Arc 的停靠布局、组件和图表，标准控件和数据表使用 Semi.Avalonia 主题。界面状态通过 CommunityToolkit.Mvvm 管理，通信服务调用本机 HSL 库。
 
-保留上游 WinForms 示例和提交历史，新界面采用 **Avalonia 12.1.6 + TKCode.Arc 1.1.0 + CommunityToolkit.Mvvm + .NET 10**。
+![起始页](docs/baseline/screenshots/workbench.png)
 
-![Modbus TCP](docs/baseline/screenshots/arc-modbus.png)
+## 没有 PLC 也可以试
 
-## 当前功能
+1. 在起始页选择 Modbus TCP、西门子 S7-1200、三菱 MC 3E、欧姆龙 FINS 或其他示例，点“启动本机联调”。
+2. PLC 示例在回环地址启动服务，生成两路示例数据并显示曲线。切到“数据表”可以核对当前值，停止采集后双击当前值可写入并回读。
+3. 按 `Ctrl+P` 搜索设备、命令、已打开的文档或已保存的连接。按 `Ctrl+K` 在左侧按名称、型号或正则表达式筛选。双击设备开新文档，拖动页签可并排比较。
+4. `F5` 新开当前协议的本机示例，不复用正在编辑的目标地址。按 `Ctrl+S` 保存连接与点表，`Ctrl+Shift+S` 另存，`Ctrl+W` 关闭当前文档并释放资源。
 
-- Modbus TCP 连接、站号、字节序、超时、广播与分批参数。
-- 类型化读写、原始报文、只读轮询、有限日志、单设备明文 XML 配置。
-- FC23 读写寄存器，Word/Bool 站号搜索、匹配即停和取消。
-- 批量读写的 12 种显示/写入格式、按字反转、每行数量和缓存重解析。
-- 官方同构批量解析子表、正则/文本查找定位和 C# 解析代码示例。
-- 官方 `DataTableItem` XML、混合标量/数组/表达式、失败行继续、六种字符串编码和 CSV 历史。
-- 数据表当前值双击写入并回读；Arc 多曲线颜色、虚线、平滑/直线、线宽和时间窗。
-- 15 项监控集成、23 项协议矩阵和 10 连接 × 20 点位 × 500ms 压力探针通过。
-- 内置 Modbus 模拟服务端、12 个地址映射选项、表达式模拟写入和官方 `SimulateWrite` XML 导入导出。
-- 三菱 MC 3E Binary、西门子 S7-1200、欧姆龙 FINS TCP 客户端与原生模拟服务端：基础类型/数组读写、服务端本地内存、数据池保存恢复。
-- 协议目录检索和页面导航；新增模拟服务端闭环 61 项测试通过。官方相关功能窗体清单共 189 个，见 [迁移清单](docs/PLC-MIGRATION.md)。
+![本机联调的两路曲线](docs/baseline/screenshots/arc-live-curve.png)
 
-**迁移进行中，尚未实现原版全部页面和功能，也未完成真机验收。**
+## 覆盖范围
 
-## 运行
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **146 个原生入口** 完成本机用例，**92 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
-Windows、.NET 10 SDK。请从自己的原版安装/发布包准备 **HslCommunication.dll 13.0.3** 和 Newtonsoft.Json.dll；不在本分支新增分发这些依赖或授权信息。
+| 范围 | 本轮可用内容 |
+|---|---|
+| [PLC 与仪表](docs/PLC-MIGRATION.md) | TCP、UDP、串口通道、协议参数、地址示例、标量与数组、采集、虚拟服务端、数据池及表达式 |
+| [Modbus TCP](docs/MODBUS-TCP.md) | FC23、站号搜索、批量读写、解析子表、点表 XML、历史 CSV、曲线、普通及原始报文 |
+| [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
+| [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |
+| [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |
+
+[逐项设备清单](docs/baseline/device-matrix.tsv) · [原版与新界面报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
+
+本机模拟通过的范围以记录为准。未进行实物 PLC、物理串口、现场机器人或整套原版全部操作的验收。界面上的经典窗口标志可用于打开原版示例中保留的功能。
+
+## 在 Windows 上运行
+
+安装 .NET 10 SDK 和 Windows Desktop 运行时。经典窗口及原版对照需 .NET Framework 4.8.1。依赖由使用者从自己的原版安装包提供。当前使用 HslCommunication.dll 13.0.4.0。
 
 ```powershell
-.\tools\Set-HslReferences.ps1 -SourceDirectory '你的原版发布包目录'
+.\tools\Set-HslReferences.ps1 -SourceDirectory '你的 HSL 示例发布目录'
 dotnet run --project src/Xbr.Desktop
 ```
 
-也可通过 `-p:HslReferenceDirectory=依赖目录` 指定位置。
+脚本按白名单把依赖放入 Git 忽略的 `lib/hsl`。也可直接使用 `-p:HslReferenceDirectory=本机目录`。仅构建基础桌面端时，可使用 `-NativeOnly`，所需文件为 HslCommunication.dll 和 Newtonsoft.Json.dll。完整示例的依赖支持经典窗口，13.0.4 示例程序可为 FANUC 0i 提供模拟服务。
 
 ```powershell
-dotnet build probes/LegacyModbus
-dotnet run --project probes/ModbusMatrix
-dotnet run --project probes/MonitoringIntegration
-dotnet run --project probes/ServerSimulationIntegration
-dotnet run --project probes/MonitoringSoak -- 10 10 20 500
-dotnet run --project probes/DesktopSmoke
+dotnet publish src/Xbr.Desktop -c Release --no-self-contained -o artifacts/XBRCommunicationStudio
+.\tools\Test-Workbench.ps1
 ```
 
-LegacyModbus 使用 Windows .NET Framework 4.8.1；比较旧 DLL 的 API 分支与现代服务，不是原版 EXE 按钮自动化。矩阵测试只访问本机模拟器。
+连接、点表样式、布局及最近记录保存在 `%LOCALAPPDATA%\XbrCommunicationDemo\workbench.json`。恢复连接需要手动点击，口令、实时数据和报文不写入保存列表。XML 点表可包含计算表达式，请只打开可信来源的文件。
 
-## 目录
+## 项目目录
 
-| 目录 | 用途 |
+| 目录 | 内容 |
 |---|---|
-| src/Xbr.Desktop | Avalonia + Arc 界面及 MVVM |
-| src/Xbr.Communication | 连接、排队读写、搜索与配置服务 |
-| probes | 兼容性、Framework 对照、服务及渲染检查 |
-| HslCommunicationDemo | 保留的官方 WinForms 示例 |
-| docs | 来源、迁移边界、验收场景及证据 |
+| src/Xbr.Desktop | Avalonia、Arc、Semi.Avalonia 与 MVVM |
+| src/Xbr.Communication | 通信队列、协议适配、点表、模拟器与数据转换 |
+| src/Xbr.Classic | 可选的经典 WinForms 入口，直接链接官方项目文件 |
+| HslCommunicationDemo | 保留的官方源码 |
+| probes、docs | 可复现的测试、截图、报文及差异说明 |
 
-## 来源与授权
-
-上游版权及授权说明保留在 [README.upstream.md](README.upstream.md)。上游 README 列明 Richard.Hu 版权和 HSL 授权方式；本 Fork 不将通信库改名为自有协议库、不更改授权逻辑，也不为整个项目重新授予 MIT 许可证。
-
-TKCode.Arc 的 MIT 许可及 notices 位于 [docs/third-party](docs/third-party)。详细源码映射、13.0.0/13.0.3 版本差异和验收范围见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。此前本地反编译目录未加入本分支。
-
-## 下一步
-
-以原版虚拟 PLC 服务端作为无实物验收基线，继续补 MC/S7/FINS 专用参数、批量/点表/曲线和模拟写入；随后迁移 ABB/FANUC/KUKA 等机械手专用读写页面。按原版调用、默认参数、返回值和报文逐项对照，不将目录入口计为功能完成。
+保留上游作者署名、授权机制和原版使用条件。本分支不随源码新增分发 HSL 依赖、原版程序、个人配置、授权文件或反编译目录。第三方 UI 组件的许可见 [third-party](docs/third-party)。

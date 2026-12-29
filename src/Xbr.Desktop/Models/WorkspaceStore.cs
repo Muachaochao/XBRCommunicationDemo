@@ -1,0 +1,67 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Avalonia.Media.Imaging;
+using Xbr.Communication;
+
+namespace Xbr.Desktop.Models;
+
+public sealed record SeriesStyle(bool Plot, string Color, bool Dashed);
+
+public sealed record ConnectionBookmark(
+    string Id, string Form, string Name, string Host, int Port,
+    ConnectionOptions? Modbus, PlcOptions? Plc, string Address, string DataType,
+    TableDefinition Table, SeriesStyle[] Series, string ServerPort, bool IsServer,
+    ModbusServerOptions? Server = null, PlcOptions? PlcServer = null, string? RobotUnit = null,
+    int? ConnectionTimeout = null, int? ResponseTimeout = null,
+    string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
+    string Length = "1", string StringLength = "10")
+{
+    [JsonIgnore]
+    public string Detail => IsServer ? $"本机 · {ServerPort}" :
+        Plc?.Serial is { } com ? $"{com.Name} · {com.BaudRate}" : $"{Host}:{Port}";
+    [JsonIgnore] public Bitmap Icon => DeviceCatalog.Page(Form).Icon;
+}
+
+public sealed record RecentDevice(string Form, DateTimeOffset Opened)
+{
+    [JsonIgnore] public DeviceNode Device => DeviceCatalog.Page(Form);
+    [JsonIgnore] public string Time => Opened.LocalDateTime.ToString("MM-dd  HH:mm");
+}
+
+public sealed record WorkspaceSettings
+{
+    public List<ConnectionBookmark> Saved { get; init; } = [];
+    public List<RecentDevice> History { get; init; } = [];
+    public bool Dark { get; init; }
+    public bool ReduceMotion { get; init; }
+    public bool LockLayout { get; init; }
+    public int SortOrder { get; init; }
+    public string? Layout { get; init; }
+}
+
+// Settings never contain passwords, captured traffic, or the current contents of the data pool.
+public sealed class WorkspaceStore(string? file = null)
+{
+    public string PathName { get; } = file ?? Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", "workbench.json");
+    public WorkspaceSettings Load()
+    {
+        if (!File.Exists(PathName)) return new();
+        var settings = JsonSerializer.Deserialize<WorkspaceSettings>(File.ReadAllText(PathName));
+        if (settings == null || settings.Saved == null || settings.History == null)
+            throw new InvalidDataException("无法解析本地工作台配置。");
+        return settings;
+    }
+
+    public void Save(WorkspaceSettings settings)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(PathName))!);
+        var temporary = PathName + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temporary, PathName, true);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+}

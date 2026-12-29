@@ -1,0 +1,180 @@
+using Xbr.Communication;
+using Xbr.Desktop.Models;
+
+namespace Xbr.Desktop.ViewModels;
+
+public partial class MainViewModel
+{
+    public string? BookmarkId { get; set; }
+
+    public ConnectionBookmark Snapshot(string id, string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("请输入连接名称。");
+        if (string.IsNullOrWhiteSpace(Host) || !int.TryParse(Port, out var port) || port is < 1 or > 65535)
+            throw new ArgumentException("主机地址或端口无效。");
+        if (!int.TryParse(ServerPort, out var serverPort) || serverPort is < 1 or > 65535)
+            throw new ArgumentException("模拟服务端口无效。");
+        var modbus = IsModbus ? Options() : null;
+        modbus?.Validate();
+        var server = IsModbus ? ServerOptions() : null;
+        server?.Validate();
+        return new(id, Page.Key, name.Trim(), Host, port, modbus, IsIndustrial ? IndustrialOptions() : null,
+            IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
+            ServerPort, SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
+            HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
+            SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength);
+    }
+
+    private ModbusServerOptions ServerOptions() => new(
+        Port: int.Parse(ServerPort), SecondaryPort: HasSecondPort ? int.Parse(ServerSecondaryPort) : 1503,
+        Station: byte.Parse(ServerStation), DataFormat: ServerFormatIndex, Transport: ServerTransports[ServerTransportIndex],
+        AddressMapping: ServerMappings[ServerMappingIndex], RemoteWrite: ServerRemoteWrite, StringReverse: ServerStringReverse,
+        RtuOverTcp: ServerRtuOverTcp, StationIsolation: ServerStationIsolation, WriteMaskCode: ServerWriteMaskCode,
+        Ipv6: ServerIpv6, LoopbackOnly: LoopbackOnly);
+
+    public void Restore(ConnectionBookmark saved)
+    {
+        if (!CanQuickStart || saved.Form != Page.Key) throw new InvalidOperationException("连接配置与设备不匹配。");
+        if (saved.Table.Tags.Count > 200) throw new ArgumentException("每张点表最多 200 项。");
+        BookmarkId = saved.Id;
+        DisplayName = saved.Name;
+        Host = saved.Host;
+        Port = saved.Port.ToString();
+        Address = BatchAddress = saved.Address;
+        DataType = Types.Contains(saved.DataType) ? saved.DataType : Types[0];
+        SeparateWriteAddress = saved.SeparateTarget != null;
+        WriteAddress = saved.SeparateTarget ?? "";
+        ReadEncoding = TextEncodings.Contains(saved.ReadEncoding) ? saved.ReadEncoding : "ASCII";
+        WriteEncoding = TextEncodings.Contains(saved.WriteEncoding) ? saved.WriteEncoding : "ASCII";
+        Length = saved.Length ?? "1";
+        StringLength = saved.StringLength ?? "10";
+        ServerPort = saved.ServerPort;
+        if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
+        if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
+        SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (IsMessaging)
+        {
+            MessageTab = saved.IsServer ? 1 : 0;
+            if (IsMqtt) PublishTopic = TopicFilter = saved.Address;
+            else MessagePath = saved.Address;
+            Log("已加载消息连接，请按需填写登录信息。");
+            return;
+        }
+        if (IsCnc)
+        {
+            CncTab = saved.IsServer && HasCncSimulator ? 1 : 0;
+            CncIndex = Math.Max(0, Array.FindIndex(CncOperations, operation => operation.Method == saved.Address));
+            Address = CncOperations[CncIndex].Method;
+            Log("已加载 CNC 连接参数，请手动启动或连接。");
+            return;
+        }
+        if (IsRobot)
+        {
+            if (saved.RobotUnit != null) RobotUnit = saved.RobotUnit;
+            RobotTab = saved.IsServer ? 1 : 0;
+            var index = Array.FindIndex(RobotRequests, request => request.Address == saved.Address);
+            RobotIndex = index < 0 ? RobotRequests.Length - 1 : index;
+            Address = saved.Address;
+            Log("已加载机器人连接地址，请按需填写登录信息。");
+            return;
+        }
+        if (saved.Modbus is { } modbus)
+        {
+            modbus.Validate();
+            ApplyModbus(modbus);
+            MessageCheck = modbus.CheckMessageId;
+        }
+        if (saved.Plc is { } plc)
+        {
+            if (SeriesNames.Contains(plc.Series)) PlcSeries = plc.Series;
+            if (IsSerial)
+            {
+                SerialKindIndex = plc.Serial == null ? 1 : 0;
+                if (plc.Serial != null) ApplySerial(plc.Serial);
+                FrameFormat = plc.FrameFormat.ToString();
+                LinkWait = plc.WaitTime.ToString();
+                SumCheck = plc.SumCheck;
+                UseKeyenceStation = plc.UseStation;
+            }
+            StationCheck = plc.StationCheck;
+            AddressZero = plc.AddressStartWithZero;
+            Address = BatchAddress = saved.Address;
+            ConnectTimeout = plc.ConnectTimeout.ToString();
+            ReceiveTimeout = plc.ReceiveTimeout.ToString();
+            NetworkNumber = plc.NetworkNumber.ToString();
+            NetworkStation = plc.NetworkStation.ToString();
+            TargetIo = plc.TargetIO.ToString("X4");
+            BitToWord = plc.BitToWord;
+            Rack = plc.Rack.ToString();
+            Slot = plc.Slot.ToString();
+            Pdu = plc.Pdu.ToString();
+            LocalTsap = plc.LocalTsap?.ToString("X4") ?? "";
+            DestinationTsap = plc.DestinationTsap?.ToString("X4") ?? "";
+            S7Type = plc.ConnectionType ?? 0;
+            FinsUnit = plc.Unit.ToString();
+            SourceNode = plc.Source.ToString();
+            DestinationNode = plc.Destination.ToString();
+            Station = plc.Station.ToString();
+            ContextCheck = plc.ContextCheck;
+            CheckCrc = plc.CheckCrc;
+            FormatIndex = plc.DataFormat;
+            StringReverse = plc.StringReverse;
+            ReceiveUntilEmpty = plc.ReceiveUntilEmpty;
+            FinsType = plc.CvSeries ? 1 : 0;
+            CopySid = plc.CopySid;
+            FxNewVersion = plc.FxNewVersion;
+            RobotEncoding = plc.Encoding;
+        }
+        if (saved.Server is { } server)
+        {
+            server.Validate();
+            ServerTransportIndex = Array.IndexOf(ServerTransports, server.Transport);
+            ServerStation = server.Station.ToString();
+            ServerSecondaryPort = server.SecondaryPort.ToString();
+            ServerMappingIndex = Array.IndexOf(ServerMappings, server.AddressMapping);
+            ServerFormatIndex = server.DataFormat;
+            ServerRemoteWrite = server.RemoteWrite;
+            ServerStringReverse = server.StringReverse;
+            ServerStationIsolation = server.StationIsolation;
+            ServerWriteMaskCode = server.WriteMaskCode;
+            ServerIpv6 = server.Ipv6;
+            ServerRtuOverTcp = server.RtuOverTcp;
+        }
+        if (saved.PlcServer is { } simulator)
+        {
+            ServerRemoteWrite = simulator.RemoteWrite;
+            ServerStation = simulator.Station.ToString();
+            CreateTagWithWrite = simulator.CreateTagWithWrite;
+            ServerStringReverse = simulator.StringReverse;
+            ServerFormatIndex = simulator.DataFormat;
+        }
+        LoopbackOnly = true;
+        LocalAddress = InitialAddress;
+        ApplyTable(saved.Table);
+        for (int index = 0; index < Math.Min(Tags.Count, saved.Series.Length); index++)
+        {
+            var row = Tags[index];
+            row.CurveColor = saved.Series[index].Color;
+            row.CurveDashed = saved.Series[index].Dashed;
+            row.IsPlotted = saved.Series[index].Plot;
+        }
+        Log("已加载保存的参数和点表，等待手动连接");
+    }
+
+    private void ApplyModbus(ConnectionOptions options)
+    {
+        Host = options.Host;
+        Port = options.Port.ToString();
+        Station = options.Station.ToString();
+        ConnectTimeout = options.ConnectTimeout.ToString();
+        ReceiveTimeout = options.ReceiveTimeout.ToString();
+        FormatIndex = options.DataFormat;
+        AddressMappingIndex = Array.IndexOf(AddressMappings, options.AddressMapping);
+        AddressZero = options.AddressStartWithZero;
+        StringReverse = options.StringReverse;
+        StationCheck = options.StationCheck;
+        Disable06 = options.DisableFunctionCode06;
+        Broadcast = options.BroadcastStation == -1 ? "" : options.BroadcastStation.ToString();
+        BatchLength = options.WordReadBatchLength.ToString();
+    }
+}

@@ -1,0 +1,128 @@
+{
+  "nodeCount": 45,
+  "passed": 20,
+  "total": 20,
+  "program": "6002",
+  "checks": [
+    {
+      "Method": "ReadSysInfo",
+      "Node": "\u8BFB\u53D6\u7CFB\u7EDF\u4FE1\u606F\uFF08\u8FDE\u63A5\uFF09",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSystemAlarm",
+      "Node": "\u8BFB\u53D6\u62A5\u8B66\u4FE1\u606F",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSysStatusInfo",
+      "Node": "\u8BFB\u53D6\u673A\u5E8A\u72B6\u6001",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSysAllCoors",
+      "Node": "\u6279\u91CF\u8BFB\u53D6-\u7CFB\u7EDF\u4FE1\u606F(10\u9879)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSystemProgramCurrent",
+      "Node": "\u8BFB\u53D6\u5F53\u524D\u7A0B\u5E8F\u540D",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadProgramNumber",
+      "Node": "\u8BFB\u53D6\u7A0B\u5E8F\u53F7",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadLanguage",
+      "Node": "\u8BFB\u53D6\u53C2\u6570-\u7CFB\u7EDF\u8BED\u8A00(3281)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSpindleSpeedAndFeedRate",
+      "Node": "\u6279\u91CF\u8BFB\u53D6-\u7CFB\u7EDF\u4FE1\u606F(7\u9879)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadFanucAxisLoad",
+      "Node": "\u6279\u91CF\u8BFB\u53D6-\u7CFB\u7EDF\u4FE1\u606F(4\u9879)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadSpindleLoad",
+      "Node": "\u6279\u91CF\u8BFB\u53D6-\u8D1F\u8F7D(3\u9879)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadOperatorMessage",
+      "Node": "\u8BFB\u53D6\u7CFB\u7EDF\u6D88\u606F",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadCutterInfos",
+      "Node": "\u8BFB\u53D6\u5200\u5177\u534A\u5F84\u78E8\u635F\u8865\u507F",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadTimeData(1)",
+      "Node": "\u8BFB\u53D6\u65F6\u95F4\u6570\u636E",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadCurrentForegroundDir",
+      "Node": "\u8BFB\u53D6\u5F53\u524D\u7A0B\u5E8F\u8DEF\u5F84",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadUseToolGroupId",
+      "Node": "\u8BFB\u53D6\u4F7F\u7528\u5200\u5177\u7EC4\u53F7",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadProgramList",
+      "Node": "\u7A0B\u5E8F\u5217\u8868\u786E\u8BA4",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadParameterData(6711)",
+      "Node": "\u8BFB\u53D6\u53C2\u6570-\u52A0\u5DE5\u4EF6\u6570(6711)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadParameterData(6712)",
+      "Node": "\u8BFB\u53D6\u53C2\u6570-\u603B\u52A0\u5DE5\u4EF6\u6570(6712)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadParameterData(6713)",
+      "Node": "\u8BFB\u53D6\u53C2\u6570-\u8981\u6C42\u5DE5\u4EF6\u6570(6713)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    },
+    {
+      "Method": "ReadParameterData(3281)",
+      "Node": "\u8BFB\u53D6\u53C2\u6570-\u7CFB\u7EDF\u8BED\u8A00(3281)",
+      "Success": true,
+      "Message": "\u6210\u529F"
+    }
+  ]
+}

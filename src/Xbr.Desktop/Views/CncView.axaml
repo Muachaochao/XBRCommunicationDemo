@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.CncView" x:DataType="vm:MainViewModel">
+  <TabControl x:Name="CncTabs" Classes="device" SelectedIndex="{Binding CncTab, Mode=TwoWay}">
+    <TabItem Header="机床数据">
+      <StackPanel Spacing="14" Margin="0,16,0,12">
+        <Grid ColumnDefinitions="2*,3*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="4" IsEnabled="{Binding !IsBusy}">
+            <TextBlock Text="数据项目" Classes="caption"/>
+            <ComboBox ItemsSource="{Binding CncOperations}" SelectedIndex="{Binding CncIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="com:CncOperation">
+                  <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Spacing="4" Grid.Column="1">
+            <TextBlock Text="调用方法" Classes="caption"/>
+            <TextBox Text="{Binding Address}" IsReadOnly="True" Classes="mono"/>
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding ReadCncCommand}" Size="Medium" Grid.Column="2" IsEnabled="{Binding CanOperate}" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Download" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="读取数据" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="读取结果" Classes="title"/>
+          <TextBlock Grid.Column="1" Text="上次耗时" Classes="caption"/>
+          <TextBlock Grid.Column="2" Text="{Binding Elapsed}" VerticalAlignment="Center" Classes="code"/>
+        </Grid>
+        <TextBox Classes="mono" AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap" Text="{Binding Result}" VerticalContentAlignment="Top" Background="{DynamicResource StudioMuted}" MinHeight="230" MaxHeight="450"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="本机模拟服务" IsVisible="{Binding HasCncSimulator}">
+      <StackPanel Spacing="14" Margin="0,16,0,12">
+        <Grid ColumnDefinitions="100,Auto,*,Auto,Auto" ColumnSpacing="10">
+          <StackPanel Spacing="4" IsEnabled="{Binding !IsServerRunning}">
+            <TextBlock Text="本机端口" Classes="caption"/>
+            <TextBox Text="{Binding ServerPort}"/>
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" Grid.Column="1" Size="Medium" VerticalAlignment="Bottom" IsVisible="{Binding !IsServerRunning}" IsEnabled="{Binding !IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="启动服务" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}" Grid.Column="1" Size="Medium" VerticalAlignment="Bottom" IsVisible="{Binding IsServerRunning}" IsEnabled="{Binding !IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="停止服务" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <TextBlock Grid.Column="2" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7" Text="{Binding ServerStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ServerStatus}"/>
+          <arc:Button Variant="Secondary" Command="{Binding UseSimulatorAsClientCommand}" Grid.Column="3" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}">填入客户端</arc:Button>
+          <arc:Button Variant="Primary" Command="{Binding TestCncCommand}" x:Name="TestCncButton" Grid.Column="4" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}" IsVisible="{Binding !IsTestingCnc}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="运行自检" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding CancelCncTestCommand}" Grid.Column="4" Size="Medium" VerticalAlignment="Bottom" IsVisible="{Binding IsTestingCnc}">取消自检</arc:Button>
+        </Grid>
+        <TextBlock Text="{Binding CncSummary}" Classes="title"/>
+        <DataGrid ItemsSource="{Binding CncChecks}" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" Height="222">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="客户端方法" Binding="{Binding Method}" Width="2*"/>
+            <DataGridTextColumn Header="命中节点" Binding="{Binding Node}" Width="2*"/>
+            <DataGridCheckBoxColumn Header="通过" Binding="{Binding Success}" Width="60"/>
+            <DataGridTextColumn Header="返回信息" Binding="{Binding Message}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+          <TextBlock Text="服务日志" Classes="title" VerticalAlignment="Center"/>
+          <CheckBox Grid.Column="1" Content="暂停刷新" IsChecked="{Binding CncLogPaused}"/>
+          <arc:Button Variant="Ghost" Command="{Binding ClearCncLogCommand}" Grid.Column="2">清空</arc:Button>
+        </Grid>
+        <TextBox Classes="mono" VerticalContentAlignment="Top" IsReadOnly="True" Text="{Binding SimulationLog}" Background="{DynamicResource StudioMuted}" AcceptsReturn="True" TextWrapping="Wrap" Height="122"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="响应节点" IsVisible="{Binding HasCncSimulator}">
+      <StackPanel IsEnabled="{Binding !IsBusy}" Spacing="12" Margin="0,16,0,12">
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <arc:Button Variant="Secondary" Command="{Binding AddCncNodeCommand}" >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Plus" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="新增" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding DuplicateCncNodeCommand}" >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Copy" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="复制" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Click="Remove">删除</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding MoveCncNodeCommand}" CommandParameter="-1">上移</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding MoveCncNodeCommand}" CommandParameter="1">下移</arc:Button>
+          <arc:Button Variant="Ghost" Click="Reset">恢复默认</arc:Button>
+          <arc:Button Variant="Primary" Command="{Binding ApplyCncNodesCommand}" >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Check" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="校验并应用" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </WrapPanel>
+        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
+          <DataGrid x:Name="NodeList" ItemsSource="{Binding CncNodes}" SelectedItem="{Binding SelectedCncNode,Mode=TwoWay}" AutoGenerateColumns="False" Height="398" CanUserResizeColumns="True" IsReadOnly="True" CanUserSortColumns="False">
+            <DataGrid.Columns>
+              <DataGridCheckBoxColumn Header="启用" Binding="{Binding Enabled}" Width="52"/>
+              <DataGridTextColumn Header="节点名称" Binding="{Binding Name}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Grid.Column="1" Spacing="8" DataContext="{Binding SelectedCncNode}" x:DataType="models:CncNodeRow">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Spacing="4" >
+                <TextBlock Text="节点名称" Classes="caption"/>
+                <TextBox Text="{Binding Name}"/>
+              </StackPanel>
+              <StackPanel Spacing="4" Grid.Column="1">
+                <TextBlock Text="英文名称" Classes="caption"/>
+                <TextBox Text="{Binding English}"/>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,105" ColumnSpacing="10">
+              <StackPanel Spacing="4" >
+                <TextBlock Text="客户端方法" Classes="caption"/>
+                <TextBox Text="{Binding Method}"/>
+              </StackPanel>
+              <StackPanel Spacing="4" Grid.Column="1">
+                <TextBlock Text="帧间隔 (ms)" Classes="caption"/>
+                <TextBox Text="{Binding Delay}"/>
+              </StackPanel>
+            </Grid>
+            <StackPanel Spacing="4" >
+              <TextBlock Text="匹配条件" Classes="caption"/>
+              <TextBox Text="{Binding Condition}" Classes="mono"/>
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Text="响应帧  ·  每行一组十六进制数据" Classes="caption"/>
+              <TextBox Text="{Binding Frames}" AcceptsReturn="True" Classes="mono" VerticalContentAlignment="Top" TextWrapping="Wrap" Height="83"/>
+            </StackPanel>
+            <StackPanel Spacing="4" >
+              <TextBlock Text="备注" Classes="caption"/>
+              <TextBox Text="{Binding Note}"/>
+            </StackPanel>
+            <WrapPanel ItemSpacing="18">
+              <CheckBox Content="启用节点" IsChecked="{Binding Enabled}"/>
+              <CheckBox Content="发送后关闭连接" IsChecked="{Binding Close}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="4" >
+            <TextBlock Text="节点文件  ·  按列表顺序匹配，请仅加载可信配置" Classes="caption"/>
+            <views:FileLocation Text="{Binding CncPath, Mode=TwoWay}" Purpose="数控节点"/>
+          </StackPanel>
+          <arc:Button Variant="Secondary" Command="{Binding LoadCncNodesCommand}" Grid.Column="1" VerticalAlignment="Bottom">载入 XML</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding SaveCncNodesCommand}" Grid.Column="2" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Save" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="保存 XML" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </Grid>
+      </StackPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

@@ -1,0 +1,68 @@
+using System.IO.Ports;
+using HslCommunication.Core.Device;
+using HslCommunication.Core.Pipe;
+
+namespace Xbr.Communication;
+
+public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBits = 8, string StopBits = "One",
+    string Parity = "None", bool Rts = false, bool Dtr = false, int Delay = 0, bool ClearBeforeRead = false)
+{
+    public static SerialSettings Defaults(string form, string name = "") => form switch
+    {
+        "FormMelsecSerial" or "FormOmronHostLink" or "FormOmronHostLinkCMode" or "FormDeltaDvpSerial" or
+            "FormDeltaDvpSerialAscii" => new(name, DataBits: 7, Parity: "Even"),
+        "FormMelsecLinks" or "FormInovanceLinks" or "FormFatekPrograme" =>
+            new(name, DataBits: 7, Parity: "Even", StopBits: "Two"),
+        "FormSiemensPPI" => new(name, Parity: "Even"),
+        _ => new(name)
+    };
+
+    public void Validate()
+    {
+        if (string.IsNullOrEmpty(Name) || !Name.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
+            !int.TryParse(Name.AsSpan(3), out var number) || number < 1)
+            throw new ArgumentException("请选择可用的串口，例如 COM3。没有串口时可选择本机联调。");
+        if (BaudRate <= 0 || DataBits is < 5 or > 8 || Delay < 0 ||
+            StopBits is not ("One" or "OnePointFive" or "Two") || !Enum.GetNames<System.IO.Ports.Parity>().Contains(Parity))
+            throw new ArgumentException("请检查波特率、数据位、停止位、校验和延时。");
+    }
+
+    internal PipeSerialPort CreatePipe(int timeout)
+    {
+        Validate();
+        var pipe = new PipeSerialPort { ReceiveTimeOut = timeout, SleepTime = Delay, IsClearCacheBeforeRead = ClearBeforeRead };
+        pipe.SerialPortInni(p =>
+        {
+            p.PortName = Name;
+            p.BaudRate = BaudRate;
+            p.DataBits = DataBits;
+            p.StopBits = Enum.Parse<System.IO.Ports.StopBits>(StopBits);
+            p.Parity = Enum.Parse<System.IO.Ports.Parity>(Parity);
+            p.RtsEnable = Rts;
+            p.DtrEnable = Dtr;
+        });
+        return pipe;
+    }
+
+    public static string[] PortNames() => SerialPort.GetPortNames().OrderBy(port => port.Length).ThenBy(port => port).ToArray();
+
+    internal static void Open(DeviceSerialPort client, PlcOptions options, string host, int port)
+    {
+        if (options.Serial is { } settings)
+        {
+            client.CommunicationPipe = settings.CreatePipe(options.ReceiveTimeout);
+            DeviceValues.Check(client.Open());
+            return;
+        }
+        // The simulated serial channel uses the same protocol encoder and a TCP pipe.
+        // In particular an FX COM handshake cannot be performed on a TCP socket.
+        var tcp = new PipeTcpNet(host, port)
+        {
+            ConnectTimeOut = options.ConnectTimeout,
+            ReceiveTimeOut = options.ReceiveTimeout,
+            IsPersistentConnection = true
+        };
+        client.CommunicationPipe = tcp;
+        DeviceValues.Check(tcp.OpenCommunication());
+    }
+}

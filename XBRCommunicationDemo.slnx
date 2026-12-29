@@ -1,10 +1,13 @@
 <Solution>
   <Folder Name="/probes/">
     <Project Path="probes/DesktopSmoke/DesktopSmoke.csproj" />
+    <Project Path="probes/FanucCncIntegration/FanucCncIntegration.csproj" />
     <Project Path="probes/LegacyModbus/LegacyModbus.csproj" />
+    <Project Path="probes/MessagingIntegration/MessagingIntegration.csproj" />
     <Project Path="probes/ModbusMatrix/ModbusMatrix.csproj" />
     <Project Path="probes/MonitoringIntegration/MonitoringIntegration.csproj" />
     <Project Path="probes/MonitoringSoak/MonitoringSoak.csproj" />
+    <Project Path="probes/RobotIntegration/RobotIntegration.csproj" />
     <Project Path="probes/ServerSimulationIntegration/ServerSimulationIntegration.csproj" />
   </Folder>
   <Folder Name="/src/">

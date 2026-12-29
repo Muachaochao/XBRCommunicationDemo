@@ -1,0 +1,284 @@
+group	melsecNode	Melsec Plc [三菱]	melsec
+page	FormMelsecCipNet	EtherNet/IP(CIP)	melsec
+page	FormMelsec1EBinary	MC A-1E (Binary)	melsec
+page	FormMelsec1EAscii	MC A-1E (ASCII)	melsec
+page	FormMcA1EServer	MC A-1E Server	melsec
+page	FormMelsecBinary	MC (Binary)	melsec
+page	FormMelsecUdp	MC Udp(Binary)	melsec
+page	FormMelsecAscii	MC (ASCII)	melsec
+page	FormMelsecAsciiUdp	MC Udp(ASCII)	melsec
+page	FormMelsecRBinary	MC R (Binary)	melsec
+page	FormMelsecSerial	Fx Serial【编程口】	melsec
+page	FormMelsecSerialOverTcp	Fx Serial OverTcp	melsec
+page	FormFxSerialServer	Fx Serial Server	melsec
+page	FormMelsecLinks	Fx Links【485】	melsec
+page	FormMelsecLinksOverTcp	Fx Links OverTcp	melsec
+page	FormFxLinksServer	Fx Links Server	melsec
+page	FormMelsec3C	A-3C (串口)	melsec
+page	FormMelsec3COverTcp	A-3C OverTcp	melsec
+page	FormMcA3CServer	A-3C Server	melsec
+page	FormMelsec4C	A-4C (串口)	melsec
+page	FormMelsec4COverTcp	A-4C OverTcp	melsec
+page	FormMcA4CServer	A-4C Server	melsec
+page	FormMcServer	Mc Virtual Server	melsec
+group	siemensNode	Siemens Plc [西门子]	siemens
+page	FormSiemensS1200	S7-S1200	siemens
+page	FormSiemensS1500	S7-S1500	siemens
+page	FormSiemensS300	S7-S300	siemens
+page	FormSiemensS400	S7-S400	siemens
+page	FormSiemensS200	S7-S200	siemens
+page	FormSiemensS200Smart	S7-S200 smart	siemens
+page	FormSiemensFW	Fetch/Write	siemens
+page	FormSiemensWebApi	WebApi	siemens
+page	FormSiemensPPI	PPI	siemens
+page	FormSiemensPPIOverTcp	PPI OverTcp	siemens
+page	FormSiemensMPI	MPI	siemens
+page	FormS7Server	S7 Virtual Server	siemens
+page	FormSiemensPPIServer	S7 PPI Server	siemens
+page	FormFetchWriteServer	Fetch Write Server	siemens
+page	FormSiemensS7Plus	S7-PLUS	siemens
+group	modbusNode	Modbus	modbus
+page	FormModbus	Modbus Tcp	modbus
+page	FormModbusUdp	Modbus Udp	modbus
+page	FormModbusRtu	Modbus Rtu	modbus
+page	FormModbusRtuOverTcp	Modbus Rtu OverTcp	modbus
+page	FormModbusAscii	Modbus Ascii	modbus
+page	FormModbusAsciiOverTcp	ModbusAscii OverTcp	modbus
+page	FormModbusServer	Modbus Server	modbus
+group	inovanceNode	Inovance Plc[汇川]	inovance
+page	FormInovanceSerial	InovanceSerial	inovance
+page	FormInovanceSerialOverTcp	InovanceSerialOverTcp	inovance
+page	FormInovanceTcpNet	InovanceTcpNet	inovance
+page	FormInovanceLinks	InovanceComputerLink	inovance
+page	FormInovanceConnectedCip	ConnectedCip	inovance
+page	FormInovanceEasyNet	EasyNet(专用协议)	inovance
+page	FormInovanceEasyNetServer	EasyNetServer	inovance
+group	omronNode	Omron Plc[欧姆龙]	omron
+page	FormOmron	Omron Fins Tcp	omron
+page	FormOmronUdp	Omron Fins Udp	omron
+page	FormOmronCip	EtherNet/IP(CIP)	omron
+page	FormOmronConnectedCip	Connected CIP	omron
+page	FormOmronCipServer	Omron CIP Server	omron
+page	FormOmronHostLink	HostLink 【串口】	omron
+page	FormOmronHostLinkOverTcp	HostLink OverTcp	omron
+page	FormOmronHostLinkCMode	HostLink C-Mode	omron
+page	FormOmronHostLinkCModeOverTcp	C-Mode OverTcp	omron
+page	FormOmronServer	Fins Virtual Server	omron
+page	FormOmronUdpServer	Fins Udp Server	omron
+page	FormOmronHostLinkServer	HostLink Server	omron
+page	FormOmronHostLinkCModeServer	Cmode Server	omron
+group	lsisNode	LSis Plc	ls
+page	FormLsisFEnet	LSis Fast Enet	ls
+page	FormLsisCnet	LSis Cnet	ls
+page	FormLsisCpu	LSis Cpu	ls
+page	FormLsisCnetOverTcp	LSis Cnet OverTcp	ls
+page	FormLSisServer	LSis Virtual Server	ls
+group	simon	Cimon[西蒙]	cimon
+page	FormCimonHmiProtocol	HmiProtocol	cimon
+page	FormCimonServer	CimonHmiServer	cimon
+group	keyencePlc	Keyence Plc[基恩士]	keyence
+page	FormKeyenceBinary	MC-3E (Binary)	keyence
+page	FormKeyenceAscii	MC-3E (ASCII)	keyence
+page	FormKeyenceNanoSerial	Nano (ASCII)	keyence
+page	FormKeyenceNanoSerialOverTcp	Nano OverTcp	keyence
+page	FormKeyenceNanoServer	Nano Server	keyence
+page	FormKeyenceSR2000	SR2000 [读码]	keyence
+page	FormKeyenceDLEN1	DL-EN1 [传感器]	keyence
+page	FormKeyenceKvOld	Kv300/Older	keyence
+group	panasonicPlc	Panasonic Plc[松下]	panasonic
+page	FormPanasonicBinary	MC-3E (Binary)	panasonic
+page	FormPanasonicMew	Mewtocol	panasonic
+page	FormPanasonicMewOverTcp	Mewtocol OverTcp	panasonic
+page	FormPanasonicMewtocolServer	Mewtocol Server	panasonic
+group	allenBrandlyPlc	AllenBrandly[罗克韦尔]	ab
+page	FormAllenBrandly	EtherNet/IP(CIP)	ab
+page	FormAllenBrandlyConnectedCip	Connected CIP	ab
+page	FormAllenBrandlyMicroCip	MicroCip(Micro800)	ab
+page	FormAllenBrandlyBrowser	CIP Browser	ab
+page	FormCipServer	CIP Virtual Server	ab
+page	FormAllenBrandlyPCCC	CIP PCCC	ab
+page	FormPcccServer	CIP PCCC Server	ab
+page	FormAllenBrandlySLC	SLC Net	ab
+page	FormAllenBradleyDF1Serial	DF1	ab
+group	beckhoffPlc	Beckhoff Plc[倍福]	beckhoff
+page	FormBeckhoffAdsNet	Beckhoff Ads Net	beckhoff
+page	FormBeckhoffAdsServer	Ads Server	beckhoff
+group	gePlc	GE Plc[通用电气]	ge
+page	FormGeSRTP	GE SRTP	ge
+page	FormGeSRTPServer	GE SRTP Server	ge
+group	yaskawaPlc	Yaskawa Plc[安川]	yaskawa
+page	FormYASKAWAMemobusTcpNet	MemobusTcp	yaskawa
+page	FormYASKAWAMemobusUdpNet	MemobusUdp	yaskawa
+page	FormMemobusTcpServer	MemobusTcpServer	yaskawa
+group	yamatakePlc	yamatake[山武]	Yamatake
+page	FormDigitronCPL	DigitronCPL	Yamatake
+page	FormDigitronCPLOverTcp	DigitronCPL OverTcp	Yamatake
+page	FormDigitronCPLServer	DigitronCPL Server	Yamatake
+group	rkc	RKC[理化]	rkc
+page	FormRkcTemperatureController	温度控制器	rkc
+page	FormRkcTemperatureControllerOverTcp	温度控制器TCP	rkc
+page	FormRkcTemperatureControllerServer	温度控制器Server	rkc
+group	fatekNode	Fatek Plc[永宏]	fatek
+page	FormFatekPrograme	programe [编程口]	fatek
+page	FormFatekProgrameOverTcp	programe OverTcp	fatek
+page	FormFatekProgrameServer	programe Server	fatek
+group	vigorNode	Vigor Plc[丰炜]	vigor
+page	FormVigorSerial	Vigor Serial [编程口]	vigor
+page	FormVigorSerialOverTcp	Vigor Serial OverTcp	vigor
+page	FormVigorServer	Virtual Vigor Server	vigor
+group	fujiNode	Fuji Plc[富士]	fujifilm
+page	FormFujiSPB	Fuji SPB [编程口]	fujifilm
+page	FormFujiSPBOverTcp	Fuji SPB OverTcp	fujifilm
+page	FormFujiSPBServer	Fuji SPB Server	fujifilm
+page	FormFujiSPHNet	Fuji SPH Net	fujifilm
+page	FormFujiSPHServer	Fuji SPH Server	fujifilm
+page	FormFujiCSTNet	Fuji CommandST	fujifilm
+page	FormFujiCSTServer	Fuji CommandST Server	fujifilm
+group	xinjeNode	XinJE Plc[信捷]	xinje
+page	FormXinJEXCSerial	XinJE Serial	xinje
+page	FormXinJESerialOverTcp	XinJE Serial OverTcp	xinje
+page	FormXinJETcpNet	XinJE TCP [Modbus]	xinje
+page	FormXinJEInternalServer	XinJE Server	xinje
+page	FormXinJEInternalTcp	XinJE TCP[专用]	xinje
+group	weconNode	WeCon Plc[维控]	wecon
+page	FormWeConModbus	WeCon ModbusTcp	wecon
+page	FormWeConModbusRtu	WeCon ModbusRtu	wecon
+group	megMeetNode	MegMeet Plc[麦格米特]	megmeet
+page	FormMegMeetSerial	MegMeet Serial	megmeet
+page	FormMegMeetSerialOverTcp	MegMeet Serial OverTcp	megmeet
+page	FormMegMeetTcpNet	MegMeet TCP [Modbus]	megmeet
+group	invtNode	Invt Plc[英威腾]	invt
+page	FormInvtModbus	Invt ModbusTcp	invt
+page	FormInvtModbusRtu	Invt ModbusRtu	invt
+group	YokogawaNode	Yokogawa Plc[横河]	yokogawa
+page	FormYokogawaLinkTcp	Yokogawa Link Tcp	yokogawa
+page	FormYokogawaLinkServer	Yokogawa Link Server	yokogawa
+group	ToyotaNode	Toyota Plc[丰田]	toyota
+page	FormToyoPuc	ToyoPuc Tcp	toyota
+page	FormToyoPucServer	ToyoPuc Server	toyota
+group	deltaNode	Delta Plc[台达]	delta
+page	FormDeltaDvpSerial	Delta Serial	delta
+page	FormDeltaSerialOverTcp	Delta Serial Over Tcp	delta
+page	FormDeltaDvpSerialAscii	Delta Serial Ascii	delta
+page	FormDeltaSerialAsciiOverTcp	Delta Ascii Over Tcp	delta
+page	FormDeltaDvpTcpNet	Delta Tcp Net	delta
+group	orientalNode	Orientalmotor[东方马达]	Orientalmotor
+page	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	Orientalmotor
+group	kossi	KossiC[科伺]	kossi
+page	FormkossiCip	EIP	kossi
+group	treeNodePlugins	Plugins [插件]	library_16xLG
+group	idNode	ID Card[身份证]	idcard
+page	FormSAMSerial	SAM Serial	zkt
+page	FormSAMTcpNet	SAM Tcp	zkt
+group	redisNode	Redis	redis
+page	FormRedisClient	Redis Client	redis
+page	FormRedisMain	Redis Browser	redis
+page	FormRedisSubscribe	Redis Subscribe	redis
+page	FormRedisCopy	Redis Copy	redis
+group	mqttNode	MQTT	mqtt
+page	FormMqttServer	Mqtt Server	mqtt
+page	FormMqttClient	Mqtt Client	mqtt
+page	FormMqttSyncClient	Mqtt RPC Client	mqtt
+page	FormMqttFileServer	Mqtt File Server	mqtt
+page	FormMqttFileClient	Mqtt File Client	mqtt
+page	FormMqttRpcDevice	Mqtt Rpc Device	mqtt
+group	databaseNode	Database	DatabaseProject_7342_16x
+page	FormSqlServer	SqlServer	DatabaseProject_7342_16x
+page	FormLocalFile	Txt File	txt
+group	ftpNode	FTP	ftp
+page	FormFtpClient	FtpClient	ftp
+page	FormFtpServer	FtpServer	ftp
+group	wsNode	WebSocket	websocket
+page	FormWebsocketClient	WebSocket Client	websocket
+page	FormWebsocketServer	WebSocket Server	websocket
+page	FormWebsocketQANet	WebSocket QANet	websocket
+group	httpNode	Http	http
+page	FormHttpServer	Http Web Server	http
+page	FormHttpClient	Http Web Client	http
+group	robotNode	Robot[机器人]	robot
+page	FormEfort	EFORT New [新版]	efort
+page	FormEfortPrevious	EFORT Pre [旧版]	efort
+page	FormKuka	Kuka [库卡]	kuka
+page	FormKukaTcp	Kuka Tcp [库卡]	kuka
+page	FormYRC1000	YRC1000 [安川]	yaskawa
+page	FormYRCHighEthernet	HighEthernet [安川]	yaskawa
+page	FormABBWebApi	ABB Web	abb
+page	FormAbbServer	ABB Web Server	abb
+page	FormFanucRobot	Fanuc [发那科]	fanuc
+page	FormFanucRobotServer	Fanuc Server [发那科服务器]	fanuc
+page	FormEstunTcp	Estun [埃斯顿]	robot
+page	FormHyundaiUdp	Hyundai [现代]	hyundai
+page	FormYamahaRCX	YamahaRCX [雅马哈]	yamaha
+group	cncNode	CNC[数控机床]	Method_636
+page	FormCncFanuc	Fanuc 0i [Test]	fanuc
+group	secsNode	Secs [半导体]	secs
+page	FormSecsGem	Secs Gem	secs
+page	FormSecsHsmsServer	Secs Server	secs
+group	sensorNode	Sensor[传感器]	Method_636
+page	FormVibrationSensorClient	Vibration[捷杰振动]	Method_636
+group	freeNode	Freedom[自由协议]	Method_636
+page	FormFreedomTcpNet	TCP Net	Method_636
+page	FormFreedomUdpNet	UDP Net	Method_636
+page	FormFreedomSerial	Serial [串口]	Method_636
+group	debugNode	Debug About[调试技术]	debug
+page	FormRegexTest	Regex [正则表达式]	debug
+page	FormCheck	Check [校验码调试]	debug
+page	FormSerialDebug	Serial [串口调试]	SerialPort
+page	FormTcpDebug	Tcp/Ip Client [网口调试]	NetworkAdapter
+page	FormTcpServer	Tcp/Ip Server [网口调试]	NetworkAdapter
+page	FormSerialToTcp	Serial2Tcp [串口转网口]	SerialPort
+page	FormTcpToTcp	Tcp2Tcp [网口转网口]	NetworkAdapter
+page	FormPingIpAddress	PingTest [网络测试]	NetworkAdapter
+page	FormByteTransfer	Bytes Data [数据调试]	bin
+page	FormMail	Mail [邮件调试]	debug
+page	FormSeqCreate	Order Number [订单号调试]	debug
+page	FormRegister	Regist [注册码调试]	debug
+page	FormHslVpn	PortMapping [端口映射]	HslCommunication
+group	hslNode	Hsl Protocal[HSL 协议]	HslCommunication
+page	FormSimplifyNet	Simplify Net [同步交互]	HslCommunication
+page	FormSimplifyNetAlien	Simplify Net Alien	HslCommunication
+page	FormComplexNet	Complex Net [异步交互]	HslCommunication
+page	FormUdpNet	Udp Net [同步交互]	HslCommunication
+page	FormFileClient	File Net [文件收发]	HslCommunication
+page	FormLogNet	Log Net [日志记录]	HslCommunication
+page	FormPushNet	Push Net [消息推送]	HslCommunication
+page	FormUpdateServer	SoftUpdate [软件更新]	HslCommunication
+page	FormPlainSocket	Plain Net [明文交互]	HslCommunication
+page	FormDtuServer	Dtu Server[DTU服务器]	HslCommunication
+group	barCodeNode	Bar/RFID[扫码及RFID]	barcode
+page	FormSickBarCode	Sick	barcode
+page	FormTurckReaderNet	Turck Reader	Turck
+page	FormTurckReaderServer	Turck Reader Server	Turck
+group	instrumentNode	Instrument [仪器仪表]	Method_636
+page	FormDAM3601	DAM3601 [阿尔泰科技]	art
+page	FormDLT645	DLT645 [电力规约]	dlt
+page	FormDLT645OverTcp	DLT645 OverTcp	dlt
+page	FormDLT645Server	DLT645 Server	dlt
+page	FormDLT645With1997	DLT645-1997	dlt
+page	FormDLT645With1997OverTcp	DLT645-1997 OverTcp	dlt
+page	FormDLT645With1997Server	DLT645-1997 Server	dlt
+page	FormDLT698	DLT698 [电力规约]	dlt
+page	FormDLT698OverTcp	DLT698 OverTcp	dlt
+page	FormDLT698TcpNet	DLT698 TcpNet	dlt
+page	FormDLT698Server	DLT698 Server	dlt
+page	FormShineInLight	光源控制器	Method_636
+page	FormDTSU6606	DTSU6606 [德力西电表]	delixi
+page	FormIEC104	IEC104 [电力规约]	iec
+page	FormIEC104Server	IEC104 Server	iec
+page	FormCJT188	CJT188 [水表，燃气]	cjt
+page	FormCJT188OverTcp	CJT188 OverTcp	cjt
+page	FormYuDianAIBus	YuDianAIBus	yudian
+group	toledoNode	Toledo [托利多]	toledo
+page	FormToledoTcpServer	Toledo Server [网口串口]	toledo
+group	algorithmsNode	Algorithms [算法]	Method_636
+page	FourierTransform	Fourier [傅立叶算法]	Method_636
+page	FourierFilter	Fourier [傅立叶滤波]	Method_636
+page	FormPid	PID [Pid模拟]	Method_636
+page	FormRSADebug	RSA [加密解密]	Method_636
+page	FormHslCertificate	Cert [Hsl证书]	Method_636
+group	othersNode	Special [特殊协议]	Method_636
+page	FormOpenProtocol	Open Protocol	open
+page	FormOpenProtocolServer	Open ProtocolServer	open
+page	FormDcsNanJingAuto	南京自动化 DCS	Method_636
+page	FormKnx	Knx	Method_636
+page	FormEcFanMachine	FFU用EC风机	Method_636

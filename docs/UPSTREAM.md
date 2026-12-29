@@ -1,15 +1,16 @@
 # 上游来源与重构边界
 
-上游： https://github.com/dathlin/HslCommunication
+[XBR Communication Studio](https://github.com/Muachaochao/XBRCommunicationDemo/tree/avalonia-ui) 的 Avalonia 分支保留了 [dathlin/HslCommunication](https://github.com/dathlin/HslCommunication/tree/f64bfc994787bbe1923723c9ac34ddf74c332043) 的 Git 历史与 WinForms 示例源码。检出的源码版本为 13.0.0。上游署名、版权与通信库使用说明见 [README.upstream.md](../README.upstream.md)。新界面使用 XBR 名称，协议库与原版授权逻辑保持原样。
 
-Fork： https://github.com/Muachaochao/XBRCommunicationDemo
+## 对照版本
 
-本次检出的上游 master 提交：`f64bfc994787bbe1923723c9ac34ddf74c332043`（v13.0.0）。此前本地行为基线使用发布包 v13.0.3；两个版本不能视为完全相同。
+| 对照来源 | 本次用途 |
+|---|---|
+| 官方 13.0.0 源码 | 设备分类、默认参数、地址样例、原图资源、经典窗口的 237 个页面 |
+| 初次留档的 13.0.3 安装包 | 初版 Modbus 参数和调用链记录 |
+| 当前 13.0.4 DLL 及同目录示例 EXE | 本轮运行、238 个入口的顺序及名称比对、FANUC 0i 模拟服务端 |
 
-保留上游 WinForms 项目与 Git 历史，新增 `src/Xbr.Desktop`（Avalonia + Arc）和 `src/Xbr.Communication`（通信服务）。项目显示名为 **XBR Communication Studio / XBR 通信工作台**。界面和新服务为本次重构内容；HSL 通信能力及上游源码保留原作者归属。
-
-上游 README 列明 Richard.Hu 的版权和通信库授权方式，仓库根目录未提供可确认的开源许可证。公开可见和可 Fork 不代表所有库及源代码可无条件重新授权。保留上游 README，不为整个 Fork 添加 MIT 许可证，不改动库的授权机制。
-TKCode.Arc 为独立 MIT 组件，声明保存在 docs/third-party。
+目录名称含 v13.0.3。当前从安装包实际读取的通信 DLL 版本是 13.0.4.0，示例 EXE 的 Windows 文件版本字段仍为 1.0.0.0。使用 [文件大小与 SHA-256](baseline/release-reference.json) 标识这两份文件。早期记录与当前文件不同，不能互换作为验收证据。
 
 ## 源码映射
 
@@ -25,14 +26,18 @@ TKCode.Arc 为独立 MIT 组件，声明保存在 docs/third-party。
 | MC 3E 客户端/服务端 | HslCommunicationDemo/PLC/Melsec/FormMelsecBinary.cs、FormMcServer.cs |
 | S7 客户端/服务端 | HslCommunicationDemo/PLC/Siemens/FormSiemens.cs、FormS7Server.cs |
 | FINS TCP 客户端/服务端 | HslCommunicationDemo/PLC/Omron/FormOmron.cs、FormOmronServer.cs |
+| 设备树、双击与排序 | HslCommunicationDemo/DemoControl/FormPanelLeft.cs、FormMain.cs |
+| 串口与网络通道 | HslCommunicationDemo/DemoControl/PipeSelectControl.cs、PLC 各厂商对应窗体 |
+| 地址示例 | Xbr.Communication.csproj 用 Compile Link 链接原工程中的 25 个辅助文件 |
+| 机器人与数控 | FormFanucRobot、FormEstunTcp、FormABBWebApi、FormKuka、FormYRC1000、FormYamahaRCX、FormCncFanuc 等对应窗体 |
+| 消息通信 | FormMqttClient、FormMqttServer、FormMqttSyncClient、FormWebsocketClient、FormWebsocketServer、FormWebsocketQANet |
+| 已支持的入口、窗口类型和本机验收 | [按设备逐项查阅](baseline/device-matrix.tsv) |
 
-后续优先从上述官方源码迁移；此前反编译目录只在本地留作 v13.0.3 对照，不加入公开提交。
-本轮未改变已验证的 HSL 13.0.3 二进制依赖，避免切换版本造成行为漂移。依赖由使用者在本机提供，不新增上传通信 DLL、反编译源码、配置或授权信息。
+## 组件和本地文件
 
-## 当前完成与验收
-
-Arc 深色页面、基础类型读写、原始报文、轮询、单设备明文配置、FC23、站号搜索、批量解析/搜索/代码示例、表格双击写值和可配置曲线已接入。
-23 项协议矩阵与 15 项监控集成场景通过；前者比较旧 DLL 请求/响应，后者覆盖表格、编码、取消、锁和曲线历史。10 连接短时压力探针也已通过。
-尚待：原版 EXE 同步骤交互采集、真实设备、8 小时长稳、操作系统 DPI 实机检查、导出格式扩展、其他管道与完整设备矩阵。
-
-第六轮增加四种原生 PLC 模拟服务端闭环和协议目录。无实物时继续以官方模拟服务端验收，不将真实设备作为后续开发前置条件。61 项检查及实际 TCP 接收帧保存在 `baseline/server-simulation.json`，详细完成范围和差异见 `PLC-MIGRATION.md`。
+- Avalonia 12.2.2 使用 [Semi.Avalonia 12.2.0](https://www.nuget.org/packages/Semi.Avalonia/12.2.0) 与同版数据表主题。Avalonia.Controls.DataGrid 为 12.1.2。
+- [TKCode.Arc 1.3.5](https://www.nuget.org/packages/TKCode.Arc/1.3.5) 负责操作控件、状态标签、曲线和动效。Dock、Blocks.App、Icons.Lucide 分别提供停靠布局、命令面板和图标。许可与第三方声明位于 [third-party](third-party)。
+- 本分支没有新增分发 HSL 通信库、控件 DLL、原版 EXE、激活信息、用户配置或反编译输出。构建时从用户自己提供的本地目录读取所需文件。生成的 Classic 子目录含本地依赖，不能把本机输出当作可公开分发的安装包。
+- `Xbr.Classic` 链接原始项目清单和资源，入口由原版 Program 启动。附加的 `OpenPage` 仅将目录中存在的窗体交给原版主窗口打开。
+- 当本地 EXE 包含可用的 FANUC 模拟服务端类型时，工作台通过它运行模拟器，客户端使用通信库公开接口。移走 EXE 后仍能使用数控客户端，目录回到 237 个入口。
+- 组件许可只覆盖相应组件。工作台保留上游说明，未更改 HSL 库的授权或使用限制。

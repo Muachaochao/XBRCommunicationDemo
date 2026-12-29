@@ -1,0 +1,62 @@
+{
+  "total": 14,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "MQTT \u542F\u52A8\u670D\u52A1\u5E76\u8FDE\u63A5",
+      "passed": true
+    },
+    {
+      "name": "\u8BA2\u9605\u4E0E\u53D1\u5E03",
+      "passed": true
+    },
+    {
+      "name": "\u8BA2\u9605\u5217\u8868",
+      "passed": true
+    },
+    {
+      "name": "\u4FDD\u7559\u6D88\u606F",
+      "passed": true
+    },
+    {
+      "name": "\u53D6\u6D88\u8BA2\u9605",
+      "passed": true
+    },
+    {
+      "name": "\u62D2\u7EDD\u901A\u914D\u7B26\u53D1\u5E03",
+      "passed": true
+    },
+    {
+      "name": "MQTT \u540C\u6B65\u901A\u4FE1 \u542F\u52A8\u670D\u52A1\u5E76\u8FDE\u63A5",
+      "passed": true
+    },
+    {
+      "name": "\u540C\u6B65\u4E3B\u9898 A \u8FD4\u56DE B",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u542F\u52A8\u670D\u52A1\u5E76\u8FDE\u63A5",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u6587\u672C\u6536\u53D1",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u4E8C\u8FDB\u5236\u5E27",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u5E7F\u64AD",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u95EE\u7B54 \u542F\u52A8\u670D\u52A1\u5E76\u8FDE\u63A5",
+      "passed": true
+    },
+    {
+      "name": "WebSocket \u95EE\u7B54 \u6587\u672C\u6536\u53D1",
+      "passed": true
+    }
+  ]
+}

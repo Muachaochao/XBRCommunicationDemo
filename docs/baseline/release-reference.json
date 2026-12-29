@@ -1,0 +1,18 @@
+{
+  "hsl": "13.0.4",
+  "files": [
+    {
+      "file": "HslCommunicationDemo.exe",
+      "bytes": 5415424,
+      "version": "1.0.0.0",
+      "sha256": "D50DD0F5262FCE126FA9EBBFD61D161F6EA094E8C01D24B01D882BA0F64D9CB6"
+    },
+    {
+      "file": "HslCommunication.dll",
+      "bytes": 5155328,
+      "version": "13.0.4.0",
+      "sha256": "E9C20A14BE7E4CD3E56FCCCFDBC0853AAC23AF772B9BA91510A9B13E497DFB48"
+    }
+  ],
+  "upstream": "f64bfc994787bbe1923723c9ac34ddf74c332043"
+}

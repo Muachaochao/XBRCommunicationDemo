@@ -1,0 +1,415 @@
+{
+  "passed": true,
+  "total": 102,
+  "failures": 0,
+  "reports": [
+    {
+      "name": "KukaProxy loopback",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $MODE_OP",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $OV_PRO",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $OV_JOG",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $AXIS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $POS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $ACT_TOOL",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $OUT[1]",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy R1",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy write R1",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp loopback",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $MODE_OP",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $OV_PRO",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $OV_JOG",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $AXIS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $POS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $ACT_TOOL",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $OUT[1]",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp R1",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp write R1",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "ABB rejects unauthenticated GET",
+      "passed": true
+    },
+    {
+      "name": "AbbWeb loopback",
+      "passed": true
+    },
+    {
+      "name": "ABB ctrlstate",
+      "passed": true
+    },
+    {
+      "name": "ABB opmode",
+      "passed": true
+    },
+    {
+      "name": "ABB speedratio",
+      "passed": true
+    },
+    {
+      "name": "ABB mechunits",
+      "passed": true
+    },
+    {
+      "name": "ABB jointtarget",
+      "passed": true
+    },
+    {
+      "name": "ABB robtarget",
+      "passed": true
+    },
+    {
+      "name": "ABB errorstate",
+      "passed": true
+    },
+    {
+      "name": "ABB system",
+      "passed": true
+    },
+    {
+      "name": "ABB execution",
+      "passed": true
+    },
+    {
+      "name": "ABB tasks",
+      "passed": true
+    },
+    {
+      "name": "ABB servo",
+      "passed": true
+    },
+    {
+      "name": "ABB log",
+      "passed": true
+    },
+    {
+      "name": "ABB ioin",
+      "passed": true
+    },
+    {
+      "name": "ABB ioout",
+      "passed": true
+    },
+    {
+      "name": "AbbWeb credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 loopback",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u62A5\u8B66\u4FE1\u606F",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5173\u8282\u8109\u51B2",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5F53\u524D\u4F4D\u7F6E",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u63A7\u5236\u5668\u72B6\u6001",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5F53\u524D\u4F5C\u4E1A",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5B57\u8282\u53D8\u91CF B",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u6574\u6570\u53D8\u91CF I",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u53CC\u6574\u6570\u53D8\u91CF D",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5B9E\u6570\u53D8\u91CF R",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 \u5B57\u7B26\u4E32\u53D8\u91CF S",
+      "passed": true
+    },
+    {
+      "name": "Yrc1000 credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp loopback",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u63A7\u5236\u5668\u72B6\u6001",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u5F53\u524D\u4F4D\u7F6E",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u4F5C\u4E1A\u4FE1\u606F",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u7CFB\u7EDF\u4FE1\u606F",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u5404\u8F74\u626D\u77E9",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u4F4D\u7F6E\u53D8\u91CF P",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u5B57\u8282\u53D8\u91CF B",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u6574\u6570\u53D8\u91CF I",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u53CC\u6574\u6570\u53D8\u91CF D",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u5B9E\u6570\u53D8\u91CF R",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp \u5B57\u7B26\u4E32\u53D8\u91CF S",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u5199\u5165\u56DE\u8BFB B123",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u5199\u5165\u56DE\u8BFB I123",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u5199\u5165\u56DE\u8BFB D123",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u5199\u5165\u56DE\u8BFB R123",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u5199\u5165\u56DE\u8BFB S123",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u53D8\u91CF\u9694\u79BB",
+      "passed": true
+    },
+    {
+      "name": "\u5B89\u5DDD UDP \u65E0\u6548\u5730\u5740",
+      "passed": true
+    },
+    {
+      "name": "YrcUdp credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx loopback",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u7535\u673A\u72B6\u6001",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u8FD0\u884C\u6A21\u5F0F",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u6025\u505C\u72B6\u6001",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u5404\u8F74\u5750\u6807",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u6570\u5B57\u91CF\u8F93\u5165",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx \u6570\u5B57\u91CF\u8F93\u51FA",
+      "passed": true
+    },
+    {
+      "name": "YamahaRcx credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "Efort loopback",
+      "passed": true
+    },
+    {
+      "name": "Efort STATE",
+      "passed": true
+    },
+    {
+      "name": "Efort AXIS",
+      "passed": true
+    },
+    {
+      "name": "Efort CART",
+      "passed": true
+    },
+    {
+      "name": "Efort IO",
+      "passed": true
+    },
+    {
+      "name": "Efort PROGRAM",
+      "passed": true
+    },
+    {
+      "name": "Efort ALL",
+      "passed": true
+    },
+    {
+      "name": "Efort query only",
+      "passed": true
+    },
+    {
+      "name": "Efort credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious loopback",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious STATE",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious AXIS",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious CART",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious IO",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious PROGRAM",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious ALL",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious query only",
+      "passed": true
+    },
+    {
+      "name": "EfortPrevious credentials absent from logs",
+      "passed": true
+    },
+    {
+      "name": "Hyundai loopback",
+      "passed": true
+    },
+    {
+      "name": "Hyundai POSE",
+      "passed": true
+    },
+    {
+      "name": "Hyundai PACKET",
+      "passed": true
+    },
+    {
+      "name": "Hyundai query only",
+      "passed": true
+    },
+    {
+      "name": "Hyundai credentials absent from logs",
+      "passed": true
+    }
+  ]
+}

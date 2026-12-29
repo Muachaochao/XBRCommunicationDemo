@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:i="using:TKCode.Arc.Icons.Lucide"
+             xmlns:views="using:Xbr.Desktop.Views"
+             xmlns:models="using:Xbr.Desktop.Models"
+             xmlns:vm="using:Xbr.Desktop.ViewModels"
+             x:Class="Xbr.Desktop.Views.ExplorerView" x:DataType="vm:WorkspaceViewModel"
+             Background="{DynamicResource StudioSurface}" Foreground="{DynamicResource StudioInk}">
+  <UserControl.Styles>
+    <Style Selector="TreeViewItem">
+      <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}"/>
+      <Setter Property="MinHeight" Value="28"/>
+      <Setter Property="Padding" Value="0,1"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudioInk}"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="TreeViewItem /template/ Grid#PART_Header">
+      <Setter Property="Height" Value="29"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Height" Value="25"/>
+    </Style>
+    <Style Selector="TextBlock.group"><Setter Property="FontWeight" Value="Medium"/></Style>
+    <Style Selector="StackPanel > Grid > ToggleButton">
+      <Setter Property="Padding" Value="7,3"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinHeight" Value="25"/>
+      <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Spacing="8" Margin="11,11,11,8">
+      <arc:SearchField x:Name="SearchBox" Size="Small" Placeholder="搜索设备或协议  Ctrl+K"
+                       Text="{Binding Query, Mode=TwoWay}" MaxLength="128"/>
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
+        <ToggleButton IsChecked="{Binding OnlyNative}" Content="原生" ToolTip.Tip="只显示 Avalonia 设备页"/>
+        <ToggleButton Grid.Column="1" IsChecked="{Binding OnlyServers}" Content="服务端" ToolTip.Tip="只显示模拟服务端"/>
+        <ToggleButton Grid.Column="2" IsChecked="{Binding UseRegex}" Content=".*" FontFamily="Consolas" FontWeight="Bold" ToolTip.Tip="正则表达式"/>
+        <arc:Button Grid.Column="4" Variant="Ghost" Padding="4" Command="{Binding ChangeSortCommand}" ToolTip.Tip="{Binding SortHint}">
+          <i:LucideIcon Kind="ArrowDownAZ" Size="15"/>
+        </arc:Button>
+        <arc:Button Grid.Column="5" Variant="Ghost" Padding="4" Command="{Binding CollapseGroupsCommand}" ToolTip.Tip="全部折叠">
+          <i:LucideIcon Kind="ChevronsDownUp" Size="15"/>
+        </arc:Button>
+      </Grid>
+      <TextBlock Classes="caption" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding !!SearchError.Length}" Text="{Binding SearchError}"/>
+    </StackPanel>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="0,1,0,1" Padding="4,5,2,3">
+      <Grid>
+        <TreeView x:Name="DeviceTree" ItemsSource="{Binding VisibleGroups}" SelectedItem="{Binding Selection,Mode=TwoWay}"
+                  Background="Transparent" BorderThickness="0" Padding="0"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="models:DeviceNode" x:DataType="models:DeviceNode" ItemsSource="{Binding Children}">
+              <Grid ColumnDefinitions="20,Auto,Auto" ColumnSpacing="7" MinHeight="22" Background="Transparent"
+                    ToolTip.Tip="{Binding Description}" Tapped="NodeTapped" DoubleTapped="NodeDoubleTapped">
+                <Image Source="{Binding Icon}" Height="18" Width="19" Stretch="Uniform" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Label}" Classes.group="{Binding IsGroup}" VerticalAlignment="Center" FontSize="13"/>
+                <i:LucideIcon Grid.Column="2" Kind="ExternalLink" Size="11" VerticalAlignment="Center"
+                              Foreground="{DynamicResource StudioDim}" IsVisible="{Binding IsClassic}"/>
+              </Grid>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <StackPanel Spacing="10" IsVisible="{Binding Empty}" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <i:LucideIcon Kind="Search" Size="24" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center"/>
+          <TextBlock Classes="caption" Text="没有匹配的设备"/>
+          <arc:Button Variant="Secondary" Command="{Binding ClearFilterCommand}">清除筛选</arc:Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="12,9" ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding CountLabel}" Classes="caption"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" ToolTip.Tip="带箭头的设备使用经典窗口打开">
+        <i:LucideIcon Kind="ExternalLink" Size="12" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
+        <TextBlock Text="经典窗口" Classes="caption"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

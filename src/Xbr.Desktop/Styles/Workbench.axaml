@@ -1,0 +1,99 @@
+<Styles xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:i="using:TKCode.Arc.Icons.Lucide"
+             xmlns:views="using:Xbr.Desktop.Views"
+             xmlns:models="using:Xbr.Desktop.Models"
+             xmlns:vm="using:Xbr.Desktop.ViewModels">
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI, Microsoft YaHei, Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{DynamicResource StudioInk}"/>
+  </Style>
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource StudioSurface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="16,14"/>
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="Foreground" Value="{DynamicResource StudioInk}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBlock.code">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Microsoft YaHei UI"/>
+  </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Microsoft YaHei UI"/>
+    <Setter Property="FontSize" Value="14"/>
+  </Style>
+  <Style Selector="arc|Button">
+    <Setter Property="Size" Value="Small"/>
+    <Setter Property="IsPressScaleEnabled" Value="True"/>
+  </Style>
+  <Style Selector="arc|Button.action">
+    <Setter Property="Variant" Value="Primary"/>
+    <Setter Property="Size" Value="Medium"/>
+  </Style>
+  <Style Selector="arc|Button[Variant=Primary]">
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="arc|Button[Variant=Primary] /template/ Border#PART_Frame">
+    <Setter Property="Background" Value="#1C65D9"/>
+    <Setter Property="BorderBrush" Value="#1C65D9"/>
+    <Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector="arc|Button[Variant=Primary]:pointerover /template/ Border#PART_Frame">
+    <Setter Property="Background" Value="#1257C3"/>
+    <Setter Property="BorderBrush" Value="#1257C3"/>
+  </Style>
+  <Style Selector="arc|Button[Variant=Primary]:disabled /template/ Border#PART_Frame">
+    <Setter Property="Background" Value="{DynamicResource StudioRule}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+  </Style>
+  <Style Selector="arc|Button[Variant=Primary]:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+  </Style>
+  <Style Selector="Button.surface">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="8,6"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style Selector="Button.surface:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioTint}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAccent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource StudioAccent}"/>
+  </Style>
+  <Style Selector="Button.surface:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioTint}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAccent}"/>
+  </Style>
+  <Style Selector="DataGrid">
+    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+    <Setter Property="RowHeight" Value="36"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="CanUserResizeColumns" Value="True"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style Selector="DataGrid ComboBox">
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="MinHeight" Value="26"/>
+    <Setter Property="Padding" Value="5,2"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+  </Style>
+</Styles>

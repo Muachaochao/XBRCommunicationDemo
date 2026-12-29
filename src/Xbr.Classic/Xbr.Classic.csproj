@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build the checked-in WinForms sample separately. Its original entry point,
+       settings and HSL authorization run as supplied by upstream. -->
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <AppConfig>App.config</AppConfig>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>HslCommunicationDemo.Program</StartupObject>
+    <RootNamespace>HslCommunicationDemo</RootNamespace>
+    <AssemblyName>Xbr.Classic</AssemblyName>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <ApplicationIcon>..\..\HslCommunicationDemo\bitbug_favicon.ico</ApplicationIcon>
+    <LangVersion>latest</LangVersion>
+    <DemoRoot>$(MSBuildThisFileDirectory)..\..\HslCommunicationDemo</DemoRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="OpenPage.cs" />
+    <EmbeddedResource Include="$(DemoRoot)\Properties\Resources.resx" LogicalName="HslCommunicationDemo.Properties.Resources.resources" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
+    <Reference Include="HslControls" HintPath="$(HslReferenceDirectory)\HslControls.dll" />
+    <Reference Include="DynamicExpresso.Core" HintPath="$(HslReferenceDirectory)\DynamicExpresso.Core.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(HslReferenceDirectory)\Newtonsoft.Json.dll" />
+    <Reference Include="WeifenLuo.WinFormsUI.Docking" HintPath="$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.dll" />
+    <Reference Include="WeifenLuo.WinFormsUI.Docking.ThemeVS2015" HintPath="$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll" />
+    <Reference Include="zxing" HintPath="$(HslReferenceDirectory)\zxing.dll" />
+    <PackageReference Include="System.Resources.Extensions" Version="4.7.1" />
+  </ItemGroup>
+  <!-- Upstream keeps retired forms on disk, so use its project manifest, not a directory glob. -->
+  <Target Name="SelectDemoSources" BeforeTargets="AssignTargetPaths">
+    <XmlPeek XmlInputPath="$(DemoRoot)\HslCommunicationDemo.csproj" Query="//*[local-name()='Compile']/@Include">
+      <Output TaskParameter="Result" ItemName="DemoCompile" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DemoRoot)\HslCommunicationDemo.csproj" Query="//*[local-name()='EmbeddedResource']/@Include">
+      <Output TaskParameter="Result" ItemName="DemoResource" />
+    </XmlPeek>
+    <ItemGroup>
+      <Compile Include="@(DemoCompile->'$(DemoRoot)\%(Identity)')" />
+      <EmbeddedResource Include="@(DemoResource->'$(DemoRoot)\%(Identity)')" Exclude="$(DemoRoot)\Properties\Resources.resx">
+        <DependentUpon>%(Filename).cs</DependentUpon>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+</Project>

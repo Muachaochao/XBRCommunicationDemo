@@ -1,0 +1,294 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:i="using:TKCode.Arc.Icons.Lucide"
+             xmlns:views="using:Xbr.Desktop.Views"
+             xmlns:models="using:Xbr.Desktop.Models"
+             xmlns:vm="using:Xbr.Desktop.ViewModels"
+             x:Class="Xbr.Desktop.Views.HomeView" x:DataType="vm:WorkspaceViewModel"
+             Background="{DynamicResource StudioCanvas}" Foreground="{DynamicResource StudioInk}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Brand0">#00888B</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand1">#D81D37</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand2">#2467AE</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand3">#1269B7</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand4">#197ABE</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand5">#CF152D</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand6">#C78A00</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand7">#EC6611</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand8">#D62835</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand9">#165F9A</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand10">#7E46A8</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand11">#24856D</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Brand0">#42D6D1</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand1">#FF7385</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand2">#64B4F5</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand3">#60ABFA</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand4">#51B2F4</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand5">#FF7886</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand6">#F5CB57</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand7">#FF9E57</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand8">#FF7887</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand9">#6DB3FC</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand10">#BC93F7</SolidColorBrush>
+          <SolidColorBrush x:Key="Brand11">#5ECAAC</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.shortcut">
+      <Setter Property="Margin" Value="3"/>
+      <Setter Property="MinHeight" Value="80"/>
+      <Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="3,9"/>
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer x:Name="HomeScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="LandingPage" Margin="18,17,18,24" Spacing="15" MaxWidth="1640" MinWidth="605">
+      <Border Background="{DynamicResource StudioBanner}" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+        <Grid ColumnDefinitions="354,*" MinHeight="155">
+          <Viewbox Grid.Column="1" Stretch="Uniform" HorizontalAlignment="Right" MaxHeight="212">
+            <views:FactoryDrawing Width="510" Height="194"/>
+          </Viewbox>
+          <StackPanel Spacing="10" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="23,17">
+            <TextBlock Text="工业通信工作台" FontSize="29" FontWeight="Bold" Foreground="{DynamicResource StudioInk}"/>
+            <TextBlock Text="连接设备，或在本机模拟读写和实时曲线" FontSize="13" Foreground="{DynamicResource StudioSubtle}"/>
+            <StackPanel Orientation="Horizontal" Spacing="9" Margin="0,10,0,0">
+              <ComboBox x:Name="DemoProtocols" Width="166" Height="36" SelectedIndex="0" ItemsSource="{Binding DemoLabels}"/>
+              <arc:Button x:Name="StartSample" Classes="action" Height="36" Click="RunSample" ToolTip.Tip="新开标签，自动启动仅本机可用的模拟器和采集">
+                <StackPanel Orientation="Horizontal" Spacing="7"><i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/><TextBlock Text="启动本机联调"/></StackPanel>
+              </arc:Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+        <Border Classes="panel" Grid.Column="0" Padding="13,11,13,13">
+    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="4,0,0,0">
+        <i:LucideIcon Kind="Cpu" Size="18" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="PLC 与控制器" Classes="title"/>
+        <arc:Button Grid.Column="2" Variant="Ghost" Click="Browse" Tag="">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="全部设备" FontSize="12"/><i:LucideIcon Size="13" Kind="ChevronRight" VerticalAlignment="Center"/></StackPanel>
+        </arc:Button>
+      </Grid>
+      <UniformGrid Grid.Row="1" Columns="3" Rows="2">
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormSiemensS1200" ToolTip.Tip="{Binding Shortcuts[0].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="SIEMENS" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand0}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="S7-1200" Classes="caption" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[0].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormMelsecBinary" ToolTip.Tip="{Binding Shortcuts[1].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="MITSUBISHI" FontSize="15" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand1}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="MC 3E 二进制" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[1].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormModbus" ToolTip.Tip="{Binding Shortcuts[2].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="Modbus" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand2}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="Modbus TCP" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[2].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormOmron" ToolTip.Tip="{Binding Shortcuts[3].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="OMRON" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand3}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="FINS TCP" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[3].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormInovanceTcpNet" ToolTip.Tip="{Binding Shortcuts[4].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="Inovance" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand4}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="汇川 H3U" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[4].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormBeckhoffAdsNet" ToolTip.Tip="{Binding Shortcuts[5].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="BECKHOFF" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand5}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="ADS TCP" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[5].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+      </UniformGrid>
+    </Grid>
+  </Border>
+        <Border Classes="panel" Grid.Column="1" Padding="13,11,13,13">
+    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="4,0,0,0">
+        <i:LucideIcon Kind="Bot" Size="18" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="机器人与通信" Classes="title"/>
+        <arc:Button Grid.Column="2" Variant="Ghost" Click="Browse" Tag="Robot">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="机器人" FontSize="12"/><i:LucideIcon Size="13" Kind="ChevronRight" VerticalAlignment="Center"/></StackPanel>
+        </arc:Button>
+      </Grid>
+      <UniformGrid Grid.Row="1" Columns="3" Rows="2">
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormFanucRobot" ToolTip.Tip="{Binding Shortcuts[6].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="FANUC" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand6}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="发那科机器人" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[6].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormKuka" ToolTip.Tip="{Binding Shortcuts[7].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="KUKA" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand7}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="变量代理" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[7].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormABBWebApi" ToolTip.Tip="{Binding Shortcuts[8].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="ABB" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand8}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="Web API" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[8].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormYRC1000" ToolTip.Tip="{Binding Shortcuts[9].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="YASKAWA" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand9}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="安川 YRC1000" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[9].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormMqttClient" ToolTip.Tip="{Binding Shortcuts[10].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="MQTT" FontSize="18" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand10}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="消息订阅" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[10].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="surface shortcut" Command="{Binding OpenCommand}" CommandParameter="FormWebsocketClient" ToolTip.Tip="{Binding Shortcuts[11].Description}">
+          <StackPanel Spacing="7" HorizontalAlignment="Center">
+            <Viewbox StretchDirection="DownOnly" Height="23" HorizontalAlignment="Center"><TextBlock Text="WebSocket" FontSize="15" FontFamily="Arial, Segoe UI" FontWeight="Black" HorizontalAlignment="Center" Foreground="{DynamicResource Brand11}" Height="23" VerticalAlignment="Center"/></Viewbox>
+            <StackPanel Spacing="4" Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="双向通信" Classes="caption" FontSize="12"/>
+              <i:LucideIcon Kind="ExternalLink" Size="10" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}" IsVisible="{Binding Shortcuts[11].IsClassic}"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+      </UniformGrid>
+    </Grid>
+  </Border>
+      </Grid>
+      <Border Classes="panel" Padding="17,4,17,14">
+        <TabControl x:Name="HomeTabs">
+          <TabItem Header="快速工具">
+            <Grid Margin="0,12,0,0" ColumnDefinitions="*,*" ColumnSpacing="20">
+              <StackPanel Spacing="7">
+                <Button Classes="surface" Command="{Binding OpenCommand}" CommandParameter="FormModbusServer">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Background="{DynamicResource StudioTint}" CornerRadius="7" Padding="9"><i:LucideIcon Kind="Server" Size="18" Foreground="{DynamicResource StudioAccent}"/></Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock FontWeight="SemiBold" Text="Modbus 虚拟服务端"/><TextBlock Classes="caption" Text="本地读写、数据池与表达式"/></StackPanel>
+                    <i:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="14" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+                <Button Classes="surface" Command="{Binding OpenCommand}" CommandParameter="FormS7Server">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Background="{DynamicResource StudioTint}" CornerRadius="7" Padding="9"><i:LucideIcon Kind="Network" Size="18" Foreground="{DynamicResource StudioAccent}"/></Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock FontWeight="SemiBold" Text="西门子 S7 服务端"/><TextBlock Classes="caption" Text="机架、槽号和 PDU 参数"/></StackPanel>
+                    <i:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="14" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+                <Button Classes="surface" Command="{Binding OpenCommand}" CommandParameter="FormFanucRobotServer">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Background="{DynamicResource StudioTint}" CornerRadius="7" Padding="9"><i:LucideIcon Kind="Bot" Size="18" Foreground="{DynamicResource StudioAccent}"/></Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock FontWeight="SemiBold" Text="FANUC 模拟服务端"/><TextBlock Classes="caption" Text="机器人地址与数据项目"/></StackPanel>
+                    <i:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="14" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+              </StackPanel>
+              <Border Grid.Column="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1,0,0,0" Padding="18,2,0,2">
+                <Grid RowDefinitions="Auto,*" RowSpacing="5">
+                  <Grid ColumnDefinitions="*,Auto" Margin="5,0">
+                    <TextBlock Classes="title" FontSize="14" Text="最近打开"/>
+                    <arc:Button Grid.Column="1" Variant="Ghost" IsVisible="{Binding HasRecent}" Command="{Binding ClearRecentCommand}">清除记录</arc:Button>
+                  </Grid>
+                  <StackPanel Grid.Row="1" IsVisible="{Binding !HasRecent}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="9">
+                    <i:LucideIcon Kind="History" HorizontalAlignment="Center" Size="24" Foreground="{DynamicResource StudioDim}"/>
+                    <TextBlock Text="双击左侧协议，或按 Ctrl+K 查找设备" Classes="caption" TextAlignment="Center"/>
+                  </StackPanel>
+                  <ScrollViewer Grid.Row="1" MaxHeight="137" VerticalAlignment="Top">
+                    <ItemsControl ItemsSource="{Binding Recent}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:RecentDevice">
+                          <Button Classes="surface" Click="Reopen">
+                            <Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="9">
+                              <Image Width="17" Height="17" Source="{Binding Device.Icon}"/>
+                              <TextBlock Grid.Column="1" Text="{Binding Device.Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                              <TextBlock Grid.Column="2" Text="{Binding Time}" Classes="caption"/>
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Grid>
+          </TabItem>
+          <TabItem Header="设备图谱">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14" Margin="0,16,0,0">
+              <Image Source="avares://Xbr.Desktop/Assets/SupportDevice.png" Stretch="Uniform"/>
+              <Image Grid.Column="1" Source="avares://Xbr.Desktop/Assets/SupportRobot.png" Stretch="Uniform"/>
+            </Grid>
+          </TabItem>
+          <TabItem Header="版本说明">
+            <StackPanel Spacing="10" Margin="6,16,0,8">
+              <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <TextBlock Classes="title" Text="XBR Communication Studio"/>
+                <arc:Badge Tone="Info" Content="{Binding Version}"/>
+                <arc:Badge Tone="Success" Content="经典窗口可用" IsVisible="{Binding HasClassic}"/>
+                <arc:Badge Content="未安装经典窗口" IsVisible="{Binding !HasClassic}"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding Coverage}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,3"/>
+              <TextBlock Text="设备列表沿用 HSL 原版的分组与顺序。带箭头的条目在经典窗口中打开，原生页面也可以切回对应的经典窗口。" TextWrapping="Wrap" Classes="caption"/>
+              <TextBlock Text="按 Ctrl+P 查找设备、已打开的文档或已保存的连接。拖动页签并排对照客户端与服务端，按 Ctrl+S 保存参数、点表和曲线样式。" TextWrapping="Wrap" Classes="caption"/>
+              <TextBlock Text="按 F5 新开本机联调。PLC 示例会写入两路数据并采集曲线，机器人与数控示例回读控制器数据，消息示例收发测试消息。关闭该页释放连接和端口。" TextWrapping="Wrap" Classes="caption"/>
+              <TextBlock Text="模拟结果仅用于本机验证。协议能力取决于本地 HslCommunication.dll 的版本与授权。" TextWrapping="Wrap" Classes="caption"/>
+              <WrapPanel ItemSpacing="10" LineSpacing="6" Margin="0,3,0,0">
+                <arc:Button Variant="Secondary" Click="BrowseNative">查看原生设备</arc:Button>
+                <arc:Button Variant="Secondary" Click="BrowseServers">查找模拟服务端</arc:Button>
+              </WrapPanel>
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

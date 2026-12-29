@@ -1,51 +1,163 @@
-using Avalonia.Threading;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Xbr.Communication;
+using Xbr.Desktop.Models;
 
 namespace Xbr.Desktop.ViewModels;
 
 public partial class MainViewModel
 {
-    private readonly IndustrialPlcService industrial=new();
-    public string[] IndustrialProtocols{get;}=IndustrialPlcService.Protocols;
-    [ObservableProperty] private int industrialProtocolIndex;
-    [ObservableProperty] private string industrialHost="127.0.0.1";
-    [ObservableProperty] private string industrialPort="1600";
-    [ObservableProperty] private string industrialAddress="D100";
-    [ObservableProperty] private string industrialType="Int16";
-    [ObservableProperty] private string industrialCount="1";
-    [ObservableProperty] private string industrialValue="123";
-    [ObservableProperty] private string industrialResult="";
-    [ObservableProperty] private string industrialLog="";
-    [ObservableProperty] private string industrialMemoryPath="plc-memory.bin";
-    [ObservableProperty] private bool industrialConnected;
-    [ObservableProperty] private bool industrialServerRunning;
-    [ObservableProperty] private bool industrialBusy;
-    public bool CanChangeIndustrial=>!IndustrialConnected&&!IndustrialServerRunning&&!IndustrialBusy;
-    partial void OnIndustrialConnectedChanged(bool value)=>OnPropertyChanged(nameof(CanChangeIndustrial));
-    partial void OnIndustrialServerRunningChanged(bool value)=>OnPropertyChanged(nameof(CanChangeIndustrial));
-    partial void OnIndustrialBusyChanged(bool value)=>OnPropertyChanged(nameof(CanChangeIndustrial));
-    partial void OnIndustrialProtocolIndexChanged(int value)=>IndustrialAddress=IndustrialPlcService.DefaultAddress(value);
-    private void InitializeIndustrial()=>industrial.Message+=message=>Dispatcher.UIThread.Post(()=>{
-        IndustrialLog=$"{DateTime.Now:HH:mm:ss.fff} {message}{Environment.NewLine}{IndustrialLog}";
-        if(IndustrialLog.Length>12000)IndustrialLog=IndustrialLog[..12000];
-    });
-    private async Task RunIndustrial(Func<Task> action){
-        if(IndustrialBusy)return;
-        IndustrialBusy=true;
-        try{await action();}catch(Exception ex){IndustrialResult=ex.Message;}
-        finally{IndustrialConnected=industrial.IsConnected;IndustrialServerRunning=industrial.IsServerRunning;IndustrialBusy=false;}
+    private readonly IndustrialPlcService industrial = new();
+    private readonly int driverIndex;
+    private MonitoredDevice Monitor => IsIndustrial ? industrial : service;
+    public DeviceNode Page { get; }
+    public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
+    public bool IsIndustrial => Driver != null;
+    public bool ShowRegisterTabs => !IsRobot && !IsCnc && !IsMessaging;
+    public bool IsModbus => !IsIndustrial && ShowRegisterTabs;
+    public bool IsModbusUdp => Page.Key == "FormModbusUdp";
+    public bool IsRtu => Driver?.IsRtu == true;
+    public bool IsUdp => IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
+    public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
+    public bool HasStation => IsModbus || IsRtu || IsEstun || HasSerialStation;
+    public bool UsesCrc => IsRtu && !Page.Key.Contains("Ascii", StringComparison.Ordinal);
+    public bool IsEstun => Driver?.IsEstun == true;
+    public bool HasRobotData => IsFanuc || IsEstun;
+    public string[] SeriesNames => Driver?.SeriesNames ?? [];
+    public bool HasSeries => SeriesNames.Length > 0;
+    [ObservableProperty] private string plcSeries = "";
+    partial void OnPlcSeriesChanged(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || !SeriesNames.Contains(value)) return;
+        LocalAddress = SearchAddress = Address = BatchAddress = InitialAddress;
+        InitializeExamples();
+        OnPropertyChanged(nameof(AddressHint));
     }
-    [RelayCommand] private Task ConnectIndustrial()=>RunIndustrial(()=>industrial.ConnectAsync(IndustrialProtocolIndex,IndustrialHost,int.Parse(IndustrialPort)));
-    [RelayCommand] private Task DisconnectIndustrial()=>RunIndustrial(()=>industrial.DisconnectAsync());
-    [RelayCommand] private Task StartIndustrialServer()=>RunIndustrial(()=>industrial.StartServerAsync(IndustrialProtocolIndex,int.Parse(IndustrialPort)));
-    [RelayCommand] private Task StopIndustrialServer()=>RunIndustrial(async()=>{await industrial.DisconnectAsync();await industrial.StopServerAsync();});
-    [RelayCommand] private Task ReadIndustrial()=>RunIndustrial(async()=>IndustrialResult=await industrial.ReadAsync(IndustrialAddress,IndustrialType,ushort.Parse(IndustrialCount)));
-    [RelayCommand] private Task WriteIndustrial()=>RunIndustrial(async()=>{await industrial.WriteAsync(IndustrialAddress,IndustrialType,IndustrialValue);IndustrialResult="客户端写入成功";});
-    [RelayCommand] private Task ReadIndustrialLocal()=>RunIndustrial(async()=>IndustrialResult=await industrial.ReadAsync(IndustrialAddress,IndustrialType,ushort.Parse(IndustrialCount),true));
-    [RelayCommand] private Task WriteIndustrialLocal()=>RunIndustrial(async()=>{await industrial.WriteAsync(IndustrialAddress,IndustrialType,IndustrialValue,true);IndustrialResult="服务端内存已写入";});
-    [RelayCommand] private Task SaveIndustrialMemory()=>RunIndustrial(async()=>{await industrial.SaveMemoryAsync(IndustrialMemoryPath);IndustrialResult="服务端数据池已保存";});
-    [RelayCommand] private Task LoadIndustrialMemory()=>RunIndustrial(async()=>{await industrial.LoadMemoryAsync(IndustrialMemoryPath);IndustrialResult="服务端数据池已恢复";});
-    private async Task CloseIndustrialAsync(){await industrial.DisconnectAsync();await industrial.StopServerAsync();}
+    public bool IsCip => Driver?.IsCip == true;
+    public bool IsRkc => Driver?.IsRkc == true;
+    public bool CanChooseSlot => IsCip && !Page.Key.Contains("ConnectedCip", StringComparison.Ordinal);
+    public bool IsMc => Driver?.IsMc == true;
+    public bool IsS7 => Driver?.IsS7 == true;
+    public bool IsS7Classic => IsS7 && Driver!.Form is not ("FormSiemensS200" or "FormSiemensS200Smart");
+    public bool IsS7Micro => Driver?.Form == "FormSiemensS200";
+    public bool IsFins => Driver?.IsFins == true;
+    public bool IsFx => Driver?.Form is "FormMelsecSerialOverTcp" or "FormMelsecSerial";
+    public bool IsFanuc => Driver?.IsFanuc == true;
+    public bool HasFormat => IsFins || IsModbus || IsRtu;
+    public bool HasStringReverse => HasFormat || IsMc;
+    public string DeviceTitle => IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
+    public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
+    public string AddressHint => IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
+        IsS7 ? "M100   ·   M200.0   ·   DB1.0" :
+        IsMc ? "D100   ·   M100   ·   X10   ·   Y10" :
+        IsFins ? "D100   ·   D100.0   ·   W100   ·   H100" :
+        IsCip ? "A1   ·   A1[0]   ·   A5" :
+        IsFanuc ? "D1   ·   D10   ·   I1   ·   Q1" :
+        IsModbus ? "100   ·   s=2;100   ·   x=4;100   ·   100.0" : Driver?.ExampleAddress(PlcSeries) ?? "";
+    public string[] RobotEncodings { get; } = ["UTF8", "ASCII", "GB2312", "UTF16"];
+    public string[] FinsTypes { get; } = ["CS / CJ", "CV"];
+    public string[] S7Types { get; } = ["默认", "PG", "OP", "S7 Basic"];
+    [ObservableProperty] private string sourceNode = "1";
+    [ObservableProperty] private string destinationNode = "1";
+    [ObservableProperty] private bool createTagWithWrite = true;
+    [ObservableProperty] private bool contextCheck;
+    [ObservableProperty] private bool checkCrc = true;
+    [ObservableProperty] private string networkNumber = "0";
+    [ObservableProperty] private string networkStation = "0";
+    [ObservableProperty] private string targetIo = "03FF";
+    [ObservableProperty] private bool bitToWord = true;
+    [ObservableProperty] private string slot = "0";
+    [ObservableProperty] private string rack = "0";
+    [ObservableProperty] private string pdu = "-1";
+    [ObservableProperty] private int s7Type;
+    [ObservableProperty] private string localTsap = "";
+    [ObservableProperty] private string destinationTsap = "";
+    [ObservableProperty] private string finsUnit = "0";
+    [ObservableProperty] private int finsType;
+    [ObservableProperty] private bool copySid = true;
+    [ObservableProperty] private bool receiveUntilEmpty;
+    [ObservableProperty] private bool fxNewVersion = true;
+    [ObservableProperty] private string robotEncoding = "UTF8";
+    [ObservableProperty] private int selectedTab;
+    [ObservableProperty] private string negotiated = "";
+    [ObservableProperty] private string memoryPath = "";
+    [ObservableProperty] private string fanucKey = "CurrentPose";
+    [ObservableProperty] private string fanucData = "";
+    public IReadOnlyList<string> FanucKeys => IndustrialPlcService.FanucKeys;
+    [ObservableProperty] private string displayName = "";
+
+    private PlcOptions IndustrialOptions(bool server = false)
+    {
+        static int? Hex(string text) => string.IsNullOrWhiteSpace(text) ? null : ushort.Parse(text, NumberStyles.HexNumber);
+        return new()
+        {
+            ConnectTimeout = server ? 2000 : int.Parse(ConnectTimeout),
+            ReceiveTimeout = server ? 2000 : int.Parse(ReceiveTimeout),
+            NetworkNumber = byte.Parse(NetworkNumber),
+            NetworkStation = byte.Parse(NetworkStation),
+            TargetIO = ushort.Parse(TargetIo, NumberStyles.HexNumber),
+            BitToWord = BitToWord,
+            Rack = byte.Parse(Rack),
+            Slot = byte.Parse(Slot),
+            Pdu = int.Parse(Pdu),
+            ConnectionType = S7Type == 0 ? null : (byte)S7Type,
+            LocalTsap = Hex(LocalTsap),
+            DestinationTsap = Hex(DestinationTsap),
+            Source = byte.Parse(SourceNode),
+            Destination = byte.Parse(DestinationNode),
+            Station = byte.Parse(server ? ServerStation : Station),
+            CheckCrc = CheckCrc,
+            Series = PlcSeries,
+            AddressStartWithZero = AddressZero,
+            StationCheck = StationCheck,
+            Serial = !server && UsingCom ? ComSettings() : null,
+            FrameFormat = int.Parse(FrameFormat),
+            SumCheck = SumCheck,
+            WaitTime = byte.Parse(LinkWait),
+            UseStation = UseKeyenceStation,
+            CreateTagWithWrite = CreateTagWithWrite,
+            ContextCheck = ContextCheck,
+            Unit = byte.Parse(FinsUnit),
+            DataFormat = server ? ServerFormatIndex : FormatIndex,
+            CvSeries = FinsType == 1,
+            StringReverse = server ? ServerStringReverse : StringReverse,
+            ReceiveUntilEmpty = ReceiveUntilEmpty,
+            CopySid = CopySid,
+            Encoding = RobotEncoding,
+            FxNewVersion = FxNewVersion,
+            RemoteWrite = ServerRemoteWrite,
+            LoopbackOnly = LoopbackOnly
+        };
+    }
+
+    [RelayCommand]
+    private Task ReadFanuc() => Run(async () =>
+    {
+        if (IsEstun)
+        {
+            FanucData = await industrial.ReadEstunAsync();
+            Log("读取埃斯顿控制器状态");
+            return;
+        }
+        FanucData = await industrial.ReadFanucAsync(FanucKey);
+        Log($"读取 FANUC · {FanucKey}");
+    });
+
+    [RelayCommand]
+    private Task SaveMemory() => Run(async () =>
+    {
+        var path = Path.GetFullPath(MemoryPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        if (File.Exists(path)) File.Copy(path, path + "." + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".bak");
+        await simulationServer.SaveMemoryAsync(path);
+        AppendSimulationLog($"数据池已保存 · {path}");
+    });
+    [RelayCommand]
+    private Task LoadMemory() => Run(async () =>
+    {
+        if (!File.Exists(MemoryPath)) throw new FileNotFoundException("请选择已有的数据池文件。");
+        await simulationServer.LoadMemoryAsync(MemoryPath);
+        AppendSimulationLog($"已恢复数据池 · {MemoryPath}");
+    });
 }

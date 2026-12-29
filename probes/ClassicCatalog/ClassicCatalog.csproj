@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <AppConfig>..\..\src\Xbr.Classic\App.config</AppConfig>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\ModbusUiStep.cs" Link="ModbusUiStep.cs" />
+    <ProjectReference Include="..\..\src\Xbr.Classic\Xbr.Classic.csproj" />
+    <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
+    <Reference Include="WeifenLuo.WinFormsUI.Docking" HintPath="$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.dll" />
+    <None Include="$(HslReferenceDirectory)\HslCommunicationDemo.exe" Link="Classic\HslCommunicationDemo.exe"
+          Condition="Exists('$(HslReferenceDirectory)\HslCommunicationDemo.exe')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Xbr.Desktop\Assets\Devices.tsv" Link="Devices.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

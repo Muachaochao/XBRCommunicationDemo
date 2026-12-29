@@ -1,0 +1,239 @@
+﻿Group	Form	Label	Surface	Local check
+Melsec Plc [三菱]	FormMelsecCipNet	EtherNet/IP(CIP)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec1EBinary	MC A-1E (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec1EAscii	MC A-1E (ASCII)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMcA1EServer	MC A-1E Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecBinary	MC (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecUdp	MC Udp(Binary)	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecAscii	MC (ASCII)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecAsciiUdp	MC Udp(ASCII)	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecRBinary	MC R (Binary)	Classic	See ClassicCatalog
+Melsec Plc [三菱]	FormMelsecSerial	Fx Serial【编程口】	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecSerialOverTcp	Fx Serial OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormFxSerialServer	Fx Serial Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecLinks	Fx Links【485】	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsecLinksOverTcp	Fx Links OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormFxLinksServer	Fx Links Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec3C	A-3C (串口)	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec3COverTcp	A-3C OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMcA3CServer	A-3C Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec4C	A-4C (串口)	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMelsec4COverTcp	A-4C OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMcA4CServer	A-4C Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Melsec Plc [三菱]	FormMcServer	Mc Virtual Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS1200	S7-S1200	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS1500	S7-S1500	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS300	S7-S300	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS400	S7-S400	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS200	S7-S200	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS200Smart	S7-S200 smart	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensFW	Fetch/Write	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensWebApi	WebApi	Classic	See ClassicCatalog
+Siemens Plc [西门子]	FormSiemensPPI	PPI	Avalonia	PASS Serial protocol over loopback TCP V100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensPPIOverTcp	PPI OverTcp	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensMPI	MPI	Classic	See ClassicCatalog
+Siemens Plc [西门子]	FormS7Server	S7 Virtual Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensPPIServer	S7 PPI Server	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormFetchWriteServer	Fetch Write Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Siemens Plc [西门子]	FormSiemensS7Plus	S7-PLUS	Classic	See ClassicCatalog
+Modbus	FormModbus	Modbus Tcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusUdp	Modbus Udp	Avalonia	PASS UDP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusRtu	Modbus Rtu	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusRtuOverTcp	Modbus Rtu OverTcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusAscii	Modbus Ascii	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusAsciiOverTcp	ModbusAscii OverTcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Modbus	FormModbusServer	Modbus Server	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceSerial	InovanceSerial	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceSerialOverTcp	InovanceSerialOverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceTcpNet	InovanceTcpNet	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceLinks	InovanceComputerLink	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceConnectedCip	ConnectedCip	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceEasyNet	EasyNet(专用协议)	Avalonia	PASS TCP W100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceEasyNetServer	EasyNetServer	Avalonia	PASS TCP W100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmron	Omron Fins Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronUdp	Omron Fins Udp	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronCip	EtherNet/IP(CIP)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronConnectedCip	Connected CIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronCipServer	Omron CIP Server	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLink	HostLink 【串口】	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLinkOverTcp	HostLink OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLinkCMode	HostLink C-Mode	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLinkCModeOverTcp	C-Mode OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronServer	Fins Virtual Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronUdpServer	Fins Udp Server	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLinkServer	HostLink Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Omron Plc[欧姆龙]	FormOmronHostLinkCModeServer	Cmode Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+LSis Plc	FormLsisFEnet	LSis Fast Enet	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
+LSis Plc	FormLsisCnet	LSis Cnet	Classic	See ClassicCatalog
+LSis Plc	FormLsisCpu	LSis Cpu	Classic	See ClassicCatalog
+LSis Plc	FormLsisCnetOverTcp	LSis Cnet OverTcp	Classic	See ClassicCatalog
+LSis Plc	FormLSisServer	LSis Virtual Server	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
+Cimon[西蒙]	FormCimonHmiProtocol	HmiProtocol	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Cimon[西蒙]	FormCimonServer	CimonHmiServer	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceBinary	MC-3E (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceAscii	MC-3E (ASCII)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceNanoSerial	Nano (ASCII)	Avalonia	PASS Serial protocol over loopback TCP DM100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceNanoSerialOverTcp	Nano OverTcp	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceNanoServer	Nano Server	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
+Keyence Plc[基恩士]	FormKeyenceSR2000	SR2000 [读码]	Classic	See ClassicCatalog
+Keyence Plc[基恩士]	FormKeyenceDLEN1	DL-EN1 [传感器]	Classic	See ClassicCatalog
+Keyence Plc[基恩士]	FormKeyenceKvOld	Kv300/Older	Classic	See ClassicCatalog
+Panasonic Plc[松下]	FormPanasonicBinary	MC-3E (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Panasonic Plc[松下]	FormPanasonicMew	Mewtocol	Avalonia	PASS Serial protocol over loopback TCP DT100 Int16 write/read 123 and 2 tags
+Panasonic Plc[松下]	FormPanasonicMewOverTcp	Mewtocol OverTcp	Avalonia	PASS TCP DT100 Int16 write/read 123 and 2 tags
+Panasonic Plc[松下]	FormPanasonicMewtocolServer	Mewtocol Server	Avalonia	PASS TCP DT100 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBrandly	EtherNet/IP(CIP)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBrandlyConnectedCip	Connected CIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBrandlyMicroCip	MicroCip(Micro800)	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormAllenBrandlyBrowser	CIP Browser	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormCipServer	CIP Virtual Server	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBrandlyPCCC	CIP PCCC	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormPcccServer	CIP PCCC Server	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBrandlySLC	SLC Net	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormAllenBradleyDF1Serial	DF1	Classic	See ClassicCatalog
+Beckhoff Plc[倍福]	FormBeckhoffAdsNet	Beckhoff Ads Net	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+Beckhoff Plc[倍福]	FormBeckhoffAdsServer	Ads Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
+GE Plc[通用电气]	FormGeSRTP	GE SRTP	Avalonia	PASS TCP R1 Int16 write/read 123 and 2 tags
+GE Plc[通用电气]	FormGeSRTPServer	GE SRTP Server	Avalonia	PASS TCP R1 Int16 write/read 123 and 2 tags
+Yaskawa Plc[安川]	FormYASKAWAMemobusTcpNet	MemobusTcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Yaskawa Plc[安川]	FormYASKAWAMemobusUdpNet	MemobusUdp	Avalonia	PASS UDP 100 Int16 write/read 123 and 2 tags
+Yaskawa Plc[安川]	FormMemobusTcpServer	MemobusTcpServer	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+yamatake[山武]	FormDigitronCPL	DigitronCPL	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
+yamatake[山武]	FormDigitronCPLOverTcp	DigitronCPL OverTcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+yamatake[山武]	FormDigitronCPLServer	DigitronCPL Server	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+RKC[理化]	FormRkcTemperatureController	温度控制器	Avalonia	PASS Serial protocol over loopback TCP S1 Double write/read 123 and 2 tags
+RKC[理化]	FormRkcTemperatureControllerOverTcp	温度控制器TCP	Avalonia	PASS TCP S1 Double write/read 123 and 2 tags
+RKC[理化]	FormRkcTemperatureControllerServer	温度控制器Server	Avalonia	PASS TCP S1 Double write/read 123 and 2 tags
+Fatek Plc[永宏]	FormFatekPrograme	programe [编程口]	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Fatek Plc[永宏]	FormFatekProgrameOverTcp	programe OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Fatek Plc[永宏]	FormFatekProgrameServer	programe Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Vigor Plc[丰炜]	FormVigorSerial	Vigor Serial [编程口]	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Vigor Plc[丰炜]	FormVigorSerialOverTcp	Vigor Serial OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Vigor Plc[丰炜]	FormVigorServer	Virtual Vigor Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiSPB	Fuji SPB [编程口]	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiSPBOverTcp	Fuji SPB OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiSPBServer	Fuji SPB Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiSPHNet	Fuji SPH Net	Avalonia	PASS TCP M1.1000 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiSPHServer	Fuji SPH Server	Avalonia	PASS TCP M1.1000 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiCSTNet	Fuji CommandST	Avalonia	PASS TCP BD100 Int16 write/read 123 and 2 tags
+Fuji Plc[富士]	FormFujiCSTServer	Fuji CommandST Server	Avalonia	PASS TCP BD100 Int16 write/read 123 and 2 tags
+XinJE Plc[信捷]	FormXinJEXCSerial	XinJE Serial	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+XinJE Plc[信捷]	FormXinJESerialOverTcp	XinJE Serial OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+XinJE Plc[信捷]	FormXinJETcpNet	XinJE TCP [Modbus]	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+XinJE Plc[信捷]	FormXinJEInternalServer	XinJE Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+XinJE Plc[信捷]	FormXinJEInternalTcp	XinJE TCP[专用]	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+WeCon Plc[维控]	FormWeConModbus	WeCon ModbusTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+WeCon Plc[维控]	FormWeConModbusRtu	WeCon ModbusRtu	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+MegMeet Plc[麦格米特]	FormMegMeetSerial	MegMeet Serial	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+MegMeet Plc[麦格米特]	FormMegMeetSerialOverTcp	MegMeet Serial OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+MegMeet Plc[麦格米特]	FormMegMeetTcpNet	MegMeet TCP [Modbus]	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Invt Plc[英威腾]	FormInvtModbus	Invt ModbusTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Invt Plc[英威腾]	FormInvtModbusRtu	Invt ModbusRtu	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Yokogawa Plc[横河]	FormYokogawaLinkTcp	Yokogawa Link Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Yokogawa Plc[横河]	FormYokogawaLinkServer	Yokogawa Link Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Toyota Plc[丰田]	FormToyoPuc	ToyoPuc Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Toyota Plc[丰田]	FormToyoPucServer	ToyoPuc Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Delta Plc[台达]	FormDeltaDvpSerial	Delta Serial	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Delta Plc[台达]	FormDeltaSerialOverTcp	Delta Serial Over Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Delta Plc[台达]	FormDeltaDvpSerialAscii	Delta Serial Ascii	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
+Delta Plc[台达]	FormDeltaSerialAsciiOverTcp	Delta Ascii Over Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Delta Plc[台达]	FormDeltaDvpTcpNet	Delta Tcp Net	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Orientalmotor[东方马达]	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	Classic	See ClassicCatalog
+KossiC[科伺]	FormkossiCip	EIP	Classic	See ClassicCatalog
+ID Card[身份证]	FormSAMSerial	SAM Serial	Classic	See ClassicCatalog
+ID Card[身份证]	FormSAMTcpNet	SAM Tcp	Classic	See ClassicCatalog
+Redis	FormRedisClient	Redis Client	Classic	See ClassicCatalog
+Redis	FormRedisMain	Redis Browser	Classic	See ClassicCatalog
+Redis	FormRedisSubscribe	Redis Subscribe	Classic	See ClassicCatalog
+Redis	FormRedisCopy	Redis Copy	Classic	See ClassicCatalog
+MQTT	FormMqttServer	Mqtt Server	Avalonia	PASS MQTT publish/receive
+MQTT	FormMqttClient	Mqtt Client	Avalonia	PASS MQTT publish/receive
+MQTT	FormMqttSyncClient	Mqtt RPC Client	Avalonia	PASS MQTT 同步通信 publish/receive
+MQTT	FormMqttFileServer	Mqtt File Server	Classic	See ClassicCatalog
+MQTT	FormMqttFileClient	Mqtt File Client	Classic	See ClassicCatalog
+MQTT	FormMqttRpcDevice	Mqtt Rpc Device	Classic	See ClassicCatalog
+Database	FormSqlServer	SqlServer	Classic	See ClassicCatalog
+Database	FormLocalFile	Txt File	Classic	See ClassicCatalog
+FTP	FormFtpClient	FtpClient	Classic	See ClassicCatalog
+FTP	FormFtpServer	FtpServer	Classic	See ClassicCatalog
+WebSocket	FormWebsocketClient	WebSocket Client	Avalonia	PASS WebSocket publish/receive
+WebSocket	FormWebsocketServer	WebSocket Server	Avalonia	PASS WebSocket publish/receive
+WebSocket	FormWebsocketQANet	WebSocket QANet	Avalonia	PASS WebSocket 问答 publish/receive
+Http	FormHttpServer	Http Web Server	Classic	See ClassicCatalog
+Http	FormHttpClient	Http Web Client	Classic	See ClassicCatalog
+Robot[机器人]	FormEfort	EFORT New [新版]	Avalonia	PASS EFORT ER7 · 新版 six pose values
+Robot[机器人]	FormEfortPrevious	EFORT Pre [旧版]	Avalonia	PASS EFORT ER7 · 旧版 six pose values
+Robot[机器人]	FormKuka	Kuka [库卡]	Avalonia	PASS KUKA R1 write/read 123
+Robot[机器人]	FormKukaTcp	Kuka Tcp [库卡]	Avalonia	PASS KUKA R1 write/read 123
+Robot[机器人]	FormYRC1000	YRC1000 [安川]	Avalonia	PASS Yrc1000 RALARM
+Robot[机器人]	FormYRCHighEthernet	HighEthernet [安川]	Avalonia	PASS YRC I000 write/read -123
+Robot[机器人]	FormABBWebApi	ABB Web	Avalonia	PASS ABB controller motoron
+Robot[机器人]	FormAbbServer	ABB Web Server	Avalonia	PASS ABB controller motoron
+Robot[机器人]	FormFanucRobot	Fanuc [发那科]	Avalonia	PASS TCP D1 Int16 write/read 123 and 2 tags
+Robot[机器人]	FormFanucRobotServer	Fanuc Server [发那科服务器]	Avalonia	PASS TCP D1 Int16 write/read 123 and 2 tags
+Robot[机器人]	FormEstunTcp	Estun [埃斯顿]	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
+Robot[机器人]	FormHyundaiUdp	Hyundai [现代]	Avalonia	PASS 现代机器人 UDP six pose values
+Robot[机器人]	FormYamahaRCX	YamahaRCX [雅马哈]	Avalonia	PASS YamahaRcx MOTOR
+CNC[数控机床]	FormCncFanuc	Fanuc 0i [Test]	Avalonia	PASS CNC program 6002
+CNC[数控机床]	FormFanucCncServer	Fanuc 0i Server [测试]	Avalonia	PASS CNC program 6002
+Secs [半导体]	FormSecsGem	Secs Gem	Classic	See ClassicCatalog
+Secs [半导体]	FormSecsHsmsServer	Secs Server	Classic	See ClassicCatalog
+Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Classic	See ClassicCatalog
+Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Classic	See ClassicCatalog
+Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Classic	See ClassicCatalog
+Freedom[自由协议]	FormFreedomSerial	Serial [串口]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormRegexTest	Regex [正则表达式]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormCheck	Check [校验码调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormSerialDebug	Serial [串口调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormTcpDebug	Tcp/Ip Client [网口调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormTcpServer	Tcp/Ip Server [网口调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormSerialToTcp	Serial2Tcp [串口转网口]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormTcpToTcp	Tcp2Tcp [网口转网口]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormPingIpAddress	PingTest [网络测试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormByteTransfer	Bytes Data [数据调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormMail	Mail [邮件调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormSeqCreate	Order Number [订单号调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormRegister	Regist [注册码调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormHslVpn	PortMapping [端口映射]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormSimplifyNet	Simplify Net [同步交互]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormSimplifyNetAlien	Simplify Net Alien	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormComplexNet	Complex Net [异步交互]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormUdpNet	Udp Net [同步交互]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormFileClient	File Net [文件收发]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormLogNet	Log Net [日志记录]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormPushNet	Push Net [消息推送]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormUpdateServer	SoftUpdate [软件更新]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormPlainSocket	Plain Net [明文交互]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormDtuServer	Dtu Server[DTU服务器]	Classic	See ClassicCatalog
+Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Classic	See ClassicCatalog
+Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Classic	See ClassicCatalog
+Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645	DLT645 [电力规约]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645OverTcp	DLT645 OverTcp	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645Server	DLT645 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645With1997	DLT645-1997	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645With1997OverTcp	DLT645-1997 OverTcp	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645With1997Server	DLT645-1997 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT698	DLT698 [电力规约]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT698OverTcp	DLT698 OverTcp	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT698TcpNet	DLT698 TcpNet	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT698Server	DLT698 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormShineInLight	光源控制器	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Classic	See ClassicCatalog
+Toledo [托利多]	FormToledoTcpServer	Toledo Server [网口串口]	Classic	See ClassicCatalog
+Algorithms [算法]	FourierTransform	Fourier [傅立叶算法]	Classic	See ClassicCatalog
+Algorithms [算法]	FourierFilter	Fourier [傅立叶滤波]	Classic	See ClassicCatalog
+Algorithms [算法]	FormPid	PID [Pid模拟]	Classic	See ClassicCatalog
+Algorithms [算法]	FormRSADebug	RSA [加密解密]	Classic	See ClassicCatalog
+Algorithms [算法]	FormHslCertificate	Cert [Hsl证书]	Classic	See ClassicCatalog
+Special [特殊协议]	FormOpenProtocol	Open Protocol	Classic	See ClassicCatalog
+Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Classic	See ClassicCatalog
+Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Classic	See ClassicCatalog
+Special [特殊协议]	FormKnx	Knx	Classic	See ClassicCatalog
+Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Classic	See ClassicCatalog

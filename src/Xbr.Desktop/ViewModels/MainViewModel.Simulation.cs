@@ -10,17 +10,29 @@ namespace Xbr.Desktop.ViewModels;
 
 public partial class MainViewModel
 {
-    private readonly ModbusServerService simulationServer=new();
-    public ObservableCollection<SimulationRow> SimulationRows{get;}=new();
-    public string[] ServerTransports{get;}=["TCP","UDP","TCP+UDP"];
-    public string[] ServerMappings{get;}=ModbusAddressMappings.Names;
-    [ObservableProperty] private string serverPort="1502";
-    [ObservableProperty] private string serverSecondaryPort="1503";
-    [ObservableProperty] private string serverStation="1";
-    [ObservableProperty] private int serverFormatIndex=2;
+    private readonly ModbusServerService simulationServer;
+    public const int ServerTab = 4;
+    [ObservableProperty] private bool loopbackOnly = true;
+    [ObservableProperty] private string localAddress = "100";
+    [ObservableProperty] private string localValue = "123";
+    [ObservableProperty] private string localType = "Int16";
+    [ObservableProperty] private string localCount = "1";
+    [ObservableProperty] private string localResult = "";
+    public bool HasLocalDemo => !IsCnc || HasCncSimulator;
+    public bool CanQuickStart => !IsConnected && !IsServerRunning && !IsBusy && !closing;
+    public bool HasSecondPort => ServerTransportIndex == 2;
+    partial void OnIsServerRunningChanged(bool value) => Refresh();
+    partial void OnServerTransportIndexChanged(int value) => OnPropertyChanged(nameof(HasSecondPort));
+    public ObservableCollection<SimulationRow> SimulationRows { get; } = new();
+    public string[] ServerTransports { get; } = ["TCP", "UDP", "TCP+UDP"];
+    public string[] ServerMappings { get; } = ModbusAddressMappings.Names;
+    [ObservableProperty] private string serverPort = "1502";
+    [ObservableProperty] private string serverSecondaryPort = "1503";
+    [ObservableProperty] private string serverStation = "1";
+    [ObservableProperty] private int serverFormatIndex = 2;
     [ObservableProperty] private int serverTransportIndex;
     [ObservableProperty] private int serverMappingIndex;
-    [ObservableProperty] private bool serverRemoteWrite=true;
+    [ObservableProperty] private bool serverRemoteWrite = true;
     [ObservableProperty] private bool serverStringReverse;
     [ObservableProperty] private bool serverRtuOverTcp;
     [ObservableProperty] private bool serverStationIsolation;
@@ -28,99 +40,364 @@ public partial class MainViewModel
     [ObservableProperty] private bool serverIpv6;
     [ObservableProperty] private bool isServerRunning;
     [ObservableProperty] private bool isSimulating;
-    [ObservableProperty] private string serverStatus="未启动";
+    [ObservableProperty] private string serverStatus = "未启动";
     [ObservableProperty] private SimulationRow? selectedSimulationRow;
-    [ObservableProperty] private string simulationLog="";
-    [ObservableProperty] private string simulationPath="simulation-table.xml";
+    [ObservableProperty] private string simulationLog = "";
+    [ObservableProperty] private string simulationPath = "simulation-table.xml";
 
-    public MainViewModel(){
-        simulationServer.Message+=message=>Dispatcher.UIThread.Post(()=>AppendSimulationLog(message));
-        simulationServer.SimulationStateChanged+=running=>Dispatcher.UIThread.Post(()=>IsSimulating=running);
-        SimulationRows.Add(new SimulationRow{Name="计数器",Address="100",TimeMilliseconds="100",Expression="x * 10",Mark="递增"});
-        SimulationRows.Add(new SimulationRow{Name="随机数",Address="104",TimeMilliseconds="300",Expression="r.Next(0, 1000)",Mark="表达式 r"});
-        InitializeProtocolCatalog();
-        InitializeIndustrial();
+    public MainViewModel() : this(DeviceCatalog.Page("FormModbus")) { }
+    public MainViewModel(DeviceNode page)
+    {
+        if (!page.IsNative) throw new ArgumentException("此设备使用经典窗口。");
+        Page = page;
+        Robot = RobotDefinition.ForPage(page.Key);
+        Messaging = MessagingDefinition.ForPage(page.Key);
+        driverIndex = PlcDrivers.Find(page.Key);
+        DisplayName = DeviceTitle + (page.IsServer ? " · 服务端" : "");
+        simulationServer = IsIndustrial ? industrial.Simulator : new();
+        simulationServer.Message += message => Dispatcher.UIThread.Post(() =>
+        {
+            if (!closing) AppendSimulationLog(message);
+        });
+        simulationServer.SimulationStateChanged += _ => Dispatcher.UIThread.Post(() => IsSimulating = simulationServer.IsSimulating);
+        var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", Page.Key);
+        MemoryPath = Path.Combine(directory, "memory.bin");
+        SimulationPath = Path.Combine(directory, "simulation-table.xml");
+        TablePath = Path.Combine(directory, "point-table.xml");
+        HistoryPath = Path.Combine(directory, "trend.csv");
+        if (IsMessaging) { InitializeMessaging(); return; }
+        if (IsCnc) { InitializeCnc(directory); return; }
+        if (IsRobot) { InitializeRobot(); return; }
+        if (Driver is { } driver)
+        {
+            var defaults = driver.Defaults();
+            Port = ServerPort = driver.Port.ToString();
+            ConnectTimeout = defaults.ConnectTimeout.ToString();
+            ReceiveTimeout = defaults.ReceiveTimeout.ToString();
+            Station = ServerStation = defaults.Station.ToString();
+            FrameFormat = defaults.FrameFormat.ToString();
+            if (IsSerial)
+            {
+                PopulateSerialPorts();
+                ApplySerial(SerialSettings.Defaults(page.Key, SerialPorts.FirstOrDefault() ?? ""));
+            }
+            PlcSeries = defaults.Series;
+            FormatIndex = ServerFormatIndex = defaults.DataFormat;
+            Slot = defaults.Slot.ToString();
+            LocalTsap = defaults.LocalTsap?.ToString("X4") ?? "";
+            DestinationTsap = defaults.DestinationTsap?.ToString("X4") ?? "";
+            StringReverse = ServerStringReverse = defaults.StringReverse;
+            DataType = "Int16";
+            if (IsRkc) { Types = ["Double"]; LocalType = DataType = "Double"; }
+            if (IsS7) Types = [.. Types, "S7 STRING"];
+            RawHex = "";
+        }
+        else
+        {
+            var mapping = DeviceCatalog.ModbusMapping(page.Key)!;
+            AddressMappingIndex = ServerMappingIndex = Array.IndexOf(AddressMappings, mapping);
+        }
+        InitializeExamples();
+        if (IsUdp) ServerTransportIndex = 1;
+        Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;
+        SimulationRows.Add(new() { Name = "计数器", Address = InitialAddress, TimeMilliseconds = "100", Expression = "x * 10", Mark = "Int64" });
+        SimulationRows.Add(new()
+        {
+            Name = "随机数",
+            Address = NextAddress(InitialAddress, IsS7 ? 8 : 4),
+            TimeMilliseconds = "300",
+            Expression = "r.Next(0, 1000)",
+            Mark = "Int32"
+        });
+        if (IsRkc || IsCip)
+        {
+            if (IsRkc)
+            {
+                SimulationRows[0].Name = "测量值";
+                SimulationRows[1].Name = "设定值";
+                SimulationRows[1].Address = "S1";
+            }
+            SimulationRows[0].Expression = IsRkc ? "22.0 + Math.Sin(x / 8.0)" : "(short)(x % 1000)";
+            SimulationRows[1].Expression = IsRkc ? "36.5 + Math.Cos(x / 5.0)" : "(short)r.Next(0, 1000)";
+            foreach (var row in SimulationRows) row.Mark = IsRkc ? "Double" : "Int16";
+        }
+        if (page.IsServer) SelectedTab = ServerTab;
     }
 
-    [RelayCommand] private async Task StartServer(){
-        try{
-            if(!int.TryParse(ServerPort,out var port)||!int.TryParse(ServerSecondaryPort,out var secondary)||!byte.TryParse(ServerStation,out var station))
-                throw new ArgumentException("端口或站号格式无效。");
-            await simulationServer.StartAsync(new(
-                Port:port,SecondaryPort:secondary,Station:station,DataFormat:ServerFormatIndex,
-                Transport:ServerTransports[ServerTransportIndex],AddressMapping:ServerMappings[ServerMappingIndex],
-                RemoteWrite:ServerRemoteWrite,StringReverse:ServerStringReverse,RtuOverTcp:ServerRtuOverTcp,
-                StationIsolation:ServerStationIsolation,WriteMaskCode:ServerWriteMaskCode,Ipv6:ServerIpv6));
-            IsServerRunning=true;ServerStatus=$"运行中 · {ServerTransports[ServerTransportIndex]} :{port}";
-        }catch(Exception ex){ServerStatus=ex.Message;AppendSimulationLog(ex.Message);}
+    private string InitialAddress => Driver?.ExampleAddress(PlcSeries) ?? ServerMappings[ServerMappingIndex] switch
+    {
+        "No Address Mapping" => "100",
+        "Inovance AM" or "Inovance EVO" => "MW100",
+        _ => "D100"
+    };
+    private static string NextAddress(string address, int offset)
+    {
+        var start = address.Length;
+        while (start > 0 && char.IsAsciiDigit(address[start - 1])) start--;
+        return address[..start] + (int.Parse(address[start..]) + offset);
     }
-    [RelayCommand] private async Task StopServer(){
-        await simulationServer.StopAsync();IsServerRunning=false;IsSimulating=false;ServerStatus="已停止";
+    [RelayCommand] private Task StartServer() => Run(StartServerCore);
+    private async Task StartServerCore()
+    {
+        try
+        {
+            var port = int.Parse(ServerPort);
+            if (IsMessaging) await StartMessageServer(port);
+            else if (IsCnc) await Cnc.StartAsync(port, CncSnapshot());
+            else if (IsRobot) { await StartRobotServer(port); port = Controller.Simulator.Port; }
+            else if (IsIndustrial) await industrial.StartServerAsync(driverIndex, port, IndustrialOptions(true));
+            else await simulationServer.StartAsync(ServerOptions());
+            IsServerRunning = true;
+            var bind = LoopbackOnly ? (ServerIpv6 ? "[::1]" : "127.0.0.1") : "所有网卡";
+            ServerStatus = $"{ServerTransports[ServerTransportIndex]} · {bind}:{port}" +
+                (HasSecondPort ? $"  /  UDP {ServerSecondaryPort}" : "");
+            Log("服务端运行中 · " + ServerStatus);
+        }
+        catch (Exception ex) { ServerStatus = ex.Message; throw; }
     }
-    [RelayCommand] private void UseSimulatorAsClient(){
-        if(ServerTransportIndex==1||ServerRtuOverTcp){AppendSimulationLog("当前客户端页使用 Modbus TCP；请将模拟器设为 TCP 或 TCP+UDP，并关闭 RTU over TCP。");return;}
-        if(IsConnected){AppendSimulationLog("请先断开当前客户端，再填入本机参数。");return;}
-        if(!int.TryParse(ServerPort,out var port))return;
-        Host="127.0.0.1";Port=port.ToString();Station=ServerStation;FormatIndex=ServerFormatIndex;
-        StringReverse=ServerStringReverse;
-        AddressMappingIndex=Array.IndexOf(AddressMappings,ServerMappings[ServerMappingIndex]);
-        Address=ServerMappings[ServerMappingIndex] switch{"No Address Mapping"=>"100","Inovance AM" or "Inovance EVO"=>"MW100",_=>"D100"};
-        BatchAddress=Address;SearchAddress=Address;
-        Status=$"已填入本机模拟器 {Host}:{Port}";AppendSimulationLog(Status);
+    [RelayCommand]
+    private Task StopServer() => Run(async () =>
+    {
+        if (IsConnected && !UsingCom && Host is "127.0.0.1" or "::1" && (Port == ServerPort || (IsUdp && HasSecondPort && Port == ServerSecondaryPort))) await DisconnectCore();
+        await StopSimulatorAsync();
+        Log("本机服务端已停止");
+    });
+    [RelayCommand]
+    private void UseSimulatorAsClient()
+    {
+        if (IsModbus && (ServerRtuOverTcp || (IsUdp ? ServerTransportIndex == 0 : ServerTransportIndex == 1)))
+        {
+            AppendSimulationLog($"当前客户端使用 {(IsUdp ? "UDP" : "TCP")}，请选择相同的传输方式并关闭 RTU over TCP。");
+            return;
+        }
+        if (IsConnected) { AppendSimulationLog("请先断开当前客户端。"); return; }
+        if (IsSerial) SerialKindIndex = 1;
+        Host = ServerIpv6 ? "::1" : "127.0.0.1";
+        Port = IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
+        if (IsCnc || IsRobot || IsMessaging)
+        {
+            if (IsMessaging) MessageTab = 0;
+            else if (IsCnc) CncTab = 0;
+            else RobotTab = 0;
+            Log($"已填入本机模拟器 {Host}:{Port}");
+            return;
+        }
+        Station = ServerStation;
+        FormatIndex = ServerFormatIndex;
+        StringReverse = ServerStringReverse;
+        AddressMappingIndex = ServerMappingIndex;
+        Address = BatchAddress = SearchAddress = LocalAddress = InitialAddress;
+        Status = "未连接";
+        Log($"已填入本机模拟器 {Host}:{Port}");
+        SelectedTab = 0;
     }
-    [RelayCommand] private void AddSimulationRow(){
-        if(IsSimulating)return;
-        var row=new SimulationRow{Name=$"点位{SimulationRows.Count+1}",Address=(100+SimulationRows.Count).ToString()};
-        SimulationRows.Add(row);SelectedSimulationRow=row;
+    [RelayCommand]
+    private Task LocalRead() => Run(async () =>
+    {
+        LocalResult = await simulationServer.ReadLocalAsync(LocalAddress, LocalType, ushort.Parse(LocalCount));
+        AppendSimulationLog($"本地读 {LocalAddress} → {LocalResult}");
+    });
+    [RelayCommand]
+    private Task LocalWrite() => Run(async () =>
+    {
+        await simulationServer.WriteLocalAsync(LocalAddress, LocalType, LocalValue);
+        LocalResult = "写入成功";
+        AppendSimulationLog($"本地写 {LocalAddress} · {LocalValue}");
+    });
+
+    private async Task StartDemoServer()
+    {
+        // A different process can claim a port between the probe and HSL binding its socket.
+        for (var attempt = 0; ; attempt++)
+        {
+            ServerPort = LoopbackPort.Select(IsUdp).ToString();
+            try { await StartServerCore(); return; }
+            catch (System.Net.Sockets.SocketException ex) when (attempt < 2 &&
+                ex.SocketErrorCode is System.Net.Sockets.SocketError.AddressAlreadyInUse or System.Net.Sockets.SocketError.AccessDenied)
+            {
+                AppendSimulationLog("端口不可用，正在选择其他本机端口。");
+            }
+        }
     }
-    [RelayCommand] private void RemoveSimulationRow(){if(!IsSimulating&&SelectedSimulationRow is not null)SimulationRows.Remove(SelectedSimulationRow);}
-    [RelayCommand] private void ClearSimulationRows(){if(!IsSimulating)SimulationRows.Clear();}
-    [RelayCommand] private void SaveSimulationTable(){
-        try{
-            var path=Path.GetFullPath(SimulationPath);Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            if(File.Exists(path))File.Copy(path,path+"."+DateTime.Now.ToString("yyyyMMddHHmmssfff")+".bak");
-            new XElement("SimulationTable",SimulationRows.Select(row=>row.ToXml())).Save(path);
+
+    // Only called by the launchpad with a new, empty document. Never run imported expressions automatically.
+    public async Task StartDemoAsync()
+    {
+        if (!CanQuickStart || Tags.Count > 0) return;
+        await Run(async () =>
+        {
+            if (IsRobot) { await StartRobotDemo(); return; }
+            if (IsMessaging) { await StartMessagingDemo(); return; }
+            LoopbackOnly = true;
+            ServerIpv6 = ServerRtuOverTcp = false;
+            ServerTransportIndex = IsUdp ? 1 : 0;
+            if (IsCnc)
+            {
+                try
+                {
+                    await StartDemoServer();
+                    UseSimulatorAsClient();
+                    await ConnectCore();
+                    await ReadCncCore();
+                }
+                catch
+                {
+                    await DisconnectCore();
+                    await StopSimulatorAsync();
+                    throw;
+                }
+                return;
+            }
+            var first = InitialAddress;
+            var second = IsRkc ? "S1" : NextAddress(first, 4);
+            SimulationRows.Clear();
+            SimulationRows.Add(new()
+            {
+                Name = "入口温度",
+                Address = first,
+                TimeMilliseconds = "200",
+                Expression = "(short)(52 + 9 * Math.Sin(x / 9.0))",
+                Mark = "°C"
+            });
+            SimulationRows.Add(new()
+            {
+                Name = "出口温度",
+                Address = second,
+                TimeMilliseconds = "200",
+                Expression = "(short)(35 + 6 * Math.Cos(x / 7.0))",
+                Mark = "°C"
+            });
+            if (IsRkc)
+            {
+                SimulationRows[0].Name = "测量值";
+                SimulationRows[1].Name = "设定值";
+                foreach (var row in SimulationRows) row.Expression = row.Expression.Replace("(short)", "");
+            }
+            try
+            {
+                await StartDemoServer();
+                UseSimulatorAsClient();
+                DataType = IsRkc ? "Double" : "Int16";
+                await ConnectCore();
+                var expressions = SimulationRows.Select(row => row.Definition()).ToArray();
+                await simulationServer.RunSimulationOnceAsync(expressions, snapshot =>
+                {
+                    if (snapshot.Error.Length != 0) throw new InvalidOperationException(snapshot.Error);
+                    UpdateSimulationRow(snapshot);
+                });
+                await simulationServer.StartSimulationAsync(expressions, UpdateSimulationRow);
+                IsSimulating = true;
+                TableInterval = "250";
+                foreach (var source in SimulationRows)
+                {
+                    var row = new TagRow
+                    {
+                        Name = source.Name,
+                        Address = source.Address,
+                        Unit = "°C",
+                        DataTypeCode = IsRkc ? "double" : "short",
+                        IsPlotted = true,
+                        CurveColor = Tags.Count == 0 ? "#2875ED" : "#00A37A"
+                    };
+                    TrackRow(row);
+                    Tags.Add(row);
+                }
+                SelectedTag = Tags[0];
+                await SampleTableAsync(CancellationToken.None);
+                if (Tags.Any(row => row.Error.Length > 0)) throw new InvalidOperationException("本机点表回读失败。");
+                SelectedTab = 3;
+                Log($"本机联调已启动 · {ServerPort} · 两个温度点，每 250 ms 采集");
+            }
+            catch
+            {
+                await DisconnectCore();
+                await StopSimulatorAsync();
+                throw;
+            }
+        });
+        if (CanOperate && ShowRegisterTabs) StartTable();
+    }
+    [RelayCommand]
+    private void AddSimulationRow()
+    {
+        if (IsSimulating) return;
+        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * (IsS7 ? 8 : 4)) };
+        SimulationRows.Add(row); SelectedSimulationRow = row;
+    }
+    [RelayCommand] private void RemoveSimulationRow() { if (!IsSimulating && SelectedSimulationRow is not null) SimulationRows.Remove(SelectedSimulationRow); }
+    [RelayCommand] private void ClearSimulationRows() { if (!IsSimulating) SimulationRows.Clear(); }
+    [RelayCommand]
+    private void SaveSimulationTable()
+    {
+        try
+        {
+            var path = Path.GetFullPath(SimulationPath); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (File.Exists(path)) File.Copy(path, path + "." + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".bak");
+            new XElement("SimulationTable", SimulationRows.Select(row => row.ToXml())).Save(path);
             AppendSimulationLog("模拟表已保存（官方 SimulateWrite 属性结构）");
-        }catch(Exception ex){AppendSimulationLog(ex.Message);}
+        }
+        catch (Exception ex) { AppendSimulationLog(ex.Message); }
     }
-    [RelayCommand] private void LoadSimulationTable(){
-        if(IsSimulating)return;
-        try{
-            var root=XElement.Load(SimulationPath);
-            var rows=root.DescendantsAndSelf("SimulateWrite").Select(SimulationRow.FromXml).ToArray();
-            foreach(var row in rows)row.Definition();
-            SimulationRows.Clear();foreach(var row in rows)SimulationRows.Add(row);
+    [RelayCommand]
+    private void LoadSimulationTable()
+    {
+        if (IsSimulating) return;
+        try
+        {
+            var root = XElement.Load(SimulationPath);
+            var rows = root.DescendantsAndSelf("SimulateWrite").Select(SimulationRow.FromXml).ToArray();
+            foreach (var row in rows) row.Definition();
+            SimulationRows.Clear(); foreach (var row in rows) SimulationRows.Add(row);
             AppendSimulationLog($"已加载 {rows.Length} 项模拟表达式");
-        }catch(Exception ex){AppendSimulationLog(ex.Message);}
+        }
+        catch (Exception ex) { AppendSimulationLog(ex.Message); }
     }
-    [RelayCommand] private async Task StartSimulation(){
-        try{
-            var definitions=SimulationRows.Select(row=>row.Definition()).ToArray();
-            await simulationServer.StartSimulationAsync(definitions,UpdateSimulationRow);
-            IsSimulating=true;
-        }catch(Exception ex){AppendSimulationLog("模拟启动失败："+ex.Message);}
+    [RelayCommand]
+    private async Task StartSimulation()
+    {
+        try
+        {
+            var definitions = SimulationRows.Select(row => row.Definition()).ToArray();
+            await simulationServer.StartSimulationAsync(definitions, UpdateSimulationRow);
+            IsSimulating = true;
+        }
+        catch (Exception ex) { AppendSimulationLog("模拟启动失败：" + ex.Message); }
     }
-    [RelayCommand] private async Task StopSimulation(){
-        await simulationServer.StopSimulationAsync();IsSimulating=false;
+    [RelayCommand]
+    private async Task StopSimulation()
+    {
+        await simulationServer.StopSimulationAsync(); IsSimulating = false;
     }
-    [RelayCommand] private async Task RunSimulationOnce(){
-        try{
-            var definitions=SimulationRows.Select(row=>row.Definition()).ToArray();
-            await simulationServer.RunSimulationOnceAsync(definitions,UpdateSimulationRow);
-        }catch(Exception ex){AppendSimulationLog("单次模拟失败："+ex.Message);}
+    [RelayCommand]
+    private async Task RunSimulationOnce()
+    {
+        try
+        {
+            var definitions = SimulationRows.Select(row => row.Definition()).ToArray();
+            await simulationServer.RunSimulationOnceAsync(definitions, UpdateSimulationRow);
+        }
+        catch (Exception ex) { AppendSimulationLog("单次模拟失败：" + ex.Message); }
     }
-    private void UpdateSimulationRow(ModbusSimulationSnapshot snapshot){
-        Dispatcher.UIThread.Post(()=>{
-            if(snapshot.Index<0||snapshot.Index>=SimulationRows.Count)return;
-            var row=SimulationRows[snapshot.Index];row.CurrentValue=snapshot.CurrentValue;
-            row.Error=snapshot.Error;if(!string.IsNullOrEmpty(snapshot.Error))AppendSimulationLog($"{row.Address}: {snapshot.Error}");
+    private void UpdateSimulationRow(ModbusSimulationSnapshot snapshot)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (snapshot.Index < 0 || snapshot.Index >= SimulationRows.Count) return;
+            var row = SimulationRows[snapshot.Index]; row.CurrentValue = snapshot.CurrentValue;
+            row.Error = snapshot.Error; if (!string.IsNullOrEmpty(snapshot.Error)) AppendSimulationLog($"{row.Address}: {snapshot.Error}");
         });
     }
-    private void AppendSimulationLog(string message){
-        SimulationLog=$"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}{SimulationLog}";
-        if(SimulationLog.Length>12000)SimulationLog=SimulationLog[..12000];
+    private void AppendSimulationLog(string message)
+    {
+        SimulationLog = $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}{SimulationLog}";
+        if (SimulationLog.Length > 12000) SimulationLog = SimulationLog[..12000];
     }
-    private async Task StopSimulatorAsync(){
-        await simulationServer.StopAsync();IsSimulating=false;IsServerRunning=false;ServerStatus="已停止";
+    private async Task StopSimulatorAsync()
+    {
+        if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
+        else if (IsCnc) await Cnc.StopAsync();
+        else if (IsRobot) await Controller.Simulator.StopAsync();
+        else await simulationServer.StopAsync();
+        IsSimulating = false; IsServerRunning = false; ServerStatus = "已停止";
     }
 }

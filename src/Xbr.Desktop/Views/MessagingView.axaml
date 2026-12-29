@@ -1,0 +1,163 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.MessagingView" x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="12">
+    <TabControl x:Name="MessageTabs" Classes="device" SelectedIndex="{Binding MessageTab, Mode=TwoWay}">
+      <TabItem Header="消息客户端">
+        <StackPanel Spacing="12" Margin="0,14,0,0">
+          <WrapPanel Classes="fields" IsVisible="{Binding IsMqtt}" IsEnabled="{Binding CanEditConnection}">
+            <StackPanel Spacing="4" Width="173" >
+              <TextBlock Text="客户端 ID" Classes="caption"/>
+              <TextBox Text="{Binding ClientId}"/>
+            </StackPanel>
+            <StackPanel Spacing="4" Width="130" >
+              <TextBlock Text="账号（可选）" Classes="caption"/>
+              <TextBox Text="{Binding MessageUser}"/>
+            </StackPanel>
+            <StackPanel Spacing="4" Width="130" >
+              <TextBlock Text="口令" Classes="caption"/>
+              <TextBox Text="{Binding MessagePassword}" PasswordChar="●"/>
+            </StackPanel>
+            <StackPanel Spacing="4" Width="88" >
+              <TextBlock Text="保活 (秒)" Classes="caption"/>
+              <TextBox Text="{Binding KeepAlive}"/>
+            </StackPanel>
+            <CheckBox Content="清理会话" VerticalAlignment="Bottom" IsChecked="{Binding CleanSession}"/>
+          </WrapPanel>
+          <StackPanel Spacing="4" IsVisible="{Binding IsWebSocket}" IsEnabled="{Binding CanEditConnection}">
+            <TextBlock Text="WebSocket 路径" Classes="caption"/>
+            <TextBox Text="{Binding MessagePath}"/>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto,*" ColumnSpacing="8" IsVisible="{Binding IsSubscriber}">
+            <TextBox Text="{Binding TopicFilter}" PlaceholderText="订阅主题"/>
+            <arc:Button Variant="Secondary" Command="{Binding SubscribeCommand}" Grid.Column="1" IsEnabled="{Binding CanOperate}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="Plus" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="订阅" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding UnsubscribeCommand}" Grid.Column="2" IsEnabled="{Binding CanOperate}">取消订阅</arc:Button>
+            <TextBlock Grid.Column="3" Text="{Binding SubscriptionStatus}" ToolTip.Tip="{Binding SubscriptionStatus}" Classes="caption" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0,0,0"/>
+          </Grid>
+          <WrapPanel Classes="fields" IsVisible="{Binding IsMqtt}">
+            <StackPanel Spacing="4" Width="228" >
+              <TextBlock Text="发布主题" Classes="caption"/>
+              <TextBox Text="{Binding PublishTopic}"/>
+            </StackPanel>
+            <StackPanel Spacing="4" Width="162" IsVisible="{Binding IsSubscriber}">
+              <TextBlock Text="服务质量 (QoS)" Classes="caption"/>
+              <ComboBox ItemsSource="{Binding QosLevels}" SelectedIndex="{Binding QosIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <CheckBox IsVisible="{Binding IsSubscriber}" VerticalAlignment="Bottom" IsChecked="{Binding Retained}" Content="保留消息"/>
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBox Text="{Binding MessageText}" Classes="mono" PlaceholderText="输入发送内容" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Height="78"/>
+            <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Bottom">
+              <CheckBox Content="十六进制" IsChecked="{Binding MessageHex}" IsVisible="{Binding SupportsBinary}"/>
+              <arc:Button Variant="Primary" Command="{Binding SendMessageCommand}" x:Name="SendPacket" IsEnabled="{Binding CanOperate}" Size="Medium">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <i:LucideIcon Kind="Send" Size="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding SendLabel}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </arc:Button>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="本机模拟服务">
+        <StackPanel Margin="0,16,0,12" Spacing="14">
+          <Grid ColumnDefinitions="100,Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="4" IsEnabled="{Binding !IsServerRunning}">
+              <TextBlock Text="本机端口" Classes="caption"/>
+              <TextBox Text="{Binding ServerPort}"/>
+            </StackPanel>
+            <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" Grid.Column="1" Size="Medium" VerticalAlignment="Bottom" IsVisible="{Binding !IsServerRunning}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="启动服务" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}" Grid.Column="2" Size="Medium" VerticalAlignment="Bottom" IsVisible="{Binding IsServerRunning}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="停止服务" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <TextBlock Grid.Column="3" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7" Text="{Binding ServerStatus}"/>
+            <arc:Button Variant="Secondary" Command="{Binding UseSimulatorAsClientCommand}" Grid.Column="4" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding CanEditConnection}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="填入客户端" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding RefreshPeersCommand}" Grid.Column="5" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}" Size="Medium">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="刷新列表" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+          </Grid>
+          <WrapPanel Classes="fields" IsVisible="{Binding IsMqtt}" IsEnabled="{Binding !IsServerRunning}">
+            <StackPanel Spacing="4" Width="130" >
+              <TextBlock Text="账号（可选）" Classes="caption"/>
+              <TextBox Text="{Binding MessageUser}"/>
+            </StackPanel>
+            <StackPanel Spacing="4" Width="130" >
+              <TextBlock Text="口令" Classes="caption"/>
+              <TextBox Text="{Binding MessagePassword}" PasswordChar="●"/>
+            </StackPanel>
+            <TextBlock Text="仅限本机。账号留空时允许匿名连接。" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+          </WrapPanel>
+          <DataGrid ItemsSource="{Binding Peers}" SelectedItem="{Binding SelectedPeer, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" Height="120" CanUserResizeColumns="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="在线客户端" Binding="{Binding Name}" Width="2*"/>
+              <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="132"/>
+              <DataGridTextColumn Header="订阅主题 / 路径" Binding="{Binding Topics}" Width="3*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <WrapPanel Classes="fields">
+            <TextBox Text="{Binding PublishTopic}" Width="208" IsVisible="{Binding IsMqtt}" PlaceholderText="发布主题"/>
+            <CheckBox Content="保留消息" IsVisible="{Binding IsMqtt}" IsChecked="{Binding Retained}"/>
+            <CheckBox Content="自动回复原文" IsVisible="{Binding IsWebSocket}" IsChecked="{Binding Echo}"/>
+            <CheckBox Content="十六进制" IsChecked="{Binding MessageHex}"/>
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" IsEnabled="{Binding IsServerRunning}">
+            <TextBox Text="{Binding ServerPayload}"/>
+            <arc:Button Variant="Secondary" Command="{Binding PushMessageCommand}" CommandParameter="one" Grid.Column="1" Size="Medium">发送给选中</arc:Button>
+            <arc:Button Variant="Primary" Command="{Binding PushMessageCommand}" CommandParameter="all" Grid.Column="2" Size="Medium">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="Send" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="服务端发布" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+          </Grid>
+          <Expander Header="服务日志" HorizontalAlignment="Stretch">
+            <TextBox Classes="mono" IsReadOnly="True" Text="{Binding SimulationLog}" AcceptsReturn="True" TextWrapping="Wrap" Height="112"/>
+          </Expander>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
+      <TextBlock Text="接收记录" Classes="title" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Text="{Binding PacketStatus}" Classes="caption" VerticalAlignment="Center"/>
+      <CheckBox Grid.Column="2" Content="暂停记录" IsChecked="{Binding PausePackets}"/>
+      <CheckBox Grid.Column="3" Content="十六进制查看" IsChecked="{Binding ReceiveHex}"/>
+      <arc:Button Variant="Ghost" Command="{Binding ClearPacketsCommand}" Grid.Column="4">清空记录</arc:Button>
+    </Grid>
+    <DataGrid ItemsSource="{Binding Packets}" SelectedItem="{Binding SelectedPacket, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" Height="154" CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="时间" Binding="{Binding Clock}" Width="120"/>
+        <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="108"/>
+        <DataGridTextColumn Header="主题 / 路径" Binding="{Binding Topic}" Width="125"/>
+        <DataGridTextColumn Header="字节" Binding="{Binding Size}" Width="73"/>
+        <DataGridTextColumn Header="内容" Binding="{Binding Preview}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBox Text="{Binding ReceivedBody, Mode=OneWay}" IsReadOnly="True" PlaceholderText="选择一条消息查看详细内容" Classes="mono" AcceptsReturn="True" TextWrapping="Wrap" Height="83" VerticalContentAlignment="Top" Background="{DynamicResource StudioMuted}"/>
+  </StackPanel>
+</UserControl>

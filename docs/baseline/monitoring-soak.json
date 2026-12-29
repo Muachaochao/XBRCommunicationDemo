@@ -1,37 +1,37 @@
 {
   "passed": true,
-  "startedAt": "2026-11-17T17:30:16.0023904+08:00",
-  "endedAt": "2026-11-17T17:30:26.2005359+08:00",
-  "durationSeconds": 10,
+  "startedAt": "2026-12-29T12:35:03.8365715+08:00",
+  "endedAt": "2026-12-29T13:05:04.4243441+08:00",
+  "durationSeconds": 1800,
   "connectionCount": 10,
   "tagCount": 20,
   "intervalMs": 500,
   "rounds": [
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20
+    3552,
+    3552,
+    3552,
+    3552,
+    3552,
+    3552,
+    3553,
+    3552,
+    3552,
+    3552
   ],
-  "totalRounds": 200,
-  "totalRequests": 4000,
+  "totalRounds": 35521,
+  "totalRequests": 710420,
   "failures": [],
   "latencyMs": {
-    "min": 1.7475,
-    "p50": 3.1336,
-    "p95": 11.1046,
-    "max": 81.9387
+    "min": 1.0291,
+    "p50": 2.7155,
+    "p95": 5.3749,
+    "max": 324.5456
   },
   "process": {
-    "privateMemoryMb": 33.94921875,
-    "workingSetMb": 65.2578125,
-    "managedMemoryMb": 8.187126159667969,
-    "threadCount": 40,
-    "cpuMs": 1890.625
+    "privateMemoryMb": 157.296875,
+    "workingSetMb": 189.02734375,
+    "managedMemoryMb": 110.20474243164062,
+    "threadCount": 32,
+    "cpuMs": 122328.125
   }
 }

@@ -1,76 +1,411 @@
+using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
-using System.ComponentModel;
-using System.Reflection;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using TKCode.Arc;
+using TKCode.Arc.Icons.Lucide;
+using TKCode.Arc.Motion;
+using Xbr.Communication;
 using Xbr.Desktop.Models;
 using Xbr.Desktop.ViewModels;
+
 namespace Xbr.Desktop.Views;
+
 public partial class MainWindow : Window
 {
-    private bool closed;
-    private MainViewModel? boundViewModel;
-    private readonly LineChart curveChart;
-    public MainWindow(){
+    private readonly ExplorerView explorer;
+    private readonly HomeView launchpad;
+    private readonly DockPane devicePane;
+    private readonly DockPane bookmarkPane;
+    private readonly DockPane home;
+    private readonly Dictionary<DockPane, MainViewModel> documents = [];
+    private readonly HashSet<Task> pendingClosures = [];
+    private int nextDocument;
+    private bool closing;
+    private bool canClose;
+    private string initialLayout = "";
+    private DockPane? activeDocument;
+    public WorkspaceViewModel Model { get; }
+    public DockLayout Dock => Workbench;
+
+    public MainWindow() : this(new WorkspaceViewModel()) { }
+    public MainWindow(WorkspaceViewModel model)
+    {
+        Model = model;
+        DataContext = model;
         InitializeComponent();
-        curveChart=this.FindControl<LineChart>("CurveChart")??throw new InvalidOperationException("CurveChart was not loaded.");
-        var tagGrid=this.FindControl<DataGrid>("TagGrid")??throw new InvalidOperationException("TagGrid was not loaded.");
-        tagGrid.DoubleTapped+=TagGrid_DoubleTapped;
-        DataContextChanged+=(_,_)=>AttachViewModel(DataContext as MainViewModel);
-        Closing+=async(_,e)=>{
-            if(closed)return;e.Cancel=true;
-            if(DataContext is MainViewModel vm)await vm.CloseAsync();
-            closed=true;Close();
+        ApplyTheme();
+        explorer = new ExplorerView { DataContext = model };
+        launchpad = new HomeView { DataContext = model };
+        launchpad.BrowseRequested += Search;
+        devicePane = Tool("devices", "设备列表", explorer, LucideIconKind.Network);
+        bookmarkPane = Tool("saved", "保存列表", new BookmarksView { DataContext = model }, LucideIconKind.Bookmark);
+        home = new DockPane("home", "起始页", launchpad)
+        {
+            Icon = Lucide.Geometry(LucideIconKind.House),
+            CanClose = false,
+            CanMove = false,
+            CanFloat = false,
+            CanAutoHide = false
         };
-    }
-    private void AttachViewModel(MainViewModel? viewModel){
-        if(boundViewModel is not null)boundViewModel.PropertyChanged-=ViewModel_PropertyChanged;
-        boundViewModel=viewModel;
-        if(boundViewModel is not null)boundViewModel.PropertyChanged+=ViewModel_PropertyChanged;
-        ApplyCurveStyle();
-        SyncCurveSeries();
-    }
-    private void ViewModel_PropertyChanged(object? sender,PropertyChangedEventArgs e){
-        if(e.PropertyName==nameof(MainViewModel.CurveSeries))SyncCurveSeries();
-        if(e.PropertyName is nameof(MainViewModel.CurveSmooth) or nameof(MainViewModel.CurveStrokeWidth))ApplyCurveStyle();
-    }
-    private void SyncCurveSeries(){
-        if(boundViewModel is null)return;
-        var desired=boundViewModel.CurveSeries;
-        if(curveChart.Series.Count==desired.Count&&
-           Enumerable.Range(0,desired.Count).All(index=>ReferenceEquals(curveChart.Series[index],desired[index])))return;
-        curveChart.Series.Clear();
-        foreach(var series in desired)curveChart.Series.Add(series);
-    }
-    private void ApplyCurveStyle(){
-        if(boundViewModel is null)return;
-        curveChart.Curve=boundViewModel.CurveSmooth?ChartCurve.Smooth:ChartCurve.Linear;
-        var property=typeof(ChartBase).GetField("StrokeWidthProperty",BindingFlags.Static|BindingFlags.NonPublic)?.GetValue(null) as Avalonia.StyledProperty<double>;
-        if(property is not null)curveChart.SetValue(property,Math.Clamp(boundViewModel.CurveStrokeWidth,1,8));
-    }
-    private async void TagGrid_DoubleTapped(object? sender,TappedEventArgs e){
-        if(boundViewModel is null)return;
-        var row=(e.Source as Control)?.DataContext as TagRow??(sender as DataGrid)?.SelectedItem as TagRow;
-        if(row is null)return;
-        var input=new TextBox{Text=row.Value,PlaceholderText="输入新值；数组用逗号分隔"};
-        var resultText=new TextBlock{Text=row.Error,Foreground=Avalonia.Media.Brushes.IndianRed,TextWrapping=Avalonia.Media.TextWrapping.Wrap};
-        var dialog=new Window{Title=$"写入 {CurveName(row)}",Width=480,Height=220,CanResize=false,WindowStartupLocation=WindowStartupLocation.CenterOwner};
-        var ok=new Avalonia.Controls.Button{Content="写入",IsDefault=true};
-        var cancel=new Avalonia.Controls.Button{Content="取消",IsCancel=true};
-        ok.Click+=(_,_)=>dialog.Close(input.Text??"");
-        cancel.Click+=(_,_)=>dialog.Close(null);
-        dialog.Content=new StackPanel{
-            Margin=new Avalonia.Thickness(20),Spacing=12,
-            Children={
-                new TextBlock{Text=$"{row.Address} · {row.DataTypeCode} · {row.Unit}",Foreground=Avalonia.Media.Brushes.LightSteelBlue},
-                input,
-                resultText,
-                new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Spacing=8,Children={cancel,ok}}
+        Workbench.Root = new DockSplit(Orientation.Horizontal,
+            new DockGroup(devicePane, bookmarkPane) { Size = .205, MinSize = 254, ActivePane = devicePane },
+            new DockDocumentArea { Root = new DockGroup(home), Size = .795, MinSize = 430 });
+        initialLayout = Workbench.SaveLayout();
+        if (!string.IsNullOrWhiteSpace(model.Layout))
+        {
+            try
+            {
+                if (!Workbench.LoadLayout(model.Layout) || Workbench.Workspace.FindPane("home") == null)
+                    Workbench.LoadLayout(initialLayout);
             }
+            catch (Exception) { Workbench.LoadLayout(initialLayout); }
+        }
+
+        QuickOpen.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == CommandPaletteDialog.QueryProperty && QuickOpen.IsOpen) FilterQuickItems();
         };
-        var value=await dialog.ShowDialog<string?>(this);
-        if(value is not null)await boundViewModel.WriteTagValueAsync(row,value);
+        QuickOpen.Closed += (_, _) =>
+        {
+            QuickOpen.ItemsSource = null;
+            quickItems.Clear();
+        };
+        model.OpenRequested += OpenPage;
+        model.ThemeRequested += ApplyTheme;
+        Workbench.PaneClosed += PaneClosed;
+        Workbench.ActivePaneChanged += (_, args) => ActivateDocument(args.Pane);
+        Workbench.Activate(home);
+        AddHandler(KeyDownEvent, KeyShortcut, RoutingStrategies.Tunnel);
+        Closing += ClosingWindow;
     }
-    private static string CurveName(TagRow row)=>string.IsNullOrWhiteSpace(row.Name)?row.Address:row.Name;
+
+    private static DockPane Tool(string key, string title, Control view, LucideIconKind icon) =>
+        new(key, title, view)
+        {
+            CanClose = false,
+            CanDockAsDocument = false,
+            Icon = Lucide.Geometry(icon),
+            PreferredSide = DockSide.Left,
+            PreferredSize = 270
+        };
+
+    private void ApplyTheme()
+    {
+        var theme = Model.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        if (Application.Current != null) Application.Current.RequestedThemeVariant = theme;
+        RequestedThemeVariant = theme;
+        ArcTheme.Apply(t => t.Appearance(Model.Dark ? ArcAppearance.Dark : ArcAppearance.Light)
+            .Accent(ArcAccentPreset.Blue).Compact().MotionLevel(Model.ReduceMotion ? ArcMotionLevel.Reduced : ArcMotionLevel.Full));
+    }
+
+    private void ActivateDocument(DockPane? pane)
+    {
+        if (pane == null || pane == home) { activeDocument = null; Model.ActiveSession = null; }
+        else if (documents.TryGetValue(pane, out var session))
+        {
+            activeDocument = pane;
+            Model.ActiveSession = session;
+        }
+    }
+
+    public MainViewModel OpenDevice(string key, ConnectionBookmark? bookmark = null)
+    {
+        if (closing) throw new InvalidOperationException("工作台正在关闭。");
+        var page = DeviceCatalog.Page(key);
+        var vm = new MainViewModel(page);
+        if (bookmark != null) vm.Restore(bookmark);
+        var number = ++nextDocument;
+        var view = new DeviceView { DataContext = vm };
+        var title = vm.DisplayName;
+        if (documents.Values.Any(other => other.DisplayName == title)) title += $"  ·  {number}";
+        var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
+        {
+            Icon = Lucide.Geometry(page.IsServer ? LucideIconKind.Server : vm.HasRobotData || vm.IsRobot ? LucideIconKind.Bot : LucideIconKind.Cpu),
+            CanAutoHide = false,
+            CanClose = true,
+            CanMove = true,
+            CanFloat = true
+        };
+        view.DemoRequested += () => OpenPage(page, null, true);
+        view.SaveRequested += () => SaveDocument(pane, vm, false);
+        view.OriginalRequested += () => LaunchClassic(page);
+        documents.Add(pane, vm);
+        Model.Track(vm);
+        var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
+        Workbench.Open(pane, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
+        Workbench.Activate(pane);
+        ActivateDocument(pane);
+        Model.Remember(page);
+        Model.Notify($"已打开 {title}  ·  {page.Group}");
+        return vm;
+    }
+    private async void OpenPage(DeviceNode page, ConnectionBookmark? saved, bool simulate)
+    {
+        try
+        {
+            if (!page.IsNative) { LaunchClassic(page); return; }
+            var prior = Model.ActiveSession;
+            var vm = OpenDevice(page.Key, saved);
+            if (simulate)
+            {
+                if (prior?.Page.Key == page.Key && vm.HasSeries) vm.PlcSeries = prior.PlcSeries;
+                Model.Notify("正在启动本机联调…");
+                await vm.StartDemoAsync();
+                if (!closing && Model.ActiveSession == vm) Model.Notify(vm.LastAction, vm.HasError);
+            }
+        }
+        catch (Exception ex) { Model.Notify(ex.GetBaseException().Message, true); }
+    }
+
+    private void LaunchClassic(DeviceNode page)
+    {
+        if (!page.HasClassicPage)
+        {
+            Model.Notify("此版本的 FANUC 0i 服务端由工作台直接打开。");
+            if (Model.ActiveSession?.Page != page) Model.OpenCommand.Execute(page.Key);
+            return;
+        }
+        if (!Model.HasClassic)
+        {
+            Model.Notify("未安装经典窗口组件。请用完整的 HSL 示例依赖生成桌面应用。", true);
+            return;
+        }
+        try
+        {
+            // The executable is fixed and only IDs from the compiled catalog can reach it.
+            var start = new ProcessStartInfo(Model.ClassicPath)
+            {
+                WorkingDirectory = Path.GetDirectoryName(Model.ClassicPath)!,
+                UseShellExecute = false,
+                ArgumentList = { "--page", DeviceCatalog.Page(page.Key).Key }
+            };
+            using var process = Process.Start(start);
+            if (process == null) throw new InvalidOperationException("无法启动经典窗口。");
+            Model.Remember(page);
+            Model.Notify($"正在经典窗口打开 {page.Label}");
+        }
+        catch (Exception ex) { Model.Notify(ex.Message, true); }
+    }
+
+    private async void SaveDocument(DockPane pane, MainViewModel session, bool copy)
+    {
+        try
+        {
+            var name = session.DisplayName;
+            if (copy || session.BookmarkId == null)
+            {
+                name = await StudioDialog.Prompt(this, "保存连接", "为连接参数、点表和曲线样式取一个名称。", "保存", name);
+                if (name == null || !documents.ContainsKey(pane)) return;
+            }
+            Model.Save(session, name, copy);
+            pane.Title = session.DisplayName;
+        }
+        catch (Exception ex) { Model.Notify("保存失败 · " + ex.Message, true); }
+    }
+
+    private async void PaneClosed(object? sender, DockPaneEventArgs e)
+    {
+        if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
+        Model.Release(vm);
+        if (activeDocument == e.Pane) ActivateDocument(Workbench.ActivePane);
+        var task = vm.CloseAsync();
+        pendingClosures.Add(task);
+        try { await task; }
+        catch (Exception ex) { Model.Notify(ex.Message, true); }
+        finally
+        {
+            pendingClosures.Remove(task);
+            if (e.Pane.Content is DeviceView view) view.DataContext = null;
+            e.Pane.Content = null;
+        }
+    }
+    public async Task CloseDocumentsAsync()
+    {
+        foreach (var pane in documents.Keys.ToArray()) Workbench.Close(pane);
+        await Task.WhenAll(pendingClosures.ToArray());
+    }
+
+    private async void ClosingWindow(object? sender, WindowClosingEventArgs e)
+    {
+        if (canClose) return;
+        e.Cancel = true;
+        if (closing) return;
+        closing = true;
+        IsEnabled = false;
+        try
+        {
+            Model.Layout = Workbench.SaveLayout();
+            Model.Persist();
+            await CloseDocumentsAsync();
+        }
+        catch (Exception ex) { Model.Notify(ex.Message, true); }
+        finally
+        {
+            foreach (var vm in documents.Values.ToArray())
+            {
+                try { await vm.CloseAsync(); }
+                catch (Exception ex) { Debug.WriteLine(ex); }
+            }
+            Model.OpenRequested -= OpenPage;
+            Model.ThemeRequested -= ApplyTheme;
+            canClose = true;
+            Dispatcher.UIThread.Post(Close);
+        }
+    }
+    private void Search(string query)
+    {
+        Model.ClearFilterCommand.Execute(null);
+        Model.Query = query;
+        Workbench.Activate(devicePane);
+        explorer.FocusSearch();
+    }
+    private sealed record ShortcutItem(string Id, string Label, string Group, string Detail, string Keys, string Hint, Action Run);
+    private List<ShortcutItem> quickItems = [];
+
+    // Rebuild this list only when requested. A result can point to an open document, a saved profile or an entry in the original catalog.
+    private void QuickOpenClicked(object? sender, RoutedEventArgs e)
+    {
+        if (QuickOpen.IsOpen) { QuickOpen.Close(); return; }
+        quickItems.Clear();
+        void Add(string id, string label, string group, string detail, Action run, string hint = "", string keys = "") =>
+            quickItems.Add(new(id, label, group, detail, NormalizeQuery($"{label} {detail} {keys}"), hint, run));
+        Add("find", "查找设备", "工作台", "在左侧设备列表中筛选", () => Search(""), "Ctrl K");
+        Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
+        Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
+        Add("theme", Model.ThemeHint, "工作台", "更改工作台外观", () => Model.ToggleThemeCommand.Execute(null));
+        Add("saved", "保存列表", "工作台", "管理已保存的连接", () => Workbench.Activate(bookmarkPane));
+        foreach (var (pane, vm) in documents)
+            Add("tab-" + pane.Id, pane.Title ?? vm.DisplayName, "已打开", vm.Page.Group, () => Workbench.Activate(pane));
+        foreach (var item in Model.Saved)
+            Add("saved-" + item.Id, item.Name, "已保存", DeviceCatalog.Page(item.Form).Label, () => Model.OpenBookmark(item));
+        foreach (var page in DeviceCatalog.Pages.Values)
+            Add(page.Key, page.Label, page.Group, page.IsNative ? "原生页面" : "经典窗口",
+                () => Model.OpenNode(page), keys: page.Key + " " + page.Group);
+        QuickOpen.Query = "";
+        FilterQuickItems();
+        QuickOpen.Open();
+    }
+
+    private static string NormalizeQuery(string input) =>
+        string.Concat(input.Where(char.IsLetterOrDigit)).Replace("S7S", "S7", StringComparison.OrdinalIgnoreCase);
+    private void FilterQuickItems()
+    {
+        var query = NormalizeQuery(QuickOpen.Query ?? "");
+        var results = quickItems.Where(item => item.Keys.Contains(query, StringComparison.OrdinalIgnoreCase));
+        if (query.Length > 0)
+            results = results.OrderByDescending(item => NormalizeQuery(item.Label).Equals(query, StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(item => NormalizeQuery(item.Label).StartsWith(query, StringComparison.OrdinalIgnoreCase));
+        QuickOpen.ItemsSource = results.Take(query.Length > 0 ? quickItems.Count : 32).Select(item => new CommandPaletteItem
+        {
+            Id = item.Id,
+            Label = item.Label,
+            Description = item.Detail,
+            Group = item.Group,
+            Shortcut = item.Hint,
+            Tag = item,
+            Icon = DeviceCatalog.Pages.TryGetValue(item.Id, out var device) ?
+                new Image { Source = device.Icon, Width = 17, Height = 17 } :
+                new LucideIcon
+                {
+                    Size = 16,
+                    Kind = item.Id switch
+                    {
+                        "find" => LucideIconKind.Search,
+                        "start" => LucideIconKind.Play,
+                        "home" => LucideIconKind.House,
+                        "theme" => Model.Dark ? LucideIconKind.Sun : LucideIconKind.Moon,
+                        _ when item.Id.StartsWith("tab-") => LucideIconKind.PanelsTopLeft,
+                        _ => LucideIconKind.Bookmark
+                    }
+                }
+        }).ToList();
+    }
+    private void QuickSelected(object? sender, CommandPaletteItemSelectedEventArgs args)
+    {
+        if (args.Item.Tag is not ShortcutItem selection) return;
+        QuickOpen.Close();
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!closing) selection.Run();
+        });
+    }
+    private void KeyShortcut(object? sender, KeyEventArgs e)
+    {
+        if (QuickOpen.IsOpen) return;
+        if (e.KeyModifiers == KeyModifiers.Control)
+        {
+            switch (e.Key)
+            {
+                case Key.P: QuickOpenClicked(sender, e); break;
+                case Key.K: case Key.F: FindDevice(sender, e); break;
+                case Key.S: SaveClicked(sender, e); break;
+                case Key.W: CloseClicked(sender, e); break;
+                case Key.Home: HomeClicked(sender, e); break;
+                default: return;
+            }
+        }
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) SaveCopyClicked(sender, e);
+        else if (e.Key == Key.F1) InfoClicked(sender, e);
+        else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None) DemoClicked(sender, e);
+        else return;
+        e.Handled = true;
+    }
+    private void SaveClicked(object? sender, RoutedEventArgs e) => SaveActive(false);
+    private void SaveCopyClicked(object? sender, RoutedEventArgs e) => SaveActive(true);
+    private void SaveActive(bool copy)
+    {
+        if (activeDocument != null && Model.ActiveSession is { } vm) SaveDocument(activeDocument, vm, copy);
+        else { Workbench.Activate(bookmarkPane); Model.Notify("打开一个设备文档后即可保存连接。"); }
+    }
+    private void OriginalClicked(object? sender, RoutedEventArgs e)
+    {
+        if (Model.ActiveSession is { } vm) LaunchClassic(vm.Page);
+        else if (Model.Selection is { IsGroup: false } page) LaunchClassic(page);
+        else Model.Notify("请先选中一个设备。");
+    }
+    private void FindDevice(object? sender, RoutedEventArgs e) => Search("");
+    private void ExplorerClicked(object? sender, RoutedEventArgs e) => Workbench.Activate(devicePane);
+    private void BookmarksClicked(object? sender, RoutedEventArgs e) => Workbench.Activate(bookmarkPane);
+    private void HomeClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(0); Model.Notify("就绪"); }
+    private void MapClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(1); }
+    private void InfoClicked(object? sender, RoutedEventArgs e) { Workbench.Activate(home); launchpad.Navigate(2); }
+    private void DemoClicked(object? sender, RoutedEventArgs e)
+    {
+        var page = Model.ActiveSession?.Page ?? Model.Selection;
+        if (page is null || page.IsGroup) page = DeviceCatalog.Page("FormModbus");
+        if (!page.IsNative || (page.Key == "FormCncFanuc" && !FanucCncService.Available))
+        {
+            Model.Notify("此设备没有内置联调示例，请在设备列表中筛选支持的原生设备。");
+            return;
+        }
+        Model.SimulateCommand.Execute(page.Key);
+    }
+    private void CloseClicked(object? sender, RoutedEventArgs e) { if (activeDocument != null) Workbench.Close(activeDocument); }
+    private async void CloseAllClicked(object? sender, RoutedEventArgs e)
+    {
+        try { await CloseDocumentsAsync(); }
+        catch (Exception ex) { Model.Notify(ex.Message, true); }
+    }
+    private void ExitClicked(object? sender, RoutedEventArgs e) => Close();
+    private void ResetLayout(object? sender, RoutedEventArgs e)
+    {
+        Model.LockLayout = false;
+        Workbench.LoadLayout(initialLayout);
+        Workbench.Activate(devicePane);
+        Model.Layout = null;
+        Model.Persist();
+        Model.Notify("已恢复默认布局");
+    }
+    private void KeysClicked(object? sender, RoutedEventArgs e) =>
+        Model.Notify("Ctrl+P 设备与命令    ·    Ctrl+K 查找设备    ·    Ctrl+S 保存    ·    Ctrl+Shift+S 另存    ·    Ctrl+W 关闭    ·    Ctrl+Home 起始页    ·    F1 版本说明");
+    private void AboutClicked(object? sender, RoutedEventArgs e)
+    {
+        InfoClicked(sender, e);
+        Model.Notify($"XBR Communication Studio    ·    {Model.Version}    ·    {Model.Coverage}");
+    }
 }

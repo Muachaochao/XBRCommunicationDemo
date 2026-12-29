@@ -1,16 +1,61 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Xbr.Desktop.App"
-             xmlns:local="using:Xbr.Desktop"
-             RequestedThemeVariant="Dark">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
-
-    <Application.DataTemplates>
-        <local:ViewLocator />
-    </Application.DataTemplates>
-
-    <Application.Styles>
-        <FluentTheme />
-        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
-    </Application.Styles>
+             xmlns:semi="https://irihi.tech/semi"
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="StudioCanvas">#F1F4F9</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioSurface">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioMuted">#F5F7FB</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioRule">#DFE5EE</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioInk">#16263E</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioSubtle">#596B83</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioDim">#72829B</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioAccent">#1C65D9</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioTint">#E9F2FF</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioGood">#008567</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioGoodTint">#E6F7F0</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioDanger">#CA3D46</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioBannerStart">#F7FBFF</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioBannerEnd">#DEECFE</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioHighlight">#F6F9FF</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioWarm">#BF5C09</SolidColorBrush>
+          <LinearGradientBrush x:Key="StudioBanner" StartPoint="0%,0%" EndPoint="100%,35%">
+            <GradientStop Color="#F7FBFF" Offset="0"/>
+            <GradientStop Color="#DEECFE" Offset="1"/>
+          </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="StudioCanvas">#121821</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioSurface">#1C2431</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioMuted">#242E3D</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioRule">#344053</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioInk">#E3EBF7</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioSubtle">#AABBD2</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioDim">#91A2BB</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioAccent">#73A8FF</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioTint">#203C60</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioGood">#44C8A1</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioGoodTint">#153E38</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioDanger">#FF838F</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioBannerStart">#202F44</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioBannerEnd">#17263A</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioHighlight">#1A303F</SolidColorBrush>
+          <SolidColorBrush x:Key="StudioWarm">#F7B56A</SolidColorBrush>
+          <LinearGradientBrush x:Key="StudioBanner" StartPoint="0%,0%" EndPoint="100%,35%">
+            <GradientStop Color="#202F44" Offset="0"/>
+            <GradientStop Color="#17263A" Offset="1"/>
+          </LinearGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <semi:SemiTheme Locale="zh-CN"/>
+    <semi:DataGridSemiTheme/>
+    <StyleInclude Source="avares://Xbr.Desktop/Styles/Workbench.axaml"/>
+  </Application.Styles>
 </Application>

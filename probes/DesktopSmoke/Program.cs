@@ -1,97 +1,685 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
+using TKCode.Arc;
+using Xbr.Communication;
 using Xbr.Desktop;
+using Xbr.Desktop.Models;
 using Xbr.Desktop.Views;
 using Xbr.Desktop.ViewModels;
-using Xbr.Desktop.Models;
-using TKCode.Arc;
 
-internal static class Program {
- [STAThread] static void Main() {
-  AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=false}).UseSkia().UseArc(a=>a.UseArcControls().WithTheme(t=>t.Appearance(ArcAppearance.Dark))).WithInterFont().SetupWithoutStarting();
-  var vm=new MainViewModel();
-  var window=new MainWindow{DataContext=vm};window.Show();
-  Dispatcher.UIThread.RunJobs();AvaloniaHeadlessPlatform.ForceRenderTimerTick();Dispatcher.UIThread.RunJobs();
-  var bitmap=window.CaptureRenderedFrame()??throw new Exception("No rendered frame");
-  Directory.CreateDirectory("docs/baseline/screenshots");bitmap.Save("docs/baseline/screenshots/arc-modbus.png",new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-  if(vm.CanOperate||!vm.CanEditConnection)throw new Exception("Disconnected state mismatch");
-  vm.IsConnected=true;
-  if(!vm.CanOperate||vm.CanEditConnection)throw new Exception("Connected state mismatch");
-  vm.IsSearching=true;
-  if(vm.CanOperate)throw new Exception("Searching did not disable normal operations");
-  vm.IsSearching=false;
-  var tabs=window.FindControl<TabControl>("WorkspaceTabs")!;
-  // Rendering-only state, not a real device connection.
-  vm.Status="布局预览 · 模拟连接状态";
-  vm.BatchContent=string.Join(" ",Enumerable.Range(1,32).Select(x=>x.ToString("X2")));
-  vm.BatchInfo="16 字节 · 预览 · 每行 8 字节";
-  vm.BatchSearch="0A";vm.FindBatchTextCommand.Execute(null);
-  if(vm.BatchSelectionStart<0||!vm.BatchSearchInfo.Contains("字节偏移"))throw new Exception("Batch text search failed");
-  vm.BatchSearchRegex=true;vm.BatchSearch="0[1-3]";vm.FindBatchTextCommand.Execute(null);
-  if(vm.BatchSelectionEnd<=vm.BatchSelectionStart)throw new Exception("Batch regex search failed");
-  vm.BatchParseEnabled=true;
-  vm.BatchParseRows.Add(new BatchParseRow{Name="pressure",Type="ushort",ByteIndex="0",Value="0.01"});
-  vm.BatchParseRows.Add(new BatchParseRow{Name="raw",Type="byte",Length="4",ByteIndex="4",Value="01 02 03 04"});
-  vm.BatchCode="OperateResult<byte[]> read = modbus.Read( \"100\", 10 );\n    ushort pressure = modbus.ByteTransform.TransUInt16( read.Content, 0 );";
-  vm.Tags.Add(new TagRow{Name="压力",Address="100",DataTypeCode="ushort",Unit="kPa",Value="13.5",LastUpdated="12:00:00.000",IsPlotted=true,CurveColor="#4EA1F7"});
-  vm.Tags.Add(new TagRow{Name="温度",Address="102",DataTypeCode="float",Unit="℃",Value="26.8",LastUpdated="12:00:00.000",IsPlotted=true,CurveColor="#C37BFF",CurveDashed=true});
-  vm.TableStatus="2 项 · 2 成功 · 0 失败";
-  var baseTime=new DateTime(2026,11,17,12,0,0);
-  vm.CurveCategories=Enumerable.Range(0,12).Select(x=>baseTime.AddSeconds(x)).ToArray();
-  vm.CurveSeries=[
-   new ChartSeries{Key="pressure",Name="压力",Values=[12.1,12.4,12.8,12.6,13.0,13.4,13.2,13.5,13.7,13.4,13.8,14.0]},
-   new ChartSeries{Key="temperature",Name="温度",Values=[25.2,25.4,25.7,25.9,26.1,26.2,26.4,26.5,26.7,26.6,26.8,26.9],IsDashed=true,Color=Avalonia.Media.Color.Parse("#C37BFF")}];
-  vm.CurveTitle="实时曲线 · 2 个点位";
-  vm.CurveSummary="已保留 12/4000 轮 · 5 分钟时间窗 · 两个标量点位同时显示";
-  vm.CurveSmooth=true;vm.CurveStrokeWidth=3;vm.CurveWindowMinutes="5";
-  var curveChart=window.FindControl<LineChart>("CurveChart")!;
-  if(curveChart.Series.Count!=2)throw new Exception($"Curve series count mismatch: {curveChart.Series.Count}");
-  vm.ProtocolSearch="Siemens";
-  if(vm.FilteredProtocols.Count!=1)throw new Exception("Protocol catalog search failed");
-  vm.SelectedProtocol=vm.FilteredProtocols[0];vm.OpenCatalogProtocolCommand.Execute(null);
-  if(vm.WorkspaceIndex!=9||vm.IndustrialProtocolIndex!=1||vm.IndustrialAddress!="M100")throw new Exception("Protocol navigation failed");
-  vm.ProtocolSearch="";
-  var sourceRow=SimulationRow.FromXml(System.Xml.Linq.XElement.Parse("<SimulateWrite Name='counter' Address='100' Time='100' Express='x * 10' Encoding='' Mark='test' Future='preserved'/>"));
-  if((string?)sourceRow.ToXml().Attribute("Future")!="preserved"||sourceRow.Definition().Expression!="x * 10")throw new Exception("Simulation XML roundtrip failed");
-  foreach(var (index,name) in new[]{(3,"arc-special"),(4,"arc-station-search"),(5,"arc-batch-read"),(6,"arc-data-table"),(7,"arc-live-curve"),(8,"arc-plc-simulator"),(9,"arc-industrial-plc"),(10,"arc-protocol-catalog")}) {
-   tabs.SelectedIndex=index;Dispatcher.UIThread.RunJobs();AvaloniaHeadlessPlatform.ForceRenderTimerTick();Dispatcher.UIThread.RunJobs();
-   if(index==7)
-    for(var tick=0;tick<20;tick++){
-     System.Threading.Thread.Sleep(25);
-     AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-     Dispatcher.UIThread.RunJobs();
+internal static partial class Program
+{
+    static MainWindow window = null!;
+    static string output = "";
+    static void Pump(int milliseconds = 0)
+    {
+        var end = DateTime.UtcNow.AddMilliseconds(milliseconds);
+        do
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+            if (milliseconds > 0) Thread.Sleep(6);
+        } while (DateTime.UtcNow < end);
     }
-   using var frame=window.CaptureRenderedFrame()??throw new Exception("No frame");frame.Save($"docs/baseline/screenshots/{name}.png",new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-  }
-  tabs.SelectedIndex=7;
-  foreach(var (width,height,name) in new[]{(1000d,700d,"arc-minimum-1000x700"),(1600d,1000d,"arc-expanded-1600x1000")}){
-   window.Width=width;window.Height=height;Dispatcher.UIThread.RunJobs();AvaloniaHeadlessPlatform.ForceRenderTimerTick();Dispatcher.UIThread.RunJobs();
-   using var frame=window.CaptureRenderedFrame()??throw new Exception($"No frame at {name}");frame.Save($"docs/baseline/screenshots/{name}.png",new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-  }
-  vm.IsConnected=false;
-  int FreePort(){var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);listener.Start();var port=((System.Net.IPEndPoint)listener.LocalEndpoint).Port;listener.Stop();return port;}
-  void Pump(int milliseconds){var end=DateTime.UtcNow.AddMilliseconds(milliseconds);while(DateTime.UtcNow<end){Dispatcher.UIThread.RunJobs();Thread.Sleep(5);}}
-  void Execute(CommunityToolkit.Mvvm.Input.IAsyncRelayCommand command){
-   var task=command.ExecuteAsync(null);var deadline=DateTime.UtcNow.AddSeconds(8);
-   while(!task.IsCompleted&&DateTime.UtcNow<deadline)Pump(10);
-   if(!task.IsCompleted)throw new Exception("ViewModel command timed out");
-   task.GetAwaiter().GetResult();Dispatcher.UIThread.RunJobs();
-  }
-  vm.IndustrialPort=FreePort().ToString();
-  Execute(vm.StartIndustrialServerCommand);Execute(vm.ConnectIndustrialCommand);
-  if(!vm.IndustrialConnected||!vm.IndustrialServerRunning||vm.CanChangeIndustrial)throw new Exception("Industrial VM connection flags failed");
-  vm.IndustrialType="Int16";vm.IndustrialValue="123";Execute(vm.WriteIndustrialCommand);Execute(vm.ReadIndustrialCommand);
-  if(vm.IndustrialResult!="123")throw new Exception("Industrial VM write/read failed: "+vm.IndustrialResult);
-  Execute(vm.StopIndustrialServerCommand);
-  if(!vm.CanChangeIndustrial)throw new Exception("Industrial VM stop failed");
-  vm.ServerPort=FreePort().ToString();Execute(vm.StartServerCommand);vm.UseSimulatorAsClientCommand.Execute(null);
-  Execute(vm.ConnectCommand);Execute(vm.StartSimulationCommand);Pump(350);
-  vm.DataType="Int64";vm.Length="1";Execute(vm.ReadCommand);
-  if(!long.TryParse(vm.Result,out var counter)||counter<=0)throw new Exception("Modbus simulation VM read failed: "+vm.Result);
-  Execute(vm.StopSimulationCommand);Execute(vm.DisconnectCommand);Execute(vm.StopServerCommand);
-  if(vm.IsConnected||vm.IsServerRunning||vm.IsSimulating)throw new Exception("Modbus VM cleanup failed");
-  Console.WriteLine($"Arc window rendered including simulator/industrial/catalog; XML, navigation, layout, real ViewModel Modbus simulation and S7 loopback passed");window.Close();Dispatcher.UIThread.RunJobs();
- }
+
+    static void Capture(string name)
+    {
+        Pump(170);
+        using var bitmap = window.CaptureRenderedFrame() ?? throw new Exception("No rendered frame");
+        bitmap.Save(Path.Combine(output, name + ".png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        Console.WriteLine($"Rendered {name} · {bitmap.PixelSize}");
+    }
+
+    static void Check(bool ok, string message)
+    {
+        if (!ok) throw new Exception(message);
+    }
+
+    static void Await(Task task)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (!task.IsCompleted && DateTime.UtcNow < deadline) Pump(10);
+        Check(task.IsCompleted, "ViewModel command timed out");
+        task.GetAwaiter().GetResult();
+        Pump();
+    }
+
+    static void Execute(IAsyncRelayCommand command) => Await(command.ExecuteAsync(null));
+    static int FreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
+    private static Control Named(string name) => window.GetVisualDescendants().OfType<Control>()
+        .First(control => control.Name == name && control.IsEffectivelyVisible);
+
+    private static void Click(Control control, int clicks = 1)
+    {
+        Pump(100);
+        var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)
+            ?? throw new InvalidOperationException("Missing hit target: " + control.Name);
+        for (int i = 0; i < clicks; i++)
+        {
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+        }
+        Pump(150);
+    }
+
+    private static void Shortcut(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.Control)
+    {
+        window.KeyPressQwerty(key, modifiers);
+        window.KeyReleaseQwerty(key, modifiers);
+        Pump(130);
+    }
+
+    private static void WaitUntil(Func<bool> ready, string message)
+    {
+        var end = DateTime.UtcNow.AddSeconds(14);
+        while (!ready() && DateTime.UtcNow < end) Pump(20);
+        Check(ready(), message);
+    }
+
+    private static void CheckCatalog(WorkspaceViewModel shell)
+    {
+        Check(shell.FamilyCount == 47 && shell.PageCount == (FanucCncService.Available ? 238 : 237), "Unexpected original device count");
+        foreach (var item in DeviceCatalog.Groups.Concat(DeviceCatalog.Pages.Values))
+            Check(item.Icon.PixelSize.Width > 0, $"Missing device icon: {item.Key}");
+        foreach (var entry in DeviceCatalog.Pages.Values.Where(page => page.IsNative))
+        {
+            var vm = new MainViewModel(entry);
+            if (vm.ShowRegisterTabs && !vm.IsFanuc) Check(vm.HasExamples && vm.AddressResults.Length > 0, "Address examples missing for " + entry.Key);
+            Check(vm.CanEditConnection && !vm.CanOperate, $"Disconnected state: {entry.Key}");
+            Check(vm.SelectedTab == (entry.IsServer ? MainViewModel.ServerTab : 0), $"Wrong initial tab: {entry.Key}");
+            Await(vm.CloseAsync());
+        }
+        Console.WriteLine($"Catalog: {shell.FamilyCount} groups, {shell.PageCount} pages, {shell.NativeCount} native sessions, all icons decoded.");
+        shell.Query = "西门子";
+        Check(shell.VisibleGroups.Single().Key == "siemensNode", "Chinese search");
+        shell.UseRegex = true;
+        shell.Query = "s7-s(12|15)00";
+        Check(shell.VisibleGroups.Single().Children.Count == 2, "Regex matching");
+        shell.Query = "[";
+        Check(shell.SearchError.Length > 0, "Invalid regex handling");
+        shell.ClearFilterCommand.Execute(null);
+        shell.OnlyNative = true;
+        shell.OnlyServers = true;
+        Check(shell.VisibleGroups.Count > 0 && shell.VisibleGroups.SelectMany(root => root.Children).All(p => p.IsServer && p.IsNative), "Service filter");
+        shell.ClearFilterCommand.Execute(null);
+        shell.ChangeSortCommand.Execute(null);
+        Check(shell.SortOrder == 1, "Alphabetic sort");
+        shell.SortOrder = 0;
+        Pump(180);
+        Shortcut(PhysicalKey.F1, RawInputModifiers.None);
+        Capture("versions");
+        Check(shell.Coverage.Contains($"{shell.PageCount} 个入口"), "Dynamic release information");
+        Shortcut(PhysicalKey.Home);
+    }
+
+    private static void CheckPalette(WorkspaceViewModel shell)
+    {
+        var palette = window.FindControl<CommandPaletteDialog>("QuickOpen")!;
+        Shortcut(PhysicalKey.P);
+        WaitUntil(() => palette.IsOpen && palette.Palette is not null, "Ctrl+P did not open the command palette");
+        Pump(250);
+        window.KeyTextInput("西门子");
+        Pump(100);
+        Check(palette.Query == "西门子" && palette.Palette!.VisibleItems.Any(i => i.Id == "FormSiemensS1200"), "Chinese command search");
+        Capture("quick-open");
+        palette.Query = "s71200";
+        Pump(120);
+        Check(palette.Palette!.VisibleItems.First().Id == "FormSiemensS1200", "S7 shorthand search");
+        Shortcut(PhysicalKey.Enter, RawInputModifiers.None);
+        WaitUntil(() => !palette.IsOpen && shell.ActiveSession?.Page.Key == "FormSiemensS1200", "Enter did not route to S7-1200");
+        Check(shell.DocumentCount == 1 && !shell.ActiveSession!.IsConnected, "Search selection unexpectedly opened a connection or another page");
+        Shortcut(PhysicalKey.W);
+        WaitUntil(() => shell.DocumentCount == 0, "Palette session still open");
+        Click(Named("OpenPalette"));
+        Pump(200);
+        Check(palette.IsOpen && palette.Query == "", "Palette not reopened cleanly");
+        Shortcut(PhysicalKey.Escape, RawInputModifiers.None);
+        Check(!palette.IsOpen, "Escape did not close the command palette");
+        shell.ClearRecentCommand.Execute(null);
+    }
+
+    private static void ExerciseWorkbench(WorkspaceViewModel shell, WorkspaceStore store)
+    {
+        CheckCatalog(shell);
+        var family = shell.VisibleGroups.Single(g => g.Key == "siemensNode");
+        var label = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == family.Label);
+        Click(label);
+        Check(family.IsExpanded, "Single click did not expand the vendor");
+        var target = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "S7-S1200");
+        Click(target, 2);
+        Check(shell.DocumentCount == 1 && shell.ActiveSession?.Page.Key == "FormSiemensS1200", "Double click did not open exactly one document");
+        var plc = shell.ActiveSession!;
+        Click(Named("OptionsButton"));
+        Capture("s7-options");
+        Click(Named("OptionsButton"));
+        plc.ServerPort = FreePort().ToString();
+        Execute(plc.StartServerCommand);
+        plc.UseSimulatorAsClientCommand.Execute(null);
+        Click(Named("ConnectButton"));
+        WaitUntil(() => !plc.IsBusy, "S7 connection pending");
+        Check(plc.IsConnected && plc.IsServerRunning && !plc.CanEditConnection, plc.LastAction);
+        plc.WriteValue = "123";
+        Execute(plc.WriteCommand);
+        Click(Named("ReadButton"));
+        WaitUntil(() => !plc.IsBusy, "S7 read pending");
+        Check(plc.Result == "123", "S7 button roundtrip failed: " + plc.LastAction);
+        plc.IsSearching = true;
+        Check(!plc.CanOperate, "Search should suspend reads");
+        plc.IsSearching = false;
+        Capture("s7");
+        plc.BatchAddress = "M300";
+        plc.BatchDisplay = "Int16";
+        plc.BatchContent = "123, 456";
+        Execute(plc.WriteBatchCommand);
+        Check(!plc.HasError && plc.BatchCode.Contains("device.Write") && plc.BatchCode.Contains("007B01C8"), "S7 batch code: " + plc.BatchCode);
+        plc.BatchCount = "4";
+        Execute(plc.ReadBatchCommand);
+        Check(plc.BatchContent.Contains("456"), "S7 batch read mismatch");
+        var lastResult = plc.Result;
+        Click(Named("BrowseExamplesButton"));
+        Check(plc.SelectedTab == 10 && plc.AddressResults.Any(row => row.Address == "DB1.0"), "S7 addresses missing");
+        Capture("address-guide");
+        plc.AddressQuery = "内部寄存器";
+        Pump(120);
+        Check(plc.AddressResults.Any(row => row.Address == "M0"), "Address search by meaning");
+        var example = Named("ExamplesGrid").GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "M0");
+        Click(example, 2);
+        Check(plc.SelectedTab == 0 && plc.Address == "M0" && plc.Result == lastResult, "Double click filled an invalid address or issued an unexpected request");
+        plc.BrowseExamplesCommand.Execute(null);
+        plc.AddressQuery = "DB1.0";
+        plc.SelectedExample = plc.AddressResults.First(row => row.Address == "DB1.0");
+        plc.AddExampleCommand.Execute(null);
+        Check(plc.SelectedTab == 2 && plc.Tags.Single().Address == "DB1.0", "Failed to add example to table");
+        plc.SelectedTab = 0;
+        Shortcut(PhysicalKey.K);
+        Check(Named("SearchBox").IsFocused, "Ctrl+K did not focus the catalog");
+        window.KeyTextInput("modbus tcp");
+        Pump(160);
+        Check(shell.Query.Contains("modbus", StringComparison.OrdinalIgnoreCase), "Keyboard search failed");
+        Shortcut(PhysicalKey.Enter, RawInputModifiers.None);
+        Check(shell.ActiveSession?.Page.Key == "FormModbus", "Enter key did not open Modbus TCP");
+        var mb = shell.ActiveSession!;
+        Check(mb != plc && shell.DocumentCount == 2 && plc.Result == lastResult && mb.Address == "100", "Independent state failed");
+        shell.ClearFilterCommand.Execute(null);
+        mb.TablePath = "point-table.xml";
+        mb.MemoryPath = "memory.bin";
+        mb.SimulationPath = "simulation-table.xml";
+        mb.HistoryPath = "trend.csv";
+        mb.ConfigPath = "modbus.xml";
+        Capture("arc-modbus");
+        mb.ServerPort = FreePort().ToString();
+        Execute(mb.StartServerCommand);
+        mb.UseSimulatorAsClientCommand.Execute(null);
+        Execute(mb.ConnectCommand);
+        Execute(mb.StartSimulationCommand);
+        Pump(340);
+        mb.DataType = "Int64";
+        Execute(mb.ReadCommand);
+        Check(long.TryParse(mb.Result, out var counter) && counter > 0, "Modbus simulation VM read failed: " + mb.Result);
+        Execute(mb.StopSimulationCommand);
+        mb.SelectedTab = 4;
+        Capture("arc-plc-simulator");
+        mb.SelectedTab = 1;
+        mb.BatchParseEnabled = true;
+        mb.BatchParseRows.Add(new() { Name = "counter", Type = "long", ByteIndex = "0" });
+        mb.BatchParseRows.Add(new() { Name = "random", Type = "int", ByteIndex = "8" });
+        Execute(mb.ReadBatchCommand);
+        Check(!mb.HasError && mb.BatchCode.Contains("modbus.ByteTransform") && !mb.BatchCode.Contains("[变量名]"), "Batch example mismatch: " + mb.BatchCode);
+        mb.BatchSearch = "00";
+        mb.FindBatchTextCommand.Execute(null);
+        Check(mb.BatchSelectionStart >= 0 && mb.BatchSearchInfo.Contains("字节偏移"), "Batch find");
+        mb.BatchSearchRegex = true;
+        mb.BatchSearch = "[0-9A-F]{2}";
+        mb.FindBatchTextCommand.Execute(null);
+        Check(mb.BatchSelectionEnd > mb.BatchSelectionStart, "Batch Regex");
+        Capture("arc-batch-read");
+        mb.SelectedTab = 6;
+        mb.SpecialReadAddress = mb.SpecialWriteAddress = "120";
+        mb.SpecialReadLength = "2";
+        mb.SpecialWriteHex = "00 11 00 22";
+        Execute(mb.ReadWriteCommand);
+        Capture("arc-special");
+        mb.SelectedTab = 7;
+        mb.SearchStart = mb.SearchEnd = "1";
+        Execute(mb.SearchStationsCommand);
+        Pump(100);
+        Check(mb.SearchMatches.Contains("站号 1"), "Station search failed " + mb.LastAction);
+        Capture("arc-station-search");
+        var source = SimulationRow.FromXml(XElement.Parse("<SimulateWrite Name='counter' Address='100' Time='100' Express='x * 10' Encoding='' Mark='test' Future='preserved'/>"));
+        Check((string?)source.ToXml().Attribute("Future") == "preserved" && source.Definition().Expression == "x * 10", "Simulation XML roundtrip");
+        Check(shell.ConnectedCount == 2 && shell.ServerCount == 2, "Session counters mismatch");
+        var other = window.OpenDevice("FormModbus");
+        Check(!other.IsConnected && other.Port == "502", "Reopened protocol is not independent");
+        Shortcut(PhysicalKey.W);
+        WaitUntil(() => shell.DocumentCount == 2, "Ctrl+W did not close the active document");
+        Await(window.CloseDocumentsAsync());
+        Check(!plc.IsServerRunning && !plc.IsConnected && !mb.IsConnected && !mb.IsServerRunning && !mb.IsSimulating, "Document cleanup failed");
+        Check(shell.ConnectedCount + shell.ServerCount == 0, "Status counters did not reset");
+        using (var released = new TcpListener(IPAddress.Loopback, int.Parse(plc.ServerPort))) released.Start();
+        Shortcut(PhysicalKey.Home);
+        Click(Named("StartSample"));
+        WaitUntil(() => shell.ActiveSession is { IsBusy: false, IsMonitoring: true } || shell.IsError, "Sample did not start");
+        var demo = shell.ActiveSession!;
+        Check(demo.IsConnected && demo.IsSimulating && demo.SelectedTab == 3 && demo.Tags.Count == 2, shell.Status);
+        demo.TablePath = "point-table.xml";
+        demo.HistoryPath = "trend.csv";
+        demo.Tags[1].CurveDashed = true;
+        demo.CurveStrokeWidth = 3;
+        Pump(3500);
+        Check(((LineChart)Named("CurveChart")).Series.Count == 2 && demo.CurveCategories.Count > 4, "Missing live chart series");
+        Capture("arc-live-curve");
+        demo.SelectedTab = 2;
+        Capture("arc-data-table");
+        shell.Dark = true;
+        Capture("table-dark");
+        shell.Save(demo, "本机温度模拟");
+        var copy = new WorkspaceViewModel(store);
+        var saved = copy.Saved.Single();
+        Check(copy.Dark && copy.HasRecent, "Theme / recent work lost");
+        var restored = window.OpenDevice(saved.Form, saved);
+        Check(!restored.IsConnected && !restored.IsServerRunning && restored.Tags.Count == 2 && restored.Tags[1].CurveDashed, "Restored device is invalid");
+        window.Dock.Activate(window.Dock.Workspace.FindPane("saved")!);
+        Capture("saved");
+        shell.Dark = false;
+        Await(window.CloseDocumentsAsync());
+        Check(!demo.IsMonitoring && !demo.IsSimulating, "Sampling not stopped on close");
+        shell.Delete(shell.Saved.Single());
+        Check(!new WorkspaceViewModel(store).HasSaved, "Bookmark removal failed");
+        window.Dock.Activate(window.Dock.Workspace.FindPane("devices")!);
+        var robot = window.OpenDevice("FormABBWebApi");
+        Await(robot.StartDemoAsync());
+        Check(robot.IsConnected && robot.Result.Contains("motoron"), "ABB failed: " + robot.LastAction);
+        robot.RobotIndex = 5;
+        Execute(robot.ReadRobotCommand);
+        Check(robot.Result.Contains("515"), "ABB pose failed");
+        shell.Save(robot, "ABB 测试");
+        Check(!File.ReadAllText(store.PathName).Contains(robot.RobotPassword), "Robot password persisted");
+        Capture("abb");
+        var kuka = window.OpenDevice("FormKuka");
+        Await(kuka.StartDemoAsync());
+        Check(kuka.Result == "#T1", "KUKA variable read failed: " + kuka.LastAction);
+        kuka.RobotValue = "456";
+        Execute(kuka.WriteRobotCommand);
+        Check(kuka.Result == "456", "KUKA variable write failed");
+        Capture("kuka");
+        var yrc = window.OpenDevice("FormYRC1000");
+        Await(yrc.StartDemoAsync());
+        yrc.RobotIndex = 2;
+        Execute(yrc.ReadRobotCommand);
+        Check(yrc.Result.Contains("515"), yrc.LastAction);
+        Capture("yaskawa");
+        var fanuc = window.OpenDevice("FormFanucRobot");
+        Await(fanuc.StartDemoAsync());
+        Check(fanuc.IsConnected, "FANUC connection failed: " + fanuc.LastAction);
+        Execute(fanuc.StopTableCommand);
+        fanuc.SelectedTab = 9;
+        Execute(fanuc.ReadFanucCommand);
+        Check(!fanuc.HasError && fanuc.FanucData.Length > 0, "FANUC pose failed: " + fanuc.LastAction);
+        Capture("fanuc");
+        Await(window.CloseDocumentsAsync());
+        Check(!robot.IsConnected && !kuka.IsConnected && !fanuc.IsConnected, "Robot cleanup failed");
+        var efort = window.OpenDevice("FormEfort");
+        Await(efort.StartDemoAsync());
+        Check(efort.RobotPose.Length == 6 && efort.RobotJoints.Length == 7 && efort.PoseSummary.Contains("XBR_LINE"), efort.LastAction);
+        efort.Interval = "100";
+        efort.StartRobotRefreshCommand.Execute(null);
+        WaitUntil(() => efort.Logs.Count(l => l.Contains("读取 STATE")) >= 3, efort.LastAction);
+        Capture("efort");
+        Execute(efort.StopPollingCommand);
+        var hyundai = window.OpenDevice("FormHyundaiUdp");
+        Await(hyundai.StartDemoAsync());
+        Check(hyundai.IsUdp && hyundai.IsHyundai && hyundai.RobotPose.Length == 6 && hyundai.RobotJoints.Length == 0, hyundai.LastAction);
+        Execute(hyundai.ReadRobotCommand);
+        Check(hyundai.PoseSummary.Contains("序号 2"), hyundai.LastAction);
+        Capture("hyundai");
+        var udpPort = int.Parse(hyundai.ServerPort);
+        Await(window.CloseDocumentsAsync());
+        using (new UdpClient(new IPEndPoint(IPAddress.Loopback, udpPort))) { }
+        Check(!efort.IsPolling && !hyundai.IsConnected, "Telemetry cleanup failed");
+        if (FanucCncService.Available)
+        {
+            var cnc = window.OpenDevice("FormFanucCncServer");
+            Pump(180);
+            Check(cnc.CncNodes.Count == 45 && cnc.CncTab == 1 && ((TabControl)Named("CncTabs")).SelectedIndex == 1, "CNC server UI");
+            cnc.ServerPort = FreePort().ToString();
+            Execute(cnc.StartServerCommand);
+            Check(cnc.IsServerRunning, "CNC server start failed: " + cnc.LastAction);
+            Click(Named("TestCncButton"));
+            WaitUntil(() => !cnc.IsBusy && cnc.CncChecks.Count == 20, "CNC button failed: " + cnc.LastAction);
+            Check(cnc.CncChecks.All(row => row.Success), "CNC self-test failure");
+            Capture("cnc-server");
+            cnc.CncTab = 2;
+            Pump(120);
+            cnc.CncPath = "fanuc-nodes.xml";
+            Capture("cnc-editor");
+            var first = cnc.CncNodes[0];
+            cnc.SelectedCncNode = first;
+            cnc.DuplicateCncNodeCommand.Execute(null);
+            Check(cnc.CncNodes.Count == 46 && !cnc.CncNodes[1].Enabled, "Copy must not intercept requests");
+            cnc.MoveCncNodeCommand.Execute("1");
+            Check(cnc.SelectedCncNode == cnc.CncNodes[2], "Move CNC node");
+            cnc.DeleteCncNodeCommand.Execute(null);
+            Check(cnc.CncNodes.Count == 45 && cnc.CncNodes[0] == first, "Delete CNC node");
+            Execute(cnc.ApplyCncNodesCommand);
+            Check(!cnc.HasError, cnc.LastAction);
+            cnc.CncPath = Path.Combine(Path.GetDirectoryName(store.PathName)!, "nodes.xml");
+            Execute(cnc.SaveCncNodesCommand);
+            Check(File.Exists(cnc.CncPath), "Missing CNC nodes");
+            cnc.CncNodes.Clear();
+            Execute(cnc.LoadCncNodesCommand);
+            Check(cnc.CncNodes.Count == 45, "CNC load");
+            File.Delete(cnc.CncPath);
+            cnc.UseSimulatorAsClientCommand.Execute(null);
+            Execute(cnc.ConnectCommand);
+            cnc.CncIndex = 5;
+            Execute(cnc.ReadCncCommand);
+            Check(cnc.Result == "6002", "Program number: " + cnc.LastAction);
+            cnc.CncIndex = 0;
+            Execute(cnc.ReadCncCommand);
+            Check(!cnc.HasError && cnc.Result.Length > 8, cnc.LastAction);
+            Capture("cnc-client");
+            Await(window.CloseDocumentsAsync());
+            Check(!cnc.IsConnected && !cnc.IsServerRunning, "CNC cleanup");
+        }
+        var serial = window.OpenDevice("FormMelsecLinks");
+        Pump(180);
+        Check(serial.IsSerial && serial.UsingCom && serial.BaudRate == "9600" && serial.SerialDataBits == "7" &&
+            serial.ParityIndex == 2 && serial.StopBitsIndex == 2 && serial.Station == "0", "FX Links serial defaults");
+        serial.SerialName = "";
+        Execute(serial.ConnectCommand);
+        Check(serial.HasError && !serial.IsConnected, "Missing COM port accepted");
+        serial.SerialName = "COM123";
+        serial.RtsEnable = serial.DtrEnable = true;
+        var savedSerial = serial.Snapshot("test", "FX Links");
+        var copySerial = new MainViewModel(serial.Page);
+        copySerial.Restore(savedSerial);
+        Check(copySerial.UsingCom && copySerial.RtsEnable && copySerial.DtrEnable && copySerial.SerialName == "COM123", "COM settings lost");
+        Await(copySerial.CloseAsync());
+        serial.ClearLogCommand.Execute(null);
+        Click(Named("OptionsButton"));
+        Capture("serial-settings");
+        Click(Named("LocalDemo"));
+        WaitUntil(() => shell.ActiveSession is { IsMonitoring: true }, "Serial protocol demo failed");
+        Check(shell.ActiveSession is { IsSerial: true, UsingCom: false } && !serial.IsConnected && serial.UsingCom, "Serial demo selected a real port");
+        Await(window.CloseDocumentsAsync());
+        var original = window.OpenDevice("FormInovanceSerialOverTcp");
+        original.PlcSeries = "AM";
+        original.Host = "192.0.2.1";
+        Pump(180);
+        Click(Named("LocalDemo"));
+        WaitUntil(() => shell.ActiveSession is { IsMonitoring: true }, "Local demo did not start: " + shell.Status);
+        var simulated = shell.ActiveSession!;
+        Check(simulated != original && simulated.Host == "127.0.0.1" && simulated.Address == "MW100" &&
+            simulated.PlcSeries == "AM" && original.Host == "192.0.2.1" && !original.IsConnected, "Demo isolation");
+        Await(window.CloseDocumentsAsync());
+        var estun = window.OpenDevice("FormEstunTcp");
+        Await(estun.StartDemoAsync());
+        Execute(estun.StopTableCommand);
+        Execute(estun.ReadFanucCommand);
+        Check(!estun.HasError && estun.FanucData.Contains("ManualMode"), "Estun state failed");
+        Await(window.CloseDocumentsAsync());
+        var mqtt = window.OpenDevice("FormMqttServer");
+        Pump(150);
+        Check(mqtt.MessageTab == 1, "Opening MQTT server");
+        Shortcut(PhysicalKey.F5, RawInputModifiers.None);
+        WaitUntil(() => shell.ActiveSession != mqtt && shell.ActiveSession?.Packets.Any(m => m.Direction == "订阅收到") == true,
+            "F5 did not start MQTT");
+        var local = shell.ActiveSession!;
+        Check(local.IsSubscriber, "Launched wrong messaging client");
+        local.MessageText = "压力 10.4 kPa";
+        Click(Named("SendPacket"));
+        WaitUntil(() => local.Packets.Any(m => m.Direction == "订阅收到" && m.Text.Contains("10.4")), "MQTT Send button failed");
+        Capture("mqtt-client");
+        local.MessageTab = 1;
+        Execute(local.RefreshPeersCommand);
+        Check(local.Peers.Count == 1, "MQTT session list");
+        Capture("mqtt-server");
+        local.ReceiveHex = true;
+        Check(local.SelectedPacket != null && local.ReceivedBody == local.SelectedPacket.Hex, "Packet hex display");
+        local.ClearPacketsCommand.Execute(null);
+        Check(local.Packets.Count == 0 && local.ReceivedBody == "", "Packet clear failed");
+        Await(window.CloseDocumentsAsync());
+        var ws = window.OpenDevice("FormWebsocketQANet");
+        Await(ws.StartDemoAsync());
+        WaitUntil(() => ws.Packets.Any(m => m.Direction == "问答返回"), "WebSocket QA sample");
+        Capture("websocket-qa");
+        Await(window.CloseDocumentsAsync());
+        var server = window.OpenDevice("FormS7Server");
+        Pump(180);
+        Check(server.SelectedTab == 4 && ((TabControl)Named("WorkspaceTabs")).SelectedIndex == 4, "Opening service page did not select the server tab");
+        Await(window.CloseDocumentsAsync());
+        Shortcut(PhysicalKey.Home);
+        Pump(120);
+        shell.Query = "Robot";
+        Capture("arc-protocol-catalog");
+        shell.ClearFilterCommand.Execute(null);
+        window.Width = 1000;
+        window.Height = 700;
+        Capture("arc-minimum-1000x700");
+        var homeScroll = (ScrollViewer)Named("HomeScroll");
+        Check(homeScroll.Extent.Width <= homeScroll.Viewport.Width + 2, "Home page overflow at minimum width");
+        var small = window.OpenDevice("FormModbus");
+        small.SelectedTab = 2;
+        Capture("small-table");
+        Check(!small.ShowLog, "Narrow table log should be collapsed");
+        Click(Named("LogToggle"));
+        Check(small.ShowLog && Named("LogList").IsEffectivelyVisible, "Log did not expand at minimum width");
+        Click(Named("LogToggle"));
+        Check(!small.ShowLog, "Log did not collapse");
+        small.TablePath = "point-table.xml";
+        var field = window.GetVisualDescendants().OfType<FileLocation>().First(x => x.IsEffectivelyVisible && x.Purpose == "点表");
+        Check(field.Text == "point-table.xml" && field.InnerRightContent is StackPanel { Children.Count: 2 }, "Table path picker");
+        field.SetCurrentValue(TextBox.TextProperty, "another-table.xml");
+        Pump(50);
+        Check(small.TablePath == "another-table.xml", "Path selection lost two-way binding");
+        Check(((ScrollViewer)Named("BodyScroll")).Extent.Width <= ((ScrollViewer)Named("BodyScroll")).Viewport.Width + 2, "Table overflow at minimum width");
+        Await(window.CloseDocumentsAsync());
+        window.Width = 1600;
+        window.Height = 1000;
+        Capture("arc-expanded-1600x1000");
+        shell.Dark = true;
+        Capture("workbench-dark");
+        shell.Dark = false;
+        Shortcut(PhysicalKey.Home);
+        window.Width = 1180;
+        window.Height = 780;
+        foreach (double scale in new[] { 1.25, 1.5, 2.0 })
+        {
+            window.SetRenderScaling(scale);
+            Pump(220);
+            Check(Math.Abs(window.RenderScaling - scale) < 0.01, "Render scaling");
+            Capture("scale-" + (int)(scale * 100));
+            var scroller = (ScrollViewer)Named("HomeScroll");
+            Check(scroller.Extent.Width <= scroller.Viewport.Width + 2, "Home page overflow at " + scale);
+        }
+        window.SetRenderScaling(1.0);
+        Check(!shell.IsError, shell.Status);
+    }
+    private static void VerifyLocalSessions(WorkspaceViewModel shell, bool baseline)
+    {
+        var failures = new List<string>();
+        var evidence = new List<string> { "Group\tForm\tLabel\tSurface\tLocal check" };
+        var count = 0;
+        foreach (var page in DeviceCatalog.Pages.Values)
+        {
+            var row = $"{page.Group}\t{page.Key}\t{page.Label}\t";
+            if (!page.IsNative)
+            {
+                evidence.Add(row + "Classic\tSee ClassicCatalog");
+                continue;
+            }
+            var vm = new MainViewModel(page);
+            try
+            {
+                if (vm.IsCnc && !vm.HasCncSimulator)
+                {
+                    evidence.Add(row + "Avalonia\tSkip: no local CNC fixture");
+                    continue;
+                }
+                vm.ConnectTimeout = "3000";
+                vm.ReceiveTimeout = "3000";
+                Await(vm.StartDemoAsync());
+                Check(!vm.HasError && vm.IsServerRunning && vm.IsConnected && vm.Host == "127.0.0.1", vm.LastAction);
+                string operation;
+                if (vm.IsMessaging)
+                {
+                    WaitUntil(() => vm.Packets.Any(packet => packet.Direction != "服务端收到"), "Missing message response: " + vm.LastAction);
+                    operation = vm.Messaging!.Title + " publish/receive";
+                }
+                else if (vm.IsCnc)
+                {
+                    vm.CncIndex = 5;
+                    Execute(vm.ReadCncCommand);
+                    Check(vm.Result == "6002", vm.LastAction);
+                    operation = "CNC program 6002";
+                }
+                else if (vm.IsRobot)
+                {
+                    if (vm.IsAbb)
+                    {
+                        Check(vm.Result.Contains("motoron"), vm.LastAction);
+                        operation = "ABB controller motoron";
+                    }
+                    else if (vm.IsTelemetry)
+                    {
+                        Check(vm.RobotPose.Length == 6 && (vm.IsHyundai || vm.RobotJoints.Length == 7), vm.LastAction);
+                        operation = vm.Robot!.Title + " six pose values";
+                    }
+                    else if (!vm.IsKuka)
+                    {
+                        if (vm.IsYrcUdp)
+                        {
+                            vm.WriteVariable = "I000";
+                            vm.RobotValue = "-123";
+                            Execute(vm.WriteRobotCommand);
+                            Check(vm.Result == "-123", vm.LastAction);
+                        }
+                        Check(vm.Result.Length != 0, vm.LastAction);
+                        operation = vm.IsYrcUdp ? "YRC I000 write/read -123" : vm.Robot!.Protocol + " " + vm.Address;
+                    }
+                    else
+                    {
+                        vm.WriteVariable = "R1";
+                        vm.RobotValue = "123";
+                        Execute(vm.WriteRobotCommand);
+                        Check(vm.Result == "123", vm.LastAction);
+                        operation = "KUKA R1 write/read 123";
+                    }
+                }
+                else
+                {
+                    Check(vm.Tags.Count == 2 && vm.IsMonitoring && vm.IsSimulating, vm.LastAction);
+                    Execute(vm.StopTableCommand);
+                    Execute(vm.StopSimulationCommand);
+                    if (vm.IsRkc) vm.Address = "S1";
+                    vm.WriteValue = "123";
+                    Execute(vm.WriteCommand);
+                    Check(!vm.HasError, vm.LastAction);
+                    Execute(vm.ReadCommand);
+                    Check(!vm.HasError && double.TryParse(vm.Result, out var value) && Math.Abs(value - 123d) < 0.001, vm.LastAction);
+                    if (vm.IsSerial) Check(!vm.UsingCom, "Unexpected physical serial port");
+                    operation = $"{(vm.IsSerial ? "Serial protocol over loopback TCP" : vm.IsUdp ? "UDP" : "TCP")} {vm.Address} {vm.DataType} write/read 123 and 2 tags";
+                }
+                Check(!vm.HasError, vm.LastAction);
+                Await(vm.CloseAsync());
+                Check(!vm.IsConnected && !vm.IsServerRunning && !vm.IsMonitoring && !vm.IsSimulating, "Cleanup failed");
+                evidence.Add(row + "Avalonia\tPASS " + operation);
+                count++;
+                if (count % 10 == 0) Console.WriteLine($"Validated {count}/{shell.NativeCount} native pages");
+            }
+            catch (Exception error)
+            {
+                var detail = page.Key + " " + error.GetBaseException().Message;
+                Console.Error.WriteLine("FAIL " + detail);
+                failures.Add(detail);
+                evidence.Add(row + "Avalonia\tFAIL");
+            }
+            finally { Await(vm.CloseAsync()); }
+        }
+        var folder = baseline ? "docs/baseline" : "artifacts";
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, "device-matrix.tsv"), evidence, new System.Text.UTF8Encoding(true));
+        Console.WriteLine($"Local session matrix: {count} passed. {failures.Count} failed. {shell.NativeCount - count - failures.Count} skipped.");
+        Check(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        var scratch = Path.Combine(Path.GetTempPath(), "xbr-smoke-" + Guid.NewGuid().ToString("N"));
+        output = args.Contains("--baseline") ? "docs/baseline/screenshots" : "artifacts/preview";
+        Directory.CreateDirectory(output);
+        var store = new WorkspaceStore(Path.Combine(scratch, "workspace.json"));
+        try
+        {
+            AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+                .UseSkia().ConfigureWorkbench().WithInterFont().SetupWithoutStarting();
+            var shell = new WorkspaceViewModel(store);
+            if (args.Contains("--udp"))
+            {
+                var pages = DeviceCatalog.Pages.Values.Where(item => item.IsNative &&
+                    (item.Key == "FormModbusUdp" || PlcDrivers.All.Any(d => d.Form == item.Key && d.Udp))).ToList();
+                for (int round = 0; round < 6; round++)
+                    foreach (var page in pages)
+                    {
+                        var vm = new MainViewModel(page);
+                        try
+                        {
+                            Await(vm.StartDemoAsync());
+                            Check(vm.IsConnected && vm.IsServerRunning && vm.IsMonitoring, page.Key + " " + vm.LastAction);
+                        }
+                        finally { Await(vm.CloseAsync()); }
+                        using var udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, int.Parse(vm.ServerPort)));
+                    }
+                Console.WriteLine($"UDP start, read, release: {pages.Count * 6} passed.");
+                return 0;
+            }
+            if (args.Contains("--matrix"))
+            {
+                VerifyLocalSessions(shell, args.Contains("--baseline"));
+                return 0;
+            }
+            window = new MainWindow(shell);
+            window.Show();
+            Pump(300);
+            if (args.Contains("--published"))
+            {
+                CheckPublished(args.Contains("--baseline"));
+                return 0;
+            }
+            Capture("workbench");
+            if (!args.Contains("--home")) CheckPalette(shell);
+            if (!args.Contains("--home") && !args.Contains("--palette")) ExerciseWorkbench(shell, store);
+            Console.WriteLine("Desktop UI verification passed.");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+            try { if (window != null) Capture("failure"); } catch { }
+            return 1;
+        }
+        finally
+        {
+            if (window != null) { window.Close(); Pump(240); }
+            if (File.Exists(store.PathName)) File.Delete(store.PathName);
+            if (Directory.Exists(scratch)) Directory.Delete(scratch);
+        }
+    }
 }

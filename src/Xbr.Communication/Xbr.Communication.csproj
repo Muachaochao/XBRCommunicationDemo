@@ -1,14 +1,47 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-  <UseWindowsForms>true</UseWindowsForms></PropertyGroup>
-
-<ItemGroup><Reference Include="HslCommunication"><HintPath>$(HslReferenceDirectory)\HslCommunication.dll</HintPath></Reference><Reference Include="Newtonsoft.Json"><HintPath>$(HslReferenceDirectory)\Newtonsoft.Json.dll</HintPath></Reference></ItemGroup>
-
-<ItemGroup>
-  <PackageReference Include="DynamicExpresso.Core" Version="2.19.5" />
-</ItemGroup></Project>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(HslReferenceDirectory)\Newtonsoft.Json.dll" />
+    <None Include="$(HslReferenceDirectory)\HslCommunicationDemo.exe"
+          Condition="Exists('$(HslReferenceDirectory)\HslCommunicationDemo.exe')"
+          Link="Classic\HslCommunicationDemo.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Simulation\AbbSamples.json" LogicalName="Xbr.AbbSamples" />
+    <PackageReference Include="DynamicExpresso.Core" Version="2.19.5" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+  </ItemGroup>
+  <!-- Compile upstream address tables in place so addresses, units and notes remain in sync. -->
+  <ItemGroup>
+    <Compile Include="..\..\HslCommunicationDemo\Instrument\CPLHelper.cs" Link="AddressTables\Instrument\CPLHelper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\Instrument\RkcHelper.cs" Link="AddressTables\Instrument\RkcHelper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\Modbus\Helper.cs" Link="AddressTables\Modbus\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\AllenBrandly\Helper.cs" Link="AddressTables\PLC\AllenBrandly\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Beckhoff\Helper.cs" Link="AddressTables\PLC\Beckhoff\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Cimon\Helper.cs" Link="AddressTables\PLC\Cimon\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Delta\Helper.cs" Link="AddressTables\PLC\Delta\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Fatek\Helper.cs" Link="AddressTables\PLC\Fatek\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Fuji\Helper.cs" Link="AddressTables\PLC\Fuji\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Ge\Helper.cs" Link="AddressTables\PLC\Ge\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Inovance\Helper.cs" Link="AddressTables\PLC\Inovance\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Invt\Helper.cs" Link="AddressTables\PLC\Invt\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Keyence\Helper.cs" Link="AddressTables\PLC\Keyence\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Lsis\Helper.cs" Link="AddressTables\PLC\Lsis\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\MegMeet\Helper.cs" Link="AddressTables\PLC\MegMeet\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Melsec\Helper.cs" Link="AddressTables\PLC\Melsec\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Omron\Helper.cs" Link="AddressTables\PLC\Omron\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Panasonic\Helper.cs" Link="AddressTables\PLC\Panasonic\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Siemens\Helper.cs" Link="AddressTables\PLC\Siemens\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Toyota\Helper.cs" Link="AddressTables\PLC\Toyota\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Vigor\Helper.cs" Link="AddressTables\PLC\Vigor\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\WeCon\Helper.cs" Link="AddressTables\PLC\WeCon\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\XINJE\Helper.cs" Link="AddressTables\PLC\XINJE\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\YASKAWA\Helper.cs" Link="AddressTables\PLC\YASKAWA\Helper.cs" />
+    <Compile Include="..\..\HslCommunicationDemo\PLC\Yokogawa\Helper.cs" Link="AddressTables\PLC\Yokogawa\Helper.cs" />
+  </ItemGroup>
+</Project>
 
