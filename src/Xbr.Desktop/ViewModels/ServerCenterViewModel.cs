@@ -13,7 +13,7 @@ public sealed record ServerChoice(DeviceNode Page)
     public static bool Available(DeviceNode page)
     {
         if (!page.IsNative) return false;
-        if (page.IsServer || ReaderService.Title(page.Key) != null) return true;
+        if (page.IsServer || FieldDeviceService.KindOf(page.Key)!=null || ReaderService.Title(page.Key) != null) return true;
         int index = PlcDrivers.Find(page.Key);
         if (index >= 0) return PlcDrivers.All[index].ServerForm == null;
         if (DeviceCatalog.ModbusMapping(page.Key) != null) return page.Key != "FormModbus";
@@ -25,7 +25,7 @@ public sealed record ServerChoice(DeviceNode Page)
     public string Kind => Derived ? "联调模拟" : "独立服务端";
     public string Description => $"{Title}  ·  {Kind}\n{Hint}";
     public string Hint => !Derived ? "按原版独立服务端创建，本机回环访问。" :
-        driverIndex >= 0 && PlcDrivers.All[driverIndex].IsSerial || Page.Key is "FormCJT188" or "FormFreedomSerial"
+        driverIndex >= 0 && PlcDrivers.All[driverIndex].IsSerial || Page.Key is "FormShineInLight" or "FormEcFanMachine" or "FormCJT188" or "FormFreedomSerial"
             ? "串口协议通过本机 TCP 透传，无需打开 COM 口。" :
         FreedomService.Title(Page.Key) != null ? "用本机 Modbus 示例收发原始报文。" :
         RobotDefinition.ForPage(Page.Key) != null ? "只模拟数据交互，不执行机械手运动。" :
@@ -42,7 +42,7 @@ public sealed record ServerChoice(DeviceNode Page)
         "FormIEC104Server" => "IEC 60870-5-104",
         "FormFanucCncServer" => "FANUC 0i CNC",
         "FormTcpServer" => "TCP / UDP 调试",
-        _ => InputReceiver.Title(Page.Key) ?? ReaderService.Title(Page.Key) ?? RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
+        _ => FieldDeviceService.Title(Page.Key) ?? InputReceiver.Title(Page.Key) ?? ReaderService.Title(Page.Key) ?? RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
     };
 
     public bool Matches(string normalized) => DeviceCatalog.NormalizeQuery(

@@ -189,6 +189,12 @@ internal static partial class Program
             Check(op.Reads == 1 && op.Cells.Last().Value == "001002", client.LastAction);
             return "MID 0010 -> 0011 (001, 002)";
         }
+        if(client.Field is { } field)
+        {
+            Await(field.TrySampleAsync());
+            Check(!client.UsingCom && (field.IsFan ? field.Emergency=="1200" : field.IsLight ? field.LastLight?.Channel==1 : field.ReceivedPoints==4096),client.LastAction);
+            return field.IsFan?"Read 3 fan speeds":field.IsLight?"Read illumination channel 1":"Vibration 4096 points";
+        }
         if (client.IsReader)
         {
             Await(client.ExecuteReaderCommand.ExecuteAsync(client.IsDlSensor ? "Custom" : "Scan"));

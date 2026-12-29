@@ -12,7 +12,7 @@ try {
     Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
-        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
+        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
     }
     Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
@@ -45,6 +45,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--repeat')
         Invoke-WorkbenchDotnet ($smoke + '--power')
         Invoke-WorkbenchDotnet ($smoke + '--dam')
+        Invoke-WorkbenchDotnet ($smoke + '--field')
         Invoke-WorkbenchDotnet ($smoke + '--open-protocol')
         Invoke-WorkbenchDotnet ($smoke + '--secs')
         Invoke-WorkbenchDotnet ($smoke + '--http')
@@ -60,6 +61,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--repeat' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--power' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--dam' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--field' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--open-protocol' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--secs' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--http' + '--classic-io')

@@ -615,6 +615,11 @@ internal static partial class Program
                         vm.InputDisplay == "XBR260042", vm.InputDisplay);
                     operation = vm.IsScale ? "8 standard frames, 12.34 kg" : "SICK XBR260042";
                 }
+                else if (vm.Field is { } field)
+                {
+                    Check(!vm.UsingCom && (field.IsFan? field.Maximum=="3000" : field.IsLight ? field.LastLight?.Brightness==64 : field.ReceivedPoints==4096),vm.LastAction);
+                    operation=field.IsFan?"Read emergency, minimum and maximum rpm":field.IsLight?"Read light channel 1":"Vibration state and 4096 acceleration points";
+                }
                 else if (vm.IsReader)
                 {
                     Check(vm.IsDlSensor ? vm.ReaderValues.Last().Value == "+0012345" : vm.Result == "XBR260001", vm.LastAction);
@@ -769,6 +774,7 @@ internal static partial class Program
             if (args.Contains("--secs")) { CheckSecs(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--open-protocol")) { CheckOpenProtocol(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--field")) { VerifyFieldDevices(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--dam")) { CheckDam(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

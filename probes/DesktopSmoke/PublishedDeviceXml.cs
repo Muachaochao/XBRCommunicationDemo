@@ -12,7 +12,7 @@ internal static partial class Program
         foreach (var page in DeviceCatalog.Pages.Values.Where(p => p.IsNative))
         {
             if (DeviceCatalog.UtilityTitle(page.Key) != null || DeviceCatalog.TerminalTitle(page.Key) != null ||
-                MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormSickBarCode" or "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
+                MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormVibrationSensorClient" or "FormSickBarCode" or "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
                     or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
                 continue;
             var vm = new MainViewModel(page);
@@ -47,7 +47,8 @@ internal static partial class Program
                     secs.DeviceId = "7"; secs.ServerId = "13"; secs.AutoBack = false; secs.InitializeSelect = true;
                     secs.EncodingIndex = 2; secs.ServerEncoding = 4; secs.MaxSessions = "12";
                 }
-                if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
+                if (vm.IsField) vm.Station="7";
+            if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
                 if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
                 if (vm.IsModbus) { vm.BatchLength = "64"; vm.Broadcast = "249"; vm.Disable06 = true; vm.StationCheck = false; }
                 if (vm.HasLinkFormat) vm.FrameFormat = vm.FrameFormats[^1];

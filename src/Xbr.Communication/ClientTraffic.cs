@@ -112,6 +112,28 @@ public sealed class ClientTraffic
         }
     }
 
+    internal void RecordFrame(bool transmit, ReadOnlySpan<byte> data)
+    {
+        int length = Math.Min(MaxLength, data.Length);
+        string text = string.Create(Math.Max(0, length * 3 - 1), data[..length].ToArray(), static (destination, bytes) =>
+        {
+            const string hex = "0123456789ABCDEF";
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                if (i != 0) destination[3 * i - 1] = ' ';
+                destination[3 * i] = hex[bytes[i] >> 4];
+                destination[3 * i + 1] = hex[bytes[i] & 15];
+            }
+        });
+        lock (sync)
+        {
+            if (transmit) sent++; else received++;
+            if (buffer.Count == MaxRecords) buffer.Dequeue();
+            buffer.Enqueue(new(++sequence, DateTime.Now.ToString("HH:mm:ss.fff"), transmit ? "TX" : "RX", text, true, data.Length, length < data.Length));
+            revision++;
+        }
+    }
+
     public void Clear()
     {
         lock (sync)

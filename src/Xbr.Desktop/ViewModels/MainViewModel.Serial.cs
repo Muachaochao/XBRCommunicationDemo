@@ -6,7 +6,7 @@ namespace Xbr.Desktop.ViewModels;
 
 public partial class MainViewModel
 {
-    public bool IsSerial => Driver?.IsSerial == true || Page.Key is "FormSerialDebug" or "FormFreedomSerial" or "FormCJT188";
+    public bool IsSerial => Driver?.IsSerial == true || Page.Key is "FormShineInLight" or "FormEcFanMachine" or "FormSerialDebug" or "FormFreedomSerial" or "FormCJT188";
     public bool UsingCom => IsSerial && SerialKindIndex == 0;
     public bool IsFxLinks => Driver?.Form is "FormMelsecLinks" or "FormMelsecLinksOverTcp" or "FormInovanceLinks";
     public bool HasLinkFormat => IsFxLinks || Driver?.Form is "FormMelsec3C" or "FormMelsec4C" or "FormMelsec3COverTcp" or "FormMelsec4COverTcp";

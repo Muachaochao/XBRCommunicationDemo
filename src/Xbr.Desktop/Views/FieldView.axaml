@@ -1,0 +1,312 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.FieldView" x:DataType="vm:FieldWorkspace">
+  <UserControl.Styles>
+    <Style Selector="Border.surface">
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="12,9"/>
+    </Style>
+    <Style Selector="Border.emphasis">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="views|WavePlot">
+      <Setter Property="Height" Value="270"/>
+    </Style>
+    <Style Selector="views|DeviceView.short views|WavePlot">
+      <Setter Property="Height" Value="190"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="9">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <arc:SegmentedControl  SelectedIndex="{Binding Tab,Mode=TwoWay}">
+        <arc:SegmentedItem x:Name="BenchTab0" Content="设备操作"/>
+        <arc:SegmentedItem x:Name="BenchTab1" Content="本机模拟"/>
+        <arc:SegmentedItem x:Name="BenchTab2" Content="收发报文"/>
+        <arc:SegmentedItem x:Name="BenchTab3" Content="C# 示例"/>
+      </arc:SegmentedControl>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsVibration}">
+        <arc:Switch IsChecked="{Binding AutoReconnect,Mode=TwoWay}" x:Name="BenchAuto" AutomationProperties.Name="断线重连"/>
+        <TextBlock Text="断线重连" Classes="caption" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+    <Border Classes="emphasis" IsVisible="{Binding Waiting}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Retry}" VerticalAlignment="Center"/>
+        <arc:Button Grid.Column="1" Variant="Secondary" x:Name="BenchCancelRetry" Command="{Binding CancelRetryCommand}">取消重连</arc:Button>
+      </Grid>
+    </Border>
+    <Border Classes="surface" IsVisible="{Binding Confirming}" x:Name="BenchPending">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource StudioWarm}"/>
+        <arc:Button Variant="Secondary" Grid.Column="1" Command="{Binding CancelWriteCommand}" x:Name="BenchCancel">取消</arc:Button>
+        <arc:Button Variant="Primary" Grid.Column="2" Command="{Binding ConfirmWriteCommand}" x:Name="BenchConfirm" IsEnabled="{Binding Owner.CanOperate}">确认发送</arc:Button>
+      </Grid>
+    </Border>
+    <StackPanel Spacing="9" IsVisible="{Binding Actions}" IsEnabled="{Binding !Confirming}">
+      <StackPanel Spacing="9" IsVisible="{Binding IsLight}">
+        <Border Classes="emphasis">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <TextBlock Classes="heading" Text="{Binding LightText}"/>
+              <TextBlock Text="{Binding LightParameters}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="通道" Classes="caption" VerticalAlignment="Center"/>
+              <arc:NumberField x:Name="BenchReadChannel" Value="{Binding ReadChannel,Mode=TwoWay}" Width="83" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+              <arc:Button Variant="Primary" x:Name="BenchLightRead" Command="{Binding ExecuteCommand}" CommandParameter="read-light" IsEnabled="{Binding Owner.CanOperate}" >读取一次</arc:Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="surface">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="光源设置" Classes="heading" VerticalAlignment="Center"/>
+              <arc:Button Variant="Secondary" x:Name="BenchCopyLight" Grid.Column="1" IsEnabled="{Binding HasLight}" Command="{Binding CopyLightCommand}">沿用读数</arc:Button>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="9">
+              <TextBlock Text="颜色" Classes="caption" VerticalAlignment="Center"/>
+              <arc:SegmentedControl Grid.Column="1" HorizontalAlignment="Left" SelectedIndex="{Binding ColorIndex,Mode=TwoWay}">
+                <arc:SegmentedItem x:Name="BenchColor0" Content="红色"/>
+                <arc:SegmentedItem x:Name="BenchColor1" Content="绿色"/>
+                <arc:SegmentedItem x:Name="BenchColor2" Content="蓝色"/>
+                <arc:SegmentedItem x:Name="BenchColor3" Content="白色"/>
+              </arc:SegmentedControl>
+              <TextBlock Classes="caption" Grid.Column="2" VerticalAlignment="Center" Text="工作模式"/>
+              <ComboBox Grid.Column="3" x:Name="BenchMode" Width="151" ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex,Mode=TwoWay}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <TextBlock Text="亮度" Classes="caption" VerticalAlignment="Center"/>
+              <arc:Slider x:Name="BenchSlider" Grid.Column="1" Minimum="0" Maximum="255" IsValueVisible="False" Value="{Binding SliderLevel,Mode=TwoWay}" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="2">
+                <arc:NumberField x:Name="BenchBrightness" Value="{Binding Brightness,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="7">
+              <StackPanel Spacing="4">
+                <TextBlock Text="光源等级" Classes="caption" VerticalAlignment="Center"/>
+                <arc:NumberField x:Name="BenchLevel" Value="{Binding Level,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="地址位" Classes="caption" VerticalAlignment="Center"/>
+                  <arc:NumberField x:Name="BenchAddress" Value="{Binding Address,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="脉冲宽度" Classes="caption" VerticalAlignment="Center"/>
+                  <arc:NumberField x:Name="BenchWidth" Value="{Binding Width,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="3">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="写入通道" Classes="caption" VerticalAlignment="Center"/>
+                  <arc:NumberField x:Name="BenchWriteChannel" Value="{Binding WriteChannel,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+                </StackPanel>
+              </StackPanel>
+              <arc:Button Variant="Primary" x:Name="BenchLightWrite" Command="{Binding ExecuteCommand}" CommandParameter="light" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="4" VerticalAlignment="Bottom">写入</arc:Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Spacing="9" IsVisible="{Binding IsFan}">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="7">
+          <Border Classes="surface" Grid.Column="0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="应急速度 · rpm" Classes="caption" VerticalAlignment="Center"/>
+                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Emergency}"/>
+              </StackPanel>
+              <arc:Button Variant="Secondary" x:Name="BenchReadEmergency" Command="{Binding ExecuteCommand}" CommandParameter="emergency" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="1" VerticalAlignment="Center">读取</arc:Button>
+            </Grid>
+          </Border>
+          <Border Classes="surface" Grid.Column="1">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="最低转速 · rpm" Classes="caption" VerticalAlignment="Center"/>
+                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Minimum}"/>
+              </StackPanel>
+              <arc:Button Variant="Secondary" x:Name="BenchReadMinimum" Command="{Binding ExecuteCommand}" CommandParameter="min" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="1" VerticalAlignment="Center">读取</arc:Button>
+            </Grid>
+          </Border>
+          <Border Classes="surface" Grid.Column="2">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="最高转速 · rpm" Classes="caption" VerticalAlignment="Center"/>
+                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Maximum}"/>
+              </StackPanel>
+              <arc:Button Variant="Secondary" x:Name="BenchReadMaximum" Command="{Binding ExecuteCommand}" CommandParameter="max" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="1" VerticalAlignment="Center">读取</arc:Button>
+            </Grid>
+          </Border>
+        </Grid>
+        <Border Classes="surface">
+          <StackPanel Spacing="9">
+            <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="7">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <arc:Switch x:Name="BenchRun" IsChecked="{Binding RunFan,Mode=TwoWay}" AutomationProperties.Name="运行风机"/>
+                <TextBlock Text="运行" Classes="caption" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <arc:Switch x:Name="BenchEmergency" IsChecked="{Binding EmergencyMode,Mode=TwoWay}" AutomationProperties.Name="切换应急模式"/>
+                <TextBlock Text="切换应急模式" Classes="caption" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7">
+                <TextBlock Text="转速 rpm" Classes="caption" VerticalAlignment="Center"/>
+                <arc:NumberField x:Name="BenchSpeed" Value="{Binding Speed,Mode=TwoWay}" Width="115" Size="Small" Minimum="0" Maximum="4095" Step="1" MaximumFractionDigits="0"/>
+              </StackPanel>
+              <arc:Button Variant="Primary" x:Name="BenchControl" Command="{Binding ExecuteCommand}" CommandParameter="control" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="3">设置速度</arc:Button>
+            </Grid>
+            <Grid ColumnDefinitions="185,*" ColumnSpacing="18">
+              <arc:Gauge Value="{Binding LiveSpeed}" Minimum="0" Maximum="4095" Label="实际转速" Detail="rpm" Width="178" Height="170"/>
+              <StackPanel VerticalAlignment="Center" Spacing="6" Grid.Column="1">
+                <TextBlock Classes="heading" Text="控制回执"/>
+                <SelectableTextBlock Text="{Binding FanText}" TextWrapping="Wrap" LineHeight="19"/>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Owner.Station,StringFormat='当前站号  {0}'}" VerticalAlignment="Center" Classes="caption"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="新站号" Classes="caption" VerticalAlignment="Center"/>
+                <arc:NumberField x:Name="BenchNewStation" Value="{Binding NewStation,Mode=TwoWay}" Width="100" Size="Small" Minimum="0" Maximum="255" Step="1" MaximumFractionDigits="0"/>
+              </StackPanel>
+              <arc:Button Variant="Secondary" x:Name="BenchStation" Command="{Binding ExecuteCommand}" CommandParameter="station" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="2">设置站号</arc:Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding IsVibration}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+          <arc:Button Variant="Primary" x:Name="BenchStatus" Command="{Binding ExecuteCommand}" CommandParameter="status" IsEnabled="{Binding Owner.CanOperate}" >读取状态</arc:Button>
+          <arc:Button Variant="Secondary" x:Name="BenchActual" Command="{Binding ExecuteCommand}" CommandParameter="actual" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="1">读取实时加速度</arc:Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Right">
+            <TextBlock Text="间隔 s" Classes="caption" VerticalAlignment="Center"/>
+            <arc:NumberField x:Name="BenchInterval" Value="{Binding Interval,Mode=TwoWay}" Width="107" Size="Small" Minimum="1" Maximum="2147483647" Step="1" MaximumFractionDigits="0"/>
+          </StackPanel>
+          <arc:Button Variant="Secondary" x:Name="BenchIntervalSet" Command="{Binding ExecuteCommand}" CommandParameter="interval" IsEnabled="{Binding Owner.CanOperate}" Grid.Column="3">设置时间</arc:Button>
+        </Grid>
+        <Border Classes="emphasis">
+          <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="温度" Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Temperature}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="电压" Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Voltage}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="状态间隔" Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Seconds}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="4">
+              <TextBlock Text="实时样本总数" Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding ReceivedPoints}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <DataGrid x:Name="BenchAxes" ItemsSource="{Binding StatusValues}" Height="143" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" >
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:VibrationAxes" Header="状态量" Binding="{Binding Item}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:VibrationAxes" Header="X 轴" Binding="{Binding X}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:VibrationAxes" Header="Y 轴" Binding="{Binding Y}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:VibrationAxes" Header="Z 轴" Binding="{Binding Z}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="heading" Text="实时加速度" VerticalAlignment="Center"/>
+          <TextBlock Classes="caption" Grid.Column="1" Text="{Binding LastPoint}" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <arc:Switch IsChecked="{Binding Pause,Mode=TwoWay}" x:Name="BenchPause" AutomationProperties.Name="暂停显示"/>
+            <TextBlock Text="暂停显示" Classes="caption" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+        <views:WavePlot x:Name="BenchPlot" Plot="{Binding VibrationPlot}"/>
+        <StackPanel Orientation="Horizontal" Spacing="15">
+          <TextBlock Foreground="#3685FF" Text="● X 轴"/>
+          <TextBlock Foreground="#13A686" Text="● Y 轴"/>
+          <TextBlock Foreground="#ED9445" Text="● Z 轴"/>
+          <TextBlock Text="按接收顺序显示最近 1024 点" Classes="caption" VerticalAlignment="Center"/>
+        </StackPanel>
+      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Text="{Binding Current}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Current}" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+        <TextBlock Grid.Column="1" Text="{Binding LastReply}" Classes="caption" VerticalAlignment="Center"/>
+        <CheckBox Grid.Column="2" IsChecked="{Binding ShowHistory,Mode=TwoWay}" Content="操作历史"/>
+      </Grid>
+      <StackPanel IsVisible="{Binding ShowHistory}" Spacing="6">
+        <DataGrid x:Name="BenchResults" ItemsSource="{Binding History}" Height="230" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" >
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:FieldHistory" Header="序号" Binding="{Binding Number}" Width="70"/>
+            <DataGridTextColumn x:DataType="vm:FieldHistory" Header="时间" Binding="{Binding Time}" Width="128"/>
+            <DataGridTextColumn x:DataType="vm:FieldHistory" Header="操作" Binding="{Binding Action}" Width="130"/>
+            <DataGridTextColumn x:DataType="vm:FieldHistory" Header="结果" Binding="{Binding Result}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:FieldHistory" Header="耗时" Binding="{Binding Cost}" Width="94"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <arc:Button Variant="Secondary" HorizontalAlignment="Right" Command="{Binding ClearHistoryCommand}">清空历史</arc:Button>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Spacing="9" IsVisible="{Binding Server}">
+      <WrapPanel Orientation="Horizontal">
+        <TextBlock VerticalAlignment="Center" Text="127.0.0.1" Margin="0,0,8,0"/>
+        <TextBox IsReadOnly="{Binding Owner.IsServerRunning}" Width="82" Text="{Binding Owner.ServerPort,Mode=TwoWay}" Margin="0,0,8,0"/>
+        <StackPanel IsVisible="{Binding !IsLight}" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
+          <TextBlock Text="站号" Classes="caption" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding Owner.ServerStation,Mode=TwoWay}" Width="64" IsReadOnly="{Binding Owner.IsServerRunning}"/>
+        </StackPanel>
+        <arc:Button x:Name="BenchStart" Variant="Primary" Command="{Binding Owner.StartServerCommand}" IsVisible="{Binding !Owner.IsServerRunning}" IsEnabled="{Binding !Owner.IsBusy}">启动模拟</arc:Button>
+        <arc:Button x:Name="BenchStop" Variant="Secondary" Command="{Binding Owner.StopServerCommand}" IsVisible="{Binding Owner.IsServerRunning}" IsEnabled="{Binding !Owner.IsBusy}">停止模拟</arc:Button>
+        <arc:Button x:Name="BenchLocal" Variant="Secondary" Margin="7,0,0,0" Command="{Binding Owner.UseSimulatorAsClientCommand}" IsEnabled="{Binding Owner.IsServerRunning}">填入客户端</arc:Button>
+      </WrapPanel>
+      <Border Classes="emphasis">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding State}" Classes="heading"/>
+          <TextBlock Text="{Binding ServerSummary}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+      <DataGrid x:Name="BenchExchanges" ItemsSource="{Binding Exchanges}" Height="260" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" >
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:FieldExchange" Header="序号" Binding="{Binding Number}" Width="68"/>
+          <DataGridTextColumn x:DataType="com:FieldExchange" Header="操作" Binding="{Binding Command}" Width="134"/>
+          <DataGridTextColumn x:DataType="com:FieldExchange" Header="请求 HEX" Binding="{Binding Request}" Width="*"/>
+          <DataGridTextColumn x:DataType="com:FieldExchange" Header="返回预览" Binding="{Binding Response}" Width="*"/>
+          <DataGridTextColumn x:DataType="com:FieldExchange" Header="响应 B" Binding="{Binding ReplySize}" Width="78"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Classes="caption" TextWrapping="Wrap" Text="模拟器只接受本机连接，响应预览最多显示 96 字节。F6 可为同一协议新建多个实例。"/>
+    </StackPanel>
+    <StackPanel Spacing="9" IsVisible="{Binding Wire}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="9">
+        <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding Packets}"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+          <arc:Switch IsChecked="{Binding Pause,Mode=TwoWay}" AutomationProperties.Name="暂停显示"/>
+          <TextBlock Text="暂停显示" Classes="caption" VerticalAlignment="Center"/>
+        </StackPanel>
+        <arc:Button Variant="Secondary" x:Name="BenchClear" Grid.Column="2" Command="{Binding ClearFramesCommand}">清空</arc:Button>
+      </Grid>
+      <DataGrid x:Name="BenchFrames" ItemsSource="{Binding Frames}" Height="226" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" SelectedItem="{Binding PickedFrame,Mode=TwoWay}">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="时间" Binding="{Binding Time}" Width="126"/>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="方向" Binding="{Binding Direction}" Width="76"/>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="长度" Binding="{Binding Size}" Width="95"/>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="数据" Binding="{Binding Preview}" Width="*"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBox FontFamily="Cascadia Mono, Consolas" Text="{Binding PickedFrame.Content,Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="90"/>
+    </StackPanel>
+    <arc:CodeBlock IsVisible="{Binding SampleCode}" Code="{Binding Code}" FileName="DeviceOperation.cs" Language="csharp" ShowLineNumbers="True" CopyLabel="复制代码"/>
+  </StackPanel>
+</UserControl>

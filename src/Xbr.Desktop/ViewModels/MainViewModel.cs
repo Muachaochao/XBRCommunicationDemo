@@ -100,6 +100,7 @@ public partial class MainViewModel : ViewModelBase
         if (Web != null) await Web.ConnectAsync();
         else if (Secs != null) await Secs.ConnectAsync();
         else if (Tightening != null) await Tightening.ConnectAsync();
+        else if (Field!=null) await ConnectFieldAsync();
         else if (IsReader) await ConnectReader();
         else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
         else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
@@ -139,6 +140,7 @@ public partial class MainViewModel : ViewModelBase
         else if (Secs != null) await Secs.Service.DisconnectAsync();
         else if (Tightening != null) await Tightening.DisconnectAsync();
         else if (IsReceiver) { if (incoming != null) await incoming.StopDemoAsync(); }
+        else if (Field!=null) await Field.DisconnectAsync();
         else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
         else if (instrument != null) await instrument.DisconnectAsync();
         else if (freedom != null) await freedom.DisconnectAsync();
@@ -172,6 +174,7 @@ public partial class MainViewModel : ViewModelBase
         cncTesting?.Cancel();
         cjtScan?.Cancel();
         Signals?.Dispose();
+        Field?.Dispose();
         Utility?.Cancel();
         Terminal?.Cancel();
         Refresh();

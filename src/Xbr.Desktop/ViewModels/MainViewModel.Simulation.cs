@@ -69,6 +69,7 @@ public partial class MainViewModel
         if (IsSecs) { InitializeSecs(); return; }
         if (IsOpenProtocol) { InitializeTightening(); return; }
         if (IsReceiver) { InitializeReceiver(); return; }
+        if (IsField) { InitializeField(); return; }
         if (IsReader) { InitializeReader(); return; }
         if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
@@ -176,6 +177,7 @@ public partial class MainViewModel
             else if (Secs != null) { LoopbackOnly = true; await Secs.StartServerAsync(); }
             else if (Tightening != null) { LoopbackOnly = true; await Tightening.Service.StartAsync(port); }
             else if (IsReceiver) await Incoming.StartAsync(port, IsUdp, LoopbackOnly);
+            else if (Field!=null) await Field.StartServerAsync(port);
             else if (IsReader) await StartReaderServer(port);
             else if (IsCjt) StartCjtServer(port);
             else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
@@ -228,6 +230,7 @@ public partial class MainViewModel
         if (Web != null) { Web.Https = false; Web.Tab = 0; return; }
         if (Secs != null) { Secs.DeviceId = Secs.ServerId; Secs.EncodingIndex = Secs.ServerEncoding; Secs.Tab = 0; return; }
         if (Tightening != null) { Tightening.Tab = 0; return; }
+        if (Field!=null) { Station=ServerStation; Field.Tab=0; return; }
         if (IsReader) { ReaderTab = 0; return; }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
@@ -294,6 +297,7 @@ public partial class MainViewModel
             if (IsSecs) { await StartSecsDemo(); return; }
             if (IsOpenProtocol) { await StartTighteningDemo(); return; }
             if (IsReceiver) { await StartReceiverDemo(); return; }
+            if (IsField) { await DemoField(); return; }
             if (IsReader) { await StartReaderDemo(); return; }
             if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
@@ -517,6 +521,7 @@ public partial class MainViewModel
         else if (Secs != null) { await Secs.Service.StopAsync(); Secs.Refresh(true); }
         else if (Tightening != null) { await Tightening.Service.StopAsync(); Tightening.Refresh(true); }
         else if (IsReceiver) { if (incoming != null) await incoming.StopAsync(); RefreshInput(true); }
+        else if (Field!=null) await Field.StopServerAsync();
         else if (IsReader) { if (scanner != null) await scanner.Simulator.StopAsync(); }
         else if (IsCjt) await StopCjtServerAsync();
         else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }

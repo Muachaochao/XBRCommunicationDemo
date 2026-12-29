@@ -63,6 +63,7 @@ public partial class DeviceView : UserControl
             { Secs: { } secs } => new SecsView { DataContext = secs },
             { Tightening: { } open } => new OpenProtocolView { DataContext = open },
             { IsReceiver: true } => new ReceiverView(),
+            { Field: { } field } => new FieldView { DataContext=field },
             { IsReader: true } => new ReaderView(),
             { IsIec: true } => new Iec104View(),
             { IsMessaging: true } => new MessagingView(),

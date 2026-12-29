@@ -22,6 +22,8 @@ public sealed record SecsBookmark(ushort DeviceId, ushort ServerId, int Encoding
 public sealed record OpenBookmark(string ConnectRevision, bool AutomaticAck, bool KeepAlive, string Extra,
     OpenRequest Read, OpenRequest Publish, int Tab, bool Pause, bool Formatted, OpenRule[] Rules);
 
+public sealed record FieldBookmark(int Station,int ServerStation,decimal ReadChannel=1,decimal Interval=2,bool AutoReconnect=true);
+
 public sealed record ConnectionBookmark(
     string Id, string Form, string Name, string Host, int Port,
     ConnectionOptions? Modbus, PlcOptions? Plc, string Address, string DataType,
@@ -30,7 +32,7 @@ public sealed record ConnectionBookmark(
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
     string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null,
-    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null, HttpBookmark? Http = null)
+    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null, HttpBookmark? Http = null, FieldBookmark? Field = null)
 {
     public static string ValidateName(string name)
     {

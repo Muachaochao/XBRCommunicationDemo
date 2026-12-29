@@ -68,7 +68,7 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsField || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
@@ -91,6 +91,11 @@ public partial class MainViewModel
         {
             var snapshotInput = Incoming.Snapshot();
             return (snapshotInput.Sessions.Length.ToString(), snapshotInput.Packets.ToString("N0"), "—");
+        }
+        if (Field!=null)
+        {
+            var state=Field.Service.Simulator.Snapshot();
+            return (state.Clients.ToString(),state.Count.ToString("N0"),state.Replies.ToString("N0"));
         }
         if (IsReader)
         {
@@ -151,7 +156,7 @@ public partial class MainViewModel
         if (vm.Terminal != null) vm.Terminal.Transport = IsUdp ? 1 : 0;
         vm.Host = ServerIpv6 ? "::1" : "127.0.0.1";
         vm.Port = vm.IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
-        vm.Station = ServerStation;
+        vm.Station = Field?.IsFan==true ? Field.Service.Simulator.Snapshot().Station.ToString() : ServerStation;
         vm.FormatIndex = ServerFormatIndex;
         vm.StringReverse = ServerStringReverse;
         vm.SumCheck = SumCheck;
@@ -193,6 +198,7 @@ public partial class MainViewModel
         else if (Secs != null) Secs.Tab = 3;
         else if (Tightening != null) Tightening.Tab = 4;
         else if (IsReceiver) ReceiverTab = 0;
+        else if (Field!=null) Field.Tab=1;
         else if (IsReader) ReaderTab = 1;
         else if (IsIec) IecTab = 1;
         else if (IsCnc) CncTab = 1;

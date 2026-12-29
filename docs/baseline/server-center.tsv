@@ -123,6 +123,7 @@ FormYRC1000	FormYRC1000	TCP	PASS	Robot read RALARM	PASS
 FormYRCHighEthernet	FormYRCHighEthernet	UDP	PASS	I000 write/read 123	PASS
 FormEstunTcp	FormEstunTcp	TCP	PASS	100 Int16 write/read 123	PASS
 FormYamahaRCX	FormYamahaRCX	TCP	PASS	Robot read MOTOR	PASS
+FormVibrationSensorClient	FormVibrationSensorClient	TCP	PASS	Vibration 4096 points	PASS
 FormFreedomTcpNet	FormFreedomTcpNet	TCP	PASS	Raw FC06 then FC03, read 456	PASS
 FormFreedomUdpNet	FormFreedomUdpNet	UDP	PASS	Raw FC06 then FC03, read 456	PASS
 FormFreedomSerial	FormFreedomSerial	TCP	PASS	Raw FC06 then FC03, read 456	PASS
@@ -131,8 +132,10 @@ FormDLT645	FormDLT645	TCP	PASS	02-01-01-00 Double write/read 123	PASS
 FormDLT645With1997	FormDLT645With1997	TCP	PASS	B6-11 Double write/read 123	PASS
 FormDLT698	FormDLT698	TCP	PASS	20-04-02-00 Double write/read 123	PASS
 FormDLT698TcpNet	FormDLT698TcpNet	TCP	PASS	20-04-02-00 Double write/read 123	PASS
+FormShineInLight	FormShineInLight	TCP	PASS	Read illumination channel 1	PASS
 FormDTSU6606	FormDTSU6606	TCP	PASS	100 Int16 write/read 123	PASS
 FormCJT188	FormCJT188	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
 FormCJT188OverTcp	FormCJT188OverTcp	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
 FormYuDianAIBus	FormYuDianAIBus	TCP	PASS	10 Int16 write/read 123	PASS
 FormDcsNanJingAuto	FormDcsNanJingAuto	TCP	PASS	100 Int16 write/read 123	PASS
+FormEcFanMachine	FormEcFanMachine	TCP	PASS	Read 3 fan speeds	PASS

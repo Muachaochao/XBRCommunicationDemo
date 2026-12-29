@@ -9,6 +9,7 @@ public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBi
 {
     public static SerialSettings Defaults(string form, string name = "") => form switch
     {
+        "FormShineInLight" => new(name, BaudRate: 57600, Parity: "Even"),
         "FormDTSU6606" => new(name, BaudRate: 2400, Parity: "Even"),
         "FormMelsecSerial" or "FormOmronHostLink" or "FormOmronHostLinkCMode" or "FormDeltaDvpSerial" or
             "FormDeltaDvpSerialAscii" => new(name, DataBits: 7, Parity: "Even"),

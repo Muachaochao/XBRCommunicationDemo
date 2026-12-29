@@ -127,7 +127,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -138,6 +138,8 @@ internal static class PublishedFormRunner
         {
             "FourierTransform" or "FourierFilter" or "FormPid" => "HslCommunicationDemo.Algorithms",
             "FormSecsHsmsServer" => "HslCommunicationDemo.PLC.Secs",
+            "FormShineInLight" => "HslCommunicationDemo.Light",
+            "FormEcFanMachine" => "HslCommunicationDemo.Instrument",
             "FormSickBarCode" => "HslCommunicationDemo.BarCode",
             "FormToledoTcpServer" => "HslCommunicationDemo.Toledo",
             "FormFanucRobot" => "HslCommunicationDemo.Robot",
@@ -473,6 +475,101 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveField(Form form, string target, int port)
+    {
+        string TextOf(string name) => Child<Control>(form, name).Text;
+        string Input(int n) => TextOf("textBox" + n);
+        void Save(string value) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+        void Preset(params string[] values) => Console.WriteLine("PRESET " + string.Join("\t", values));
+        void Until(Func<bool> ready, string name)
+        {
+            var timer = Stopwatch.StartNew();
+            while (!ready() && timer.ElapsedMilliseconds < 9000) { Application.DoEvents(); Thread.Sleep(2); }
+            if (!ready()) throw new TimeoutException(name);
+        }
+        if (target == "FormVibrationSensorClient")
+        {
+            Preset(Input(2), Input(5), Input(3));
+            Set(form, "textBox1", "127.0.0.1");
+            Set(form, "textBox2", port.ToString());
+            Press(form, "button1");
+            try
+            {
+                Press(form, "button3");
+                Until(() => Input(15) != "0", "Sensor status");
+                foreach (int id in new[] { 4, 6, 7, 11, 10, 9, 14, 13, 12, 16, 15 }) Save(Input(id));
+                Set(form, "textBox3", "7");
+                Press(form, "button6");
+                Press(form, "button5");
+                Until(() => Input(20) == "4096", "4096 actual values");
+                foreach (int id in new[] { 19, 18, 17, 20 }) Save(Input(id));
+            }
+            finally { if (Child<Button>(form, "button2").Enabled) Press(form, "button2"); }
+            return;
+        }
+
+        var pipe = Child<Control>(form, "pipeSelectControl1");
+        string Option(string name) => pipe.GetType().GetProperty(name).GetValue(pipe).ToString();
+        string[] settings = { Option("TcpPortText"), Option("SerialBaudRate"), Option("SerialDataBits"), Option("SerialStopBits"), Option("SerialParity") };
+        if (target == "FormShineInLight")
+        {
+            Preset(settings.Concat(new[]{Input(15),Input(14),Input(13),Input(11),Input(10),Input(9),
+                Child<RadioButton>(form,"radioButton1").Checked.ToString(),Child<RadioButton>(form,"radioButton5").Checked.ToString()}).ToArray());
+            // SerialBase.Open owns a COM-only transport. Supply an explicit open
+            // loopback pipe to the original read/write handlers without opening COM.
+            var tcp = new HslCommunication.Core.Pipe.PipeTcpNet("127.0.0.1", port) { IsPersistentConnection = true, ReceiveTimeOut = 3000 };
+            using var light = new HslCommunication.Instrument.Light.ShineInLightSourceController { CommunicationPipe = tcp };
+            if (!tcp.OpenCommunication().IsSuccess || light.CommunicationPipe != tcp) throw new InvalidOperationException("Light transport");
+            try
+            {
+                form.GetType().GetField("lightSourceController", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(form, light);
+                Child<Control>(form, "panel2").Enabled = true;
+                void Read()
+                {
+                    Press(form, "button3");
+                    foreach (int id in new[] { 1, 3, 4, 5, 6, 7, 8 }) Save(Input(id));
+                }
+                Read();
+                Child<RadioButton>(form, "radioButton3").Checked = true;
+                Child<RadioButton>(form, "radioButton9").Checked = true;
+                Set(form, "textBox14", "187");
+                Set(form, "textBox13", "3");
+                Set(form, "textBox11", "5");
+                Set(form, "textBox10", "12");
+                Press(form, "button4");
+                Read();
+            }
+            finally { tcp.CloseCommunication(); }
+            return;
+        }
+        Preset(settings.Concat(new[]{TextOf("textBox_station"),Input(1),Input(2),
+            Child<RadioButton>(form,"radioButton_run_true").Checked.ToString(),Child<RadioButton>(form,"radioButton4").Checked.ToString()}).ToArray());
+        Child<ComboBox>(pipe, "comboBox_pipe_select").SelectedIndex = 0;
+        Set(pipe, "textBox_tcp_ip", "127.0.0.1");
+        Set(pipe, "textBox_tcp_port", port.ToString());
+        if (pipe.GetType().GetProperty("SettingPipe").GetValue(pipe).ToString() != "TcpPipe" ||
+            Child<Control>(pipe, "textBox_tcp_ip").Text != "127.0.0.1") throw new InvalidOperationException("Fan tunnel");
+        Press(form, "button1");
+        try
+        {
+            foreach (var item in new[] { new[] { 4, 1200 }, new[] { 6, 300 }, new[] { 7, 3000 } })
+            {
+                Child<Control>(form, "textBox_result").Text = "";
+                Press(form, "button" + item[0]);
+                string raw = TextOf("textBox_result");
+                if (!raw.Contains(item[1].ToString())) throw new InvalidOperationException("Speed result: " + raw);
+                Save(item[1].ToString());
+            }
+            Set(form, "textBox1", "930");
+            Press(form, "button3");
+            Save(Input(3));
+            Press(form, "button5");
+            Press(form, "button4");
+            if (!TextOf("textBox_result").Contains("1200")) throw new InvalidOperationException("Station switch");
+        }
+        finally { if (Child<Button>(form, "button2").Enabled) Press(form, "button2"); }
+    }
+
     private static void DriveSignals(Form form, string target)
     {
         var flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
@@ -548,6 +645,7 @@ internal static class PublishedFormRunner
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient") { DriveField(form, target, port); return; }
         if (target is "FourierTransform" or "FourierFilter" or "FormPid") { DriveSignals(form, target); return; }
         if (target is "FormHttpClient" or "FormHttpServer") { DriveHttp(form, target == "FormHttpServer", port); return; }
         if (target is "FormSecsGem" or "FormSecsHsmsServer") { DriveSecs(form, target.EndsWith("Server"), port); return; }

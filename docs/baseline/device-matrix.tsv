@@ -178,7 +178,7 @@ CNC[数控机床]	FormCncFanuc	Fanuc 0i [Test]	Avalonia	PASS CNC program 6002
 CNC[数控机床]	FormFanucCncServer	Fanuc 0i Server [测试]	Avalonia	PASS CNC program 6002
 Secs [半导体]	FormSecsGem	Secs Gem	Avalonia	PASS S1F1 -> S1F2 MDLN / SOFTRev
 Secs [半导体]	FormSecsHsmsServer	Secs Server	Avalonia	PASS S1F1 -> S1F2 MDLN / SOFTRev
-Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Classic	See ClassicCatalog
+Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Avalonia	PASS Vibration state and 4096 acceleration points
 Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Avalonia	PASS Freedom TCP Modbus raw request, stx=9, 123 to 456, table
 Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Avalonia	PASS Freedom UDP Modbus raw request, stx=9, 123 to 456, table
 Freedom[自由协议]	FormFreedomSerial	Serial [串口]	Avalonia	PASS Freedom Serial over TCP Modbus raw request, stx=9, 123 to 456, table
@@ -219,7 +219,7 @@ Instrument [仪器仪表]	FormDLT698	DLT698 [电力规约]	Avalonia	PASS Serial 
 Instrument [仪器仪表]	FormDLT698OverTcp	DLT698 OverTcp	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT698TcpNet	DLT698 TcpNet	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT698Server	DLT698 Server	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
-Instrument [仪器仪表]	FormShineInLight	光源控制器	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormShineInLight	光源控制器	Avalonia	PASS Read light channel 1
 Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
 Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
 Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
@@ -236,4 +236,4 @@ Special [特殊协议]	FormOpenProtocol	Open Protocol	Avalonia	PASS MID 0001, 00
 Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Avalonia	PASS MID 0001, 0060, 0010 -> 0011 IDs 001,002
 Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
 Special [特殊协议]	FormKnx	Knx	Classic	See ClassicCatalog
-Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Classic	See ClassicCatalog
+Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Avalonia	PASS Read emergency, minimum and maximum rpm

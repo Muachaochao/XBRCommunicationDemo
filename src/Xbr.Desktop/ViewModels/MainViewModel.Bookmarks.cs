@@ -18,9 +18,9 @@ public partial class MainViewModel
         modbus?.Validate();
         var server = IsModbus || IsFreedom ? ServerOptions() : null;
         server?.Validate();
-        return new(id, Page.Key, name.Trim(), Host, port, modbus, IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
+        return new(id, Page.Key, name.Trim(), Host, port, modbus, IsField || IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
-            ServerPort, IsReader ? ReaderTab == 1 : IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
+            ServerPort, Field!=null?Field.Server:IsReader ? ReaderTab == 1 : IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
                 IsCnc ? CncTab == 1 : IsRobot ? RobotTab == 1 : SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
@@ -28,7 +28,8 @@ public partial class MainViewModel
             ShowRegisterTabs ? new(CurveCaption, CurveSmooth, CurveStrokeWidth, CurveWindowMinutes) : null,
             ShowRegisterTabs ? new(BatchAddress, BatchCount, BatchDisplay, BatchLineCount, BatchReverse, BatchParseEnabled,
                 BatchParseRows.Select(row => row.Definition()).ToArray()) : null,
-            IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null, Tightening?.Snapshot(), Secs?.Snapshot(), Web?.Snapshot());
+            IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null, Tightening?.Snapshot(), Secs?.Snapshot(), Web?.Snapshot(),
+            Field==null?null:new FieldBookmark(int.Parse(Station), int.Parse(ServerStation),Field.ReadChannel,Field.Interval,Field.AutoReconnect));
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -97,6 +98,25 @@ public partial class MainViewModel
             }
             LoopbackOnly = true;
             Log("已加载接收参数。未启动监听、连接远端或打开串口。");
+            return;
+        }
+        if(Field!=null)
+        {
+            Field.Tab=saved.IsServer?1:0;
+            if(IsSerial)
+            {
+                SerialKindIndex=saved.Plc?.Serial==null ?1:0;
+                if(saved.Plc?.Serial is { } channel)ApplySerial(channel);
+            }
+            if(saved.Field is { } prefs)
+            {
+                Station=prefs.Station.ToString();
+                ServerStation=prefs.ServerStation.ToString();
+                Field.Interval=prefs.Interval;
+                Field.ReadChannel=prefs.ReadChannel;
+                Field.AutoReconnect=prefs.AutoReconnect;
+            }
+            Log("已恢复设备参数，未连接或发送指令。");
             return;
         }
         if (IsReader)
