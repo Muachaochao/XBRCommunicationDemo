@@ -74,7 +74,7 @@
         </StackPanel>
       </WrapPanel>
       <WrapPanel Classes="fields">
-        <CheckBox Content="仅本机访问" IsChecked="{Binding LoopbackOnly}"/>
+        <CheckBox Content="仅本机访问" IsEnabled="{Binding !IsMotor}" IsChecked="{Binding LoopbackOnly}"/>
         <CheckBox Content="FE 前导码" IsChecked="{Binding ServerMeterFe}" IsVisible="{Binding IsDlt}"/>
         <CheckBox Content="校验表地址" IsChecked="{Binding ServerMeterMatch}" IsVisible="{Binding IsDlt}"/>
         <CheckBox Content="允许客户端写入" IsChecked="{Binding ServerRemoteWrite}"/>

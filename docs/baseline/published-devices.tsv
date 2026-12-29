@@ -133,6 +133,7 @@ FormDeltaSerialOverTcp	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,Recei
 FormDeltaDvpSerialAscii	PASS	PASS	PASS	13	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,PlcType
 FormDeltaSerialAsciiOverTcp	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,PlcType
 FormDeltaDvpTcpNet	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,PlcType
+FormOrientalMotorCip	PASS	PASS	PASS	8	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,RunIdleHeader,RPITime,ActualTimeout
 FormkossiCip	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Slot
 FormHttpServer	PASS	PASS	-	3	Port,IsCrossDomain,LoginAccessControl
 FormHttpClient	PASS	PASS	-	8	IP,Port,UseHttps,UseEncodingISO,Timeout,BodyType,BodyContent,ContentTypeHeader

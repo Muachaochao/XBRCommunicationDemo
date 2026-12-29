@@ -1,0 +1,12 @@
+{
+  "total": 45,
+  "protocol": "MRC01/MRCU loopback TCP plus cyclic UDP",
+  "sizes": {
+    "input": 172,
+    "output": 172,
+    "request": 192,
+    "response": 196
+  },
+  "testedRpi": 40,
+  "hardware": false
+}

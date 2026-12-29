@@ -172,6 +172,8 @@ public static partial class HslDeviceList
         return defaults with
         {
             Series = series,
+            // FormOrientalMotorCip uses 0 when an old XML row has no RunIdleHeader, but 1 on a new form.
+            Motor = driver.IsMotor ? MrcSettings.Parse(f.Value("RunIdleHeader", "0"), f.Value("RPITime", "100"), f.Value("ActualTimeout", "2")) : null,
             Meter = meter,
             Station = driver.IsDlt ? defaults.Station : f.Byte(station, defaults.Station),
             DataFormat = fxServer ? defaults.DataFormat : Array.IndexOf(Formats, f.Value("DataFormat").ToUpperInvariant()) is int format and >= 0 ?
@@ -245,6 +247,12 @@ public static partial class HslDeviceList
             if (key == "FormFxSerialServer") set("IsNewVersion", p.FxNewVersion);
             if (key == "FormTurckReaderServer") set("BytesOfBlock", p.ReaderBlockSize);
             return;
+        }
+        if (driver.IsMotor && p.Motor is { } motor)
+        {
+            set("RunIdleHeader", motor.RunIdleHeader);
+            set("RPITime", motor.RPITime);
+            set("ActualTimeout", motor.ActualTimeout);
         }
         if (driver.Form == "FormAllenBradleyDF1Serial") { set("Target", p.Destination ?? 2); set("Sender", p.Source); }
         if (driver.Form == "FormDcsNanJingAuto") set("AddressStartWithZero", p.AddressStartWithZero);

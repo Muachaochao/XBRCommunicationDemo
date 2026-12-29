@@ -128,7 +128,7 @@ internal static partial class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -684,6 +684,7 @@ internal static partial class PublishedFormRunner
 
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical, bool preferences)
     {
+        if (target == "FormOrientalMotorCip") { DriveMotor(form); return; }
         if (target == "FormLogNet") { DriveJournal(form); return; }
         if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));

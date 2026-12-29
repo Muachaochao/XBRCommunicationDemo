@@ -916,5 +916,14 @@
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
     </TabItem>
+    <TabItem x:Name="MotorDataTab" Header="Motor Data" IsVisible="{Binding IsMotor}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:MotorView/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
   </TabControl>
 </UserControl>

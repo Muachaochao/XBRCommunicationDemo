@@ -39,6 +39,7 @@ namespace Xbr.Communication
             var index = PlcDrivers.Find(form);
             var driver = index >= 0 ? PlcDrivers.All[index] : null;
             var key = driver?.Form ?? form;
+            if (driver?.IsMotor == true) return MotorAddresses.Examples();
             if (key is "FormInovanceTcpNet" or "FormInovanceSerialOverTcp" or "FormInovanceSerial") return Plc.Inovance.Helper.GetInovanceAddress();
             if (key is "FormDeltaDvpTcpNet" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii") return Plc.Delta.Helper.GetDeviceAddressExamples();
             if (key is "FormXinJETcpNet" or "FormXinJESerialOverTcp" or "FormXinJEXCSerial") return Plc.XINJE.Helper.GetXinJEAddress();

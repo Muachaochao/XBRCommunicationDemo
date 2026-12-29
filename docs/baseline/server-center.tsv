@@ -114,6 +114,7 @@ FormDeltaSerialOverTcp	FormDeltaSerialOverTcp	TCP	PASS	D100 Int16 write/read 123
 FormDeltaDvpSerialAscii	FormDeltaDvpSerialAscii	TCP	PASS	D100 Int16 write/read 123	PASS
 FormDeltaSerialAsciiOverTcp	FormDeltaSerialAsciiOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
 FormDeltaDvpTcpNet	FormDeltaDvpTcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormOrientalMotorCip	FormOrientalMotorCip	TCP	PASS	MRC UDP bidirectional cycle: output 321 / input 456	PASS
 FormkossiCip	FormkossiCip	TCP	PASS	A1 Int16 write/read 123	PASS
 FormEfort	FormEfort	TCP	PASS	Six pose values and seven joints	PASS
 FormEfortPrevious	FormEfortPrevious	TCP	PASS	Six pose values and seven joints	PASS

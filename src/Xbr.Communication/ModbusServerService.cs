@@ -84,6 +84,7 @@ public sealed class ModbusServerService
     internal Task StartDeviceAsync(PlcDriver driver, int port, PlcOptions options) => gate.LockAsync(() => Task.Run(() =>
     {
         if (server is not null) throw new InvalidOperationException("服务端已启动。");
+        if (driver.IsMotor && !options.LoopbackOnly) throw new InvalidOperationException("MRC 模拟控制器只支持本机回环。");
         var next = driver.CreateServer(options);
         next.LocalAddress = options.LoopbackOnly ? IPAddress.Loopback : IPAddress.Any;
         next.ActiveTimeSpan = TimeSpan.FromHours(1);

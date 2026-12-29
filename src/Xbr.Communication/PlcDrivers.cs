@@ -33,6 +33,7 @@ namespace Xbr.Communication;
 
 public sealed record PlcOptions
 {
+    public MrcSettings? Motor { get; init; }
     public DltOptions? Meter { get; init; }
     public int FrameFormat { get; init; } = 1;
     public byte WaitTime { get; init; }
@@ -90,6 +91,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
+    public bool IsMotor => Form == "FormOrientalMotorCip";
     public bool IsEstun => Form == "FormEstunTcp";
     public string[] SeriesNames { get; } = form switch
     {
@@ -150,7 +152,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsFanuc => Form == "FormFanucRobot";
     public PlcOptions Defaults() => new()
     {
-        ConnectTimeout = Form switch { "FormMelsecRBinary" => 3000, "FormOmronConnectedCip" or "FormInovanceConnectedCip" => 5000, _ => 2000 },
+        ConnectTimeout = Form switch { "FormMelsecRBinary" => 3000, "FormOmronConnectedCip" or "FormInovanceConnectedCip" or "FormOrientalMotorCip" => 5000, _ => 2000 },
         BitToWord = Form != "FormMelsecRBinary",
         Meter = IsDlt ? new() : null,
         Slot = Form switch { "FormSiemensS300" => 2, "FormSiemensS400" => 3, _ => 0 },
@@ -247,6 +249,15 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     {
         if (options.ConnectTimeout < 1 || options.ReceiveTimeout < 1) throw new ArgumentException("连接和接收超时必须为正整数。");
         if (IsDlt) options.Meter?.Validate();
+        if (IsMotor)
+        {
+            var settings = (options.Motor ?? new()).Validate();
+            HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor = settings.UseHardware ? new() : new MrcBenchClient();
+            motor.RunIdleHeader = settings.RunIdleHeader;
+            motor.RPITime = settings.RPITime;
+            motor.ActualTimeout = settings.ActualTimeout;
+            return motor;
+        }
         var client = clientFactory();
         if (IsDlt)
         {
@@ -503,6 +514,7 @@ public static class PlcDrivers
         new("FormYuDianAIBus", null, "宇电 AIBUS", "10", 502, () => new YuDianAIBus(), () => new AiBusServer(), serial: true),
         new("FormAllenBrandlySLC", null, "罗克韦尔 SLC", "A9:0", 44818, () => new AllenBradleySLCNet("127.0.0.1"), () => new SlcEthernetServer()),
         new("FormAllenBradleyDF1Serial", null, "罗克韦尔 DF1 · 串口", "N7:0", 44818, () => new AllenBradleyDF1Serial(), () => new Df1PipeServer(), serial: true),
+        new("FormOrientalMotorCip", null, "东方马达 MRC01 / MRCU", "input[48]", 44818, () => new MrcBenchClient(), () => new MrcBenchServer()),
         .. DltMeter.Drivers
     ];
 

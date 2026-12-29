@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.MotorView" x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.byteHeader">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell.changed">
+      <Setter Property="Foreground" Value="{DynamicResource StudioAccent}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell:pointerover">
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell.chosen">
+      <Setter Property="Background" Value="#2162C6"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="TextBlock.outdated">
+      <Setter Property="Foreground" Value="{DynamicResource StudioDanger}"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Margin="0,10,0,3" Spacing="9">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <arc:SegmentedControl HorizontalAlignment="Left" SelectedIndex="{Binding MotorDisplay,Mode=TwoWay}">
+        <arc:SegmentedItem x:Name="WebMotor0" Content="输入区"/>
+        <arc:SegmentedItem x:Name="WebMotor1" Content="输出区"/>
+        <arc:SegmentedItem x:Name="WebMotor2" Content="C# 示例"/>
+      </arc:SegmentedControl>
+      <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="8">
+        <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding MotorState}" Classes.outdated="{Binding MotorStale}" TextTrimming="CharacterEllipsis" MaxWidth="158" ToolTip.Tip="{Binding MotorState}"/>
+        <arc:Switch x:Name="MotorPause" IsChecked="{Binding MotorPaused,Mode=TwoWay}" VerticalAlignment="Center" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="暂停刷新"/>
+        <TextBlock VerticalAlignment="Center" Text="暂停刷新"/>
+        <arc:Button Variant="Secondary" x:Name="MotorFocus" Content="{Binding PlotButtonTitle}" Command="{Binding TogglePlotCommand}" ToolTip.Tip="全览或还原 F11"/>
+      </StackPanel>
+    </Grid>
+    <StackPanel Spacing="9" IsVisible="{Binding !MotorExample}">
+      <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+        <Border Grid.Column="0" Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,8">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="caption" Text="接收次数"/>
+            <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MotorCount}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MotorCount}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,8">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="caption" Text="帧长度"/>
+            <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MotorLength}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MotorLength}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,8">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="caption" Text="接收速率"/>
+            <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MotorRate}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MotorRate}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,8">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="caption" Text="距上次接收"/>
+            <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MotorAge}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MotorAge}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,8">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="caption" Text="序列号"/>
+            <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MotorSequence}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MotorSequence}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+        <TextBlock Text="{Binding MotorRegion}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        <arc:Button Variant="Secondary" Command="{Binding MotorReadTargetCommand}" x:Name="MotorIn" Grid.Column="1" ToolTip.Tip="将输入区选中的字节偏移填入读写面板">填入输入地址</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding MotorWriteTargetCommand}" x:Name="MotorOut" Grid.Column="2" ToolTip.Tip="将输出区选中的地址填入写入框，需另行点击写入">填入输出地址</arc:Button>
+        <arc:CopyButton Grid.Column="3" IsIconOnly="False" Label="复制 HEX" CopiedLabel="已复制" FailedLabel="复制失败" Value="{Binding MotorHex}" IsEnabled="{Binding IsConnected}"/>
+      </Grid>
+      <Grid ColumnDefinitions="1.8*,*" ColumnSpacing="9" x:Name="MotorInspector">
+        <Border BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="8" Padding="7,5">
+          <views:MotorByteGrid x:Name="MotorBytes" Bytes="{Binding MotorImage}" Offset="{Binding MotorOffset,Mode=TwoWay}" AutomationProperties.Name="周期数据字节表，方向键移动"/>
+        </Border>
+        <Border Grid.Column="1" Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="12,7">
+          <StackPanel Spacing="5">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBlock Classes="caption" Text="偏移" VerticalAlignment="Center"/>
+              <arc:NumberField x:Name="MotorOffsetControl" Grid.Column="1" Minimum="0" Maximum="171" Step="1" Value="{Binding MotorOffset,Mode=TwoWay}" Width="109" MaximumFractionDigits="0" Size="Small"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding MotorValue.Address}" Foreground="{DynamicResource StudioAccent}"/>
+              <arc:CopyButton Grid.Column="1" IsIconOnly="True" Value="{Binding MotorValue.Address}" ToolTip.Tip="复制所选地址"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Hex"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Hex}" ToolTip.Tip="{Binding MotorValue.Hex}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Bit"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Bits}" ToolTip.Tip="{Binding MotorValue.Bits}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Byte"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Unsigned}" ToolTip.Tip="{Binding MotorValue.Unsigned}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Int16"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Signed16}" ToolTip.Tip="{Binding MotorValue.Signed16}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Int32"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Signed32}" ToolTip.Tip="{Binding MotorValue.Signed32}"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" Height="23">
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="Float"/>
+              <SelectableTextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" Text="{Binding MotorValue.Real}" ToolTip.Tip="{Binding MotorValue.Real}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="点击字节查看小端数值。输入区只读。" Classes="caption" VerticalAlignment="Center"/>
+        <arc:Button Variant="Secondary" Command="{Binding StopTableCommand}" x:Name="MotorStopTable" Grid.Column="1" IsVisible="{Binding IsMonitoring}">停止点表采集</arc:Button>
+        <arc:Button Variant="Ghost" Command="{Binding ShowClientTraceCommand}" x:Name="MotorTrace" Grid.Column="2" IsVisible="{Binding HasClientTrace}">查看报文</arc:Button>
+      </Grid>
+    </StackPanel>
+    <arc:CodeBlock IsVisible="{Binding MotorExample}" Code="{Binding MotorCode}" Language="csharp" FileName="MrcController.cs" ShowLineNumbers="True" CopyLabel="复制代码"/>
+  </StackPanel>
+</UserControl>

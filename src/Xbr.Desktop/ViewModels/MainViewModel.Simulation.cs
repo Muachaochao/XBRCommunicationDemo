@@ -114,6 +114,7 @@ public partial class MainViewModel
         Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;
         if (Driver is { } preset && !Page.IsServer)
         {
+            if (IsMotor) { SeparateWriteAddress = true; WriteAddress = "output[0]"; }
             Address = preset.ReadAddress;
             BatchAddress = preset.BatchAddress;
         }
@@ -162,6 +163,9 @@ public partial class MainViewModel
     private int SimulationStride => IsS7 || IsRfid || Page.Key.StartsWith("FormLsis", StringComparison.Ordinal) ? 8 : 4;
     private static string NextAddress(string address, int offset)
     {
+        if (address.EndsWith(']') && address.LastIndexOf('[') is int index && index > 0 &&
+            int.TryParse(address.AsSpan(index + 1, address.Length - index - 2), out var position))
+            return address[..(index + 1)] + (position + offset) + "]";
         var start = address.Length;
         while (start > 0 && char.IsAsciiDigit(address[start - 1])) start--;
         return address[..start] + (int.Parse(address[start..]) + offset);
@@ -188,7 +192,7 @@ public partial class MainViewModel
             else await simulationServer.StartAsync(ServerOptions());
             IsServerRunning = true;
             var bind = LoopbackOnly ? (ServerIpv6 ? "[::1]" : "127.0.0.1") : "所有网卡";
-            ServerStatus = $"{ServerTransports[ServerTransportIndex]} · {bind}:{port}" +
+            ServerStatus = IsMotor ? $"TCP · {bind}:{port} / UDP 周期" : $"{ServerTransports[ServerTransportIndex]} · {bind}:{port}" +
                 (HasSecondPort ? $"  /  UDP {ServerSecondaryPort}" : "");
             if (ShowRegisterTabs && !IsCjt) { RefreshServerDisplay(); AppendSimulationLog("服务端运行中 · " + ServerStatus); }
             Log("服务端运行中 · " + ServerStatus);
@@ -345,6 +349,13 @@ public partial class MainViewModel
                 SimulationRows.Clear();
                 foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
             }
+            else if (IsMotor)
+            {
+                MotorHardware = false;
+                SimulationRows.Clear();
+                SimulationRows.Add(new() { Name = "任意监视 3", Address = "input[48]", TimeMilliseconds = "200", Expression = "(short)(1300 + 150 * Math.Sin(x / 12.0))", Mark = "Int16" });
+                SimulationRows.Add(new() { Name = "任意监视 2", Address = "input[44]", TimeMilliseconds = "200", Expression = "(short)(900 + 90 * Math.Cos(x / 10.0))", Mark = "Int16" });
+            }
             else
             {
                 var first = InitialAddress;
@@ -408,7 +419,7 @@ public partial class MainViewModel
                         Name = source.Name,
                         Address = source.Address,
                         Expression = IsDelixi || IsAiBus ? "x / 10.0" : "",
-                        Unit = IsDlt || IsDelixi || IsAiBus ? source.Mark : IsRkc ? "" : "°C",
+                        Unit = IsDlt || IsDelixi || IsAiBus ? source.Mark : IsRkc || IsMotor ? "" : "°C",
                         DataTypeCode = IsRkc || IsDlt ? "double" : "short",
                         IsPlotted = true,
                         CurveColor = Tags.Count == 0 ? "#2875ED" : "#00A37A"
@@ -425,6 +436,7 @@ public partial class MainViewModel
                     await ReadCarrier(true);
                     SelectedTab = 14;
                 }
+                else if (IsMotor) SelectedTab = MotorTab;
                 else SelectedTab = 3;
                 Log($"本机联调已启动 · {ServerPort} · 两个点位，每 250 ms 采集");
             }

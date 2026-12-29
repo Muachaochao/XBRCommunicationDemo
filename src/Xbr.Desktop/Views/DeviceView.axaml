@@ -139,6 +139,34 @@
                 </StackPanel>
               </ToggleButton>
             </Grid>
+            <views:DeferredPanel IsVisible="{Binding IsMotor}">
+              <views:DeferredPanel.Template>
+                <DataTemplate x:DataType="vm:MainViewModel">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="10">
+                      <StackPanel Grid.Column="0" Spacing="4" ToolTip.Tip="0x 或十进制数">
+                        <TextBlock Classes="caption" Text="Run/Idle"/>
+                        <TextBox x:Name="MotorRunIdleBox" Text="{Binding MotorRunIdle,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="4" ToolTip.Tip="周期通信间隔，默认 100 ms">
+                        <TextBlock Classes="caption" Text="RPI / ms"/>
+                        <TextBox x:Name="MotorRpiBox" Text="{Binding MotorRpi,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="4" ToolTip.Tip="ActualTimeout 默认 2">
+                        <TextBlock Classes="caption" Text="超时倍数"/>
+                        <TextBox x:Name="MotorTimeoutBox" Text="{Binding MotorTimeout,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="3" Spacing="4" ToolTip.Tip="成功连接后显示">
+                        <TextBlock Classes="caption" Text="UDP 端口"/>
+                        <TextBox x:Name="MotorPortBox" IsReadOnly="True" Text="{Binding MotorPort,Mode=OneWay}"/>
+                      </StackPanel>
+                      <CheckBox Grid.Column="4" x:Name="MotorExternal" Content="外部控制器" IsEnabled="{Binding CanEditConnection}" VerticalAlignment="Bottom" IsChecked="{Binding MotorHardware,Mode=TwoWay}" ToolTip.Tip="默认本机联调，外部控制器连接后将持续回复输出区。"/>
+                    </Grid>
+                    <TextBlock Text="外部连接会按 HSL 驱动行为监听 UDP 并持续发送输出区，初值为零。请核对控制器状态和输出影响。" TextWrapping="Wrap" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding MotorHardware}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </views:DeferredPanel.Template>
+            </views:DeferredPanel>
             <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsAbb}">
               <StackPanel Spacing="4">
                 <TextBlock Text="RWS 用户名" Classes="caption"/>

@@ -76,7 +76,12 @@ public partial class MainViewModel
     {
         if (!CanEditTable || IsPolling || SelectedExample is not { IsHeader: false } row ||
             string.IsNullOrWhiteSpace(row.Address)) return;
-        Address = row.Address;
+        Address = IsMotor ? row.Address.Split(' ')[0] : row.Address;
+        if (IsMotor && Address.StartsWith("output", StringComparison.OrdinalIgnoreCase))
+        {
+            SeparateWriteAddress = true;
+            WriteAddress = Address;
+        }
         if (IsDlt || IsCjt) MeterIdentifiers = row.Address;
         var hint = row.DataType.ToLowerInvariant() switch
         {
@@ -91,6 +96,12 @@ public partial class MainViewModel
         };
         DataType = IsRkc || IsCjt ? "Double" : hint ?? (row.Bit && !row.Word ? "Bool" : (DataType == "Bool" && !row.Bit ? "Int16" : DataType));
         Length = IsDlt698 && Address is "20-00-02-00" or "20-01-02-00" ? "3" : "1";
+        if (IsMotor && DataType == "Byte" && row.Address.Contains('~'))
+        {
+            string[] parts = row.Address.Split('~');
+            static int Offset(string area) => int.Parse(area.Trim().Split('[')[1].TrimEnd(']'));
+            Length = (1 + Offset(parts[1]) - Offset(parts[0])).ToString();
+        }
         if (IsFreedom && Address == FreedomService.ReadPair) Length = "2";
         if (add) AddCurrentTag(row);
         else SelectedTab = 0;

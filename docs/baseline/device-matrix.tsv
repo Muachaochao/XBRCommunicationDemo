@@ -138,7 +138,7 @@ Delta Plc[台达]	FormDeltaSerialOverTcp	Delta Serial Over Tcp	Avalonia	PASS TCP
 Delta Plc[台达]	FormDeltaDvpSerialAscii	Delta Serial Ascii	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
 Delta Plc[台达]	FormDeltaSerialAsciiOverTcp	Delta Ascii Over Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Delta Plc[台达]	FormDeltaDvpTcpNet	Delta Tcp Net	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
-Orientalmotor[东方马达]	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	Classic	See ClassicCatalog
+Orientalmotor[东方马达]	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	Avalonia	PASS MRC01/MRCU loopback TCP plus UDP I/O, two tags and output readback
 KossiC[科伺]	FormkossiCip	EIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 ID Card[身份证]	FormSAMSerial	SAM Serial	Classic	See ClassicCatalog
 ID Card[身份证]	FormSAMTcpNet	SAM Tcp	Classic	See ClassicCatalog

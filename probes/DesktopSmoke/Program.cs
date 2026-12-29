@@ -625,6 +625,19 @@ internal static partial class Program
                     Check(vm.IsDlSensor ? vm.ReaderValues.Last().Value == "+0012345" : vm.Result == "XBR260001", vm.LastAction);
                     operation = vm.IsDlSensor ? "SR,00,000, DL-EN1 values" : "ReadBarcode CR, XBR260001";
                 }
+                else if (vm.IsMotor)
+                {
+                    Check(vm.Tags.Count == 2 && vm.IsMonitoring && vm.IsSimulating && vm.SelectedTab == MainViewModel.MotorTab, vm.LastAction);
+                    Execute(vm.StopTableCommand);
+                    vm.Address = "output[0]";
+                    vm.WriteValue = "123";
+                    Execute(vm.WriteCommand);
+                    Check(!vm.HasError, vm.LastAction);
+                    Execute(vm.ReadCommand);
+                    Check(!vm.HasError && vm.Result == "123", vm.LastAction);
+                    Check(vm.MotorInputs.Length == 172 && vm.MotorPort != "—", "Motor cyclic input");
+                    operation = "MRC01/MRCU loopback TCP plus UDP I/O, two tags and output readback";
+                }
                 else if (vm.IsRfid) operation = CheckCarrier(vm);
                 else if (vm.IsIec)
                 {
@@ -778,6 +791,7 @@ internal static partial class Program
             if (args.Contains("--dam")) { CheckDam(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--motor")) { CheckMotor(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--log-net")) { CheckLogWorkshop(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--activity")) { if (args.Contains("--classic-io")) CheckInstalledJournal(args.Contains("--baseline")); CheckActivity(shell, args.Contains("--baseline")); return 0; }
         if (args.Contains("--preferences")) { CheckPreferences(shell, store, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

@@ -261,6 +261,21 @@ internal static partial class Program
             Check(!client.HasError && client.Result == server.CjtCurrent, client.LastAction);
             return "CJ/T188 read current flow " + client.Result;
         }
+        if (client.IsMotor)
+        {
+            client.Address = "output[0]";
+            client.WriteValue = "321";
+            Execute(client.WriteCommand);
+            Check(!client.HasError, client.LastAction);
+            server.LocalType = "Int16";
+            server.LocalAddress = "output[0]";
+            WaitUntil(() => { Execute(server.LocalReadCommand); return server.LocalResult == "321"; }, "controller did not receive output");
+            server.LocalValue = "456";
+            server.LocalAddress = client.Address = "input[48]";
+            Execute(server.LocalWriteCommand);
+            WaitUntil(() => { Execute(client.ReadCommand); return client.Result == "456"; }, "client did not receive input");
+            return "MRC UDP bidirectional cycle: output 321 / input 456";
+        }
         if (client.IsDam)
         {
             server.LocalType="Int16";

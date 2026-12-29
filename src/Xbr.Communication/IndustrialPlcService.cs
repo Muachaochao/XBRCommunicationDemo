@@ -17,6 +17,8 @@ public sealed partial class IndustrialPlcService : TraceableDevice
     protected override IReadWriteNet? ActiveClient => client;
     private DeviceCommunication? client;
     public ModbusServerService Simulator { get; } = new();
+    private MotorCapture? controller;
+    public MotorSnapshot MotorData => client is MrcBenchClient test ? test.Snapshot : controller?.Get() ?? MotorSnapshot.Empty;
     public string Negotiated { get; private set; } = "";
     public bool IsConnected => client is not null;
     public bool IsServerRunning => Simulator.IsRunning;
@@ -36,9 +38,25 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         CloseClient(); ResetBatch();
         var driver = PlcDrivers.All[protocol];
         options ??= driver.Defaults();
+        if (driver.IsMotor)
+        {
+            if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)) host = "127.0.0.1";
+            if (host == "127.0.0.1") options = options with { Motor = (options.Motor ?? new()) with { UseHardware = false } };
+            else if (options.Motor?.UseHardware != true)
+                throw new InvalidOperationException("当前为本机联调。连接控制器会持续发送输出，请先核对连接对象和控制器状态。");
+        }
         var next = driver.CreateClient(options);
         try
         {
+            if (next is HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor and not MrcBenchClient)
+            {
+                var feed = controller = new MotorCapture();
+                motor.OnReceiveData += (_, eventArgs) =>
+                {
+                    var output = motor.Read("output[0]", MotorImages.Size);
+                    feed.Update(motor.CipIoPort, eventArgs.Content, output.IsSuccess ? output.Content : [], null);
+                };
+            }
             if (next is HslCommunication.Instrument.DLT.Helper.IDlt645 meter && !driver.IsDlt1997)
             {
                 if (!string.IsNullOrEmpty(meterPassword)) meter.Password = meterPassword;
@@ -59,6 +77,8 @@ public sealed partial class IndustrialPlcService : TraceableDevice
                 endpoint.Port = port;
                 endpoint.ConnectTimeOut = options.ConnectTimeout;
                 Check(endpoint.ConnectServer());
+                if (next is MrcBenchClient local && !SpinWait.SpinUntil(() => local.IsReady, options.ReceiveTimeout))
+                    throw new TimeoutException("已建立 TCP 会话，但未收到本机 MRC 周期数据。");
             }
             else if (next is DeviceUdpNet udp)
             {
@@ -68,9 +88,11 @@ public sealed partial class IndustrialPlcService : TraceableDevice
             else throw new NotSupportedException(driver.Label);
             client = next;
         }
-        catch { Traffic.Detach(); next.Dispose(); throw; }
+        catch { controller = null; Traffic.Detach(); next.Dispose(); throw; }
         Negotiated = next switch
         {
+            MrcBenchClient local => $"UDP {local.Snapshot.Port} · {local.RPITime} ms",
+            HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor => $"UDP {motor.CipIoPort} · {motor.RPITime} ms",
             SiemensS7Net s => $"PDU {s.PDULength} B",
             OmronFinsNet f => $"SA1 {f.SA1}  ·  DA1 {f.DA1}",
             _ => ""
@@ -112,6 +134,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
     {
         var previous = client;
         client = null;
+        controller = null;
         try
         {
             if (previous is DeviceTcpNet tcp) tcp.ConnectClose();

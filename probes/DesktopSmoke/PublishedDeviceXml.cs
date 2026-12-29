@@ -47,6 +47,7 @@ internal static partial class Program
                     secs.DeviceId = "7"; secs.ServerId = "13"; secs.AutoBack = false; secs.InitializeSelect = true;
                     secs.EncodingIndex = 2; secs.ServerEncoding = 4; secs.MaxSessions = "12";
                 }
+                if (vm.IsMotor) { vm.MotorRunIdle="0x1A"; vm.MotorRpi="50"; vm.MotorTimeout="4"; vm.MotorHardware=true; }
                 if (vm.IsField) vm.Station="7";
             if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
                 if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
@@ -102,6 +103,10 @@ internal static partial class Program
         var fixtures = DeviceFixtures().ToArray();
         var encoded = XElement.Parse(ToDeviceXml(fixtures));
         var exported = encoded.Elements("Device").ToDictionary(item => item.Attribute("Type")!.Value);
+        var legacyMotor = new XElement(exported["FormOrientalMotorCip"]);
+        legacyMotor.Attribute("RunIdleHeader")!.Remove();
+        var restored = FromDeviceXml(new XElement("DeviceList", legacyMotor).ToString()).Items.Single();
+        Check(restored.Plc?.Motor is { RunIdleHeader: 0, RPITime: 50, ActualTimeout: 4, UseHardware: false }, "Missing RunIdleHeader on old XML");
         var data = FromDeviceXml(encoded.ToString());
         Check(data.Items.Count == fixtures.Length, "Skipped XML " + string.Join(", ", fixtures.Select(i => i.Form).Except(exported.Keys)));
         foreach (var row in data.Items)
@@ -110,11 +115,12 @@ internal static partial class Program
             try
             {
                 vm.Restore(row);
+                if (vm.IsMotor) Check(vm.MotorRunIdle == "26" && vm.MotorRpi == "50" && vm.MotorTimeout == "4" && !vm.MotorHardware, "MRC XML");
                 var copy = vm.Snapshot(row.Id, row.Name);
                 Check(vm.CanQuickStart && !vm.IsConnected && !vm.IsMonitoring && !vm.IsServerRunning, "XML had side effects " + row.Form);
                 var second = FromDeviceXml(ToDeviceXml([copy])).Items.Single();
                 Check(row.Form == second.Form && row.Port == second.Port && row.ServerPort == second.ServerPort &&
-                    row.Plc?.FrameFormat == second.Plc?.FrameFormat && row.Plc?.Serial == second.Plc?.Serial && row.Modbus?.DataFormat == second.Modbus?.DataFormat &&
+                    row.Plc?.Motor == second.Plc?.Motor && row.Plc?.FrameFormat == second.Plc?.FrameFormat && row.Plc?.Serial == second.Plc?.Serial && row.Modbus?.DataFormat == second.Modbus?.DataFormat &&
                     row.Table.Tags.Count == second.Table.Tags.Count && row.Address == second.Address, "XML restore: " + row.Form);
             }
             finally { Await(vm.CloseAsync()); }

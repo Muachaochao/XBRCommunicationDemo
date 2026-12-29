@@ -196,6 +196,7 @@ for (int protocol = 0; protocol < 3; protocol++)
 for (var index = 0; index < PlcDrivers.All.Length; index++)
 {
     var driver = PlcDrivers.All[index];
+    if (driver.IsMotor) continue; // MotorIntegration checks its asymmetric input/output images and UDP lifecycle.
     if (driver.IsDlt) continue; // MeterIntegration verifies typed values and the original DI/OAD defaults.
     var plc = new IndustrialPlcService();
     var address = driver.Address;

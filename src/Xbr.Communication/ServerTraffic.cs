@@ -62,6 +62,8 @@ public sealed class ServerTraffic
     {
         recording = capture;
         source = server.GetCommunicationServer();
+        if (server is MrcBenchServer motor)
+            motor.OnDatagram = (incoming, endpoint, bytes) => Observe(incoming, "UDP · " + endpoint, bytes);
         server.OnDataReceived += (_, peer, bytes) =>
         {
             bool collected = Observe(true, Endpoint(peer), bytes);

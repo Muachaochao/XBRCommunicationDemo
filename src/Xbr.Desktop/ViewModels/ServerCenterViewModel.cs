@@ -27,6 +27,7 @@ public sealed record ServerChoice(DeviceNode Page)
     public string Hint => !Derived ? "按原版独立服务端创建，本机回环访问。" :
         driverIndex >= 0 && PlcDrivers.All[driverIndex].IsSerial || Page.Key is "FormShineInLight" or "FormEcFanMachine" or "FormCJT188" or "FormFreedomSerial"
             ? "串口协议通过本机 TCP 透传，无需打开 COM 口。" :
+        Page.Key == "FormOrientalMotorCip" ? "TCP 连接与 UDP 周期数据。输入和输出各 172 字节，仅限本机。" :
         FreedomService.Title(Page.Key) != null ? "用本机 Modbus 示例收发原始报文。" :
         RobotDefinition.ForPage(Page.Key) != null ? "只模拟数据交互，不执行机械手运动。" :
         "用于本机数据联调，仅覆盖已验证的协议操作。";

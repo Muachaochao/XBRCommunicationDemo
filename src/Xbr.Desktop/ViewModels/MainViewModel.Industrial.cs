@@ -61,6 +61,7 @@ public partial class MainViewModel
     {
         "FormAllenBrandlySLC" => "A9:0  ·  N7:0  ·  B3:0/2",
         "FormAllenBradleyDF1Serial" => "N7:0  ·  s=1;dst=2;src=1;N7:0",
+        "FormOrientalMotorCip" => "input[48] 输入区只读   ·   output[0] 输出区读写   ·   0 至 171 字节",
         "FormDcsNanJingAuto" => "连接时先查询状态，随后按 Modbus 寄存器地址读写",
         "FormDTSU6606" => "寄存器 768 起共 23 个字  ·  详见电参数",
         "FormYuDianAIBus" => "Int16 长度 1 读参数，4 读 PV、SV、状态和参数值",
@@ -134,6 +135,7 @@ public partial class MainViewModel
             Destination = string.IsNullOrWhiteSpace(DestinationNode) ? null : byte.Parse(DestinationNode),
             GatewayCount = byte.Parse(GatewayCount),
             ServiceId = byte.Parse(ServiceId),
+            Motor = IsMotor ? MrcSettings.Parse(MotorRunIdle, MotorRpi, MotorTimeout) : null,
             Meter = IsDlt ? MeterOptions(server) : null,
             Station = IsDlt ? (byte)1 : byte.Parse(server ? ServerStation : Station),
             CheckCrc = CheckCrc,

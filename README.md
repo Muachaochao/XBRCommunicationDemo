@@ -42,7 +42,7 @@
 
 1. 按 `F6` 打开[虚拟服务器](docs/baseline/screenshots/server-center.png)，搜索 Modbus。端口留空会分配本机端口，也可手动指定。点“启动服务”，再点“连接客户端”。
 2. 在客户端地址 `100` 写入 `173`，点击读取。回到 F6，在同协议下启第二台服务器，打开配套客户端读取相同地址，初始值为 `0`。从实例列表可定位到数据池、报文和日志。
-3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[140 项配对的实测操作](docs/baseline/server-center.tsv)
+3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[141 项配对的实测操作](docs/baseline/server-center.tsv)
 
 ## 保存与导入设备
 
@@ -56,12 +56,12 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **201 个原生入口** 完成本机用例，**37 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **202 个原生入口** 完成本机用例，**36 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
 | [PLC 与仪表](docs/PLC-MIGRATION.md) | TCP、UDP、串口通道、协议参数、地址示例、标量与数组、采集、虚拟服务端、数据池及表达式 |
-| [F6 联调模拟](docs/LOCAL-PEERS.md) | 51 个独立服务端与 89 个配套模拟器，支持 SLC、DF1、南京自动化 DCS、宇电 AIBUS、[德力西三相电参数](docs/baseline/screenshots/delixi-power.png) |
+| [F6 联调模拟](docs/LOCAL-PEERS.md) | 51 个独立服务端与 90 个配套模拟器，支持 SLC、DF1、南京自动化 DCS、宇电 AIBUS、[德力西三相电参数](docs/baseline/screenshots/delixi-power.png) |
 | [光源、EC 风机与振动](docs/FIELD-DEVICES.md) | 四色六模式、风机状态与换站、三轴振动曲线和状态间隔，支持[小窗口查看](docs/baseline/screenshots/field-vibration-small.png) |
 | [DAM3601 温度采集](docs/DAM3601.md) | 128 路温度、数值表、单路趋势，按 F11 进入[全览](docs/baseline/screenshots/dam-overview.png) |
 | [傅立叶变换、滤波与 PID](docs/SIGNALS.md) | 对照原版 4,480 个输出点。点击实时曲线的 FFT 可[分析采样快照](docs/baseline/screenshots/signal-plc.png)，原页继续采集 |
@@ -72,6 +72,7 @@
 | [Modbus TCP](docs/MODBUS-TCP.md) | FC23、站号搜索、批量读写、解析子表、点表 XML、历史 CSV、曲线、普通及原始报文 |
 | [DL/T 电表](docs/baseline/screenshots/dlt698.png) | 645-1997、645-2007、698，含串口、网络与虚拟电表，按数据标识读值及写后校验 |
 | [IEC 60870-5-104](docs/baseline/screenshots/iec104.png) | 总召、变位、模拟站、点值与品质、写入反馈、ASDU 记录 |
+| [东方马达 MRC01 / MRCU](docs/ORIENTAL-MOTOR.md) | 本机 TCP 和 UDP 周期通信、两区读写、77 条地址示例、[F11 字节检查](docs/baseline/screenshots/motor-focus.png) |
 | [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
 | [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |
 | [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |

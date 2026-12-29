@@ -184,6 +184,13 @@ public partial class MainViewModel
                 SerialKindIndex = plc.Serial == null ? 1 : 0;
                 if (plc.Serial != null) ApplySerial(plc.Serial);
             }
+            if (IsMotor && plc.Motor is { } motor)
+            {
+                MotorRunIdle = motor.RunIdleHeader.ToString();
+                MotorRpi = motor.RPITime.ToString();
+                MotorTimeout = motor.ActualTimeout.ToString();
+                MotorHardware = false;
+            }
             FrameFormat = plc.FrameFormat.ToString();
             LinkWait = plc.WaitTime.ToString();
             SumCheck = plc.SumCheck;

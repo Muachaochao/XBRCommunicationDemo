@@ -50,6 +50,7 @@ public partial class MainViewModel : ViewModelBase
         connectionGeneration++;
         if (value && IsDelixi) ResetPower();
         if (value && IsDam) ResetTemperatures();
+        if (IsMotor) MotorConnection(value);
         OnPropertyChanged(nameof(ReadActions));
         OnPropertyChanged(nameof(WriteActions));
         if (!value) { CancelRepeatedWrite(); ReleasePair(); }
@@ -125,7 +126,10 @@ public partial class MainViewModel : ViewModelBase
         }
         else if (IsIndustrial)
         {
-            await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), IndustrialOptions(),
+            var options = IndustrialOptions();
+            if (IsMotor && MotorHardware && options.Motor is { } settings)
+                options = options with { Motor = settings with { UseHardware = true } };
+            await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), options,
                 IsDlt2007 ? MeterPassword : null, IsDlt2007 ? MeterOperator : null);
             Negotiated = industrial.Negotiated;
         }
