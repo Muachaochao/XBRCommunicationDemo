@@ -14,7 +14,7 @@ public partial class MainViewModel
     public DeviceNode Page { get; }
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
-    public bool ShowRegisterTabs => !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
+    public bool ShowRegisterTabs => !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
     public bool IsModbusUdp => Page.Key == "FormModbusUdp";
     public bool IsRtu => Driver?.IsRtu == true;
@@ -55,7 +55,7 @@ public partial class MainViewModel
     public bool IsAiBus => Page.Key == "FormYuDianAIBus";
     public bool HasFormat => IsNanjingDcs || IsFreedom || IsFins || IsModbus || IsRtu;
     public bool HasStringReverse => HasFormat || IsMc;
-    public string DeviceTitle => IsSecs ? "SECS/GEM · HSMS" : IsOpenProtocol ? "Open Protocol · 拧紧控制器" : IsReceiver ? InputReceiver.Title(Page.Key)! : IsReader ? ReaderService.Title(Page.Key)! : IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
+    public string DeviceTitle => IsHttp ? "HTTP · Web API" : IsSecs ? "SECS/GEM · HSMS" : IsOpenProtocol ? "Open Protocol · 拧紧控制器" : IsReceiver ? InputReceiver.Title(Page.Key)! : IsReader ? ReaderService.Title(Page.Key)! : IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
     public string AddressHint => Page.Key switch
     {

@@ -65,7 +65,7 @@
               <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="{Binding DeviceTitle}" TextTrimming="CharacterEllipsis" MaxWidth="258" ToolTip.Tip="{Binding DeviceTitle}" FontSize="17" Classes="title"/>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" ClipToBounds="True">
                 <arc:Badge IsVisible="{Binding !IsConnected}" Size="Small" Content="{Binding IdleLabel}"/>
-                <arc:Badge IsVisible="{Binding IsConnected}" Size="Small" Content="已连接" Tone="Success"/>
+                <arc:Badge IsVisible="{Binding IsConnected}" Size="Small" Content="{Binding ActiveLabel}" Tone="Success"/>
                 <arc:Badge IsVisible="{Binding IsServerRunning}" Size="Small" Content="本机服务" Tone="Info"/>
                 <TextBlock Classes="caption" Text="{Binding Negotiated}" ToolTip.Tip="{Binding Negotiated}" TextTrimming="CharacterEllipsis"/>
               </StackPanel>

@@ -159,8 +159,8 @@ FTP	FormFtpServer	FtpServer	Classic	See ClassicCatalog
 WebSocket	FormWebsocketClient	WebSocket Client	Avalonia	PASS WebSocket publish/receive
 WebSocket	FormWebsocketServer	WebSocket Server	Avalonia	PASS WebSocket publish/receive
 WebSocket	FormWebsocketQANet	WebSocket QANet	Avalonia	PASS WebSocket 问答 publish/receive
-Http	FormHttpServer	Http Web Server	Classic	See ClassicCatalog
-Http	FormHttpClient	Http Web Client	Classic	See ClassicCatalog
+Http	FormHttpServer	Http Web Server	Avalonia	PASS GET /GetHslCommunication?id=41 -> 42
+Http	FormHttpClient	Http Web Client	Avalonia	PASS GET /GetHslCommunication?id=41 -> 42
 Robot[机器人]	FormEfort	EFORT New [新版]	Avalonia	PASS EFORT ER7 · 新版 six pose values
 Robot[机器人]	FormEfortPrevious	EFORT Pre [旧版]	Avalonia	PASS EFORT ER7 · 旧版 six pose values
 Robot[机器人]	FormKuka	Kuka [库卡]	Avalonia	PASS KUKA R1 write/read 123

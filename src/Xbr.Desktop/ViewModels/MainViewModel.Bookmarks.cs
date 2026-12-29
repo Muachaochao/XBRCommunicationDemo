@@ -28,7 +28,7 @@ public partial class MainViewModel
             ShowRegisterTabs ? new(CurveCaption, CurveSmooth, CurveStrokeWidth, CurveWindowMinutes) : null,
             ShowRegisterTabs ? new(BatchAddress, BatchCount, BatchDisplay, BatchLineCount, BatchReverse, BatchParseEnabled,
                 BatchParseRows.Select(row => row.Definition()).ToArray()) : null,
-            IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null, Tightening?.Snapshot(), Secs?.Snapshot());
+            IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null, Tightening?.Snapshot(), Secs?.Snapshot(), Web?.Snapshot());
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -59,6 +59,13 @@ public partial class MainViewModel
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
         SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (Web != null)
+        {
+            if (saved.Http is { } prefs) Web.Restore(prefs);
+            else Web.Tab = saved.IsServer ? 2 : 0;
+            LoopbackOnly = true;
+            return;
+        }
         if (Secs != null)
         {
             if (saved.Secs is { } prefs) Secs.Restore(prefs);

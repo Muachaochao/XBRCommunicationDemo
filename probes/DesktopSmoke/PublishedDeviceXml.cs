@@ -31,6 +31,16 @@ internal static partial class Program
                     op.Mid = "19"; op.Fields = "002\n03"; op.Station = "1"; op.Spindle = "8"; op.Tab = 3;
                     op.Rules.Add(new OpenRule(11, 1, false, [new("数量", "21-23", "参数集"), new("标识", "24-N")]));
                 }
+                if (vm.Web is { } web)
+                {
+                    web.Https = true; web.Latin1 = true; web.CrossDomain = false;
+                    web.Method = 1; web.Path = "/Submit"; web.Body = "{\"id\":5}";
+                    web.Headers.Add(new HttpFieldEditor(new WebField("X-Cell", "A", "工位")));
+                    web.Headers.Add(new HttpFieldEditor(new WebField("X-Extra", "test", Enabled: false)));
+                    web.Fields.Add(new HttpFieldEditor(new WebField("value", "306", "试验")));
+                    web.CacheCommand.Execute(null);
+                    web.ApiPath = "/Demo"; web.ApiBody = "已接收"; web.SetRouteCommand.Execute("GET");
+                }
                 if (vm.Secs is { } secs)
                 {
                     if (!page.IsServer) secs.AddProgramsCommand.Execute(null);
@@ -129,6 +139,12 @@ internal static partial class Program
                 if (a.Equals(b, StringComparison.OrdinalIgnoreCase)) continue;
                 errors.Add(key + "=" + a + " vs " + b);
             }
+            if (form == "FormHttpClient" && (row?.Http is not { Https: true, Latin1: true } http ||
+                http.Request.Headers is not [{ Key: "X-Cell", Description: "工位" }, { Enabled: false }] ||
+                http.Request.Fields is not [{ Key: "value", Value: "306" }] || http.Saved is not [{ Path: "/Submit", Method: "POST", Body: "{\"id\":5}", Headers.Length: 2, Fields.Length: 1 }]))
+                errors.Add("HTTP headers, fields or saved API");
+            if (form == "FormHttpServer" && row?.Http is not { CrossDomain: false, Routes: [{ Method: "GET", Path: "/Demo", Body: "已接收" }] })
+                errors.Add("HTTP route");
             if (SecsService.Supports(form))
             {
                 var templates = expected.Elements().SelectMany(g => g.Elements("SecsTreeItem")).Select(SecsTemplate.FromXml).ToArray();

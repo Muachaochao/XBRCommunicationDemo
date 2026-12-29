@@ -126,7 +126,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -408,9 +408,73 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveHttp(Form form, bool server, int port)
+    {
+        bool Flag(string name) => Child<CheckBox>(form, name).Checked;
+        string TextOf(string name) => Child<Control>(form, name).Text;
+        void Value(string text) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(text)));
+        if (server)
+        {
+            Console.WriteLine("PRESET " + string.Join("\t", TextOf("textBox2"), Flag("checkBox_IsCrossDomain").ToString(),
+                TextOf("textBox_api"), TextOf("comboBox1"), Flag("checkBox_show_header").ToString(), Flag("checkBox_show_body").ToString()));
+            Value(TextOf("textBox_body"));
+            return; // Start(int) in this form requests a wildcard URL prefix.
+        }
+        var methods = Child<ComboBox>(form, "comboBox1");
+        var media = Child<ComboBox>(form, "comboBox2");
+        var body = Child<TextBox>(form, "textBox_body");
+        var noRecord = Child<CheckBox>(form, "checkBox_no_record");
+        Console.WriteLine("PRESET " + string.Join("\t", TextOf("textBox1"), TextOf("textBox2"),
+            Flag("checkBox1").ToString(), Flag("checkBox2").ToString(), TextOf("textBox9"),
+            methods.SelectedIndex.ToString(), string.Join(",", methods.Items.Cast<object>()),
+            media.Text, string.Join(",", media.Items.Cast<object>()),
+            Child<RadioButton>(form, "radioButton_body_string").Checked.ToString(), noRecord.Checked.ToString(),
+            TextOf("textBox_timeout")));
+        Set(form, "textBox1", "127.0.0.1");
+        Set(form, "textBox2", port.ToString());
+        if (TextOf("textBox1") != "127.0.0.1" || Flag("checkBox1")) throw new InvalidOperationException("Expect HTTP loopback");
+        noRecord.Checked = true;
+        Press(form, "button1");
+        var editor = Child<TabControl>(form, "tabControl2");
+        var timer = Stopwatch.StartNew();
+        while (editor.SelectedIndex != 1 && timer.ElapsedMilliseconds < 10000) { Application.DoEvents(); Thread.Sleep(5); }
+        if (editor.SelectedIndex != 1) throw new TimeoutException("Reference HSL /Apis");
+        var headers = Child<DataGridView>(form, "dataGridView_header");
+        headers.Rows.Clear();
+        headers.Rows.Add(true, "X-Fixture", "Bench-07", "workcell");
+        headers.Rows.Add(false, "X-Omit", "ignored", "");
+        var formData = Child<DataGridView>(form, "dataGridView1");
+        formData.Rows.Clear();
+        formData.Rows.Add("a", "value 1", "");
+        formData.Rows.Add("b", "x&y", "");
+        void Request(int method, string path, string payload, string type = "string")
+        {
+            if (!noRecord.Checked) throw new InvalidOperationException("Fixture history not disabled");
+            methods.SelectedIndex = method;
+            Set(form, "textBox9", path);
+            Child<RadioButton>(form, "radioButton_body_" + type).PerformClick();
+            body.Text = payload;
+            Child<RichTextBox>(form, "richTextBox1").Clear();
+            Press(form, "button_request");
+            Value(TextOf("richTextBox1"));
+        }
+        Request(0, "GetHslCommunication", "{\"id\":41}");
+        Request(1, "/GetTest", "{\"id\":34}");
+        Request(2, "/PutHslCommunication", "{\"id\":17}");
+        Request(1, "/ReadDatabaseAsync", "{\"abc\":\"106\"}");
+        Request(0, "/GetA", "");
+        Request(1, "/Submit", "{\"name\":\"工位 A\"}");
+        Request(1, "/Submit", "", "urlencoded");
+        Request(3, "/GetA", "", "none");
+        Request(0, "/GetA?fixed=1", "{\"other\":2}");
+        Request(0, "/Values", "{\"ids\":[1,2,3]}");
+        Press(form, "button2");
+    }
+
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormHttpClient" or "FormHttpServer") { DriveHttp(form, target == "FormHttpServer", port); return; }
         if (target is "FormSecsGem" or "FormSecsHsmsServer") { DriveSecs(form, target.EndsWith("Server"), port); return; }
         if (target is "FormOpenProtocol" or "FormOpenProtocolServer") { DriveOpenProtocol(form, target.EndsWith("Server"), port); return; }
         if (target is "FormSickBarCode" or "FormToledoTcpServer") { DriveReceiver(form, target, port); return; }

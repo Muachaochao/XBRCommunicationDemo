@@ -68,10 +68,15 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsSecs || IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (Web != null)
+        {
+            var count = Web.Service.Count.ToString("N0");
+            return ("—", count, count);
+        }
         if (Secs != null)
         {
             var counts = Secs.Service.ServerCounters;
@@ -127,6 +132,7 @@ public partial class MainViewModel
                 "FormWebsocketServer" => "FormWebsocketClient",
                 "FormAbbServer" => "FormABBWebApi",
                 "FormFanucCncServer" => "FormCncFanuc",
+                "FormHttpServer" => "FormHttpClient",
                 "FormSecsHsmsServer" => "FormSecsGem",
                 "FormOpenProtocolServer" => "FormOpenProtocol",
                 "FormIEC104Server" => "FormIEC104",
@@ -183,7 +189,8 @@ public partial class MainViewModel
 
     public void ShowListenerSettings()
     {
-        if (Secs != null) Secs.Tab = 3;
+        if (Web != null) Web.Tab = 2;
+        else if (Secs != null) Secs.Tab = 3;
         else if (Tightening != null) Tightening.Tab = 4;
         else if (IsReceiver) ReceiverTab = 0;
         else if (IsReader) ReaderTab = 1;

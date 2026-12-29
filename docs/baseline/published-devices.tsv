@@ -134,6 +134,8 @@ FormDeltaDvpSerialAscii	PASS	PASS	PASS	13	PipeSetting,ComPort,BaudRate,DataBit,S
 FormDeltaSerialAsciiOverTcp	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,PlcType
 FormDeltaDvpTcpNet	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,PlcType
 FormkossiCip	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Slot
+FormHttpServer	PASS	PASS	-	3	Port,IsCrossDomain,LoginAccessControl
+FormHttpClient	PASS	PASS	-	8	IP,Port,UseHttps,UseEncodingISO,Timeout,BodyType,BodyContent,ContentTypeHeader
 FormEfort	PASS	PASS	-	2	IP,Port
 FormEfortPrevious	PASS	PASS	-	2	IP,Port
 FormKuka	PASS	PASS	-	2	IP,Port

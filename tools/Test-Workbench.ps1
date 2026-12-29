@@ -12,7 +12,7 @@ try {
     Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
-        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
+        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
     }
     Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
@@ -46,6 +46,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--power')
         Invoke-WorkbenchDotnet ($smoke + '--open-protocol')
         Invoke-WorkbenchDotnet ($smoke + '--secs')
+        Invoke-WorkbenchDotnet ($smoke + '--http')
         Invoke-WorkbenchDotnet ($smoke + '--readers')
         Invoke-WorkbenchDotnet ($smoke + '--input-devices')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml')
@@ -58,6 +59,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--power' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--open-protocol' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--secs' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--http' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--readers' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--input-devices' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml' + '--classic-xml')

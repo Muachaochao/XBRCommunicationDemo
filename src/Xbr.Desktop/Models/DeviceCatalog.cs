@@ -63,7 +63,7 @@ public static class DeviceCatalog
         "FormSeqCreate" => "流水号生成器",
         _ => null
     };
-    public static bool IsNative(string form) => SecsService.Supports(form) || OpenProtocolService.Supports(form) || InputReceiver.Title(form) != null || ReaderService.Title(form) != null || CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
+    public static bool IsNative(string form) => WebDeviceServer.Supports(form) || SecsService.Supports(form) || OpenProtocolService.Supports(form) || InputReceiver.Title(form) != null || ReaderService.Title(form) != null || CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
         MessagingDefinition.ForPage(form) != null || form is "FormIEC104" or "FormIEC104Server" ||
         form == "FormCncFanuc" || form == "FormFanucCncServer" && FanucCncService.Available;
 

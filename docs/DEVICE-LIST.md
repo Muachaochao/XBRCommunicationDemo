@@ -56,6 +56,8 @@ Open Protocol 客户端和虚拟服务端已对照，客户端同时检查两行
 
 [SECS/GEM 与 HSMS](SECS-GEM.md) 额外校验了 73 条主机定义（含手动补入的 2 条 S7）和 56 条设备定义。原版 `BaudRate` 保存主机 TCP 端口，`Port` 保存设备监听端口。
 
-本次 171 个窗体、1,282 个双方都保存的可比较参数、100 张点表通过，含初始值 `DefaultValue`。每行列出实测字段名。共同字段不含名称、GUID、XBR 扩展字段，也不包括个别原版三菱表单把复选框文字当成布尔值写出的属性。没有点表输出的窗体标为 `-`。单个默认样本的往返结果不能覆盖每个厂商选项。
+[HTTP 客户端与服务端](HTTP-WORKBENCH.md) 对照了方法、媒体类型、请求头启用状态、表单、缓存接口、自定义应答及跨域设置。导出时兼容原版必填的空 UserName、Password 属性。认证面板、附件路径与本机请求历史不写入设备 XML。含访问控制的服务端配置不导入到本机模拟器。
+
+本次 173 个窗体、1,293 个双方都保存的可比较参数、100 张点表通过，含初始值 `DefaultValue`。每行列出实测字段名。共同字段不含名称、GUID、XBR 扩展字段，也不包括个别原版三菱表单把复选框文字当成布尔值写出的属性。没有点表输出的窗体标为 `-`。单个默认样本的往返结果不能覆盖每个厂商选项。
 
 源码依据为原项目的 `DemoDeviceList.cs`、`HslFormContent.cs`、`FormSaveList.cs`、`PipeSelectControl.cs`、`ServerSettingControl.cs` 以及各窗体的 XML 方法。兼容 `StationCheckMacth` 旧拼写、FX Links 下拉选项 1/4 的索引 0/1、MC 目标 I/O 的十进制与十六进制，以及 FINS 服务器的字节序枚举名称。

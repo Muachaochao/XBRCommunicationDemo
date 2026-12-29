@@ -30,7 +30,7 @@ public sealed record ConnectionBookmark(
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
     string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null,
-    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null)
+    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null, HttpBookmark? Http = null)
 {
     public static string ValidateName(string name)
     {

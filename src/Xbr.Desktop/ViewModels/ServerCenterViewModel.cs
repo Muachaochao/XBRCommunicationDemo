@@ -36,6 +36,7 @@ public sealed record ServerChoice(DeviceNode Page)
         "FormMqttServer" => "MQTT",
         "FormWebsocketServer" => "WebSocket",
         "FormAbbServer" => "ABB Web API",
+        "FormHttpServer" => "HTTP · Web API",
         "FormSecsHsmsServer" => "SECS/GEM · HSMS",
         "FormOpenProtocolServer" => "Open Protocol · 拧紧控制器",
         "FormIEC104Server" => "IEC 60870-5-104",
@@ -248,6 +249,12 @@ public sealed partial class ServerCenterViewModel : ObservableObject
     private void Inspect(string section)
     {
         if (Selected is not { SupportsTraffic: true } row) return;
+        if (row.Session.Web is { } web)
+        {
+            web.Tab = 3;
+            ShowDocument?.Invoke(row.Session);
+            return;
+        }
         if (row.Session.Secs is { } secs)
         {
             secs.Tab = 4;

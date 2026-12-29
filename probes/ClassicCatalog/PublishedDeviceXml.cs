@@ -40,9 +40,10 @@ internal static class PublishedDeviceXml
             var name = (string)element.Attribute("Type");
             if (element.Name != "Device" || (string)element.Attribute("Name") != "XBR:Fixture" ||
                 (string)element.Attribute("IP") is string host && host != "127.0.0.1" ||
-                element.Elements().Any(item => item.Name != "DataTableItem" && item.Name != "XbrParse" && !ValidSecsGroup(name, item) &&
+                element.Elements().Any(item => item.Name != "DataTableItem" && item.Name != "XbrParse" && !ValidSecsGroup(name, item) && !ValidWebGroup(name, item) &&
                         !(item.Name == "OpenParseRules" && name == "FormOpenProtocol" && item.Elements().All(i => i.Name == "OpenParseRuleItem" && !i.HasElements))) ||
-                element.Attributes().Any(a => !Allowed(a.Name.LocalName)))
+                element.Attributes().Any(a => !Allowed(a.Name.LocalName) &&
+                    !(name == "FormHttpClient" && (a.Name == "UserName" || a.Name == "Password") && a.Value.Length == 0)))
                 throw new InvalidDataException("Expected a synthetic local test case.");
             var type = constructors.Single(t => t.Name == name);
             try
@@ -64,7 +65,7 @@ internal static class PublishedDeviceXml
                 // Only echo fields present in the synthetic input. Ignore
                 // additional properties a native form may have supplied.
                 result.Attributes().Where(a => element.Attribute(a.Name) == null || !Allowed(a.Name.LocalName)).Remove();
-                result.Elements().Where(a => a.Name != "DataTableItem" && !ValidSecsGroup(name, a) && !(name == "FormOpenProtocol" && a.Name == "OpenParseRules")).Remove();
+                result.Elements().Where(a => a.Name != "DataTableItem" && !ValidSecsGroup(name, a) && !ValidWebGroup(name, a) && !(name == "FormOpenProtocol" && a.Name == "OpenParseRules")).Remove();
                 var bytes = Encoding.UTF8.GetBytes(result.ToString(SaveOptions.DisableFormatting));
                 Console.WriteLine("XML " + Convert.ToBase64String(bytes));
             }
@@ -92,6 +93,14 @@ internal static class PublishedDeviceXml
         field.SetValue(form, device);
         return device as IDisposable;
     }
+
+    private static bool ValidWebGroup(string name, XElement group) =>
+        name == "FormHttpServer" && group.Name == "UserWebApis" && !group.HasElements ||
+        name == "FormHttpClient" && (
+            group.Name == "BodyTables" && group.Elements().All(c => c.Name == "FormTableItem" && !c.HasElements) ||
+            group.Name == "Headers" && group.Elements().All(c => c.Name == "Header" && !c.HasElements) ||
+            group.Name == "UserSaveApi" && group.Elements().All(c => c.Name == "HttpExtraParameter" &&
+                c.Elements().All(f => (f.Name == "FormTableItem" || f.Name == "Header") && !f.HasElements)));
 
     private static bool ValidSecsGroup(string name, XElement group) =>
         name is ("FormSecsGem" or "FormSecsHsmsServer") &&

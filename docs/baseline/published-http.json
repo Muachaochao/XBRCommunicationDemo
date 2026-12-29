@@ -1,0 +1,257 @@
+{
+  "source": "Installed HSL 13.0.4 FormHttpClient buttons and native Avalonia buttons with isolated loopback HTTP recorder",
+  "comparison": "HSL /Apis method and path, then method, path/query, Content-Type, X-Fixture, disabled X-Omit, body and response bytes, displayed result. Framework transport headers excluded.",
+  "original": {
+    "Defaults": [
+      "127.0.0.1",
+      "80",
+      "False",
+      "False",
+      "A",
+      "0",
+      "GET,POST,PUT,DELETE,OPTIONS,HEAD,TRACE",
+      "application/json",
+      "none,text/plain,application/javascript,application/json,text/html,application/xml,multipart/form-data,application/x-www-form-urlencoded,application/octet-stream",
+      "True",
+      "False",
+      ""
+    ],
+    "Results": [
+      "42",
+      "35",
+      "18",
+      "106",
+      "{\u0022name\u0022:\u0022\u5DE5\u4F4D A\u0022,\u0022status\u0022:1}",
+      "{\u0022name\u0022:\u0022\u5DE5\u4F4D A\u0022}",
+      "a=value\u002B1\u0026b=x%26y",
+      "GET/POST Wrong",
+      "/GetA?fixed=1",
+      "/Values?ids=1;2;3"
+    ],
+    "Messages": [
+      {
+        "Method": "HSL",
+        "Path": "/Apis",
+        "Media": "",
+        "CustomHeader": "",
+        "BodyHex": "",
+        "ResultHex": "5B5D"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetHslCommunication?id=41",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "3432"
+      },
+      {
+        "Method": "POST",
+        "Path": "/GetTest",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226964223A33347D",
+        "ResultHex": "3335"
+      },
+      {
+        "Method": "PUT",
+        "Path": "/PutHslCommunication",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226964223A31377D",
+        "ResultHex": "3138"
+      },
+      {
+        "Method": "POST",
+        "Path": "/ReadDatabaseAsync",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B22616263223A22313036227D",
+        "ResultHex": "313036"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetA",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "7B226E616D65223A22E5B7A5E4BD8D2041222C22737461747573223A317D"
+      },
+      {
+        "Method": "POST",
+        "Path": "/Submit",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226E616D65223A22E5B7A5E4BD8D2041227D",
+        "ResultHex": "7B226E616D65223A22E5B7A5E4BD8D2041227D"
+      },
+      {
+        "Method": "POST",
+        "Path": "/Submit",
+        "Media": "application/x-www-form-urlencoded",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "613D76616C75652B3126623D7825323679",
+        "ResultHex": "613D76616C75652B3126623D7825323679"
+      },
+      {
+        "Method": "DELETE",
+        "Path": "/GetA",
+        "Media": "application/x-www-form-urlencoded",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "4745542F504F53542057726F6E67"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetA?fixed=1",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "2F476574413F66697865643D31"
+      },
+      {
+        "Method": "GET",
+        "Path": "/Values?ids=1;2;3",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "2F56616C7565733F6964733D313B323B33"
+      }
+    ]
+  },
+  "avalonia": {
+    "Defaults": [
+      "127.0.0.1",
+      "80",
+      "False",
+      "False",
+      "A",
+      "0",
+      "GET,POST,PUT,DELETE,OPTIONS,HEAD,TRACE",
+      "application/json",
+      "none,text/plain,application/javascript,application/json,text/html,application/xml,multipart/form-data,application/x-www-form-urlencoded,application/octet-stream",
+      "True",
+      "False",
+      ""
+    ],
+    "Results": [
+      "42",
+      "35",
+      "18",
+      "106",
+      "{\u0022name\u0022:\u0022\u5DE5\u4F4D A\u0022,\u0022status\u0022:1}",
+      "{\u0022name\u0022:\u0022\u5DE5\u4F4D A\u0022}",
+      "a=value\u002B1\u0026b=x%26y",
+      "GET/POST Wrong",
+      "/GetA?fixed=1",
+      "/Values?ids=1;2;3"
+    ],
+    "Messages": [
+      {
+        "Method": "HSL",
+        "Path": "/Apis",
+        "Media": "",
+        "CustomHeader": "",
+        "BodyHex": "",
+        "ResultHex": "5B5D"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetHslCommunication?id=41",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "3432"
+      },
+      {
+        "Method": "POST",
+        "Path": "/GetTest",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226964223A33347D",
+        "ResultHex": "3335"
+      },
+      {
+        "Method": "PUT",
+        "Path": "/PutHslCommunication",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226964223A31377D",
+        "ResultHex": "3138"
+      },
+      {
+        "Method": "POST",
+        "Path": "/ReadDatabaseAsync",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B22616263223A22313036227D",
+        "ResultHex": "313036"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetA",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "7B226E616D65223A22E5B7A5E4BD8D2041222C22737461747573223A317D"
+      },
+      {
+        "Method": "POST",
+        "Path": "/Submit",
+        "Media": "application/json",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "7B226E616D65223A22E5B7A5E4BD8D2041227D",
+        "ResultHex": "7B226E616D65223A22E5B7A5E4BD8D2041227D"
+      },
+      {
+        "Method": "POST",
+        "Path": "/Submit",
+        "Media": "application/x-www-form-urlencoded",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "613D76616C75652B3126623D7825323679",
+        "ResultHex": "613D76616C75652B3126623D7825323679"
+      },
+      {
+        "Method": "DELETE",
+        "Path": "/GetA",
+        "Media": "application/x-www-form-urlencoded",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "4745542F504F53542057726F6E67"
+      },
+      {
+        "Method": "GET",
+        "Path": "/GetA?fixed=1",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "2F476574413F66697865643D31"
+      },
+      {
+        "Method": "GET",
+        "Path": "/Values?ids=1;2;3",
+        "Media": "",
+        "CustomHeader": "Bench-07",
+        "BodyHex": "",
+        "ResultHex": "2F56616C7565733F6964733D313B323B33"
+      }
+    ]
+  },
+  "originalServer": [
+    "12345",
+    "True",
+    "/GetA",
+    "text/html",
+    "False",
+    "False"
+  ],
+  "serverDefaults": [
+    "12345",
+    "True",
+    "/GetA",
+    "text/html",
+    "False",
+    "False"
+  ],
+  "defaultHtml": "\u003Chtml\u003E\u003Chead\u003E\u003Ctitle\u003EHslWebServer\u003C/title\u003E\u003C/head\u003E\u003Cbody\u003E\u003Cp style=\u0022color:red\u0022\u003E\u8FD9\u662F\u4E00\u4E2A\u6D4B\u8BD5\u7684\u6D88\u606F\u5185\u5BB9\u003C/p\u003E\u003C/body\u003E\u003C/html\u003E"
+}

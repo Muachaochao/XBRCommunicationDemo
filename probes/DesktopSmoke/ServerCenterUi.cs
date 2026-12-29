@@ -169,6 +169,14 @@ internal static partial class Program
             }, "Missing input event " + server.InputDisplay);
             return server.IsScale ? "13.89 kg" : "A23X";
         }
+        if (client.Web is { } web)
+        {
+            web.NoRecord = true;
+            web.Path = "/GetHslCommunication?id=41";
+            Await(web.SendCommand.ExecuteAsync(null));
+            Check(!client.HasError && web.Success && web.Output == "42", client.LastAction);
+            return "GET /GetHslCommunication?id=41 -> 42";
+        }
         if (client.Secs is { } secs)
         {
             Await(secs.GemCommand.ExecuteAsync("S1F1"));

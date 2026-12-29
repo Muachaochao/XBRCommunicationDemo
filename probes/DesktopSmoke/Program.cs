@@ -594,6 +594,11 @@ internal static partial class Program
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
                 else if (vm.IsFreedom) operation = CheckFreedom(vm);
                 else if (vm.IsCjt) operation = CheckCjt(vm);
+                else if (vm.Web is { } web)
+                {
+                    Check(web.Success && web.Output == "42", vm.LastAction);
+                    operation = "GET /GetHslCommunication?id=41 -> 42";
+                }
                 else if (vm.Secs is { } secs)
                 {
                     Check(secs.Output.Contains("MDLN") && secs.Output.Contains("SOFTRev"), vm.LastAction);
@@ -752,6 +757,7 @@ internal static partial class Program
             Pump(300);
             if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
             if (args.Contains("--input-devices")) { CheckInputDevices(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--http")) { VerifyHttp(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--secs")) { CheckSecs(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--open-protocol")) { CheckOpenProtocol(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
@@ -819,6 +825,8 @@ internal static partial class Program
         {
             if (window != null) { window.Close(); Pump(240); }
             if (File.Exists(store.PathName)) File.Delete(store.PathName);
+            var requests = Path.ChangeExtension(store.PathName, "http-history.json");
+            if (File.Exists(requests)) File.Delete(requests);
             if (Directory.Exists(scratch)) Directory.Delete(scratch);
         }
     }

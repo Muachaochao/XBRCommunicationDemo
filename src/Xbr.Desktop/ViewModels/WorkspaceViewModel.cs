@@ -11,6 +11,7 @@ namespace Xbr.Desktop.ViewModels;
 public sealed partial class WorkspaceViewModel : ViewModelBase
 {
     private readonly WorkspaceStore store;
+    private readonly WebHistory requests;
     private readonly HashSet<MainViewModel> documents = [];
     private bool initialized;
     private bool settingsRecovered;
@@ -41,6 +42,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         ("FormKuka", "KUKA 变量代理"), ("FormKukaTcp", "KUKA TCP"), ("FormABBWebApi", "ABB Web"),
         ("FormYRC1000", "安川 YRC1000"), ("FormYRCHighEthernet", "安川高速以太网"), ("FormYamahaRCX", "雅马哈 RCX"), ("FormEstunTcp", "埃斯顿 Estun"),
         ("FormEfort", "EFORT 新版"), ("FormEfortPrevious", "EFORT 旧版"), ("FormHyundaiUdp", "现代机器人 UDP"),
+        ("FormHttpClient", "HTTP 与虚拟 PLC"),
         ("FormSecsGem", "SECS/GEM 虚拟设备"),
         ("FormOpenProtocol", "Open Protocol 拧紧控制器"),
         ("FormIEC104", "IEC 104 模拟站"),
@@ -108,6 +110,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     public WorkspaceViewModel(WorkspaceStore? workspace = null)
     {
         store = workspace ?? new();
+        requests = new(Path.ChangeExtension(store.PathName, "http-history.json"));
         try
         {
             var state = store.Load();
@@ -181,6 +184,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     public void Track(MainViewModel document)
     {
         if (!documents.Add(document)) return;
+        if (document.Web != null) document.Web.Recent = requests;
         Servers.Observe(document);
         document.PropertyChanged += DocumentChanged;
         if (document.BookmarkId != null) RefreshSaved();

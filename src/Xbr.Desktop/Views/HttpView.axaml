@@ -1,0 +1,296 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.HttpView" x:DataType="vm:HttpWorkspace">
+  <UserControl.Styles>
+    <Style Selector="Border.webPane">
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="10"/>
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,Microsoft YaHei UI"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="TextBox.webBody">
+      <Setter Property="Height" Value="165"/>
+    </Style>
+    <Style Selector="TextBox.webOutput">
+      <Setter Property="Height" Value="206"/>
+    </Style>
+    <Style Selector="views|DeviceView.short Border.webPane">
+      <Setter Property="Padding" Value="8"/>
+    </Style>
+    <Style Selector="views|DeviceView.short TextBox.webBody">
+      <Setter Property="Height" Value="98"/>
+    </Style>
+    <Style Selector="views|DeviceView.short TextBox.webOutput">
+      <Setter Property="Height" Value="139"/>
+    </Style>
+    <Style Selector="TextBlock.webStatus">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+    </Style>
+    <Style Selector="TextBlock.webStatus.good">
+      <Setter Property="Foreground" Value="{DynamicResource StudioGood}"/>
+    </Style>
+    <Style Selector="TextBlock.webStatus.error">
+      <Setter Property="Foreground" Value="{DynamicResource StudioDanger}"/>
+    </Style>
+    <Style Selector="TextBlock.webHint">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="10" Margin="0,8,0,5">
+    <arc:SegmentedControl HorizontalAlignment="Left" SelectedIndex="{Binding Tab,Mode=TwoWay}">
+      <arc:SegmentedItem x:Name="WebTab0" Content="请求"/>
+      <arc:SegmentedItem x:Name="WebTab1" Content="历史与缓存"/>
+      <arc:SegmentedItem x:Name="WebTab2" Content="虚拟服务"/>
+      <arc:SegmentedItem x:Name="WebTab3" Content="调用日志"/>
+      <arc:SegmentedItem x:Name="WebTab4" Content="RPC 注册表"/>
+      <arc:SegmentedItem x:Name="WebTab5" Content="C# 示例"/>
+    </arc:SegmentedControl>
+    <StackPanel IsVisible="{Binding RequestPage}" Spacing="7">
+      <Grid ColumnDefinitions="105,*,Auto,Auto,Auto" ColumnSpacing="7">
+        <ComboBox ItemsSource="{Binding Methods}" SelectedIndex="{Binding Method,Mode=TwoWay}" x:Name="WebMethod" HorizontalAlignment="Stretch" FontWeight="SemiBold" IsEnabled="{Binding !Sending}"/>
+        <TextBox Grid.Column="1" x:Name="WebPath" Text="{Binding Path}" PlaceholderText="输入接口路径" FontFamily="Consolas" MaxLength="8192" IsReadOnly="{Binding Sending}"/>
+        <arc:Button x:Name="WebSend" Variant="Primary" Command="{Binding SendCommand}" Grid.Column="2" IsVisible="{Binding !Sending}" IsEnabled="{Binding Owner.CanOperate}">发起请求</arc:Button>
+        <arc:Button x:Name="WebCancel" Variant="Secondary" Command="{Binding CancelCommand}" Grid.Column="2" IsVisible="{Binding Sending}">取消请求</arc:Button>
+        <arc:Button x:Name="WebCache" Variant="Secondary" Command="{Binding CacheCommand}" Grid.Column="3" IsEnabled="{Binding !Sending}" ToolTip.Tip="缓存接口，按 Ctrl+S 保存到连接">缓存</arc:Button>
+        <CheckBox Grid.Column="4" x:Name="WebPrivate" IsChecked="{Binding NoRecord}" VerticalAlignment="Center" ToolTip.Tip="此次请求不写入本地历史">无痕请求</CheckBox>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <TextBlock Classes="webHint" Text="{Binding Preview}" ToolTip.Tip="{Binding Preview}" x:Name="WebPreview"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+          <TextBlock Text="HTTPS" Classes="webHint"/>
+          <arc:Switch x:Name="WebHttps" IsChecked="{Binding Https,Mode=TwoWay}" IsEnabled="{Binding Owner.CanEditConnection}" AutomationProperties.Name="HTTPS"/>
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="11">
+        <Border Classes="webPane" IsEnabled="{Binding !Sending}">
+          <StackPanel Spacing="8">
+            <arc:SegmentedControl HorizontalAlignment="Left" SelectedIndex="{Binding Editor,Mode=TwoWay}">
+              <arc:SegmentedItem x:Name="WebEditor0" Content="Body"/>
+              <arc:SegmentedItem x:Name="WebEditor1" Content="Headers"/>
+              <arc:SegmentedItem x:Name="WebEditor2" Content="认证"/>
+              <arc:SegmentedItem x:Name="WebEditor3" Content="选项"/>
+            </arc:SegmentedControl>
+            <StackPanel IsVisible="{Binding BodyEditor}" Spacing="7">
+              <Grid ColumnDefinitions="2*,3*" ColumnSpacing="6">
+                <ComboBox ItemsSource="{Binding BodyModes}" x:Name="WebBodyType" SelectedIndex="{Binding Kind,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                <AutoCompleteBox x:Name="WebContentType" Grid.Column="1" ItemsSource="{Binding MediaTypes}" Text="{Binding ContentType,Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="Content-Type" IsEnabled="{Binding RememberContent}"/>
+              </Grid>
+              <TextBlock IsVisible="{Binding NoBody}" Text="不附带请求体" Classes="webHint" Margin="2,15"/>
+              <TextBox x:Name="WebBody" Text="{Binding Body,Mode=TwoWay}" PlaceholderText="JSON 或文本。GET 可从 JSON 对象生成查询参数。" Classes="mono webBody" AcceptsReturn="True" IsReadOnly="False" MaxLength="524288" VerticalContentAlignment="Top" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" IsVisible="{Binding Raw}"/>
+              <StackPanel Spacing="8" IsVisible="{Binding Binary}">
+                <TextBlock Text="{Binding Selection}" Classes="webHint"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <arc:Button x:Name="WebBrowse" Variant="Secondary" Click="OpenFile">选择文件</arc:Button>
+                  <arc:Button x:Name="WebClearFile" Variant="Ghost" Command="{Binding ClearFileCommand}" IsEnabled="{Binding HasFile}">移除</arc:Button>
+                </StackPanel>
+                <TextBlock Text="上限 8 MiB。重开连接后需重新选择。" Classes="webHint"/>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding FormBody}" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <arc:Button x:Name="WebAddField" Variant="Secondary" Command="{Binding AddRowCommand}" CommandParameter="form">添加</arc:Button>
+                  <arc:Button x:Name="WebRemoveField" Variant="Ghost" Command="{Binding RemoveRowCommand}" CommandParameter="form" IsEnabled="{Binding !!SelectedField}">删除选中</arc:Button>
+                </StackPanel>
+                <DataGrid AutoGenerateColumns="False" ItemsSource="{Binding Fields}" SelectedItem="{Binding SelectedField,Mode=TwoWay}" Height="130" x:Name="WebFields" CanUserSortColumns="False" CanUserResizeColumns="True" IsReadOnly="False">
+                  <DataGrid.Columns>
+                    <DataGridCheckBoxColumn x:DataType="vm:HttpFieldEditor" Header="启用" Binding="{Binding Enabled,Mode=TwoWay}" Width="54"/>
+                    <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="名称" Binding="{Binding Key,Mode=TwoWay}" Width="*"/>
+                    <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="值" Binding="{Binding Value,Mode=TwoWay}" Width="1.2*"/>
+                    <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="说明" Binding="{Binding Description,Mode=TwoWay}" Width="65"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HeaderEditor}" Spacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <arc:Button x:Name="WebAddHeader" Variant="Secondary" Command="{Binding AddRowCommand}" CommandParameter="header">添加</arc:Button>
+                <arc:Button x:Name="WebRemoveHeader" Variant="Ghost" Command="{Binding RemoveRowCommand}" CommandParameter="header" IsEnabled="{Binding !!SelectedHeader}">删除选中</arc:Button>
+                <arc:Button x:Name="WebClearHeaders" Variant="Ghost" Command="{Binding ClearHeadersCommand}" >清空</arc:Button>
+              </StackPanel>
+              <DataGrid AutoGenerateColumns="False" ItemsSource="{Binding Headers}" SelectedItem="{Binding SelectedHeader,Mode=TwoWay}" Height="166" x:Name="WebHeaders" CanUserSortColumns="False" CanUserResizeColumns="True" IsReadOnly="False">
+                <DataGrid.Columns>
+                  <DataGridCheckBoxColumn x:DataType="vm:HttpFieldEditor" Header="启用" Binding="{Binding Enabled,Mode=TwoWay}" Width="54"/>
+                  <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="名称" Binding="{Binding Key,Mode=TwoWay}" Width="*"/>
+                  <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="值" Binding="{Binding Value,Mode=TwoWay}" Width="1.2*"/>
+                  <DataGridTextColumn x:DataType="vm:HttpFieldEditor" Header="说明" Binding="{Binding Description,Mode=TwoWay}" Width="65"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding AuthEditor}" Spacing="8">
+              <ComboBox x:Name="WebAuth" SelectedIndex="{Binding AuthType,Mode=TwoWay}" ItemsSource="{Binding AuthTypes}" HorizontalAlignment="Stretch"/>
+              <TextBox IsVisible="{Binding Basic}" Text="{Binding User}" PlaceholderText="用户名" MaxLength="256"/>
+              <Grid IsVisible="{Binding ApiKey}" ColumnDefinitions="*,110" ColumnSpacing="7">
+                <TextBox Text="{Binding ApiKeyName}" PlaceholderText="API Key 名称" MaxLength="128"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding KeyPlaces}" SelectedIndex="{Binding KeyPlace,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+              </Grid>
+              <TextBox x:Name="WebSecret" IsVisible="{Binding HasAuth}" Text="{Binding Secret}" PlaceholderText="{Binding SecretName}" PasswordChar="●" MaxLength="4096"/>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="仅用于本次会话。关闭客户端后清除，历史与示例均不保存认证值。"/>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding OptionsEditor}" Spacing="8">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <TextBlock Classes="webHint" Text="超时（毫秒）"/>
+                <TextBox Grid.Column="1" Text="{Binding Owner.ReceiveTimeout}" IsReadOnly="{Binding !Owner.CanEditConnection}" MaxLength="6"/>
+              </Grid>
+              <CheckBox IsChecked="{Binding Latin1}" IsEnabled="{Binding Owner.CanEditConnection}">以 ISO-8859-1 解码响应</CheckBox>
+              <TextBlock Text="启用时会向当前目标发送一次 HSL /Apis。普通 HTTP 服务没有注册表也可以继续请求。" Classes="caption" TextWrapping="Wrap"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="webPane">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+              <TextBlock x:Name="WebStatus" Text="{Binding Status}" VerticalAlignment="Center" FontWeight="SemiBold" Classes="webStatus" Classes.good="{Binding Success}" Classes.error="{Binding Failed}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"/>
+              <TextBlock Grid.Column="1" Classes="webHint" Text="{Binding Meta}"/>
+              <ComboBox Grid.Column="2" x:Name="WebFormat" Width="105" ItemsSource="{Binding Formats}" SelectedIndex="{Binding Format,Mode=TwoWay}"/>
+            </Grid>
+            <TextBox x:Name="WebOutput" Text="{Binding Output,Mode=OneWay}" PlaceholderText="响应内容" Classes="mono webOutput" AcceptsReturn="True" IsReadOnly="True" MaxLength="524288" VerticalContentAlignment="Top" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+          </StackPanel>
+        </Border>
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+        <arc:Button x:Name="WebJsonBody" Variant="Ghost" Command="{Binding JsonBodyCommand}" IsVisible="{Binding Raw}" IsEnabled="{Binding !Sending}">格式化 JSON</arc:Button>
+        <arc:Button x:Name="WebCopy" Grid.Column="2" Click="CopyResponse" Variant="Ghost" IsEnabled="{Binding HasResponse}">复制</arc:Button>
+        <arc:Button x:Name="WebExport" Grid.Column="3" Click="ExportResponse" Variant="Ghost" IsEnabled="{Binding HasResponse}">另存响应</arc:Button>
+        <arc:Button x:Name="WebClearResponse" Variant="Ghost" Command="{Binding ClearResponseCommand}" Grid.Column="4">清空</arc:Button>
+      </Grid>
+    </StackPanel>
+    <StackPanel Spacing="9" IsVisible="{Binding SavedPage}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <arc:SearchField Text="{Binding Search,Mode=TwoWay}" Placeholder="搜索方法、接口、目标或状态" x:Name="WebSearch" Size="Small"/>
+        <TextBlock Grid.Column="1" Text="{Binding HistoryCaption}" Classes="webHint"/>
+      </Grid>
+      <Grid ColumnDefinitions="3*,2*" ColumnSpacing="10">
+        <StackPanel Spacing="7">
+          <TextBlock FontWeight="SemiBold" Text="请求历史"/>
+          <DataGrid x:Name="WebHistory" ItemsSource="{Binding History}" SelectedItem="{Binding CurrentHistory,Mode=TwoWay}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="237" IsReadOnly="True" DoubleTapped="HistoryTapped">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="models:HttpHistoryItem" Header="时间" Binding="{Binding DisplayTime}" Width="121"/>
+              <DataGridTextColumn x:DataType="models:HttpHistoryItem" Header="方法" Binding="{Binding Method}" Width="72"/>
+              <DataGridTextColumn x:DataType="models:HttpHistoryItem" Header="路径" Binding="{Binding Path}" Width="*"/>
+              <DataGridTextColumn x:DataType="models:HttpHistoryItem" Header="结果" Binding="{Binding Status}" Width="85"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="{Binding CurrentHistory.Address,FallbackValue='本机最多保留最近 200 条请求'}" Classes="webHint"/>
+          <StackPanel Orientation="Horizontal" Spacing="5" IsEnabled="{Binding !!CurrentHistory}">
+            <arc:Button x:Name="WebLoadHistory" Variant="Secondary" Command="{Binding LoadHistoryCommand}" >加载</arc:Button>
+            <arc:Button x:Name="WebResend" Variant="Primary" Command="{Binding ResendCommand}" IsEnabled="{Binding Owner.CanOperate}">重新发送</arc:Button>
+            <arc:Button x:Name="WebRemoveHistory" Variant="Ghost" Command="{Binding RemoveHistoryCommand}" >删除</arc:Button>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="7">
+          <TextBlock Text="已缓存接口" FontWeight="SemiBold"/>
+          <DataGrid x:Name="WebSaved" ItemsSource="{Binding Cached}" SelectedItem="{Binding CurrentSaved,Mode=TwoWay}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="237" IsReadOnly="True" DoubleTapped="SavedTapped">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:WebRequestData" Header="方法" Binding="{Binding Method}" Width="80"/>
+              <DataGridTextColumn x:DataType="com:WebRequestData" Header="路径" Binding="{Binding Path}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="Ctrl+S 随当前连接保存" Classes="webHint"/>
+          <StackPanel Orientation="Horizontal" Spacing="5" IsEnabled="{Binding !!CurrentSaved}">
+            <arc:Button x:Name="WebLoadSaved" Variant="Secondary" Command="{Binding LoadSavedCommand}" >填入请求</arc:Button>
+            <arc:Button x:Name="WebRemoveSaved" Variant="Ghost" Command="{Binding RemoveSavedCommand}" >移除</arc:Button>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+    <StackPanel Spacing="9" IsVisible="{Binding ServerPage}">
+      <Grid ColumnDefinitions="Auto,90,Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Classes="webHint" Text="本机端口"/>
+        <TextBox Grid.Column="1" Text="{Binding Owner.ServerPort}" MaxLength="5" IsReadOnly="{Binding Owner.IsServerRunning}"/>
+        <CheckBox Grid.Column="2" x:Name="WebCors" Content="允许跨域" IsChecked="{Binding CrossDomain}" IsEnabled="{Binding !Owner.IsServerRunning}" VerticalAlignment="Center"/>
+        <TextBlock Classes="webHint" Text="{Binding Counters}" HorizontalAlignment="Right" Grid.Column="3"/>
+        <arc:Button x:Name="WebStart" Variant="Primary" Command="{Binding Owner.StartServerCommand}" Grid.Column="4" IsVisible="{Binding !Owner.IsServerRunning}">启动服务</arc:Button>
+        <arc:Button x:Name="WebStop" Variant="Secondary" Command="{Binding Owner.StopServerCommand}" Grid.Column="4" IsVisible="{Binding Owner.IsServerRunning}">停止服务</arc:Button>
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <arc:SegmentedControl HorizontalAlignment="Left" SelectedIndex="{Binding ServerEditor,Mode=TwoWay}">
+          <arc:SegmentedItem x:Name="WebServerEditor0" Content="自定义接口"/>
+          <arc:SegmentedItem x:Name="WebServerEditor1" Content="注册设备"/>
+        </arc:SegmentedControl>
+        <TextBlock Grid.Column="1" Classes="webHint" Text="{Binding Owner.ServerStatus}"/>
+        <arc:Button x:Name="WebUseLocal" Variant="Ghost" Command="{Binding Owner.UseSimulatorAsClientCommand}" Grid.Column="2" IsEnabled="{Binding Owner.IsServerRunning}">填入本机地址</arc:Button>
+      </Grid>
+      <Grid ColumnDefinitions="2*,3*" ColumnSpacing="11" IsVisible="{Binding RouteEditor}">
+        <DataGrid x:Name="WebRoutes" ItemsSource="{Binding Routes}" SelectedItem="{Binding Route,Mode=TwoWay}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="245" IsReadOnly="True" >
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="com:WebRoute" Header="方法" Binding="{Binding Method}" Width="72"/>
+            <DataGridTextColumn x:DataType="com:WebRoute" Header="路径" Binding="{Binding Path}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Column="1" Spacing="7">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+            <TextBox x:Name="WebApiPath" Text="{Binding ApiPath}" MaxLength="256" PlaceholderText="/GetA"/>
+            <AutoCompleteBox Grid.Column="1" MinimumPrefixLength="0" Text="{Binding ApiContentType,Mode=TwoWay}" ItemsSource="{Binding MediaTypes}" PlaceholderText="Content-Type"/>
+          </Grid>
+          <TextBox x:Name="WebApiBody" Text="{Binding ApiBody,Mode=TwoWay}" Height="115" PlaceholderText="本机服务的响应内容" Classes="mono" AcceptsReturn="True" IsReadOnly="False" MaxLength="524288" VerticalContentAlignment="Top" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <arc:Button x:Name="WebSetGet" Variant="Secondary" Command="{Binding SetRouteCommand}" CommandParameter="GET">设置 GET</arc:Button>
+            <arc:Button x:Name="WebSetPost" Variant="Secondary" Command="{Binding SetRouteCommand}" CommandParameter="POST">设置 POST</arc:Button>
+            <arc:Button x:Name="WebRemoveRoute" Variant="Ghost" Command="{Binding RemoveRouteCommand}" IsEnabled="{Binding !!Route}">删除</arc:Button>
+            <arc:Button x:Name="WebUseRoute" Variant="Primary" Command="{Binding UseRouteCommand}" IsEnabled="{Binding !!Route}">试用</arc:Button>
+          </StackPanel>
+          <TextBlock Classes="webHint" Text="同一路径保留最后一次设置，修改后立即生效。"/>
+        </StackPanel>
+      </Grid>
+      <StackPanel Spacing="10" IsVisible="{Binding DeviceEditor}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsEnabled="{Binding Owner.IsServerRunning}">
+          <TextBox Text="{Binding DeviceName}" MaxLength="32" PlaceholderText="设备前缀" x:Name="WebDeviceName"/>
+          <arc:Button x:Name="WebAddDevice" Variant="Primary" Command="{Binding AddDeviceCommand}" Grid.Column="1">注册虚拟 PLC</arc:Button>
+          <arc:Button x:Name="WebRemoveDevice" Variant="Ghost" Command="{Binding RemoveDeviceCommand}" Grid.Column="2" IsEnabled="{Binding !!Registered}">移除选中</arc:Button>
+        </Grid>
+        <ListBox x:Name="WebDevices" ItemsSource="{Binding Devices}" SelectedItem="{Binding Registered,Mode=TwoWay}" Height="138"/>
+        <TextBlock Text="每台设备有独立的 HSL 寄存器和线圈。在 RPC 注册表选择 ReadInt16、WriteInt16、ReadBool 或 WriteBool 进行联调。移除设备或停止服务会清除该设备的值。" Classes="caption" TextWrapping="Wrap"/>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Spacing="8" IsVisible="{Binding JournalPage}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+        <arc:SearchField x:Name="WebFilter" Text="{Binding CallFilter,Mode=TwoWay}" Placeholder="方法、路径或类型" Size="Small"/>
+        <CheckBox Grid.Column="1" IsChecked="{Binding ShowHeaders}" VerticalAlignment="Center">请求头</CheckBox>
+        <CheckBox Grid.Column="2" x:Name="WebShowBody" IsChecked="{Binding ShowBody}" VerticalAlignment="Center">内容</CheckBox>
+        <CheckBox Grid.Column="3" x:Name="WebPause" IsChecked="{Binding Pause}" VerticalAlignment="Center">暂停显示</CheckBox>
+        <arc:Button x:Name="WebClearLog" Variant="Ghost" Command="{Binding ClearLogCommand}" Grid.Column="4">清空</arc:Button>
+      </Grid>
+      <DataGrid x:Name="WebCalls" ItemsSource="{Binding Calls}" SelectedItem="{Binding CurrentCall,Mode=TwoWay}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="186" IsReadOnly="True" >
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:WebCall" Header="时间" Binding="{Binding Time}" Width="115"/>
+          <DataGridTextColumn x:DataType="com:WebCall" Header="类型" Binding="{Binding Source}" Width="68"/>
+          <DataGridTextColumn x:DataType="com:WebCall" Header="方法" Binding="{Binding Method}" Width="74"/>
+          <DataGridTextColumn x:DataType="com:WebCall" Header="接口" Binding="{Binding Path}" Width="*"/>
+          <DataGridTextColumn x:DataType="com:WebCall" Header="耗时" Binding="{Binding Elapsed}" Width="104"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBox x:Name="WebDetails" Text="{Binding Details,Mode=OneWay}" Height="136" PlaceholderText="选择一条本机服务调用" Classes="mono" AcceptsReturn="True" IsReadOnly="True" MaxLength="524288" VerticalContentAlignment="Top" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    </StackPanel>
+    <StackPanel Spacing="8" IsVisible="{Binding RpcPage}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+        <arc:SearchField x:Name="WebRpcSearch" Text="{Binding RpcFilter,Mode=TwoWay}" Placeholder="接口、说明或签名" Size="Small"/>
+        <CheckBox Grid.Column="1" x:Name="WebRemote" IsChecked="{Binding RemoteRegistry}" VerticalAlignment="Center" ToolTip.Tip="取消勾选时查看本机服务端。勾选后点击刷新，读取当前客户端所连服务的 /Apis。">客户端目标</CheckBox>
+        <arc:Button x:Name="WebRefreshRegistry" Variant="Secondary" Command="{Binding RefreshRegistryCommand}" Grid.Column="2">刷新</arc:Button>
+        <arc:Button x:Name="WebUseRpc" Variant="Primary" Command="{Binding UseRpcCommand}" Grid.Column="3" IsEnabled="{Binding !!Rpc}">填入请求</arc:Button>
+      </Grid>
+      <DataGrid x:Name="WebRegistry" ItemsSource="{Binding Registry}" SelectedItem="{Binding Rpc,Mode=TwoWay}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="186" IsReadOnly="True" DoubleTapped="RpcTapped">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:WebRpc" Header="接口" Binding="{Binding Topic}" Width="*"/>
+          <DataGridTextColumn x:DataType="com:WebRpc" Header="方法" Binding="{Binding Method}" Width="76"/>
+          <DataGridTextColumn x:DataType="com:WebRpc" Header="次数" Binding="{Binding Count}" Width="65"/>
+          <DataGridTextColumn x:DataType="com:WebRpc" Header="总耗时" Binding="{Binding Total}" Width="95"/>
+          <DataGridTextColumn x:DataType="com:WebRpc" Header="平均" Binding="{Binding Average}" Width="91"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Text="{Binding RpcSummary}" Classes="webHint"/>
+      <TextBox x:Name="WebRpcInfo" Text="{Binding RpcInfo,Mode=OneWay}" Height="138" PlaceholderText="启动本机服务，或启用客户端后刷新远端注册表" Classes="mono" AcceptsReturn="True" IsReadOnly="True" MaxLength="524288" VerticalContentAlignment="Top" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    </StackPanel>
+    <arc:CodeBlock IsVisible="{Binding CodePage}" Code="{Binding Code}" Language="csharp" FileName="HttpRequest.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+  </StackPanel>
+</UserControl>

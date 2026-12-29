@@ -96,7 +96,8 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Terminal != null) { await Terminal.StartAsync(); return; }
         if (IsReceiver) throw new InvalidOperationException("请在接收页启动服务。");
-        if (Secs != null) await Secs.ConnectAsync();
+        if (Web != null) await Web.ConnectAsync();
+        else if (Secs != null) await Secs.ConnectAsync();
         else if (Tightening != null) await Tightening.ConnectAsync();
         else if (IsReader) await ConnectReader();
         else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
@@ -123,7 +124,7 @@ public partial class MainViewModel : ViewModelBase
         else await service.ConnectAsync(Options(), IsModbusUdp);
         if (HasClientTrace) ResetTraceAfterConnect();
         IsConnected = true;
-        Status = IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
+        Status = IsHttp ? $"已启用 HTTP 客户端 · {Host}:{Port}" : IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
         Log(Status);
     }
     [RelayCommand] private Task Disconnect() => Run(DisconnectCore);
@@ -133,7 +134,8 @@ public partial class MainViewModel : ViewModelBase
         if (IsUtility) return;
         await StopTableAsync();
         await StopPollingAsync();
-        if (Secs != null) await Secs.Service.DisconnectAsync();
+        if (Web != null) Web.Disconnect();
+        else if (Secs != null) await Secs.Service.DisconnectAsync();
         else if (Tightening != null) await Tightening.DisconnectAsync();
         else if (IsReceiver) { if (incoming != null) await incoming.StopDemoAsync(); }
         else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
