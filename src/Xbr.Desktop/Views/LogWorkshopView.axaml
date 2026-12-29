@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.LogWorkshopView" x:DataType="vm:LogWorkspace">
+  <UserControl.Styles>
+    <Style Selector="Border.box">
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioRule}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14,12"/>
+    </Style>
+    <Style Selector="TextBlock.form">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="TextBlock.danger">
+      <Setter Property="Foreground" Value="{DynamicResource StudioDanger}"/>
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="#C68617"/>
+    </Style>
+    <Style Selector="DataGrid.report">
+      <Setter Property="Height" Value="230"/>
+    </Style>
+    <Style Selector="views|DeviceView.short DataGrid.report">
+      <Setter Property="Height" Value="160"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="10">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <i:LucideIcon Kind="FileText" Size="19" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+      <TextBlock Grid.Column="1" Text="单文件日志   ·   LogNetSingle" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <arc:SegmentedControl Grid.Column="2" SelectedIndex="{Binding Tab,Mode=TwoWay}">
+        <arc:SegmentedItem x:Name="WebLog0" Content="写入日志"/>
+        <arc:SegmentedItem x:Name="WebLog1" Content="日志分析"/>
+        <arc:SegmentedItem x:Name="WebLog2" Content="并发测试"/>
+        <arc:SegmentedItem x:Name="WebLog3" Content="C# 示例"/>
+      </arc:SegmentedControl>
+    </Grid>
+    <StackPanel Spacing="10" IsVisible="{Binding Writing}">
+      <Border Classes="box">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowSpacing="10" ColumnSpacing="10" IsEnabled="{Binding !Session.IsBusy}">
+          <TextBlock Classes="form" Text="日志级别"/>
+          <ComboBox Grid.Column="1" x:Name="LogLevel" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+          <TextBlock Grid.Column="2" Classes="form" Text="保存级别"/>
+          <ComboBox Grid.Column="3" ItemsSource="{Binding Levels}" SelectedItem="{Binding SaveLevel,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+          <TextBlock Grid.Column="4" Classes="form" Text="时差 (h)"/>
+          <arc:NumberField Grid.Column="5" x:Name="LogOffset" Size="Small" Minimum="-24" Maximum="24" MaximumFractionDigits="0" Value="{Binding Offset,Mode=TwoWay}"/>
+          <TextBlock Grid.Row="1" Classes="form" Text="关键字"/>
+          <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" PlaceholderText="如 Modbus TCP、PLC 站号" MaxLength="256" Text="{Binding Keyword,Mode=TwoWay}"/>
+          <StackPanel Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+            <arc:Switch x:Name="LogSkip" IsChecked="{Binding CancelStorage, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="取消存储"/>
+            <TextBlock Text="取消存储" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock Grid.Row="2" Text="日志内容" Margin="0,8,0,0"/>
+          <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="5" Height="90" VerticalContentAlignment="Top" x:Name="LogInput" MaxLength="65536" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="输入日志内容，可换行" Text="{Binding Message,Mode=TwoWay}"/>
+          <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
+            <arc:Switch x:Name="LogBom" IsChecked="{Binding WithBom,Mode=TwoWay}" AutomationProperties.Name="写入 BOM" VerticalAlignment="Center"/>
+            <TextBlock Text="UTF-8 BOM" VerticalAlignment="Center"/>
+            <TextBlock Classes="caption" Text="仅影响新文件或清空后的首次写入" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Grid.Row="4" Grid.ColumnSpan="6" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="7">
+            <arc:Button Variant="Primary" Command="{Binding WriteCommand}" x:Name="LogMessage" CommandParameter="Message">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="FilePlus" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="写入日志" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="LogLine" CommandParameter="Line">换行</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="LogDescription" CommandParameter="Description">注释</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="LogException" CommandParameter="Exception">写入异常</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="LogDemoFault" CommandParameter="DemoFault">模拟故障</arc:Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border CornerRadius="7" Background="{DynamicResource StudioMuted}" Padding="12,9">
+        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="4">
+          <TextBlock Classes="form" Text="最近一条"/>
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding DroppedLabel}"/>
+          <SelectableTextBlock Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Text="{Binding Latest}"/>
+        </Grid>
+      </Border>
+    </StackPanel>
+    <StackPanel Spacing="7" IsVisible="{Binding Analyzing}">
+      <Grid ColumnDefinitions="*,122,Auto,Auto" ColumnSpacing="8">
+        <TextBox x:Name="LogQuery" PlaceholderText="搜索关键字、线程或正文" MaxLength="256" Text="{Binding Query,Mode=TwoWay}"/>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Filters}" SelectedIndex="{Binding Filter,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+        <CheckBox Grid.Column="2" x:Name="LogPattern" Content="正则" IsChecked="{Binding Pattern,Mode=TwoWay}" VerticalAlignment="Center"/>
+        <arc:Button Variant="Ghost" Command="{Binding ResetFilterCommand}" Grid.Column="3" x:Name="LogReset">重置</arc:Button>
+      </Grid>
+      <TextBlock Text="{Binding FilterError}" Classes="danger" IsVisible="{Binding FilterFailed}"/>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="form" Text="{Binding Source}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Stats}"/>
+      </Grid>
+      <Grid>
+        <DataGrid Classes="report" x:Name="LogRecords" AutoGenerateColumns="False" CanUserSortColumns="False" CanUserReorderColumns="False" IsReadOnly="True" SelectionMode="Single" RowHeight="31" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="级别" Width="70">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="8,0" VerticalAlignment="Center" FontWeight="SemiBold" Classes.danger="{Binding IsError}" Classes.warning="{Binding IsWarning}" Text="{Binding DisplayLevel}"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="序号" Width="62">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Number}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="时间" Width="124">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Clock}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Time}"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="线程" Width="61">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Thread}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="关键字" Width="120">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Keyword}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Keyword}"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="正文" Width="*">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="com:LogRow">
+                  <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Preview}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Empty}" Text="暂无匹配的日志"/>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Height="78" Text="{Binding Detail,Mode=OneWay}" PlaceholderText="选中一行可查看完整记录"/>
+        <arc:CopyButton Grid.Column="1" Value="{Binding Detail}" IsEnabled="{Binding !Empty}" VerticalAlignment="Top" IsIconOnly="False" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败"/>
+      </Grid>
+    </StackPanel>
+    <Border Classes="box" IsVisible="{Binding Testing}">
+      <StackPanel Spacing="15">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock FontSize="16" Classes="form" Text="三线程并发写入"/>
+          <arc:Badge Grid.Column="1" Content="INFO" VerticalAlignment="Center"/>
+        </Grid>
+        <TextBlock Classes="caption" Text="默认每个线程写入 330,000 条日志。为控制内存占用，待写队列超过 8,192 条时生产线程短暂等待。" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="Auto,165,*,Auto" ColumnSpacing="9">
+          <TextBlock Text="写入总数" Classes="form"/>
+          <arc:NumberField Grid.Column="1" x:Name="LogPlan" Minimum="1" Maximum="990000" MaximumFractionDigits="0" Value="{Binding Planned,Mode=TwoWay}" IsEnabled="{Binding !Session.IsBusy}"/>
+          <arc:Button Variant="Primary" Command="{Binding AskStressCommand}" x:Name="LogBegin" Grid.Column="3" IsVisible="{Binding !Running}" IsEnabled="{Binding !Session.IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="准备测试" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding StopCommand}" x:Name="LogStop" Grid.Column="3" IsVisible="{Binding Running}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="停止写入" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <ProgressBar Height="8" VerticalAlignment="Center" Maximum="{Binding Planned}" Value="{Binding Submitted}"/>
+          <TextBlock Grid.Column="1" Text="{Binding CountText}"/>
+        </Grid>
+        <TextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+    <arc:CodeBlock IsVisible="{Binding Coding}" Code="{Binding Code}" Language="csharp" FileName="LogNet.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+    <Border IsVisible="{Binding Confirming}" Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="8">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        <arc:Button Variant="Ghost" Command="{Binding DismissCommand}" x:Name="LogDismiss" Grid.Column="1">取消</arc:Button>
+        <arc:Button x:Name="LogAccept" Grid.Column="2" Variant="Primary" Content="{Binding ConfirmLabel}" Command="{Binding AcceptCommand}"/>
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Text="{Binding Summary}" Classes="caption" Classes.danger="{Binding Session.HasError}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}"/>
+      <StackPanel Grid.Column="1" Spacing="6" Orientation="Horizontal" IsEnabled="{Binding !Session.IsBusy}">
+        <arc:Button Variant="Secondary" Command="{Binding LoadCommand}" x:Name="LogLoad">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/>
+            <TextBlock Text="加载日志" VerticalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="LogOpen" Variant="Secondary" Click="OpenLog">打开外部文件</arc:Button>
+        <arc:Button Variant="Ghost" Command="{Binding AskClearCommand}" x:Name="LogClear">清空文件</arc:Button>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+      <i:LucideIcon Kind="Folder" Foreground="{DynamicResource StudioSubtle}" Size="15" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Classes="caption" Text="写入本地 log.txt  ·  悬停查看路径" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Filename}"/>
+      <arc:CopyButton Grid.Column="2" Value="{Binding Filename}" IsIconOnly="True" ToolTip.Tip="复制写入路径"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

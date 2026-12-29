@@ -32,6 +32,7 @@
 ## 从设备列表找到协议
 
 - 按 `F7` 打开[活动文档](docs/ACTIVITY.md)，从底栏直接查看连接和采集。按 `Ctrl+L` 看[报文日志](docs/baseline/screenshots/journal.png)，可按文档和收发方向筛选，定位回原页面。
+- 用“调试 → [日志记录与分析](docs/LOG-WORKSHOP.md)”写入、筛选和分析 HSL 日志，支持独立示例、三线程并发测试与清空前备份。
 - 按 `Ctrl+,` 打开[工作台设置](docs/WORKBENCH-SETTINGS.md)，可设置窗口置顶、退出确认、时间精度、Bool 位串和定时读写失败后的行为。
 - 按 `Ctrl+Home` 返回起始页。点击[设备图谱](docs/baseline/screenshots/device-map.png)中的品牌可筛选设备。`F1` 展示本地 HSL 版本和[原版更新摘要](docs/baseline/screenshots/versions.png)，`Ctrl+Shift+K` 查找[快捷键](docs/baseline/screenshots/shortcuts-small.png)。
 - 在左侧右键选中协议，选择新建本机联调或定位配套虚拟服务器。定位只会在管理面板选中对应协议。对常用协议按 `Ctrl+D`，用星标按钮在[常用设备](docs/baseline/screenshots/catalog-favorites.png)中筛选。
@@ -55,7 +56,7 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **200 个原生入口** 完成本机用例，**38 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **201 个原生入口** 完成本机用例，**37 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|

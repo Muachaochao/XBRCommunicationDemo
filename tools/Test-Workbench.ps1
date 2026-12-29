@@ -12,7 +12,7 @@ try {
     Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
-        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
+        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','LogIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
     }
     Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
@@ -42,6 +42,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--point-io')
         Invoke-WorkbenchDotnet ($smoke + '--initial')
         Invoke-WorkbenchDotnet ($smoke + '--activity')
+        Invoke-WorkbenchDotnet ($smoke + '--log-net')
         Invoke-WorkbenchDotnet ($smoke + '--preferences')
         Invoke-WorkbenchDotnet ($smoke + '--register')
         Invoke-WorkbenchDotnet ($smoke + '--repeat')
@@ -60,6 +61,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--point-io' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--initial' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--activity' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--log-net' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--preferences' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--register' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--repeat' + '--classic-io')

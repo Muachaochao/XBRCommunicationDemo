@@ -10,7 +10,7 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 193 项通信示例核对本机交互，7 项本地工具核对转换和算法结果。关闭后无连接或采集 | [200/200，另有 38 项走经典窗口](baseline/device-matrix.tsv) |
+| 原生入口 | 193 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [201/201，另有 37 项走经典窗口](baseline/device-matrix.tsv) |
 | 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [140/140 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 89 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
 | 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [104 个客户端、285 项](baseline/published-defaults.tsv) |
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [94 个窗体、630 次按钮操作、720 个请求和 720 个应答](baseline/published-plc.json) |
@@ -46,6 +46,7 @@
 | HSL 布局 | 26 处图谱热区、版本筛选、联调与管理、采集中切换并保留两项布局。1000、1180、1420、1864 宽度及 100/125/150/200% 离屏抽测，核对统计收起和首屏按钮位置 | [大窗](baseline/screenshots/hsl-wide.png)、[深色小窗](baseline/screenshots/hsl-small-dark.png)、[经典设备栏](baseline/screenshots/explorer-classic.png)、[宽松设备栏](baseline/screenshots/explorer-modern.png) |
 | 设备树与起始页 | 右键定位、原版分组排序、正则平铺、恢复展开状态、常用设备跨工作台恢复、配套服务选中但保持停止 | [小窗筛选](baseline/screenshots/catalog-search-small.png)，[品牌图](baseline/screenshots/device-map-small.png) 26 个入口逐一点击，核对 14 项更新摘要 |
 | 曲线交互 | 双通道保持采集，两条曲线分别设置颜色、虚线、平滑、3.5 像素线宽、分钟窗、恢复设置，切离曲线自动还原 | [样式编辑](baseline/screenshots/curve-styles.png)，[1000×700 放大](baseline/screenshots/curve-focus-small.png) 可见横轴和失败计数 |
+| 日志记录与分析 | [原版 7 项默认值和 15 项结果](baseline/published-log-net.json)、[990,000 条逐行复核](baseline/log-throughput.json) | [操作、筛选和备份](LOG-WORKSHOP.md) |
 | 通信监视 | [多设备切换、两端四帧配对](baseline/activity.json)、[12 组原版日志输出](baseline/published-journal.json) | [F7、Ctrl+L 及操作说明](ACTIVITY.md) |
 | 工作台设置 | [7 个原版默认项、2 种时间格式、6 次 Bool 读数和报文](baseline/published-preferences.json) | [8 个开关、定时失败、跨页生效、退出与窗口恢复](WORKBENCH-SETTINGS.md) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |

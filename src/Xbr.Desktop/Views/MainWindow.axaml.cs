@@ -134,11 +134,11 @@ public partial class MainWindow : Window
         }
     }
 
-    public MainViewModel OpenDevice(string key, ConnectionBookmark? bookmark = null)
+    public MainViewModel OpenDevice(string key, ConnectionBookmark? bookmark = null, string? documentFolder = null)
     {
         if (closing) throw new InvalidOperationException("工作台正在关闭。");
         var page = DeviceCatalog.Page(key);
-        var vm = new MainViewModel(page);
+        var vm = new MainViewModel(page, documentFolder);
         if (bookmark != null) vm.Restore(bookmark);
         AttachDocument(vm, true);
         return vm;

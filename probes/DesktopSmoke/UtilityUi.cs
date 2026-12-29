@@ -5,6 +5,12 @@ internal static partial class Program
 {
     private static string CheckUtility(MainViewModel vm)
     {
+        if (vm.LogTool is { } log)
+        {
+            Check(vm.IsUtility && !vm.IsConnected && !vm.IsServerRunning && log.Source == "内存示例" &&
+                log.Rows is [{Level:"INFO", Keyword:"Modbus TCP"}] && log.Rows[0].Text.Contains("1467"), "Offline HSL log demo " + vm.LastAction);
+            return "HSL LogNetSingle in-memory sample and parse";
+        }
         if (vm.Signals is { } signals)
         {
             Check(vm.IsUtility && !vm.IsConnected && !vm.IsServerRunning, "Signal demo must remain offline");

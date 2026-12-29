@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 // Only the original form in the installed executable supplies the controls and click handlers.
 // Run on an isolated STA with no saved devices and a loopback address supplied by DesktopSmoke.
-internal static class PublishedFormRunner
+internal static partial class PublishedFormRunner
 {
     private static int dialogCount;
     private static T Child<T>(Control root, string name) where T : Control
@@ -128,7 +128,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -151,6 +151,7 @@ internal static class PublishedFormRunner
             "FormInvtModbusRtu" => "HslCommunicationDemo.PLC.Invt",
             _ => "HslCommunicationDemo"
         };
+        using var logFolder = target == "FormLogNet" ? new JournalFolder() : null;
         using var journal = target == "FormLogRender" ? new HslCommunication.LogNet.LogNetSingle("") { ConsoleOutput = false } : null;
         var formType = assembly.GetType(ns + "." + target, true);
         using var form = (Form)(journal == null ? Activator.CreateInstance(formType) : Activator.CreateInstance(formType, journal));
@@ -683,6 +684,7 @@ internal static class PublishedFormRunner
 
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical, bool preferences)
     {
+        if (target == "FormLogNet") { DriveJournal(form); return; }
         if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         if (target is "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient") { DriveField(form, target, port); return; }

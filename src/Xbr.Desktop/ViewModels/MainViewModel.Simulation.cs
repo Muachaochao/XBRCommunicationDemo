@@ -46,7 +46,7 @@ public partial class MainViewModel
     [ObservableProperty] private string simulationPath = "simulation-table.xml";
 
     public MainViewModel() : this(DeviceCatalog.Page("FormModbus")) { }
-    public MainViewModel(DeviceNode page)
+    public MainViewModel(DeviceNode page, string? documentFolder = null)
     {
         if (!page.IsNative) throw new ArgumentException("此设备使用经典窗口。");
         Page = page;
@@ -56,7 +56,7 @@ public partial class MainViewModel
         DisplayName = DeviceTitle + (page.IsServer ? " · 服务端" : "");
         simulationServer = IsIndustrial ? industrial.Simulator : new();
         simulationServer.SimulationStateChanged += _ => Dispatcher.UIThread.Post(() => IsSimulating = simulationServer.IsSimulating);
-        var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", Page.Key);
+        var directory = documentFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", Page.Key);
         MemoryPath = Path.Combine(directory, "memory.bin");
         SimulationPath = Path.Combine(directory, "simulation-table.xml");
         TablePath = Path.Combine(directory, "point-table.xml");
@@ -290,6 +290,7 @@ public partial class MainViewModel
             if (IsCjt) { await StartCjtDemo(); return; }
             if (IsFreedom) { await StartFreedomDemo(); return; }
             if (Terminal != null) { await Terminal.StartAsync(true); return; }
+            if (LogTool != null) { await LogTool.DemoAsync(); return; }
             if (Signals != null) { Signals.Demo(); return; }
             if (Utility != null) { await Utility.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }

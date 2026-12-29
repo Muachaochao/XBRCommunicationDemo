@@ -200,7 +200,7 @@ Hsl Protocal[HSL 协议]	FormSimplifyNetAlien	Simplify Net Alien	Classic	See Cla
 Hsl Protocal[HSL 协议]	FormComplexNet	Complex Net [异步交互]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormUdpNet	Udp Net [同步交互]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormFileClient	File Net [文件收发]	Classic	See ClassicCatalog
-Hsl Protocal[HSL 协议]	FormLogNet	Log Net [日志记录]	Classic	See ClassicCatalog
+Hsl Protocal[HSL 协议]	FormLogNet	Log Net [日志记录]	Avalonia	PASS HSL LogNetSingle in-memory sample and parse
 Hsl Protocal[HSL 协议]	FormPushNet	Push Net [消息推送]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormUpdateServer	SoftUpdate [软件更新]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormPlainSocket	Plain Net [明文交互]	Classic	See ClassicCatalog

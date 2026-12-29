@@ -1,0 +1,14 @@
+{
+  "total": 32,
+  "workers": 3,
+  "tested": {
+    "Submitted": 990000,
+    "Observed": 990000,
+    "Dropped": 0,
+    "WrittenBytes": 78210000,
+    "Milliseconds": 6690,
+    "Cancelled": false
+  },
+  "actualLines": 990000,
+  "note": "HSL LogNetSingle. Three offline producers. At most about 8192 outstanding messages, so throughput is not directly comparable with the original unbounded producer loop."
+}

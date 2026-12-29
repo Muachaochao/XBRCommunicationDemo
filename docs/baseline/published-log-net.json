@@ -1,0 +1,50 @@
+{
+  "original": "HslCommunicationDemo.exe / FormLogNet",
+  "defaults": [
+    "DEBUG",
+    "DEBUG",
+    "0",
+    "True",
+    "False",
+    "",
+    ""
+  ],
+  "checks": 128,
+  "result": [
+    "True",
+    "False",
+    "False",
+    "False",
+    "True",
+    "True",
+    "True",
+    "True",
+    "True",
+    "INFO Modbus TCP \u91C7\u96C6\u5B8C\u6210 | WARN PLC \u7B49\u5F85\u5E94\u7B54 | FATAL S7 DivideByZeroException | DEBUG clock \u65F6\u95F4\u504F\u79FB",
+    "True",
+    "0",
+    "0",
+    "True",
+    "False"
+  ],
+  "operations": [
+    "INFO",
+    "123",
+    "cancel",
+    "threshold",
+    "WARN",
+    "new line",
+    "description",
+    "exception",
+    "offset \u002B2h",
+    "parsed records",
+    "BOM",
+    "dropped",
+    "length after clear",
+    "no BOM write",
+    "BOM after change"
+  ],
+  "matched": true,
+  "stressInUi": 3000,
+  "notes": "Isolated folder. Original log writer redirected to the absolute fixture path. Compare message fields, key, severity, callback drops, time delta and exception type. Stack and IDs excluded. Original unhandled exception and stress buttons not invoked."
+}

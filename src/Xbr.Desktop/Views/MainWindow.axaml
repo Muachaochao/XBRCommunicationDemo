@@ -70,6 +70,7 @@
         <Button Classes="bar" Content="调试">
           <Button.Flyout>
             <MenuFlyout>
+              <MenuItem Header="日志记录与分析" Command="{Binding OpenCommand}" CommandParameter="FormLogNet"/>
               <MenuItem Header="报文日志" Click="JournalClicked" InputGesture="Ctrl+L"/>
               <MenuItem Header="本机联调" Click="DemoClicked" InputGesture="F5"/>
               <MenuItem Header="虚拟服务器" Click="ServerCenterClicked" InputGesture="F6"/>

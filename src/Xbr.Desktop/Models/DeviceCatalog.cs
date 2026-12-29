@@ -60,6 +60,7 @@ public static class DeviceCatalog
         "FourierTransform" => "傅立叶变换",
         "FourierFilter" => "傅立叶滤波",
         "FormPid" => "PID 调节",
+        "FormLogNet" => "日志记录",
         "FormByteTransfer" => "字节转换",
         "FormRegexTest" => "正则表达式",
         "FormCheck" => "报文校验",

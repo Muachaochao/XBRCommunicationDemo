@@ -180,6 +180,7 @@ public partial class MainViewModel : ViewModelBase
         cncTesting?.Cancel();
         cjtScan?.Cancel();
         Signals?.Dispose();
+        LogTool?.Cancel();
         Field?.Dispose();
         Utility?.Cancel();
         Terminal?.Cancel();
@@ -191,5 +192,6 @@ public partial class MainViewModel : ViewModelBase
         MeterPassword = MeterOperator = RobotPassword = MessagePassword = "";
         searchCancellation?.Dispose();
         Utility?.Dispose();
+        LogTool?.Dispose();
     }
 }
