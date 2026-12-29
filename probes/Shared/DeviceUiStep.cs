@@ -7,13 +7,14 @@ internal sealed class DeviceUiStep
     public string Address { get; }
     public int Length { get; }
     public string Value { get; }
+    public int Radix { get; }
     public int EncodingIndex { get; }
     public bool Write => Value.Length != 0;
     public string Operation => Type == "FC23" ? Type : (Write ? "Write " : "Read ") + Type;
     public bool Reject => Type == "Bool" && (Value == "On" || Value == "Off");
     public int Requests => Reject ? 0 : Type == "Int16" && !Write ? (Length + 119) / 120 : 1;
 
-    private DeviceUiStep(string type, string button, string address, int length = 1, string value = "", int encodingIndex = 0)
+    private DeviceUiStep(string type, string button, string address, int length = 1, string value = "", int encodingIndex = 0, int radix = 0)
     {
         Type = type;
         Button = button;
@@ -21,6 +22,30 @@ internal sealed class DeviceUiStep
         Length = length;
         Value = value;
         EncodingIndex = encodingIndex;
+        Radix = radix;
+    }
+
+    public static IEnumerable<(string Input, int Writes)> TimerCases()
+    {
+        yield return ("{1:3}", 5);
+        yield return ("{-1:-3}", 5);
+        yield return ("{-7:-7}", 2);
+        yield return ("[1,2,3]", 2);
+    }
+
+    public static IEnumerable<DeviceUiStep> ForRadix()
+    {
+        yield return new DeviceUiStep("Int16", "short", "100", value: "[1,-2,256,32767]");
+        foreach (int radix in new[] { 0, 1, 2 })
+        {
+            yield return new DeviceUiStep("Int16", "short", "101", radix: radix);
+            yield return new DeviceUiStep("UInt16", "ushort", "100", 4, radix: radix);
+            yield return new DeviceUiStep("Int16", "short", "100", 4, radix: radix);
+            yield return new DeviceUiStep("Int32", "int", "100", radix: radix);
+            yield return new DeviceUiStep("UInt32", "uint", "100", 2, radix: radix);
+            yield return new DeviceUiStep("Int64", "long", "100", radix: radix);
+            yield return new DeviceUiStep("UInt64", "ulong", "100", radix: radix);
+        }
     }
 
     // Each format gets a fresh, identically seeded loopback fixture on each side.

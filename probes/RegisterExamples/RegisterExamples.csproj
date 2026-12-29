@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MonitoringIntegration generates calls. They are compiled only, never executed. -->
+    <Compile Include="../../artifacts/RegisterExamples.generated.cs" Link="RegisterExamples.generated.cs" />
+    <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
+  </ItemGroup>
+</Project>

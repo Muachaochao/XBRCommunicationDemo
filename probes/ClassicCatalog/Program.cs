@@ -15,6 +15,10 @@ internal static class Program
         {
             Application.EnableVisualStyles();
             var release = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Classic", "HslCommunicationDemo.exe");
+            if (args.Length == 3 && args[0] == "--timer")
+                return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]), timed: true);
+            if (args.Length == 3 && args[0] == "--radix")
+                return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]), display: true);
             if (args.Length == 3 && args[0] == "--modbus")
                 return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]));
             if (args.Length == 3 && args[0] == "--plc")

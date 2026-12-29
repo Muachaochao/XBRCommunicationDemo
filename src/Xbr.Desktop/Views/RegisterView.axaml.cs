@@ -22,6 +22,12 @@ public partial class RegisterView : UserControl
         DataContextChanged += (_, _) => AttachViewModel(DataContext as MainViewModel);
     }
 
+    private void FollowReplies(object? sender, Avalonia.Controls.TextChangedEventArgs args)
+    {
+        if (sender is not TextBox box || box.IsFocused || boundViewModel?.ShowReplyHistory != true) return;
+        box.CaretIndex = box.Text?.Length ?? 0;
+    }
+
     private async void CopyPoints(object? sender, RoutedEventArgs args)
     {
         if (boundViewModel is not { } vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;

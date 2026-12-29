@@ -48,11 +48,13 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsConnectedChanged(bool value)
     {
         connectionGeneration++;
-        if (!value) ReleasePair();
+        OnPropertyChanged(nameof(ReadActions));
+        OnPropertyChanged(nameof(WriteActions));
+        if (!value) { CancelRepeatedWrite(); ReleasePair(); }
         Refresh();
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
-    partial void OnIsPollingChanged(bool value) => Refresh();
+    partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
     private void Refresh() { Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
     private void Log(string value) { LastAction = value; Logs.Insert(0, $"{DateTime.Now:HH:mm:ss.fff}  {value}"); while (Logs.Count > 500) Logs.RemoveAt(Logs.Count - 1); }
     private ConnectionOptions Options() => new() { Host = Host, Port = int.Parse(Port), Station = byte.Parse(Station), ConnectTimeout = int.Parse(ConnectTimeout), ReceiveTimeout = int.Parse(ReceiveTimeout), DataFormat = FormatIndex, AddressStartWithZero = AddressZero, StringReverse = StringReverse, CheckMessageId = MessageCheck, StationCheck = StationCheck, DisableFunctionCode06 = Disable06, BroadcastStation = string.IsNullOrWhiteSpace(Broadcast) ? -1 : int.Parse(Broadcast), WordReadBatchLength = string.IsNullOrWhiteSpace(BatchLength) ? 120 : int.Parse(BatchLength), AddressMapping = AddressMappings[AddressMappingIndex] };

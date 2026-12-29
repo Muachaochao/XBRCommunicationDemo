@@ -1,0 +1,108 @@
+{
+  "source": "13.0.4 FormModbus first press followed by Timer_write_Tick on the STA; XBR uses its real timer.",
+  "intervalDefaults": [
+    "1000",
+    "1000"
+  ],
+  "normalization": "Exclude MBAP transaction id only. Wall-clock timing not compared.",
+  "cases": [
+    {
+      "value": "1",
+      "originalRequest": "00000006010600640001",
+      "request": "00000006010600640001",
+      "originalReply": "00000006010600640001",
+      "reply": "00000006010600640001"
+    },
+    {
+      "value": "2",
+      "originalRequest": "00000006010600640002",
+      "request": "00000006010600640002",
+      "originalReply": "00000006010600640002",
+      "reply": "00000006010600640002"
+    },
+    {
+      "value": "3",
+      "originalRequest": "00000006010600640003",
+      "request": "00000006010600640003",
+      "originalReply": "00000006010600640003",
+      "reply": "00000006010600640003"
+    },
+    {
+      "value": "1",
+      "originalRequest": "00000006010600640001",
+      "request": "00000006010600640001",
+      "originalReply": "00000006010600640001",
+      "reply": "00000006010600640001"
+    },
+    {
+      "value": "2",
+      "originalRequest": "00000006010600640002",
+      "request": "00000006010600640002",
+      "originalReply": "00000006010600640002",
+      "reply": "00000006010600640002"
+    },
+    {
+      "value": "-1",
+      "originalRequest": "0000000601060064FFFF",
+      "request": "0000000601060064FFFF",
+      "originalReply": "0000000601060064FFFF",
+      "reply": "0000000601060064FFFF"
+    },
+    {
+      "value": "-2",
+      "originalRequest": "0000000601060064FFFE",
+      "request": "0000000601060064FFFE",
+      "originalReply": "0000000601060064FFFE",
+      "reply": "0000000601060064FFFE"
+    },
+    {
+      "value": "-3",
+      "originalRequest": "0000000601060064FFFD",
+      "request": "0000000601060064FFFD",
+      "originalReply": "0000000601060064FFFD",
+      "reply": "0000000601060064FFFD"
+    },
+    {
+      "value": "-1",
+      "originalRequest": "0000000601060064FFFF",
+      "request": "0000000601060064FFFF",
+      "originalReply": "0000000601060064FFFF",
+      "reply": "0000000601060064FFFF"
+    },
+    {
+      "value": "-2",
+      "originalRequest": "0000000601060064FFFE",
+      "request": "0000000601060064FFFE",
+      "originalReply": "0000000601060064FFFE",
+      "reply": "0000000601060064FFFE"
+    },
+    {
+      "value": "-7",
+      "originalRequest": "0000000601060064FFF9",
+      "request": "0000000601060064FFF9",
+      "originalReply": "0000000601060064FFF9",
+      "reply": "0000000601060064FFF9"
+    },
+    {
+      "value": "-7",
+      "originalRequest": "0000000601060064FFF9",
+      "request": "0000000601060064FFF9",
+      "originalReply": "0000000601060064FFF9",
+      "reply": "0000000601060064FFF9"
+    },
+    {
+      "value": "[1,2,3]",
+      "originalRequest": "0000000D01100064000306000100020003",
+      "request": "0000000D01100064000306000100020003",
+      "originalReply": "00000006011000640003",
+      "reply": "00000006011000640003"
+    },
+    {
+      "value": "[1,2,3]",
+      "originalRequest": "0000000D01100064000306000100020003",
+      "request": "0000000D01100064000306000100020003",
+      "originalReply": "00000006011000640003",
+      "reply": "00000006011000640003"
+    }
+  ]
+}

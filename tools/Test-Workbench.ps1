@@ -15,6 +15,7 @@ try {
         'RobotIntegration','FanucCncIntegration','MessagingIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
     }
+    Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     # Emulate a dual-core host so blocking all worker threads cannot go unnoticed.
     $priorCpuCount = $env:DOTNET_PROCESSOR_COUNT
     try {
@@ -39,11 +40,15 @@ try {
     if ($SkipPublished) {
         Invoke-WorkbenchDotnet ($smoke + '--point-io')
         Invoke-WorkbenchDotnet ($smoke + '--initial')
+        Invoke-WorkbenchDotnet ($smoke + '--register')
+        Invoke-WorkbenchDotnet ($smoke + '--repeat')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml')
     }
     if (-not $SkipPublished) {
         Invoke-WorkbenchDotnet ($smoke + '--point-io' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--initial' + '--classic-points')
+        Invoke-WorkbenchDotnet ($smoke + '--register' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--repeat' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml' + '--classic-xml')
         Invoke-WorkbenchDotnet ($smoke + '--defaults')
         Invoke-WorkbenchDotnet ($smoke + '--published')

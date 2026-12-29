@@ -15,6 +15,12 @@
 
 ![本机联调的两路曲线](docs/baseline/screenshots/curve-styles.png)
 
+## 按类型读写
+
+在“读写”页选择“按类型”，可以直接点原版的 short、ushort、float 等按钮。结果支持 Dec、Hex、Bit、历史搜索和重复值折叠。Arc 代码块会显示最近一次 HSL 调用。定时写入会先显示目标、值和次数，确认后开始。[查看操作步骤和报文对照](docs/REGISTER-OPS.md)。
+
+![按类型读写](docs/baseline/screenshots/read-by-type.png)
+
 ## 用电子表格编辑点表
 
 选择“数据表”，停止采集后打开“电子表格”，可以从 Excel 粘贴点位、向下填充、撤销，再核对变更。应用点表不会向设备发指令。XML 和 HSL CSV 支持从剪贴板追加，初始值单独预览和确认写入。详见[点表操作与报文对照](docs/POINT-TABLE.md)。

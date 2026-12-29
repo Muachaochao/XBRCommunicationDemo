@@ -16,6 +16,8 @@
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [89 个窗体、595 次按钮操作、683 个请求和 683 个应答](baseline/published-plc.json) |
 | 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [159 个窗体、1,197 个共同字段、96 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
+| 按类型读写 | 原版单点操作与新版类型按钮，整数数组与 16 至 64 位进制显示 | [22/22](baseline/published-register-display.json)，另验 S7 单字节相邻值和 [61 个 C# 示例编译](REGISTER-OPS.md) |
+| 定时读写 | 原版按钮和定时事件逐帧比对，核对区间、写入次数、错误和中止 | [14/14](baseline/published-timer.json)，另验跨页停止、断开、读失败继续与零请求取消 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
 | Arc 电子表格 | Excel 区域粘贴、添加行、两步撤销与重做、校验、取消和重新核对。未主动读取时没有 I/O | [编辑和预览截图](POINT-TABLE.md)，历史仅清除受影响的行 |
 | 原版点表交换 | 11 种类型和追加一行，原版控件载入、保存 XML，核对 8 个 CSV 列和初始值 | [12/12](baseline/published-point-table.json)，CSV 按原版列名和字段重组 |

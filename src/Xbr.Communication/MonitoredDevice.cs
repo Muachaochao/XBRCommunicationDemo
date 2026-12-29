@@ -11,6 +11,8 @@ public abstract class MonitoredDevice
 {
     protected readonly SemaphoreSlim gate = new(1, 1);
     protected abstract IReadWriteNet? ActiveClient { get; }
+    public bool SupportsByteRead => DeviceValues.ByteReader(ActiveClient) != null;
+    public bool SupportsByteWrite => DeviceValues.ByteWriter(ActiveClient) != null;
     protected virtual string PrepareRead(string address) => address;
     protected virtual void RequireValueWrite() { }
     protected void ResetBatch() => batchBuffer = [];

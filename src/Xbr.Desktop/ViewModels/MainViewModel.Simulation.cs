@@ -99,6 +99,8 @@ public partial class MainViewModel
             var mapping = DeviceCatalog.ModbusMapping(page.Key)!;
             AddressMappingIndex = ServerMappingIndex = Array.IndexOf(AddressMappings, mapping);
         }
+        Interval = "1000";
+        if (HasTypeButtons) Types = [Types[0], "Byte", .. Types.Skip(1)];
         InitializeExamples();
         if (IsUdp) ServerTransportIndex = 1;
         Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;

@@ -29,7 +29,7 @@ public sealed class Program
 public static class WorkbenchBuilder
 {
     public static AppBuilder ConfigureWorkbench(this AppBuilder builder) =>
-        builder.UseArc(arc => arc.UseArcControls().UseArcDock().UseArcBlocksApp().UseArcDataGrid()
+        builder.UseArc(arc => arc.UseArcControls().UseArcDock().UseArcBlocksApp().UseArcDataGrid().UseArcHighlighting()
             .UseLanguages(LanguageTag.Parse("zh-CN"), [LanguageTag.Parse("zh-CN"), LanguageTag.Parse("en-US")])
             .WithTheme(t => t.Appearance(ArcAppearance.Light).Accent(ArcAccentPreset.Blue).Compact()));
 }

@@ -123,7 +123,7 @@ internal static class PublishedFormRunner
         } while (!button.Enabled && name != "button1" && name != "button2");
     }
 
-    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus")
+    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false)
     {
         if (target != "FormModbus" && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
@@ -163,7 +163,7 @@ internal static class PublishedFormRunner
         Exception failure = null;
         form.Shown += (_, _) => form.BeginInvoke(new Action(() =>
         {
-            try { Drive(form, port, format, target); }
+            try { Drive(form, port, format, target, display, timed); }
             catch (Exception error) { failure = error; }
             finally { form.Close(); }
         }));
@@ -172,7 +172,7 @@ internal static class PublishedFormRunner
         return 0;
     }
 
-    private static void Drive(Form form, int port, int format, string target)
+    private static void Drive(Form form, int port, int format, string target, bool display, bool timed)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         if (target == "FormMelsecCipNet" || target == "FormFanucRobot")
@@ -220,7 +220,13 @@ internal static class PublishedFormRunner
             string batch = target is "FormFanucRobot" or "FormMelsecCipNet" ? "-" : Child<Control>(Child<Control>(form, "batchReadControl1"), "textBox_address").Text;
             Console.WriteLine($"PRESET {read}\t{write}\t{batch}");
         }
-        foreach (var step in target == "FormModbus" ? DeviceUiStep.ForFormat(format) : DeviceUiStep.ForPlc(target))
+        if (timed)
+        {
+            TimedWrites(operations);
+            Press(form, "button2");
+            return;
+        }
+        foreach (var step in display ? DeviceUiStep.ForRadix() : target == "FormModbus" ? DeviceUiStep.ForFormat(format) : DeviceUiStep.ForPlc(target))
         {
             string value;
             if (step.Type == "String")
@@ -273,6 +279,8 @@ internal static class PublishedFormRunner
             }
             else
             {
+                if (display)
+                    Child<RadioButton>(operations, "radioButton_read_" + new[] { "int", "hex", "bit" }[step.Radix]).Checked = true;
                 Set(operations, step.Type == "String" ? "textBox1" : "textBox5", step.Length.ToString());
                 Set(operations, "comboBox_read_address", step.Address);
                 var output = Child<TextBox>(operations, "textBox4");
@@ -292,5 +300,44 @@ internal static class PublishedFormRunner
             Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
         }
         Press(form, "button2");
+    }
+
+    private static void TimedWrites(Control operations)
+    {
+        var tick = operations.GetType().GetMethod("Timer_write_Tick", BindingFlags.NonPublic | BindingFlags.Instance)
+            ?? throw new MissingMethodException("Timer_write_Tick");
+        var active = Child<CheckBox>(operations, "checkBox_write_timer");
+        var result = Child<Control>(operations, "label16");
+        var readDelay = Child<TextBox>(operations, "textBox_read_timer_interval").Text;
+        var writeDelay = Child<TextBox>(operations, "textBox_timer_write_interval").Text;
+        Console.WriteLine("PRESET " + readDelay + "\t" + writeDelay);
+        Set(operations, "comboBox_write_address", "100");
+        // Drive precisely one real handler per tick. A long interval prevents a second tick
+        // while the test host is handling a slow response or scheduler pause.
+        Set(operations, "textBox_timer_write_interval", "60000");
+        foreach (var group in DeviceUiStep.TimerCases())
+        {
+            Set(operations, "textBox_write_text", group.Input);
+            active.Checked = true;
+            try
+            {
+                for (int i = 0; i < group.Writes; i++)
+                {
+                    var previous = result.Text;
+                    if (i == 0) Press(operations, "button_write_short");
+                    else tick.Invoke(operations, new object[] { operations, EventArgs.Empty });
+                    var until = Stopwatch.StartNew();
+                    while (previous == result.Text && until.Elapsed < TimeSpan.FromSeconds(4))
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(3);
+                    }
+                    if (previous == result.Text || !result.Text.EndsWith(": 0"))
+                        throw new InvalidOperationException($"Timer {i} {group.Input}: {result.Text}");
+                    Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(result.Text)));
+                }
+            }
+            finally { active.Checked = false; }
+        }
     }
 }

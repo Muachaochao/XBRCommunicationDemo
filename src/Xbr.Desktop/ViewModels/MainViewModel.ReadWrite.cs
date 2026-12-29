@@ -24,6 +24,7 @@ public partial class MainViewModel
     public string WriteHint => DataType switch
     {
         "String" or "S7 STRING" => "输入要写入的文本",
+        "Byte" => "0 至 255 或字节数组 [1,2,3]",
         "Bool" => "True、False、1、0 或数组 [On,Off]",
         "Hex" => "十六进制字节，例如 01 02 0A FF",
         _ => "单值、[1,2,3]、区间 [1:5] 或重复 [7*4]"
@@ -68,27 +69,41 @@ public partial class MainViewModel
     private void ResetCounters()
     {
         ReadSuccessCount = ReadFailureCount = WriteSuccessCount = WriteFailureCount = 0;
+        registerLog.ResetTiming();
+        OnPropertyChanged(nameof(IoStats));
     }
 
     private async Task<string> ReadDevice(string address, string type, ushort count, string? encoding)
     {
+        var started = Stopwatch.GetTimestamp();
         try
         {
-            if (freedom != null)
-            {
-                FreeResponse = FreeInfo = "";
-                var exchange = await freedom.ExchangeAsync(address, type, count, encoding);
-                CaptureFreedom(exchange, false, address, type, count, encoding);
-                ReadSuccessCount++;
-                return exchange.Result;
-            }
-            var value = instrument != null ? await instrument.ReadAsync(address, type, count, encoding) : IsIndustrial
-                ? await industrial.ReadAsync(address, type, count, encoding: encoding)
-                : await service.ReadAsync(address, type, count, encoding);
+            var result = await ReadValue(address, type, count, encoding);
             ReadSuccessCount++;
-            return type == "String" ? value.Replace("\0", "\\0") : value;
+            RecordIo(address, type, count, encoding, null, result, false, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            return result;
         }
-        catch { ReadFailureCount++; throw; }
+        catch (Exception ex)
+        {
+            ReadFailureCount++;
+            RecordIo(address, type, count, encoding, null, ex.Message, true, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            throw;
+        }
+    }
+
+    private async Task<string> ReadValue(string address, string type, ushort count, string? encoding)
+    {
+        if (freedom != null)
+        {
+            FreeResponse = FreeInfo = "";
+            var exchange = await freedom.ExchangeAsync(address, type, count, encoding);
+            CaptureFreedom(exchange, false, address, type, count, encoding);
+            return exchange.Result;
+        }
+        var value = instrument != null ? await instrument.ReadAsync(address, type, count, encoding) : IsIndustrial
+            ? await industrial.ReadAsync(address, type, count, encoding: encoding)
+            : await service.ReadAsync(address, type, count, encoding);
+        return type == "String" ? value.Replace("\0", "\\0") : value;
     }
 
     [RelayCommand]
@@ -111,6 +126,12 @@ public partial class MainViewModel
         var type = DataType;
         var encoding = IsStringType ? WriteEncoding : null;
         if (string.IsNullOrWhiteSpace(address)) throw new ArgumentException("请输入写入地址。");
+        await WriteValueCore(address, type, WriteValue, encoding);
+    });
+
+    private async Task WriteValueCore(string address, string type, string text, string? encoding)
+    {
+        var started = Stopwatch.GetTimestamp();
         try
         {
             if (freedom != null)
@@ -123,30 +144,38 @@ public partial class MainViewModel
             else if (IsCjt)
             {
                 if (type != "Hex") throw new InvalidOperationException("CJ/T 188 写入需要 Hex 数据。");
-                await Cjt.WriteAsync(address, WriteValue);
+                await Cjt.WriteAsync(address, text);
                 Result = "已收到写应答，请读取确认设备值";
             }
             else if (IsIndustrial)
             {
-                await industrial.WriteAsync(address, type, WriteValue, encoding: encoding);
+                await industrial.WriteAsync(address, type, text, encoding: encoding);
                 Result = IsDlt ? "写后回读一致" : "写入成功";
             }
-            else Result = await service.WriteAsync(address, type, WriteValue, encoding);
+            else Result = await service.WriteAsync(address, type, text, encoding);
             WriteSuccessCount++;
+            RecordIo(address, type, 1, encoding, text, Result, false, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         }
-        catch { WriteFailureCount++; throw; }
+        catch (Exception ex)
+        {
+            WriteFailureCount++;
+            RecordIo(address, type, 1, encoding, text, ex.Message, true, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            throw;
+        }
         RememberAddress(address);
         Log($"写 {address} [{type}] → {Result}");
-    });
+    }
 
     [RelayCommand]
     private void StartPolling()
     {
         if (!CanOperate) return;
-        if (!int.TryParse(Interval, out var delay) || delay < 50) { Log("轮询间隔至少 50ms。"); return; }
+        if (!int.TryParse(Interval, out var delay) || delay < 1) { Log("轮询间隔必须是正整数，单位 ms。"); return; }
         if (!ushort.TryParse(LengthEditable ? InputLength : "1", out var count) || count == 0)
         { Log("读取长度必须是 1 至 65535。"); return; }
         if (string.IsNullOrWhiteSpace(Address)) { Log("请输入读取地址。"); return; }
+        CancelRepeatedWrite();
+        ReadSuccessCount = ReadFailureCount = 0;
         polling?.Dispose();
         polling = new();
         IsPolling = true;
@@ -162,14 +191,24 @@ public partial class MainViewModel
             while (!token.IsCancellationRequested)
             {
                 var timer = Stopwatch.StartNew();
-                Result = await ReadDevice(address, type, count, encoding);
+                try
+                {
+                    Result = await ReadDevice(address, type, count, encoding);
+                    HasError = false;
+                    Log($"轮询 {address} → {Result}");
+                }
+                catch (Exception ex) when (ContinueReadErrors && !token.IsCancellationRequested)
+                {
+                    HasError = true;
+                    Result = ex.Message;
+                    Log($"轮询 {address} 失败 · {ex.Message}");
+                }
                 Elapsed = $"{timer.Elapsed.TotalMilliseconds:F1} ms";
-                Log($"轮询 {address} → {Result}");
-                await Task.Delay(delay, token);
+                await Task.Delay(Math.Max(1, delay - (int)timer.ElapsedMilliseconds), token);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception ex) { HasError = true; Log("轮询停止 · " + ex.Message); }
+        catch (Exception ex) { HasError = true; Result = ex.Message; Log("轮询停止 · " + ex.Message); }
         finally { IsPolling = false; }
     }
     [RelayCommand] private Task StopPolling() => StopPollingAsync();

@@ -1,0 +1,248 @@
+{
+  "source": "HslCommunicationDemo 13.0.4 FormModbus, UserControlReadWriteOp",
+  "normalization": "For Dec ignore outer array brackets and spaces. Compare Hex and Bit exactly. Compare both Modbus TCP packets excluding transaction id.",
+  "cases": [
+    {
+      "Operation": "Write Int16",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 0,
+      "source": "OK",
+      "display": "OK",
+      "request": "0000000F011000640004080001FFFE01007FFF",
+      "response": "00000006011000640004",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "101",
+      "Length": 1,
+      "Radix": 0,
+      "source": "-2",
+      "display": "-2",
+      "request": "00000006010300650001",
+      "response": "00000005010302FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 0,
+      "source": "[1,65534,256,32767]",
+      "display": "1, 65534, 256, 32767",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 0,
+      "source": "[1,-2,256,32767]",
+      "display": "1, -2, 256, 32767",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int32",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 0,
+      "source": "-131071",
+      "display": "-131071",
+      "request": "00000006010300640002",
+      "response": "000000070103040001FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt32",
+      "Address": "100",
+      "Length": 2,
+      "Radix": 0,
+      "source": "[4294836225,2147418368]",
+      "display": "4294836225, 2147418368",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 0,
+      "source": "9223091665684529153",
+      "display": "9223091665684529153",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 0,
+      "source": "9223091665684529153",
+      "display": "9223091665684529153",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "101",
+      "Length": 1,
+      "Radix": 1,
+      "source": "0xFFFE",
+      "display": "0xFFFE",
+      "request": "00000006010300650001",
+      "response": "00000005010302FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 1,
+      "source": "[0x1,0xFFFE,0x100,0x7FFF]",
+      "display": "[0x1,0xFFFE,0x100,0x7FFF]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 1,
+      "source": "[0x1,0xFFFE,0x100,0x7FFF]",
+      "display": "[0x1,0xFFFE,0x100,0x7FFF]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int32",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 1,
+      "source": "0xFFFE0001",
+      "display": "0xFFFE0001",
+      "request": "00000006010300640002",
+      "response": "000000070103040001FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt32",
+      "Address": "100",
+      "Length": 2,
+      "Radix": 1,
+      "source": "[0xFFFE0001,0x7FFF0100]",
+      "display": "[0xFFFE0001,0x7FFF0100]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 1,
+      "source": "0x7FFF0100FFFE0001",
+      "display": "0x7FFF0100FFFE0001",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 1,
+      "source": "0x7FFF0100FFFE0001",
+      "display": "0x7FFF0100FFFE0001",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "101",
+      "Length": 1,
+      "Radix": 2,
+      "source": "01111111 11111111",
+      "display": "01111111 11111111",
+      "request": "00000006010300650001",
+      "response": "00000005010302FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 2,
+      "source": "[10000000 00000000,01111111 11111111,00000000 10000000,11111111 11111110]",
+      "display": "[10000000 00000000,01111111 11111111,00000000 10000000,11111111 11111110]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int16",
+      "Address": "100",
+      "Length": 4,
+      "Radix": 2,
+      "source": "[10000000 00000000,01111111 11111111,00000000 10000000,11111111 11111110]",
+      "display": "[10000000 00000000,01111111 11111111,00000000 10000000,11111111 11111110]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int32",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 2,
+      "source": "10000000 00000000 01111111 11111111",
+      "display": "10000000 00000000 01111111 11111111",
+      "request": "00000006010300640002",
+      "response": "000000070103040001FFFE",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt32",
+      "Address": "100",
+      "Length": 2,
+      "Radix": 2,
+      "source": "[10000000 00000000 01111111 11111111,00000000 10000000 11111111 11111110]",
+      "display": "[10000000 00000000 01111111 11111111,00000000 10000000 11111111 11111110]",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read Int64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 2,
+      "source": "10000000 00000000 01111111 11111111 00000000 10000000 11111111 11111110",
+      "display": "10000000 00000000 01111111 11111111 00000000 10000000 11111111 11111110",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    },
+    {
+      "Operation": "Read UInt64",
+      "Address": "100",
+      "Length": 1,
+      "Radix": 2,
+      "source": "10000000 00000000 01111111 11111111 00000000 10000000 11111111 11111110",
+      "display": "10000000 00000000 01111111 11111111 00000000 10000000 11111111 11111110",
+      "request": "00000006010300640004",
+      "response": "0000000B0103080001FFFE01007FFF",
+      "equal": true
+    }
+  ]
+}

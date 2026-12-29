@@ -24,13 +24,13 @@ internal static partial class Program
         };
     }
 
-    private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0)
+    private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0, bool display = false, bool timed = false)
     {
         var fixture = port == 0 ? new Fixture("normal") : null;
         try
         {
             var start = ClassicStart();
-            start.ArgumentList.Add(target == "FormModbus" ? "--modbus" : "--plc");
+            start.ArgumentList.Add(timed ? "--timer" : display ? "--radix" : target == "FormModbus" ? "--modbus" : "--plc");
             start.ArgumentList.Add((fixture?.Port ?? port).ToString());
             start.ArgumentList.Add(target == "FormModbus" ? format.ToString() : target);
             using var process = Process.Start(start) ?? throw new InvalidOperationException(start.FileName);

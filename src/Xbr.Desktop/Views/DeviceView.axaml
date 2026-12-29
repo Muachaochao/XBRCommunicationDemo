@@ -55,7 +55,7 @@
     </Style>
   </UserControl.Styles>
   <Panel>
-  <Grid RowDefinitions="*,Auto" IsVisible="{Binding !TableOverlay}">
+  <Grid RowDefinitions="*,Auto,Auto" IsVisible="{Binding !TableOverlay}">
     <ScrollViewer x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <StackPanel x:Name="PageBody" MinWidth="654" Spacing="12" Margin="16,14,16,12">
         <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
@@ -312,7 +312,16 @@
         <Border Classes="panel" Padding="14,4,14,8" x:Name="ProtocolHost"/>
       </StackPanel>
     </ScrollViewer>
-    <Border Grid.Row="1" IsVisible="{Binding !ExpandCurve}" Background="{DynamicResource StudioSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="16,5">
+    <Border Grid.Row="1" IsVisible="{Binding WritingPeriodically}" Background="{DynamicResource StudioMuted}" Padding="16,6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <arc:Badge Content="设备写入中" Tone="Warning" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding WriteProgress}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding WritePreviewText}" VerticalAlignment="Center"/>
+        <arc:Button Grid.Column="2" Variant="Secondary" x:Name="StopRepeat" Command="{Binding StopPollingCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/><TextBlock Text="停止写入"/></StackPanel>
+        </arc:Button>
+      </Grid>
+    </Border>
+    <Border Grid.Row="2" IsVisible="{Binding !ExpandCurve}" Background="{DynamicResource StudioSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="16,5">
       <Grid RowDefinitions="Auto,Auto">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <arc:Button Variant="Ghost" x:Name="LogToggle" Click="LogSizeChosen" Command="{Binding ToggleLogCommand}" ToolTip.Tip="展开或收起运行日志">

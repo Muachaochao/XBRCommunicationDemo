@@ -19,7 +19,7 @@
       <views:DeferredPanel>
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
-            <StackPanel Spacing="14" Margin="0,14">
+            <StackPanel Spacing="10" Margin="0,12">
               <Grid ColumnDefinitions="1.7*,1.15*,.85*,Auto,Auto" ColumnSpacing="10">
                 <StackPanel Spacing="4">
                   <TextBlock Text="{Binding ReadAddressTitle}" Classes="caption"/>
@@ -42,6 +42,10 @@
                 <arc:Button Grid.Column="4" Variant="Secondary" Size="Medium" VerticalAlignment="Bottom" Command="{Binding AddToTableCommand}" IsEnabled="{Binding CanEditTable}">加入点表</arc:Button>
               </Grid>
               <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <arc:SegmentedControl SelectedIndex="{Binding RegisterLayout, Mode=TwoWay}" x:Name="IoLayout" HorizontalAlignment="Left" IsVisible="{Binding HasTypeButtons}">
+                  <arc:SegmentedItem Content="常用" x:Name="NormalLayout"/>
+                  <arc:SegmentedItem Content="按类型" x:Name="TypeLayout" ToolTip.Tip="点击类型按钮直接读取或写入"/>
+                </arc:SegmentedControl>
                 <arc:Button x:Name="BrowseExamplesButton" Variant="Ghost" Command="{Binding BrowseExamplesCommand}" IsVisible="{Binding HasExamples}">
                   <StackPanel Orientation="Horizontal" Spacing="5"><i:LucideIcon Kind="BookOpen" Size="15"/><TextBlock Text="地址示例"/></StackPanel>
                 </arc:Button>
@@ -55,6 +59,28 @@
                 <TextBlock Classes="caption" IsVisible="{Binding !IsFreedom}" Text="写入编码" VerticalAlignment="Center"/>
                 <ComboBox IsVisible="{Binding !IsFreedom}" MinWidth="125" SelectedItem="{Binding WriteEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
               </WrapPanel>
+              <views:DeferredPanel IsVisible="{Binding UseTypeButtons}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Top" Margin="0,6,0,0">
+                        <i:LucideIcon Kind="Download" Size="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="读取" FontWeight="SemiBold"/>
+                      </StackPanel>
+                      <ItemsControl x:Name="ReadTypes" Grid.Column="1" IsEnabled="{Binding CanOperate}" ItemsSource="{Binding ReadActions}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TypeAction">
+                            <arc:Button Content="{Binding Label}" IsEnabled="{Binding Supported}" Command="{Binding Command}"
+                                        CommandParameter="{Binding Value}" ToolTip.Tip="{Binding Hint}" Variant="Secondary"
+                                        Padding="10,4" FontSize="13" MinHeight="28"/>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <TextBlock Text="{Binding MeterWriteHint}" IsVisible="{Binding IsDlt}" TextWrapping="Wrap" Classes="caption"/>
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsEnabled="{Binding NumericWrite}" IsVisible="{Binding !IsFreedom}">
                 <StackPanel Spacing="4" IsVisible="{Binding SeparateWriteAddress}" Width="166">
@@ -64,7 +90,7 @@
                 <StackPanel Grid.Column="1" Spacing="4">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Text="写入值" Classes="caption"/>
-                    <TextBlock Classes="caption" Text="{Binding WriteTarget}" IsVisible="{Binding !SeparateWriteAddress}" Foreground="{DynamicResource StudioAccent}" MaxWidth="285" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Classes="caption" Text="{Binding WriteTarget, StringFormat='写入地址 · {0}'}" IsVisible="{Binding !SeparateWriteAddress}" Foreground="{DynamicResource StudioAccent}" MaxWidth="285" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
                   <TextBox Text="{Binding WriteValue}" PlaceholderText="{Binding WriteHint}" ToolTip.Tip="{Binding WriteHint}"/>
                 </StackPanel>
@@ -75,6 +101,28 @@
                   </StackPanel>
                 </arc:Button>
               </Grid>
+              <views:DeferredPanel IsVisible="{Binding UseTypeButtons}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Top" Margin="0,6,0,0">
+                        <i:LucideIcon Kind="Upload" Size="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="写入" FontWeight="SemiBold"/>
+                      </StackPanel>
+                      <ItemsControl x:Name="WriteTypes" Grid.Column="1" IsEnabled="{Binding CanOperate}" ItemsSource="{Binding WriteActions}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TypeAction">
+                            <arc:Button Content="{Binding Label}" IsEnabled="{Binding Supported}" Command="{Binding Command}"
+                                        CommandParameter="{Binding Value}" ToolTip.Tip="{Binding Hint}" Variant="Secondary"
+                                        Padding="10,4" FontSize="13" MinHeight="28"/>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <StackPanel IsVisible="{Binding IsFreedom}" Spacing="7">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                   <StackPanel Spacing="4">
@@ -93,26 +141,46 @@
               </StackPanel>
               <WrapPanel Classes="fields">
                 <TextBlock Text="轮询间隔" Classes="label"/>
-                <TextBox Width="90" Text="{Binding Interval}"/>
+                <TextBox Width="74" Text="{Binding Interval}" IsEnabled="{Binding !IsPolling}"/>
                 <TextBlock Text="ms" Classes="caption"/>
-                <arc:Button Variant="Secondary" Command="{Binding StartPollingCommand}" IsEnabled="{Binding CanOperate}" IsVisible="{Binding !IsPolling}">
+                <arc:Button Variant="Secondary" x:Name="StartReadTimer" Command="{Binding StartPollingCommand}" IsEnabled="{Binding CanOperate}" IsVisible="{Binding !IsPolling}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
                     <TextBlock Text="开始轮询" VerticalAlignment="Center"/>
                   </StackPanel>
                 </arc:Button>
-                <arc:Button Variant="Secondary" Command="{Binding StopPollingCommand}" IsVisible="{Binding IsPolling}">
+                <arc:Button Variant="Secondary" x:Name="StopReadTimer" Command="{Binding StopPollingCommand}" IsVisible="{Binding ShowPollingStop}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
                     <TextBlock Text="停止轮询" VerticalAlignment="Center"/>
                   </StackPanel>
                 </arc:Button>
-                <TextBlock Text="上次耗时" Classes="caption"/>
-                <TextBlock Classes="code" VerticalAlignment="Center" Text="{Binding Elapsed}"/>
+                <CheckBox x:Name="ContinueRead" Content="读失败继续" IsChecked="{Binding ContinueReadErrors, Mode=TwoWay}" VerticalAlignment="Center"/>
+                <arc:Button Variant="Secondary" x:Name="ReviewRepeat" Command="{Binding ReviewRepeatedWriteCommand}" IsVisible="{Binding ShowRepeatSettings}" IsEnabled="{Binding CanOperate}" ToolTip.Tip="使用当前写入值。动态数值可填 {1:100} 或 {5:1}。">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><i:LucideIcon Kind="Timer" Size="15" VerticalAlignment="Center"/><TextBlock Text="定时写入"/></StackPanel>
+                </arc:Button>
                 <arc:Button Variant="Ghost" Command="{Binding ShowClientTraceCommand}" x:Name="ShowTrace" IsVisible="{Binding HasClientTrace}" ToolTip.Tip="打开客户端收发和报文解读"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Activity" Size="15" VerticalAlignment="Center"/><TextBlock Text="查看报文" VerticalAlignment="Center"/></StackPanel></arc:Button>
               </WrapPanel>
+              <Border IsVisible="{Binding WriteReview}" Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="12">
+                <StackPanel Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <arc:Badge Content="核对定时写入" Tone="Warning"/>
+                    <TextBlock Classes="caption" Text="立即写入首值，遇错停止。次数填 0 将持续写入。" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <SelectableTextBlock Text="{Binding WritePreviewText}" TextWrapping="Wrap" MaxHeight="92" x:Name="RepeatTarget"/>
+                  <WrapPanel Classes="fields">
+                    <TextBlock Text="间隔 / ms" Classes="label"/>
+                    <TextBox Width="80" x:Name="RepeatDelay" Text="{Binding WriteInterval, Mode=TwoWay}"/>
+                    <TextBlock Classes="label" Text="次数"/>
+                    <TextBox Width="70" x:Name="RepeatCount" Text="{Binding WriteLimit, Mode=TwoWay}"/>
+                    <arc:Button x:Name="CancelRepeat" Variant="Secondary" Command="{Binding CancelRepeatedWriteCommand}">取消</arc:Button>
+                    <arc:Button x:Name="ConfirmRepeat" Variant="Primary" Command="{Binding ConfirmRepeatedWriteCommand}" IsEnabled="{Binding CanOperate}">确认并开始写入</arc:Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="{Binding WriteProgress}" IsVisible="{Binding ShowWriteProgress}" Classes="status" Classes.error="{Binding HasError}" TextWrapping="Wrap"/>
               <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                <TextBlock Classes="title" Text="操作结果"/>
+                <TextBlock Classes="caption" Text="{Binding IoStats}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                   <TextBlock Classes="caption" Text="读"/>
                   <TextBlock Classes="caption" Text="{Binding ReadSuccessCount}" Foreground="{DynamicResource StudioGood}"/>
@@ -126,7 +194,38 @@
                 </StackPanel>
                 <arc:Button Grid.Column="2" Variant="Ghost" Command="{Binding ResetCountersCommand}">重置计数</arc:Button>
               </Grid>
-              <TextBox Classes="mono" VerticalContentAlignment="Top" Text="{Binding Result}" IsReadOnly="True" Background="{DynamicResource StudioMuted}" Padding="14,12" MinHeight="115" MaxHeight="260" AcceptsReturn="True" TextWrapping="Wrap"/>
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <arc:SegmentedControl SelectedIndex="{Binding ReplySection, Mode=TwoWay}" HorizontalAlignment="Left" x:Name="ReplySection">
+                  <arc:SegmentedItem Content="当前结果" x:Name="ReplyCurrent"/>
+                  <arc:SegmentedItem Content="读写记录" x:Name="ReplyHistory"/>
+                  <arc:SegmentedItem Content="C# 示例" x:Name="ReplyExample" IsVisible="{Binding HasTypeButtons}"/>
+                </arc:SegmentedControl>
+                <arc:SegmentedControl SelectedIndex="{Binding ReplyRadix, Mode=TwoWay}" x:Name="ReplyRadix" HorizontalAlignment="Left" IsVisible="{Binding !ShowReplyCode}" Margin="4,0">
+                  <arc:SegmentedItem Content="Dec" x:Name="ReplyDec"/>
+                  <arc:SegmentedItem Content="Hex" x:Name="ReplyHex" ToolTip.Tip="整数以十六进制显示"/>
+                  <arc:SegmentedItem Content="Bit" x:Name="ReplyBit" ToolTip.Tip="整数按低位在前显示，每组八位"/>
+                </arc:SegmentedControl>
+                <arc:CopyButton x:Name="CopyReply" Value="{Binding ReplyText}" IsEnabled="{Binding CanCopyReply}" IsVisible="{Binding !ShowReplyCode}" IsIconOnly="False" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败"/>
+                <arc:Button Variant="Ghost" Command="{Binding ClearRepliesCommand}" x:Name="ClearReplies" IsVisible="{Binding !ShowReplyCode}">清空</arc:Button>
+              </WrapPanel>
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" IsVisible="{Binding ShowReplyHistory}">
+                <TextBox PlaceholderText="搜索地址、类型或结果" x:Name="ReplySearch" Text="{Binding ReplyFilter, Mode=TwoWay}"/>
+                <CheckBox Grid.Column="1" Content="折叠连续相同值" x:Name="FoldReplies" IsChecked="{Binding FoldReplies, Mode=TwoWay}"/>
+                <TextBlock Grid.Column="2" Text="{Binding HistoryCount}" Classes="caption" VerticalAlignment="Center" ToolTip.Tip="每个文档保留最近 500 条，长文本会提前滚动。"/>
+              </Grid>
+              <TextBox x:Name="ReplyText" TextChanged="FollowReplies" Classes="mono" VerticalContentAlignment="Top" Text="{Binding ReplyText, Mode=OneWay}"
+                       IsReadOnly="True" IsVisible="{Binding !ShowReplyCode}" Background="{DynamicResource StudioMuted}"
+                       Padding="12,10" MinHeight="94" MaxHeight="240" AcceptsReturn="True" TextWrapping="Wrap"/>
+              <views:DeferredPanel IsVisible="{Binding ShowReplyCode}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="caption" Text="device 为已连接的 HSL 客户端。示例对应最近一次操作。"/>
+                      <arc:CodeBlock Code="{Binding ReplyCode}" Language="csharp" FileName="Device.cs" x:Name="ReplySnippet" CopyLabel="复制代码" ShowLineNumbers="True"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
             </StackPanel>
           </DataTemplate>
         </views:DeferredPanel.Template>
@@ -186,8 +285,8 @@
                   <DataGridTextColumn Header="错误" Binding="{Binding Error}" Width="220" IsReadOnly="True"/>
                 </DataGrid.Columns>
               </DataGrid>
-              <TextBlock Text="代码示例" Classes="caption"/>
-              <TextBox Text="{Binding BatchCode}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas" Height="145"/>
+              <arc:CodeBlock Code="{Binding BatchCode}" Language="csharp" FileName="Batch.cs" CopyLabel="复制代码" ShowLineNumbers="True"
+                             IsCollapsible="True" MaxLines="8" ShowAllLinesFormat="展开全部 {0} 行" ShowFewerLinesLabel="收起代码"/>
             </StackPanel>
           </DataTemplate>
         </views:DeferredPanel.Template>

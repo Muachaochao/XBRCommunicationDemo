@@ -17,6 +17,8 @@ internal static class DeviceValues
         {
             "S7 STRING" when device is SiemensS7Net s7 => Format(s7.ReadString(address, Encoding.UTF8)),
             "Bool" => Format(device.ReadBool(address, count)),
+            "Byte" when count == 1 => Format(ReadByte(device, address)),
+            "Byte" => Format(device.Read(address, count)),
             "Int16" => Format(device.ReadInt16(address, count)),
             "UInt16" => Format(device.ReadUInt16(address, count)),
             "Int32" => Format(device.ReadInt32(address, count)),
@@ -34,43 +36,89 @@ internal static class DeviceValues
     public static void Write(IReadWriteNet device, string address, string type, string text, string? encoding = null)
     {
         if (type != "Double" && DltMeter.Handles(device)) DltMeter.RequireNumeric();
-        // The WinForms string button uses the default HSL overload for ASCII writes.
-        if (type is "String" or "S7 STRING")
+        var value = ParseWriteValue(type, text);
+        if (DltMeter.Handles(device))
         {
-            Check(encoding == "ASCII" ? device.Write(address, text) : device.Write(address, text, StringEncoding(encoding)));
+            DltMeter.Write(device, address, value is double[] values ? values : [(double)value]);
             return;
         }
+        // Preserve the default ASCII overload, including HSL's per-protocol string handling.
+        OperateResult result = value switch
+        {
+            string str => encoding == "ASCII" ? device.Write(address, str) : device.Write(address, str, StringEncoding(encoding)),
+            byte n => WriteSingleByte(device, address, n),
+            byte[] bytes => device.Write(address, bytes),
+            bool n => device.Write(address, n),
+            bool[] a => device.Write(address, a),
+            short n => device.Write(address, n),
+            short[] a => device.Write(address, a),
+            ushort n => device.Write(address, n),
+            ushort[] a => device.Write(address, a),
+            int n => device.Write(address, n),
+            int[] a => device.Write(address, a),
+            uint n => device.Write(address, n),
+            uint[] a => device.Write(address, a),
+            long n => device.Write(address, n),
+            long[] a => device.Write(address, a),
+            ulong n => device.Write(address, n),
+            ulong[] a => device.Write(address, a),
+            float n => device.Write(address, n),
+            float[] a => device.Write(address, a),
+            double n => device.Write(address, n),
+            double[] a => device.Write(address, a),
+            _ => throw new NotSupportedException(type)
+        };
+        Check(result);
+    }
+
+    private static OperateResult<byte> ReadByte(IReadWriteNet device, string address)
+    {
+        var method = ByteReader(device) ?? throw new NotSupportedException("当前协议不支持读取单个 byte。");
+        return (OperateResult<byte>)method.Invoke(device, [address])!;
+    }
+
+    private static OperateResult WriteSingleByte(IReadWriteNet device, string address, byte value)
+    {
+        var method = ByteWriter(device) ?? throw new NotSupportedException("当前协议不支持写入单个 byte。");
+        return (OperateResult)method.Invoke(device, [address, value])!;
+    }
+
+    internal static System.Reflection.MethodInfo? ByteReader(IReadWriteNet? device)
+        => device?.GetType().GetMethod("ReadByte", [typeof(string)]) is { } method
+           && method.ReturnType == typeof(OperateResult<byte>) ? method : null;
+
+    internal static System.Reflection.MethodInfo? ByteWriter(IReadWriteNet? device)
+        => device?.GetType().GetMethod("Write", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.ExactBinding, null, [typeof(string), typeof(byte)], null);
+
+    internal static object ParseWriteValue(string type, string text)
+    {
+        if (type is "String" or "S7 STRING") return text;
         if (type == "Hex")
         {
             var bytes = Convert.FromHexString(string.Concat(text.Where(c => !char.IsWhiteSpace(c))));
             if (bytes.Length == 0) throw new FormatException("请输入十六进制字节。");
-            Check(device.Write(address, bytes));
-            return;
+            return bytes;
         }
         var token = text.Trim();
         bool array = token.StartsWith('[') || token.Contains(',');
         if (token.StartsWith('[') != token.EndsWith(']')) throw new FormatException("数组应使用成对的方括号。");
         var parts = array ? Expand(token, type != "Bool") : [];
         T[] Numbers<T>() where T : INumberBase<T> => parts.Select(Number<T>).ToArray();
-        if (DltMeter.Handles(device))
+        return type switch
         {
-            DltMeter.Write(device, address, array ? Numbers<double>() : [Number<double>(token)]);
-            return;
-        }
-        OperateResult result = type switch
-        {
-            "Bool" => array ? device.Write(address, parts.Select(item => BooleanValue(item, true)).ToArray()) : device.Write(address, BooleanValue(token, false)),
-            "Int16" => array ? device.Write(address, Numbers<short>()) : device.Write(address, Number<short>(token)),
-            "UInt16" => array ? device.Write(address, Numbers<ushort>()) : device.Write(address, Number<ushort>(token)),
-            "Int32" => array ? device.Write(address, Numbers<int>()) : device.Write(address, Number<int>(token)),
-            "UInt32" => array ? device.Write(address, Numbers<uint>()) : device.Write(address, Number<uint>(token)),
-            "Int64" => array ? device.Write(address, Numbers<long>()) : device.Write(address, Number<long>(token)),
-            "UInt64" => array ? device.Write(address, Numbers<ulong>()) : device.Write(address, Number<ulong>(token)),
-            "Float" => array ? device.Write(address, Numbers<float>()) : device.Write(address, Number<float>(token)),
-            "Double" => array ? device.Write(address, Numbers<double>()) : device.Write(address, Number<double>(token)),
+            "Bool" => array ? parts.Select(item => BooleanValue(item, true)).ToArray() : BooleanValue(token, false),
+            "Byte" => array ? Numbers<byte>() : Number<byte>(token),
+            "Int16" => array ? Numbers<short>() : Number<short>(token),
+            "UInt16" => array ? Numbers<ushort>() : Number<ushort>(token),
+            "Int32" => array ? Numbers<int>() : Number<int>(token),
+            "UInt32" => array ? Numbers<uint>() : Number<uint>(token),
+            "Int64" => array ? Numbers<long>() : Number<long>(token),
+            "UInt64" => array ? Numbers<ulong>() : Number<ulong>(token),
+            "Float" => array ? Numbers<float>() : Number<float>(token),
+            "Double" => array ? Numbers<double>() : Number<double>(token),
             _ => throw new NotSupportedException(type)
         };
-        Check(result);
     }
 
     internal static Encoding StringEncoding(string? encoding) => encoding switch

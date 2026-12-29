@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using Xbr.Communication;
 
+RegisterExampleCases.Generate();
 var results=new List<object>();bool passed=true;
 void Assert(bool condition,string message){if(!condition)throw new Exception(message);}
 async Task Check(string name,Func<Task> action){try{await action();results.Add(new{name,passed=true});}catch(Exception ex){passed=false;results.Add(new{name,passed=false,error=ex.ToString()});}}

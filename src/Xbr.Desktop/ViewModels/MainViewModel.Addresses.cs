@@ -104,6 +104,7 @@ public partial class MainViewModel
         var type = DataType switch
         {
             "Bool" => "bool",
+            "Byte" => "byte",
             "Int16" => "short",
             "UInt16" => "ushort",
             "Int32" => "int",
