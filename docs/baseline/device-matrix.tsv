@@ -75,8 +75,8 @@ Keyence Plc[基恩士]	FormKeyenceAscii	MC-3E (ASCII)	Avalonia	PASS TCP D100 Int
 Keyence Plc[基恩士]	FormKeyenceNanoSerial	Nano (ASCII)	Avalonia	PASS Serial protocol over loopback TCP DM100 Int16 write/read 123 and 2 tags
 Keyence Plc[基恩士]	FormKeyenceNanoSerialOverTcp	Nano OverTcp	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
 Keyence Plc[基恩士]	FormKeyenceNanoServer	Nano Server	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
-Keyence Plc[基恩士]	FormKeyenceSR2000	SR2000 [读码]	Classic	See ClassicCatalog
-Keyence Plc[基恩士]	FormKeyenceDLEN1	DL-EN1 [传感器]	Classic	See ClassicCatalog
+Keyence Plc[基恩士]	FormKeyenceSR2000	SR2000 [读码]	Avalonia	PASS ReadBarcode CR, XBR260001
+Keyence Plc[基恩士]	FormKeyenceDLEN1	DL-EN1 [传感器]	Avalonia	PASS SR,00,000, DL-EN1 values
 Keyence Plc[基恩士]	FormKeyenceKvOld	Kv300/Older	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicBinary	MC-3E (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicMew	Mewtocol	Avalonia	PASS Serial protocol over loopback TCP DT100 Int16 write/read 123 and 2 tags
@@ -205,7 +205,7 @@ Hsl Protocal[HSL 协议]	FormPushNet	Push Net [消息推送]	Classic	See Classic
 Hsl Protocal[HSL 协议]	FormUpdateServer	SoftUpdate [软件更新]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormPlainSocket	Plain Net [明文交互]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormDtuServer	Dtu Server[DTU服务器]	Classic	See ClassicCatalog
-Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Classic	See ClassicCatalog
+Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Avalonia	PASS SICK XBR260042
 Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
 Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
 Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Classic	See ClassicCatalog
@@ -226,7 +226,7 @@ Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Avalonia	PASS 100 IOAs 
 Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Avalonia	PASS CJ/T 188 Serial over TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
 Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Avalonia	PASS CJ/T 188 TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
 Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Avalonia	PASS Serial protocol over loopback TCP 10 Int16 write/read 123 and 2 tags
-Toledo [托利多]	FormToledoTcpServer	Toledo Server [网口串口]	Classic	See ClassicCatalog
+Toledo [托利多]	FormToledoTcpServer	Toledo Server [网口串口]	Avalonia	PASS 8 standard frames, 12.34 kg
 Algorithms [算法]	FourierTransform	Fourier [傅立叶算法]	Classic	See ClassicCatalog
 Algorithms [算法]	FourierFilter	Fourier [傅立叶滤波]	Classic	See ClassicCatalog
 Algorithms [算法]	FormPid	PID [Pid模拟]	Classic	See ClassicCatalog

@@ -594,6 +594,17 @@ internal static partial class Program
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
                 else if (vm.IsFreedom) operation = CheckFreedom(vm);
                 else if (vm.IsCjt) operation = CheckCjt(vm);
+                else if (vm.IsReceiver)
+                {
+                    Check(vm.IsScale ? Math.Abs(vm.ScaleValue - 12.34) < 0.001 && vm.ScaleTimes.Length == 8 :
+                        vm.InputDisplay == "XBR260042", vm.InputDisplay);
+                    operation = vm.IsScale ? "8 standard frames, 12.34 kg" : "SICK XBR260042";
+                }
+                else if (vm.IsReader)
+                {
+                    Check(vm.IsDlSensor ? vm.ReaderValues.Last().Value == "+0012345" : vm.Result == "XBR260001", vm.LastAction);
+                    operation = vm.IsDlSensor ? "SR,00,000, DL-EN1 values" : "ReadBarcode CR, XBR260001";
+                }
                 else if (vm.IsRfid) operation = CheckCarrier(vm);
                 else if (vm.IsIec)
                 {
@@ -730,6 +741,8 @@ internal static partial class Program
             window.Show();
             Pump(300);
             if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
+            if (args.Contains("--input-devices")) { CheckInputDevices(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--register")) { CheckRegisterUi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

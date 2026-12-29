@@ -12,7 +12,7 @@ internal static partial class Program
         foreach (var page in DeviceCatalog.Pages.Values.Where(p => p.IsNative))
         {
             if (DeviceCatalog.UtilityTitle(page.Key) != null || DeviceCatalog.TerminalTitle(page.Key) != null ||
-                MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
+                MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormSickBarCode" or "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
                     or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
                 continue;
             var vm = new MainViewModel(page);

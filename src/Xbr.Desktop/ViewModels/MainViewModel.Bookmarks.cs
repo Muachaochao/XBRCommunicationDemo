@@ -20,14 +20,15 @@ public partial class MainViewModel
         server?.Validate();
         return new(id, Page.Key, name.Trim(), Host, port, modbus, IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
-            ServerPort, IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
+            ServerPort, IsReader ? ReaderTab == 1 : IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
                 IsCnc ? CncTab == 1 : IsRobot ? RobotTab == 1 : SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
             IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot(), IsCjt ? WaterOptions() : null,
             ShowRegisterTabs ? new(CurveCaption, CurveSmooth, CurveStrokeWidth, CurveWindowMinutes) : null,
             ShowRegisterTabs ? new(BatchAddress, BatchCount, BatchDisplay, BatchLineCount, BatchReverse, BatchParseEnabled,
-                BatchParseRows.Select(row => row.Definition()).ToArray()) : null);
+                BatchParseRows.Select(row => row.Definition()).ToArray()) : null,
+            IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null);
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -58,6 +59,31 @@ public partial class MainViewModel
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
         SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (IsReceiver)
+        {
+            if (saved.Receiver is { } view)
+            {
+                ServerTransportIndex = IsSick && view.Udp ? 1 : 0;
+                InputRemote = view.RemoteIp;
+                InputRemotePort = view.RemotePort;
+                ScalePort = view.SerialPort;
+                IncludeScaleTime = view.IncludeTime;
+                if (double.IsFinite(view.ScaleLimit) && view.ScaleLimit is > 0 and <= 1e9)
+                {
+                    ScaleLimit = view.ScaleLimit;
+                    ScaleMaximum = view.ScaleLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+            LoopbackOnly = true;
+            Log("已加载接收参数。未启动监听、连接远端或打开串口。");
+            return;
+        }
+        if (IsReader)
+        {
+            ReaderTab = saved.IsServer ? 1 : 0;
+            Log("已加载读码设备参数，未发送命令。");
+            return;
+        }
         if (Terminal is { } debug)
         {
             debug.Restore(saved.Terminal);

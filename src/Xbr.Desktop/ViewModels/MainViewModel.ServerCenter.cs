@@ -68,10 +68,20 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (IsReceiver)
+        {
+            var snapshotInput = Incoming.Snapshot();
+            return (snapshotInput.Sessions.Length.ToString(), snapshotInput.Packets.ToString("N0"), "—");
+        }
+        if (IsReader)
+        {
+            var state = Scanner.Simulator.Snapshot();
+            return (state.Clients.ToString(), state.Count.ToString("N0"), state.Count.ToString("N0"));
+        }
         var snapshot = simulationServer.Traffic.Counters;
         var peers = ServerTransportIndex == 1 ? "—" : simulationServer.Traffic.Peers().Length.ToString();
         return (peers, snapshot.Received.ToString("N0"), snapshot.Sent.ToString("N0"));
@@ -92,7 +102,7 @@ public partial class MainViewModel
         get
         {
             if (!LoopbackOnly || IsHyundai) return null;
-            if (IsTerminal) return "FormTcpDebug";
+            if (IsTerminal || IsReceiver) return "FormTcpDebug";
             if (IsModbus)
             {
                 if (ServerRtuOverTcp) return ServerMappingIndex == 0 ? "FormModbusRtuOverTcp" : null;
@@ -160,7 +170,9 @@ public partial class MainViewModel
 
     public void ShowListenerSettings()
     {
-        if (IsIec) IecTab = 1;
+        if (IsReceiver) ReceiverTab = 0;
+        else if (IsReader) ReaderTab = 1;
+        else if (IsIec) IecTab = 1;
         else if (IsCnc) CncTab = 1;
         else if (IsRobot) RobotTab = 1;
         else if (IsMessaging) MessageTab = 1;

@@ -44,6 +44,8 @@
 
 `DesktopSmoke --device-xml --classic-xml` 为每个兼容页面创建固定的回环样本，通过标准输入传递给独立的 .NET Framework 探针。只加载本地原版窗体的配置控件，不使用用户设备文件。分别调用原版的 `LoadXmlParameter` 和 `SaveXmlParameter`，将共同字段和原版生成的点表交回新版解析。需要数据对象的两个 CIP 服务端和信捷内部协议服务端使用未启动的空 HSL 对象，不监听端口。
 
-本次 164 个窗体、1,249 个双方都保存的可比较参数、100 张点表通过，含初始值 `DefaultValue`。每行列出实测字段名。共同字段不含名称、GUID、XBR 扩展字段，也不包括个别原版三菱表单把复选框文字当成布尔值写出的属性。没有点表输出的窗体标为 `-`。单个默认样本的往返结果不能覆盖每个厂商选项。
+基恩士 SR2000、DL-EN1 和托利多接收已纳入对照。原版 SICK 窗体不提供设备参数 XML 保存。
+
+本次 167 个窗体、1,254 个双方都保存的可比较参数、100 张点表通过，含初始值 `DefaultValue`。每行列出实测字段名。共同字段不含名称、GUID、XBR 扩展字段，也不包括个别原版三菱表单把复选框文字当成布尔值写出的属性。没有点表输出的窗体标为 `-`。单个默认样本的往返结果不能覆盖每个厂商选项。
 
 源码依据为原项目的 `DemoDeviceList.cs`、`HslFormContent.cs`、`FormSaveList.cs`、`PipeSelectControl.cs`、`ServerSettingControl.cs` 以及各窗体的 XML 方法。兼容 `StationCheckMacth` 旧拼写、FX Links 下拉选项 1/4 的索引 0/1、MC 目标 I/O 的十进制与十六进制，以及 FINS 服务器的字节序枚举名称。

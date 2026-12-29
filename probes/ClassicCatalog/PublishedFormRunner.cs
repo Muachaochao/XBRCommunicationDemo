@@ -126,7 +126,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target != "FormModbus" && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -135,6 +135,8 @@ internal static class PublishedFormRunner
         assembly.GetType("HslCommunicationDemo.FormMain", true).GetField("WriteSuccessNotShowWindow").SetValue(null, true);
         var ns = target switch
         {
+            "FormSickBarCode" => "HslCommunicationDemo.BarCode",
+            "FormToledoTcpServer" => "HslCommunicationDemo.Toledo",
             "FormFanucRobot" => "HslCommunicationDemo.Robot",
             "FormOmronHostLink" or "FormOmronHostLinkOverTcp" => "HslCommunicationDemo.PLC.Omron",
             "FormCimonHmiProtocol" => "HslCommunicationDemo.PLC.Cimon",
@@ -169,13 +171,145 @@ internal static class PublishedFormRunner
             finally { form.Close(); }
         }));
         Application.Run(form);
-        if (failure != null) throw failure;
+        if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         return 0;
+    }
+
+    private static void DriveReceiver(Form form, string target, int port)
+    {
+        void Output(string value) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+        void WaitFor(Func<bool> ready)
+        {
+            var timer = Stopwatch.StartNew();
+            while (!ready() && timer.ElapsedMilliseconds < 5000) { Application.DoEvents(); Thread.Sleep(2); }
+            if (!ready()) throw new TimeoutException("No receiving event in " + target);
+        }
+
+        if (target == "FormToledoTcpServer")
+        {
+            Console.WriteLine($"PRESET {Child<TextBox>(form, "textBox2").Text}\t{Child<TextBox>(form, "textBox_serialPort").Text}\t{Child<TextBox>(form, "textBox4").Text}");
+            var server = (HslCommunication.Profinet.Toledo.ToledoTcpServer)form.GetType()
+                .GetField("toledoTcpServer", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(form);
+            server.LocalAddress = System.Net.IPAddress.Loopback;
+            Set(form, "textBox2", port.ToString());
+            Press(form, "button1");
+            if (!server.IsStarted) throw new InvalidOperationException("Toledo start");
+            byte[] data = new byte[] { 2, 36, 49, 32, 48, 48, 49, 50, 51, 52, 48, 48, 48, 48, 55, 53, 13, 38 };
+            var hex = Child<TextBox>(form, "textBox1");
+            using var client = new System.Net.Sockets.TcpClient("127.0.0.1", port);
+            client.GetStream().Write(data, 0, data.Length);
+            WaitFor(() => hex.Text.Length > 0);
+            Output(hex.Text);
+            Output(Child<TextBox>(form, "textBox3").Text);
+            var fields = Child<Control>(form, "toledoDataControl1");
+            Output(Child<TextBox>(fields, "textBox1").Text);
+            Output(Child<TextBox>(fields, "textBox2").Text);
+            Output(Child<Label>(fields, "label10").Text);
+            var json = Child<TextBox>(form, "textBox6").Text;
+            Output(json.Substring(json.IndexOf('{')));
+            Press(form, "button2");
+            return;
+        }
+
+        Console.WriteLine($"PRESET {Child<TextBox>(form, "textBox2").Text}\t{Child<TextBox>(form, "textBox3").Text}\t{Child<TextBox>(form, "textBox4").Text}");
+        // The stock start button binds all interfaces. Attach the installed form's real
+        // receive handler to a loopback-only HSL listener so nothing is exposed on the LAN.
+        var method = form.GetType().GetMethod("TcpServer_OnReceivedBarCode", BindingFlags.Instance | BindingFlags.NonPublic);
+        var listener = new HslCommunication.Profinet.Sick.SickIcrTcpServer { LocalAddress = System.Net.IPAddress.Loopback };
+        listener.OnReceivedBarCode += (HslCommunication.Profinet.Sick.SickIcrTcpServer.ReceivedBarCodeDelegate)
+            Delegate.CreateDelegate(typeof(HslCommunication.Profinet.Sick.SickIcrTcpServer.ReceivedBarCodeDelegate), form, method);
+        var log = Child<TextBox>(form, "textBox1");
+        var packet = Encoding.ASCII.GetBytes("\u0002XBR-26_0042\u0003");
+        foreach (bool tcp in new[] { true, false })
+        {
+            log.Clear();
+            try
+            {
+                if (!tcp)
+                {
+                    // UDP reservations are independent of the TCP dynamic range on Windows.
+                    using var probe = new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+                    port = ((System.Net.IPEndPoint)probe.Client.LocalEndPoint).Port;
+                }
+                listener.ServerStart(port, tcp);
+                if (tcp)
+                {
+                    using var client = new System.Net.Sockets.TcpClient("127.0.0.1", port);
+                    client.GetStream().Write(packet, 0, packet.Length);
+                    WaitFor(() => log.Text.Contains("BarCode["));
+                }
+                else
+                {
+                    using var client = new System.Net.Sockets.UdpClient();
+                    client.Send(packet, packet.Length, new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, port));
+                    WaitFor(() => log.Text.Contains("BarCode["));
+                }
+                Output(log.Text.Split(new[] { "BarCode[" }, StringSplitOptions.None).Last().Split(']')[0]);
+            }
+            finally { listener.ServerClose(); }
+        }
+    }
+
+    private static void DriveReader(Form form, string target, int port)
+    {
+        bool sensor = target == "FormKeyenceDLEN1";
+        var input = Child<TextBox>(form, "textBox3");
+        Console.WriteLine($"PRESET {Child<TextBox>(form, "textBox2").Text}\t{input.Text}");
+        Set(form, "textBox_ip", "127.0.0.1");
+        Set(form, "textBox2", port.ToString());
+        Press(form, "button1");
+        var wait = Stopwatch.StartNew();
+        while (!Child<Control>(form, "panel2").Enabled && wait.ElapsedMilliseconds < 4000) { Application.DoEvents(); Thread.Sleep(2); }
+        if (!Child<Control>(form, "panel2").Enabled) throw new InvalidOperationException("Reader connect failed");
+
+        void Output(string value) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+        if (sensor)
+        {
+            foreach (string command in new[] { input.Text, "SW,02,010,-0000123", "SR 02 010", "SR,00,000" })
+            {
+                var result = Child<TextBox>(form, "textBox_result");
+                result.Clear();
+                Set(form, "textBox3", command);
+                Press(form, "button_read_string");
+                if (string.IsNullOrWhiteSpace(result.Text)) throw new InvalidOperationException("Missing value " + command);
+                Output(string.Join("\n", result.Lines));
+            }
+        }
+        else
+        {
+            var result = Child<TextBox>(form, "textBox4");
+            foreach (var action in new (string Button, string Label)[]
+            {
+                ("button_read_string", "KEYENCE"), ("button3", "ReadBarcode"), ("button7", "ReadVersion"),
+                ("button8", "ReadCommandState"), ("button9", "ReadErrorState"), ("button10", "ReadRecord"),
+                ("button5", ""), ("button6", ""), ("button11", ""), ("button12", ""), ("button4", ""),
+                ("button10", "ReadRecord")
+            })
+            {
+                result.Clear();
+                Press(form, action.Button);
+                if (action.Label == "")
+                {
+                    var source = Child<TextBox>(form, "textBox_code").Text;
+                    var method = source.Split(new[] { "keyence." }, StringSplitOptions.None).Last().Split('(')[0].Trim();
+                    if (string.IsNullOrWhiteSpace(method) || !source.Contains("keyence.")) throw new InvalidOperationException("No method for " + action.Button);
+                    Output(method);
+                    continue;
+                }
+                var marker = "[" + action.Label + "] ";
+                var start = result.Text.IndexOf(marker, StringComparison.Ordinal);
+                if (start < 0) throw new InvalidOperationException(action.Button + " missing result label: " + result.Text);
+                Output(result.Text.Substring(start + marker.Length).Trim());
+            }
+        }
+        Press(form, "button2");
     }
 
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormSickBarCode" or "FormToledoTcpServer") { DriveReceiver(form, target, port); return; }
+        if (target is "FormKeyenceSR2000" or "FormKeyenceDLEN1") { DriveReader(form, target, port); return; }
         if (target == "FormMelsecCipNet" || target == "FormFanucRobot" || target == "FormDcsNanJingAuto")
         {
             Set(form, target is "FormFanucRobot" or "FormDcsNanJingAuto" ? "textBox1" : "textBox_ip", "127.0.0.1");

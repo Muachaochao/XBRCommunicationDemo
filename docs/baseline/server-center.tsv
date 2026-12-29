@@ -40,11 +40,13 @@ FormAbbServer	FormABBWebApi	TCP	PASS	ABB controller state	PASS
 FormFanucRobotServer	FormFanucRobot	TCP	PASS	D1 Int16 write/read 123	PASS
 FormFanucCncServer	FormCncFanuc	TCP	PASS	CNC program 6002	PASS
 FormTcpServer	FormTcpDebug	TCP	PASS	TCP RX 41424344	PASS
+FormSickBarCode	FormTcpDebug	TCP	PASS	A23X	PASS
 FormTurckReaderServer	FormTurckReaderNet	TCP	PASS	100 Int16 write/read 123	PASS
 FormDLT645Server	FormDLT645OverTcp	TCP	PASS	02-01-01-00 Double write/read 123	PASS
 FormDLT645With1997Server	FormDLT645With1997OverTcp	TCP	PASS	B6-11 Double write/read 123	PASS
 FormDLT698Server	FormDLT698OverTcp	TCP	PASS	20-04-02-00 Double write/read 123	PASS
 FormIEC104Server	FormIEC104	TCP	PASS	IEC104 interrogation, 600 values	PASS
+FormToledoTcpServer	FormTcpDebug	TCP	PASS	13.89 kg	PASS
 FormMelsecCipNet	FormMelsecCipNet	TCP	PASS	A1 Int16 write/read 123	PASS
 FormMelsec1EAscii	FormMelsec1EAscii	TCP	PASS	D100 Int16 write/read 123	PASS
 FormMelsecUdp	FormMelsecUdp	UDP	PASS	D100 Int16 write/read 123	PASS
@@ -79,6 +81,8 @@ FormLsisCnetOverTcp	FormLsisCnetOverTcp	TCP	PASS	MB100 Int16 write/read 123	PASS
 FormKeyenceBinary	FormKeyenceBinary	TCP	PASS	D100 Int16 write/read 123	PASS
 FormKeyenceAscii	FormKeyenceAscii	TCP	PASS	D100 Int16 write/read 123	PASS
 FormKeyenceNanoSerial	FormKeyenceNanoSerial	TCP	PASS	DM100 Int16 write/read 123	PASS
+FormKeyenceSR2000	FormKeyenceSR2000	TCP	PASS	LON XBR260001	PASS
+FormKeyenceDLEN1	FormKeyenceDLEN1	TCP	PASS	SR,00,000 +0012345	PASS
 FormKeyenceKvOld	FormKeyenceKvOld	TCP	PASS	DM100 Int16 write/read 123	PASS
 FormPanasonicBinary	FormPanasonicBinary	TCP	PASS	D100 Int16 write/read 123	PASS
 FormPanasonicMew	FormPanasonicMew	TCP	PASS	DT100 Int16 write/read 123	PASS

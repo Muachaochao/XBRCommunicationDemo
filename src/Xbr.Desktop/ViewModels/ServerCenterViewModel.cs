@@ -13,7 +13,7 @@ public sealed record ServerChoice(DeviceNode Page)
     public static bool Available(DeviceNode page)
     {
         if (!page.IsNative) return false;
-        if (page.IsServer) return true;
+        if (page.IsServer || ReaderService.Title(page.Key) != null) return true;
         int index = PlcDrivers.Find(page.Key);
         if (index >= 0) return PlcDrivers.All[index].ServerForm == null;
         if (DeviceCatalog.ModbusMapping(page.Key) != null) return page.Key != "FormModbus";
@@ -39,7 +39,7 @@ public sealed record ServerChoice(DeviceNode Page)
         "FormIEC104Server" => "IEC 60870-5-104",
         "FormFanucCncServer" => "FANUC 0i CNC",
         "FormTcpServer" => "TCP / UDP 调试",
-        _ => RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
+        _ => InputReceiver.Title(Page.Key) ?? ReaderService.Title(Page.Key) ?? RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
     };
 
     public bool Matches(string normalized) => DeviceCatalog.NormalizeQuery(
@@ -246,6 +246,12 @@ public sealed partial class ServerCenterViewModel : ObservableObject
     private void Inspect(string section)
     {
         if (Selected is not { SupportsTraffic: true } row) return;
+        if (row.Session.IsReceiver)
+        {
+            row.Session.ReceiverTab = 1;
+            ShowDocument?.Invoke(row.Session);
+            return;
+        }
         row.Session.ServerPane = section == "log" ? 4 : 2;
         Show();
     }

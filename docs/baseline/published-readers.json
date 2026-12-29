@@ -1,0 +1,156 @@
+{
+  "source": "Original EXE controls and Avalonia headless clicks on separate local peers. Defaults, result fields, full request and response bytes.",
+  "comparison": "Strip matching record brackets and comma padding. For actions without a displayed result, compare the generated API call name, wire exchange and resulting simulator state.",
+  "results": [
+    {
+      "form": "FormKeyenceSR2000",
+      "original": {
+        "Values": [
+          "SR-2000 XBR SIM",
+          "XBR260001",
+          "SR-2000 XBR SIM",
+          "none",
+          "00",
+          "[1,0,0,1,1]",
+          "OpenIndicator",
+          "CloseIndicator",
+          "Lock",
+          "UnLock",
+          "Reset",
+          "[0,0,0,0,0]"
+        ],
+        "Requests": [
+          "4B4559454E43450D",
+          "4C4F4E0D",
+          "4B4559454E43450D",
+          "434D44535441540D",
+          "455252535441540D",
+          "4E554D0D",
+          "414D4F4E0D",
+          "414D4F46460D",
+          "4C4F434B0D",
+          "554E4C4F434B0D",
+          "52455345540D",
+          "4E554D0D"
+        ],
+        "Responses": [
+          "4F4B2C4B4559454E43452C53522D32303030205842522053494D0D",
+          "5842523236303030310D",
+          "4F4B2C4B4559454E43452C53522D32303030205842522053494D0D",
+          "4F4B2C434D44535441542C6E6F6E650D",
+          "4F4B2C455252535441542C30300D",
+          "4F4B2C4E554D2C312C302C302C312C310D",
+          "4F4B2C414D4F4E0D",
+          "4F4B2C414D4F46460D",
+          "4F4B2C4C4F434B0D",
+          "4F4B2C554E4C4F434B0D",
+          "4F4B2C52455345540D",
+          "4F4B2C4E554D2C302C302C302C302C300D"
+        ],
+        "Presets": [
+          "7000",
+          "KEYENCE"
+        ]
+      },
+      "current": {
+        "Values": [
+          "SR-2000 XBR SIM",
+          "XBR260001",
+          "SR-2000 XBR SIM",
+          "none",
+          "00",
+          "1, 0, 0, 1, 1",
+          "OpenIndicator",
+          "CloseIndicator",
+          "Lock",
+          "UnLock",
+          "Reset",
+          "0, 0, 0, 0, 0"
+        ],
+        "Requests": [
+          "4B4559454E43450D",
+          "4C4F4E0D",
+          "4B4559454E43450D",
+          "434D44535441540D",
+          "455252535441540D",
+          "4E554D0D",
+          "414D4F4E0D",
+          "414D4F46460D",
+          "4C4F434B0D",
+          "554E4C4F434B0D",
+          "52455345540D",
+          "4E554D0D"
+        ],
+        "Responses": [
+          "4F4B2C4B4559454E43452C53522D32303030205842522053494D0D",
+          "5842523236303030310D",
+          "4F4B2C4B4559454E43452C53522D32303030205842522053494D0D",
+          "4F4B2C434D44535441542C6E6F6E650D",
+          "4F4B2C455252535441542C30300D",
+          "4F4B2C4E554D2C312C302C302C312C310D",
+          "4F4B2C414D4F4E0D",
+          "4F4B2C414D4F46460D",
+          "4F4B2C4C4F434B0D",
+          "4F4B2C554E4C4F434B0D",
+          "4F4B2C52455345540D",
+          "4F4B2C4E554D2C302C302C302C302C300D"
+        ],
+        "Presets": [
+          "7000",
+          "KEYENCE"
+        ]
+      }
+    },
+    {
+      "form": "FormKeyenceDLEN1",
+      "original": {
+        "Values": [
+          "00\n000\n\u002B0012345",
+          "02\n010",
+          "02\n010\n-0000123",
+          "00\n000\n\u002B0012345"
+        ],
+        "Requests": [
+          "53522C30302C3030300D0A",
+          "53572C30322C3031302C2D303030303132330D0A",
+          "53522C30322C3031300D0A",
+          "53522C30302C3030300D0A"
+        ],
+        "Responses": [
+          "53522C30302C3030302C2B303031323334352C0D0A",
+          "53572C30322C3031302C0D0A",
+          "53522C30322C3031302C2D303030303132332C0D0A",
+          "53522C30302C3030302C2B303031323334352C0D0A"
+        ],
+        "Presets": [
+          "7000",
+          "SR,00,000"
+        ]
+      },
+      "current": {
+        "Values": [
+          "00\n000\n\u002B0012345",
+          "02\n010",
+          "02\n010\n-0000123",
+          "00\n000\n\u002B0012345"
+        ],
+        "Requests": [
+          "53522C30302C3030300D0A",
+          "53572C30322C3031302C2D303030303132330D0A",
+          "53522C30322C3031300D0A",
+          "53522C30302C3030300D0A"
+        ],
+        "Responses": [
+          "53522C30302C3030302C2B303031323334352C0D0A",
+          "53572C30322C3031302C0D0A",
+          "53522C30322C3031302C2D303030303132332C0D0A",
+          "53522C30302C3030302C2B303031323334352C0D0A"
+        ],
+        "Presets": [
+          "7000",
+          "SR,00,000"
+        ]
+      }
+    }
+  ]
+}

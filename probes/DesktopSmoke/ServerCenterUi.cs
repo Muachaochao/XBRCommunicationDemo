@@ -156,6 +156,24 @@ internal static partial class Program
                 "Server did not receive four bytes");
             return "TCP RX 41424344";
         }
+        if (server.IsReceiver && client.Terminal is { } sender)
+        {
+            var sample = Xbr.Communication.InputReceiver.SampleTelegram(server.IsScale, server.IsScale ? "13.89" : "A-23_X");
+            sender.TxText = BitConverter.ToString(sample).Replace('-', ' ');
+            Execute(sender.SendCommand);
+            WaitUntil(() =>
+            {
+                server.RefreshInput(true);
+                return server.IsScale ? Math.Abs(server.ScaleValue - 13.89) < 0.001 : server.InputDisplay == "A23X";
+            }, "Missing input event " + server.InputDisplay);
+            return server.IsScale ? "13.89 kg" : "A23X";
+        }
+        if (client.IsReader)
+        {
+            Await(client.ExecuteReaderCommand.ExecuteAsync(client.IsDlSensor ? "Custom" : "Scan"));
+            Check(!client.HasError && (client.IsDlSensor ? client.ReaderValues.Last().Value == "+0012345" : client.Result == "XBR260001"), client.LastAction);
+            return client.IsDlSensor ? "SR,00,000 +0012345" : "LON XBR260001";
+        }
         if (client.IsMessaging)
         {
             client.MessageText = "hello-123";

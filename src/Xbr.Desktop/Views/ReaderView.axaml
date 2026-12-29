@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ReaderView" x:DataType="vm:MainViewModel">
+  <Border Padding="0,8,0,6">
+    <arc:Tabs SelectedIndex="{Binding ReaderTab, Mode=TwoWay}" Variant="Pill" ContentMargin="0,12,0,0" x:Name="ReaderTabs">
+      <arc:TabItem Header="命令测试">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+            <TextBlock Text="命令" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <TextBox x:Name="ReaderInput" Grid.Column="1" Text="{Binding ReaderInput}" MaxLength="1024" IsEnabled="{Binding !IsBusy}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ExecuteReaderCommand}" CommandParameter="Custom"/>
+              </TextBox.KeyBindings>
+            </TextBox>
+            <arc:Badge Grid.Column="2" VerticalAlignment="Center" Content="{Binding ReaderTerminator}" Tone="Info"/>
+            <StackPanel Grid.Column="3">
+              <arc:Button Variant="Primary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Custom" x:Name="ReaderCustomButton" IsEnabled="{Binding CanOperate}">发送命令</arc:Button>
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="caption" Text="{Binding ReaderTip}" Margin="36,-6,0,0"/>
+          <StackPanel IsVisible="{Binding !IsDlSensor}" Spacing="8">
+            <WrapPanel Classes="fields">
+              <arc:Button Variant="Primary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Scan" x:Name="ReaderScanButton" IsEnabled="{Binding CanOperate}">读条码</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Version" x:Name="ReaderVersionButton" IsEnabled="{Binding CanOperate}">版本</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="CommandState" x:Name="ReaderCommandStateButton" IsEnabled="{Binding CanOperate}">命令状态</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="ErrorState" x:Name="ReaderErrorStateButton" IsEnabled="{Binding CanOperate}">错误状态</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Record" x:Name="ReaderRecordButton" IsEnabled="{Binding CanOperate}">扫码记录</arc:Button>
+            </WrapPanel>
+            <WrapPanel Classes="fields">
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="LightOn" x:Name="ReaderLightOnButton" IsEnabled="{Binding CanOperate}">打开指示灯</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="LightOff" x:Name="ReaderLightOffButton" IsEnabled="{Binding CanOperate}">关闭指示灯</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Lock" x:Name="ReaderLockButton" IsEnabled="{Binding CanOperate}">锁定</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Unlock" x:Name="ReaderUnlockButton" IsEnabled="{Binding CanOperate}">解锁</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding ExecuteReaderCommand}" CommandParameter="Reset" x:Name="ReaderResetButton" IsEnabled="{Binding CanOperate}">复位</arc:Button>
+            </WrapPanel>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <StackPanel VerticalAlignment="Center" Spacing="3">
+              <TextBlock Text="返回结果" Classes="caption"/>
+              <TextBlock Text="{Binding ReaderOperation}" Classes="title" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <arc:Badge Grid.Column="1" Content="{Binding ReaderDuration}" VerticalAlignment="Center"/>
+            <arc:Button Grid.Column="2" Click="CopyResult" Variant="Ghost" VerticalAlignment="Center">复制结果</arc:Button>
+          </Grid>
+          <Grid x:Name="ReaderResultPanel">
+            <ItemsControl ItemsSource="{Binding ReaderValues}" IsVisible="{Binding ReaderTiles}" Margin="-4,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="com:ReaderField">
+                  <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Margin="4,0" Padding="12,11">
+                    <StackPanel Spacing="7">
+                      <TextBlock Classes="caption" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                      <SelectableTextBlock Text="{Binding Value}" Foreground="{DynamicResource StudioAccent}" FontSize="21" LineHeight="30" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border IsVisible="{Binding !ReaderTiles}" Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="14,12">
+              <SelectableTextBlock Text="{Binding Result}" FontSize="18" LineHeight="27" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="6" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Result}"/>
+            </Border>
+          </Grid>
+          <StackPanel Spacing="8" IsVisible="{Binding IsDlSensor}">
+            <TextBlock Text="最近操作" FontWeight="SemiBold"/>
+            <DataGrid ItemsSource="{Binding ReaderHistoryRows}" IsReadOnly="True" AutoGenerateColumns="False" Height="147">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="时间" Binding="{Binding Time}" Width="130"/>
+                <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="命令" Binding="{Binding Operation}" Width="155"/>
+                <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="数据" Binding="{Binding Display}" Width="*"/>
+                <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="耗时" Binding="{Binding Duration}" Width="100"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="模拟器">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <TextBlock Text="本机模拟器" Classes="title" VerticalAlignment="Center"/>
+            <arc:Badge VerticalAlignment="Center" Grid.Column="1" Content="{Binding ServerStatus}"/>
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="仅本机" Classes="caption"/>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,110,Auto,Auto,*" ColumnSpacing="10">
+            <TextBlock Text="端口" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding ServerPort}" IsEnabled="{Binding !IsServerRunning}"/>
+            <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" Grid.Column="2" IsEnabled="{Binding !IsServerRunning}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+                <TextBlock Text="启动服务" VerticalAlignment="Center"/>
+              </StackPanel>
+            </arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}" Grid.Column="3" IsEnabled="{Binding IsServerRunning}">停止服务</arc:Button>
+            <arc:Button Variant="Ghost" Command="{Binding UseSimulatorAsClientCommand}" Grid.Column="4" HorizontalAlignment="Left" IsEnabled="{Binding IsServerRunning}">填入本机地址</arc:Button>
+          </Grid>
+          <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="16">
+            <StackPanel Spacing="12">
+              <TextBlock Text="{Binding ReaderSampleLabel}" FontWeight="SemiBold"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBox x:Name="ReaderSampleInput" Text="{Binding ReaderSample}" MaxLength="128"/>
+                <arc:Button Variant="Secondary" Command="{Binding SetReaderSampleCommand}" Grid.Column="1" x:Name="ApplyReaderSample" IsEnabled="{Binding IsServerRunning}">更新模拟数据</arc:Button>
+              </Grid>
+              <TextBlock Text="{Binding ReaderStateLabel}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="caption" Text="服务端记录  ·  最近 200 次交换  ·  十六进制"/>
+          <DataGrid ItemsSource="{Binding ReaderExchanges}" Height="202" AutoGenerateColumns="False" CanUserSortColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:ReaderExchange" Header="序号" Binding="{Binding Index}" Width="72"/>
+              <DataGridTextColumn x:DataType="com:ReaderExchange" Header="请求" Binding="{Binding RequestHex}" Width="*"/>
+              <DataGridTextColumn x:DataType="com:ReaderExchange" Header="应答" Binding="{Binding ResponseHex}" Width="1.4*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="历史与报文">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding ReaderTrafficLabel}" VerticalAlignment="Center" Classes="caption"/>
+            <arc:Button Variant="Ghost" Command="{Binding ClearReaderCommand}" Grid.Column="1" IsEnabled="{Binding !IsBusy}">清空记录</arc:Button>
+          </Grid>
+          <DataGrid ItemsSource="{Binding ReaderHistoryRows}" IsReadOnly="True" AutoGenerateColumns="False" Height="200">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="时间" Binding="{Binding Time}" Width="130"/>
+              <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="操作" Binding="{Binding Operation}" Width="135"/>
+              <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="结果" Binding="{Binding Display}" Width="*"/>
+              <DataGridTextColumn x:DataType="vm:ReaderHistory" Header="耗时" Binding="{Binding Duration}" Width="110"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <DataGrid x:Name="ReaderFrameList" ItemsSource="{Binding ReaderFrames}" IsReadOnly="True" AutoGenerateColumns="False" Height="206">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:ClientFrame" Header="时间" Binding="{Binding Time}" Width="130"/>
+              <DataGridTextColumn x:DataType="com:ClientFrame" Header="方向" Binding="{Binding Direction}" Width="70"/>
+              <DataGridTextColumn x:DataType="com:ClientFrame" Header="长度" Binding="{Binding Size}" Width="92"/>
+              <DataGridTextColumn x:DataType="com:ClientFrame" Header="原始报文" Binding="{Binding Content}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="C# 示例">
+        <arc:CodeBlock Code="{Binding ReaderCode}" Language="csharp" FileName="{Binding ReaderFile}" CopyLabel="复制代码" ShowLineNumbers="True"/>
+      </arc:TabItem>
+    </arc:Tabs>
+  </Border>
+</UserControl>

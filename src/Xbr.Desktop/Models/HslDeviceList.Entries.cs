@@ -18,6 +18,7 @@ public static partial class HslDeviceList
         public bool Water { get; } = CjtMeterService.Title(form) != null;
         public bool Raw { get; } = FreedomService.Title(form) != null;
         public bool Iec { get; } = form is "FormIEC104" or "FormIEC104Server";
+        public bool Reader { get; } = ReaderService.Title(form) != null;
         public bool Cnc { get; } = form == "FormCncFanuc";
         public bool Server => Page.IsServer;
         public bool Com => !Server && (Driver?.IsSerial == true || Page.Key is "FormFreedomSerial" or "FormCJT188");
@@ -26,11 +27,11 @@ public static partial class HslDeviceList
         {
             if (Page.Key is "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
                 throw new NotSupportedException("该原版窗体未实现 XML 保存。");
-            if (Driver == null && Map == null && (Robot == null || Robot.Protocol == RobotProtocol.AbbWeb) && !Water && !Raw && !Iec && !Cnc)
+            if (Driver == null && Map == null && (Robot == null || Robot.Protocol == RobotProtocol.AbbWeb) && !Water && !Raw && !Iec && !Cnc && !Reader && Page.Key != "FormToledoTcpServer")
                 throw new NotSupportedException("尚未实现此设备的原版 XML 交换。");
         }
 
-        public int Port => Driver?.Port ?? Robot?.Port ?? (Map != null ? 502 : Iec ? 2404 : Cnc ? 8193 : 6000);
+        public int Port => Driver?.Port ?? Robot?.Port ?? (Map != null ? 502 : Iec ? 2404 : Cnc ? 8193 : Reader ? 7000 : 6000);
         public string DefaultAddress(string? map)
         {
             if (Driver is { } plc) return Server ? plc.Address : plc.ReadAddress;

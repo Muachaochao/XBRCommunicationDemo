@@ -12,7 +12,7 @@ namespace Xbr.Desktop.ViewModels;
 public partial class MainViewModel
 {
     public bool IsTerminal => DeviceCatalog.TerminalTitle(Page.Key) != null;
-    public bool HasClientFields => !IsUtility && !(IsTerminal && (Page.IsServer || IsConnected));
+    public bool HasClientFields => !IsReceiver && !IsUtility && !(IsTerminal && (Page.IsServer || IsConnected));
     public bool ShowSerialFields => IsSerial && HasClientFields;
     public TerminalViewModel? Terminal { get; private set; }
 

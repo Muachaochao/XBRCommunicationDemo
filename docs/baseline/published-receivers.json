@@ -1,0 +1,55 @@
+{
+  "source": "Toledo EXE startup and stop buttons with injected loopback bind address. SICK EXE handler attached to TCP/UDP HSL listeners bound only to loopback. Fixed application payloads.",
+  "weighing": {
+    "defaults": [
+      "6000",
+      "COM1-9600-8-N-1",
+      "100"
+    ],
+    "bytes": "022431203030313233343030303037350D26",
+    "original": [
+      "02 24 31 20 30 30 31 32 33 34 30 30 30 30 37 35 0D 26",
+      "\\02$1 001234000075\\0D\u0026",
+      "12.34",
+      "0.75",
+      "kg"
+    ],
+    "current": [
+      "02 24 31 20 30 30 31 32 33 34 30 30 30 30 37 35 0D 26",
+      "\\02$1 001234000075\\0D\u0026",
+      "12.34",
+      "0.75",
+      "kg"
+    ],
+    "compared": {
+      "Weight": "12.34",
+      "Tare": "0.75",
+      "Unit": "kg",
+      "Suttle": "True",
+      "Symbol": "False",
+      "BeyondScope": "False",
+      "DynamicState": "False",
+      "IsPrint": "False",
+      "IsTenExtend": "False",
+      "TareType": "0",
+      "DataValid": "True",
+      "IsExpandOutput": "False"
+    }
+  },
+  "barcode": {
+    "defaults": [
+      "2004",
+      "192.168.1.100",
+      "3004"
+    ],
+    "bytes": "02 58 42 52 2D 32 36 5F 30 30 34 32 03",
+    "original": [
+      "XBR260042",
+      "XBR260042"
+    ],
+    "current": [
+      "XBR260042",
+      "XBR260042"
+    ]
+  }
+}

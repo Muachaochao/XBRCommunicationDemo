@@ -71,6 +71,8 @@ FormKeyenceAscii	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTime
 FormKeyenceNanoSerial	PASS	PASS	PASS	13	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,UseStation,Station
 FormKeyenceNanoSerialOverTcp	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,UseStation,Station
 FormKeyenceNanoServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
+FormKeyenceSR2000	PASS	PASS	-	2	IP,Port
+FormKeyenceDLEN1	PASS	PASS	-	2	IP,Port
 FormKeyenceKvOld	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormPanasonicBinary	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormPanasonicMew	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
@@ -162,4 +164,5 @@ FormIEC104	PASS	PASS	-	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Stati
 FormCJT188	PASS	PASS	-	14	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,InstrumentType,FeHead
 FormCJT188OverTcp	PASS	PASS	-	9	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,InstrumentType,StationMatch,FeHead
 FormYuDianAIBus	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
+FormToledoTcpServer	PASS	PASS	-	1	Port
 FormDcsNanJingAuto	PASS	PASS	PASS	6	IP,Port,Station,AddressStartWithZero,DataFormat,StringReverse

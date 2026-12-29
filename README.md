@@ -37,7 +37,7 @@
 
 1. 按 `F6` 打开[虚拟服务器](docs/baseline/screenshots/server-center.png)，搜索 Modbus。端口留空会分配本机端口，也可手动指定。点“启动服务”，再点“连接客户端”。
 2. 在客户端地址 `100` 写入 `173`，点击读取。回到 F6，在同协议下启第二台服务器，打开配套客户端读取相同地址，初始值为 `0`。从实例列表可定位到数据池、报文和日志。
-3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[129 项配对的实测操作](docs/baseline/server-center.tsv)
+3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[133 项配对的实测操作](docs/baseline/server-center.tsv)
 
 ## 保存与导入设备
 
@@ -51,12 +51,13 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **183 个原生入口** 完成本机用例，**55 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **187 个原生入口** 完成本机用例，**51 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
 | [PLC 与仪表](docs/PLC-MIGRATION.md) | TCP、UDP、串口通道、协议参数、地址示例、标量与数组、采集、虚拟服务端、数据池及表达式 |
-| [F6 联调模拟](docs/LOCAL-PEERS.md) | 46 个独立服务端与 83 个配套模拟器，支持 SLC、DF1、南京自动化 DCS、宇电 AIBUS、[德力西三相电参数](docs/baseline/screenshots/delixi-power.png) |
+| [F6 联调模拟](docs/LOCAL-PEERS.md) | 48 个独立服务端与 85 个配套模拟器，支持 SLC、DF1、南京自动化 DCS、宇电 AIBUS、[德力西三相电参数](docs/baseline/screenshots/delixi-power.png) |
+| [读码和称重](docs/READERS.md) | SR2000 读码及状态、DL-EN1 传感器、SICK 条码 TCP/UDP 接收、托利多称重与[实时曲线](docs/baseline/screenshots/toledo-weight.png) |
 | [Modbus TCP](docs/MODBUS-TCP.md) | FC23、站号搜索、批量读写、解析子表、点表 XML、历史 CSV、曲线、普通及原始报文 |
 | [DL/T 电表](docs/baseline/screenshots/dlt698.png) | 645-1997、645-2007、698，含串口、网络与虚拟电表，按数据标识读值及写后校验 |
 | [IEC 60870-5-104](docs/baseline/screenshots/iec104.png) | 总召、变位、模拟站、点值与品质、写入反馈、ASDU 记录 |

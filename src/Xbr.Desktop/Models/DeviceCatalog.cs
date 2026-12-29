@@ -18,7 +18,7 @@ public sealed partial class DeviceNode(string key, string label, string iconKey,
     public bool IsClassic => !IsGroup && !IsNative;
     public bool IsNative => DeviceCatalog.IsNative(Key);
     public bool HasClassicPage => Key != "FormFanucCncServer";
-    public bool IsServer => Key != "FormSqlServer" && Key.EndsWith("Server", StringComparison.Ordinal);
+    public bool IsServer => Key == "FormSickBarCode" || Key != "FormSqlServer" && Key.EndsWith("Server", StringComparison.Ordinal);
     public List<DeviceNode> Children { get; } = [];
     public string Description => IsGroup ? $"{Label}  ·  {Children.Count} 项" :
         $"{Group}  /  {Label}  ·  {(IsNative ? "在工作台打开" : "在经典窗口打开")}";
@@ -63,7 +63,7 @@ public static class DeviceCatalog
         "FormSeqCreate" => "流水号生成器",
         _ => null
     };
-    public static bool IsNative(string form) => CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
+    public static bool IsNative(string form) => InputReceiver.Title(form) != null || ReaderService.Title(form) != null || CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
         MessagingDefinition.ForPage(form) != null || form is "FormIEC104" or "FormIEC104Server" ||
         form == "FormCncFanuc" || form == "FormFanucCncServer" && FanucCncService.Available;
 

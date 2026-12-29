@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ReceiverView" x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="12" Margin="0,10,0,6">
+    <Grid ColumnDefinitions="Auto,100,Auto,Auto,Auto,*" ColumnSpacing="10">
+      <TextBlock Text="监听端口" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBox x:Name="ReceiverPort" Grid.Column="1" Text="{Binding ServerPort}" IsReadOnly="{Binding IsServerRunning}"/>
+      <arc:SegmentedControl Grid.Column="2" SelectedIndex="{Binding ServerTransportIndex, Mode=TwoWay}" IsEnabled="{Binding !IsServerRunning}" VerticalAlignment="Center" IsVisible="{Binding IsSick}">
+        <arc:SegmentedItem Content="TCP" x:Name="InputTcp"/>
+        <arc:SegmentedItem Content="UDP" x:Name="InputUdp"/>
+      </arc:SegmentedControl>
+      <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" Grid.Column="3" x:Name="StartReceiver" IsEnabled="{Binding !IsServerRunning}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="启动服务" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}" Grid.Column="4" x:Name="StopReceiver" IsEnabled="{Binding IsServerRunning}">停止服务</arc:Button>
+      <CheckBox Grid.Column="5" VerticalAlignment="Center" Content="仅本机" IsEnabled="{Binding CanChangeBinding}" IsChecked="{Binding LoopbackOnly}" ToolTip.Tip="取消后可接收外部设备发送的数据。"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+      <TextBlock Classes="caption" Text="{Binding ServerStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Grid.Column="1" Text="{Binding InputSummary}" Classes="caption" VerticalAlignment="Center"/>
+    </Grid>
+    <arc:Tabs x:Name="ReceiverTabs" SelectedIndex="{Binding ReceiverTab, Mode=TwoWay}" Variant="Pill" ContentMargin="0,12,0,0">
+      <arc:TabItem Header="{Binding ReceiverCaption}">
+        <StackPanel Spacing="10">
+          <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="12,10" IsVisible="{Binding LoopbackOnly}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <TextBlock Text="{Binding DemoInputTitle}" VerticalAlignment="Center"/>
+              <TextBox Grid.Column="1" Text="{Binding InputSample}" IsEnabled="{Binding !IsBusy}" MaxLength="256" x:Name="ReceiverSample"/>
+              <arc:Button Variant="Secondary" Command="{Binding SampleInputCommand}" Grid.Column="2" x:Name="SendSample" IsEnabled="{Binding CanSampleInput}" ToolTip.Tip="只发送到本页在本机启动的服务">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <i:LucideIcon Kind="Send" Size="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="发送样例" VerticalAlignment="Center"/>
+                </StackPanel>
+              </arc:Button>
+            </Grid>
+          </Border>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding IsSick}">
+            <StackPanel Spacing="5">
+              <TextBlock Classes="caption" Text="最新条码"/>
+              <SelectableTextBlock x:Name="LatestBarcode" FontSize="23" LineHeight="32" MinHeight="32" FontWeight="SemiBold" Text="{Binding InputDisplay}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource StudioAccent}"/>
+              <TextBlock Classes="caption" Text="{Binding InputSource}"/>
+            </StackPanel>
+            <Grid Grid.Column="1" ColumnDefinitions="126,126" ColumnSpacing="8">
+              <StackPanel Spacing="5">
+                <TextBlock Classes="caption" Text="条码数"/>
+                <TextBlock FontSize="22" LineHeight="31" MinHeight="31" FontWeight="SemiBold" Text="{Binding InputCounter}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Classes="caption" Text="在线通道"/>
+                <TextBlock FontSize="22" LineHeight="31" MinHeight="31" FontWeight="SemiBold" Text="{Binding InputOnline}"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <StackPanel IsVisible="{Binding IsScale}" Spacing="10">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12" x:Name="WeightIndicators">
+              <StackPanel Spacing="4">
+                <TextBlock Text="重量" Classes="caption"/>
+                <SelectableTextBlock x:Name="WeightDisplay" Text="{Binding InputDisplay}" FontWeight="Bold" FontSize="23" LineHeight="32" MinHeight="32" Foreground="{DynamicResource StudioAccent}" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="皮重" Classes="caption"/>
+                <TextBlock Text="{Binding ScaleTare}" FontWeight="SemiBold" FontSize="19" LineHeight="28" MinHeight="28"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="状态" Classes="caption"/>
+                <arc:Badge HorizontalAlignment="Left" Content="{Binding ScaleState}" Tone="Info"/>
+              </StackPanel>
+              <StackPanel Grid.Column="3" Spacing="4">
+                <TextBlock Text="接收次数" Classes="caption"/>
+                <TextBlock Text="{Binding InputCounter}" FontWeight="SemiBold" FontSize="19" LineHeight="28" MinHeight="28"/>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding ScaleDetail}" VerticalAlignment="Center" Classes="caption" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding InputTimestamp}" Classes="caption" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid ColumnDefinitions="168,*" ColumnSpacing="12">
+              <StackPanel Spacing="8">
+                <arc:Gauge x:Name="WeightGauge" Value="{Binding ScaleValue}" Minimum="0" Maximum="{Binding ScaleLimit}" Label="量程占比" Detail="{Binding InputDisplay}" Height="207" Width="160"/>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBox Text="{Binding ScaleMaximum}" ToolTip.Tip="量程上限" x:Name="ScaleMaximum"/>
+                  <arc:Button Variant="Secondary" Command="{Binding ApplyScaleLimitCommand}" Grid.Column="1" x:Name="SetRange">设量程</arc:Button>
+                </Grid>
+              </StackPanel>
+              <arc:LineChart x:Name="WeightChart" Grid.Column="1" VerticalAlignment="Stretch" ItemsSource="{Binding ScaleTimes}" Label="重量趋势" Unit="{Binding ScaleUnit}" YMinimum="0" YMaximum="{Binding ScaleLimit}" ShowLegend="False" Curve="Linear" Height="250" EmptyLabel="收到称重数据后显示趋势"/>
+            </Grid>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox Text="{Binding InputSearch}" PlaceholderText="筛选接收记录或来源" MaxLength="128"/>
+            <arc:Button Grid.Column="1" Click="CopyLatest" Variant="Ghost">复制最新</arc:Button>
+            <arc:Button Variant="Ghost" Command="{Binding ClearInputCommand}" Grid.Column="2">清空记录</arc:Button>
+          </Grid>
+          <DataGrid ItemsSource="{Binding InputRows}" IsReadOnly="True" AutoGenerateColumns="False" Height="226" x:Name="InputValues">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:InboundValue" Header="序号" Binding="{Binding Number}" Width="65"/>
+              <DataGridTextColumn x:DataType="com:InboundValue" Header="接收时间" Binding="{Binding Time}" Width="128"/>
+              <DataGridTextColumn x:DataType="com:InboundValue" Header="来源" Binding="{Binding Source}" Width="*"/>
+              <DataGridTextColumn x:DataType="com:InboundValue" Header="值" Binding="{Binding Display}" Width="1.2*"/>
+              <DataGridTextColumn x:DataType="com:InboundValue" Header="状态" Binding="{Binding State}" Width="85"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="接收报文">
+        <StackPanel Spacing="8">
+          <DataGrid ItemsSource="{Binding InputFrames}" SelectedItem="{Binding InputFrame, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" Height="178">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:InputFrame" Header="序号" Binding="{Binding Number}" Width="68"/>
+              <DataGridTextColumn x:DataType="com:InputFrame" Header="接收时间" Binding="{Binding Time}" Width="126"/>
+              <DataGridTextColumn x:DataType="com:InputFrame" Header="字节" Binding="{Binding Size}" Width="64"/>
+              <DataGridTextColumn x:DataType="com:InputFrame" Header="ASCII" Binding="{Binding Ascii}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="Hex" Classes="caption"/>
+          <TextBox IsReadOnly="True" Text="{Binding FrameHex}" TextWrapping="Wrap" MaxHeight="90"/>
+          <TextBlock Text="ASCII" Classes="caption"/>
+          <TextBox IsReadOnly="True" Text="{Binding FrameAscii}" TextWrapping="Wrap" MaxHeight="90"/>
+          <StackPanel Spacing="6" IsVisible="{Binding IsScale}">
+            <CheckBox Content="最新 JSON 包含接收时间" IsChecked="{Binding IncludeScaleTime}"/>
+            <TextBox AcceptsReturn="True" IsReadOnly="True" Text="{Binding ScaleJson}" Height="164"/>
+          </StackPanel>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="连接管理">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="8" IsVisible="{Binding IsSick}">
+            <TextBlock Text="主动连接读码器" Classes="title"/>
+            <Grid ColumnDefinitions="*,100,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding InputRemote}" PlaceholderText="IP 地址"/>
+              <TextBox Grid.Column="1" Text="{Binding InputRemotePort}" PlaceholderText="端口"/>
+              <arc:Button Variant="Primary" Command="{Binding AddInputRemoteCommand}" Grid.Column="2" IsEnabled="{Binding IsServerRunning}">新增连接</arc:Button>
+            </Grid>
+            <TextBlock Classes="caption" Text="仅本机模式下，只连接回环地址。停止服务时断开已添加的连接。" TextWrapping="Wrap"/>
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding CanUseScalePort}">
+            <TextBlock Text="串口接收" Classes="title"/>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding ScalePort}" IsEnabled="{Binding !ScaleSerialActive}" PlaceholderText="COM1-9600-8-N-1"/>
+              <arc:Button Variant="Primary" Command="{Binding OpenScalePortCommand}" Grid.Column="1" IsEnabled="{Binding !ScaleSerialActive}">打开串口</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding CloseScalePortCommand}" Grid.Column="2" IsEnabled="{Binding ScaleSerialActive}">关闭串口</arc:Button>
+            </Grid>
+            <TextBlock Text="串口与网络可以同时接收。关闭网络服务时，串口保持原状态。" TextWrapping="Wrap" Classes="caption"/>
+          </StackPanel>
+          <TextBlock Text="当前通道与远端" Classes="title"/>
+          <ListBox ItemsSource="{Binding InputSessions}" Height="200"/>
+        </StackPanel>
+      </arc:TabItem>
+      <arc:TabItem Header="C# 示例">
+        <arc:CodeBlock Code="{Binding ReceiverSnippet}" Language="csharp" FileName="Receiver.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+      </arc:TabItem>
+    </arc:Tabs>
+  </StackPanel>
+</UserControl>

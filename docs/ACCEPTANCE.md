@@ -10,14 +10,16 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 179 项通信示例核对本机交互，4 项本地工具核对转换结果。关闭后无连接或采集 | [183/183，另有 55 项走经典窗口](baseline/device-matrix.tsv) |
-| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [129/129 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[46 个服务端和 83 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
+| 原生入口 | 183 项通信示例核对本机交互，4 项本地工具核对转换结果。关闭后无连接或采集 | [187/187，另有 51 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [133/133 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[48 个服务端和 85 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
 | 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [103 个客户端、279 项](baseline/published-defaults.tsv) |
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [94 个窗体、630 次按钮操作、720 个请求和 720 个应答](baseline/published-plc.json) |
-| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [164 个窗体、1,249 个共同字段、100 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
+| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [167 个窗体、1,254 个共同字段、100 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 按类型读写 | 原版单点操作与新版类型按钮，整数数组与 16 至 64 位进制显示 | [22/22](baseline/published-register-display.json)，另验 S7 单字节相邻值和 [61 个 C# 示例编译](REGISTER-OPS.md) |
 | 定时读写 | 原版按钮和定时事件逐帧比对，核对区间、写入次数、错误和中止 | [14/14](baseline/published-timer.json)，另验跨页停止、断开、读失败继续与零请求取消 |
+| 读码和传感器 | SR2000 和 DL-EN1 的预填值、按钮、状态、请求和应答 | [12+4 次操作一致](baseline/published-readers.json)，[小窗口](baseline/screenshots/sr2000-small.png) |
+| 接收服务 | SICK 的原版接收回调核对 TCP 和 UDP，托利多启动停止、12 项 JSON、读数及报文 | [对照记录](baseline/published-receivers.json)，[范围和步骤](READERS.md) |
 | 德力西电参数 | 原版单次读取的 RTU 报文和 23 个值一致，定时读取后可停止 | [23/23](baseline/published-delixi.json)，[专页](LOCAL-PEERS.md) |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
 | Arc 电子表格 | Excel 区域粘贴、添加行、两步撤销与重做、校验、取消和重新核对。未主动读取时没有 I/O | [编辑和预览截图](POINT-TABLE.md)，历史仅清除受影响的行 |

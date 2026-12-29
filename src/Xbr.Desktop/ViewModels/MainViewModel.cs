@@ -56,7 +56,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
+    private void Refresh() { ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
     private void Log(string value) { LastAction = value; Logs.Insert(0, $"{DateTime.Now:HH:mm:ss.fff}  {value}"); while (Logs.Count > 500) Logs.RemoveAt(Logs.Count - 1); }
     private ConnectionOptions Options() => new() { Host = Host, Port = int.Parse(Port), Station = byte.Parse(Station), ConnectTimeout = int.Parse(ConnectTimeout), ReceiveTimeout = int.Parse(ReceiveTimeout), DataFormat = FormatIndex, AddressStartWithZero = AddressZero, StringReverse = StringReverse, CheckMessageId = MessageCheck, StationCheck = StationCheck, DisableFunctionCode06 = Disable06, BroadcastStation = string.IsNullOrWhiteSpace(Broadcast) ? -1 : int.Parse(Broadcast), WordReadBatchLength = string.IsNullOrWhiteSpace(BatchLength) ? 120 : int.Parse(BatchLength), AddressMapping = AddressMappings[AddressMappingIndex] };
     [ObservableProperty] private string lastAction = "就绪";
@@ -95,7 +95,9 @@ public partial class MainViewModel : ViewModelBase
     private async Task ConnectCore()
     {
         if (Terminal != null) { await Terminal.StartAsync(); return; }
-        if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
+        if (IsReceiver) throw new InvalidOperationException("请在接收页启动服务。");
+        if (IsReader) await ConnectReader();
+        else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
         else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
         else if (IsIec)
         {
@@ -129,7 +131,9 @@ public partial class MainViewModel : ViewModelBase
         if (IsUtility) return;
         await StopTableAsync();
         await StopPollingAsync();
-        if (instrument != null) await instrument.DisconnectAsync();
+        if (IsReceiver) { if (incoming != null) await incoming.StopDemoAsync(); }
+        else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
+        else if (instrument != null) await instrument.DisconnectAsync();
         else if (freedom != null) await freedom.DisconnectAsync();
         else if (IsIec) await Iec.DisconnectAsync();
         else if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
@@ -166,7 +170,7 @@ public partial class MainViewModel : ViewModelBase
         await StopSearch();
         if (pending != null) await pending.Task;
         try { await DisconnectCore(); }
-        finally { await StopSimulatorAsync(); }
+        finally { try { await StopSimulatorAsync(); } finally { await StopScaleSerial(); } }
         MeterPassword = MeterOperator = RobotPassword = MessagePassword = "";
         searchCancellation?.Dispose();
         Utility?.Dispose();

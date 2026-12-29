@@ -23,6 +23,7 @@ public sealed class ClientTraffic
     private readonly Queue<ClientFrame> buffer = new(MaxRecords);
     private LogNetSingle? sink;
     private BinaryCommunication? source;
+    private NetworkBase? legacySource;
     private long sequence, received, sent, revision, dropped;
     public bool Recording { get; private set; }
 
@@ -39,10 +40,26 @@ public sealed class ClientTraffic
         Detach();
         if (reset) Clear();
         if (!Recording) return;
-        var logger = new LogNetSingle("") { MaxCacheCount = 512, ConsoleOutput = false };
-        logger.BeforeSaveToFile += (_, args) => OnMessage(logger, args);
+        var logger = CreateLogger();
         lock (sync) { source = device; sink = logger; }
         device.LogNet = logger;
+    }
+
+    internal void Start(NetworkBase device)
+    {
+        Detach();
+        Clear();
+        Recording = true;
+        var logger = CreateLogger();
+        lock (sync) { legacySource = device; sink = logger; }
+        device.LogNet = logger;
+    }
+
+    private LogNetSingle CreateLogger()
+    {
+        var logger = new LogNetSingle("") { MaxCacheCount = 512, ConsoleOutput = false };
+        logger.BeforeSaveToFile += (_, args) => OnMessage(logger, args);
+        return logger;
     }
 
     internal void Detach()
@@ -53,6 +70,8 @@ public sealed class ClientTraffic
             logger = sink;
             if (logger == null) return;
             if (source?.LogNet == logger) source.LogNet = null;
+            if (legacySource?.LogNet == logger) legacySource.LogNet = null;
+            legacySource = null;
             dropped += logger.GetDropLogCount();
             sink = null;
             source = null;

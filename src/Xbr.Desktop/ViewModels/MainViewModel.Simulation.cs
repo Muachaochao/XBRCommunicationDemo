@@ -19,10 +19,10 @@ public partial class MainViewModel
     [ObservableProperty] private string localCount = "1";
     [ObservableProperty] private string localResult = "";
     public bool HasLocalDemo => !IsCnc || HasCncSimulator;
-    public bool CanQuickStart => !IsConnected && !IsServerRunning && !IsBusy && !closing;
+    public bool CanQuickStart => !ScaleSerialActive && !IsConnected && !IsServerRunning && !IsBusy && !closing;
     public bool HasSecondPort => ServerTransportIndex == 2;
     partial void OnIsServerRunningChanged(bool value) => Refresh();
-    partial void OnServerTransportIndexChanged(int value) => OnPropertyChanged(nameof(HasSecondPort));
+    partial void OnServerTransportIndexChanged(int value) { OnPropertyChanged(nameof(HasSecondPort)); ReceiverChanged(); }
     public ObservableCollection<SimulationRow> SimulationRows { get; } = new();
     public string[] ServerTransports { get; } = ["TCP", "UDP", "TCP+UDP"];
     public string[] ServerMappings { get; } = ModbusAddressMappings.Names;
@@ -65,6 +65,8 @@ public partial class MainViewModel
         if (IsFreedom) { InitializeFreedom(); return; }
         if (IsTerminal) { InitializeTerminal(); return; }
         if (IsUtility) { InitializeUtility(directory); return; }
+        if (IsReceiver) { InitializeReceiver(); return; }
+        if (IsReader) { InitializeReader(); return; }
         if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
         if (IsCnc) { InitializeCnc(directory); return; }
@@ -167,7 +169,9 @@ public partial class MainViewModel
         {
             if (Terminal != null) { await Terminal.StartAsync(); return; }
             var port = int.Parse(ServerPort);
-            if (IsCjt) StartCjtServer(port);
+            if (IsReceiver) await Incoming.StartAsync(port, IsUdp, LoopbackOnly);
+            else if (IsReader) await StartReaderServer(port);
+            else if (IsCjt) StartCjtServer(port);
             else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
             else if (IsMessaging) await StartMessageServer(port);
             else if (IsCnc) await Cnc.StartAsync(port, CncSnapshot());
@@ -215,6 +219,7 @@ public partial class MainViewModel
             Log($"已填入本机 Modbus {Host}:{Port}，按 ABCD 解码。");
             return;
         }
+        if (IsReader) { ReaderTab = 0; return; }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
             if (IsIec) { Station = ServerStation; IecTab = 0; }
@@ -275,6 +280,8 @@ public partial class MainViewModel
             if (Terminal != null) { await Terminal.StartAsync(true); return; }
             if (IsUtility) { await Utility!.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }
+            if (IsReceiver) { await StartReceiverDemo(); return; }
+            if (IsReader) { await StartReaderDemo(); return; }
             if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
             LoopbackOnly = true;
@@ -478,7 +485,9 @@ public partial class MainViewModel
         await DisconnectLocalClientsAsync();
         if (Terminal != null) { await Terminal.StopAsync(); return; }
         if (IsUtility) return;
-        if (IsCjt) await StopCjtServerAsync();
+        if (IsReceiver) { if (incoming != null) await incoming.StopAsync(); RefreshInput(true); }
+        else if (IsReader) { if (scanner != null) await scanner.Simulator.StopAsync(); }
+        else if (IsCjt) await StopCjtServerAsync();
         else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
         else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
         else if (IsCnc) await Cnc.StopAsync();
