@@ -89,7 +89,7 @@ public sealed class ModbusServerService
         next.ActiveTimeSpan = TimeSpan.FromHours(1);
         next.EnableWrite = options.RemoteWrite;
         var traffic = new ServerTraffic();
-        traffic.Attach(next, options.LoopbackOnly, Message);
+        traffic.Attach(next, options.LoopbackOnly && !driver.IsDlt, Message);
         try { next.ServerStart(port, !driver.Udp); }
         catch { traffic.Detached(); next.ServerClose(); next.Dispose(); throw; }
         Traffic = traffic;
@@ -223,6 +223,12 @@ public sealed class ModbusServerService
 
     private static void WriteExpressionValue(IReadWriteNet server, ModbusSimulationDefinition row, object? value)
     {
+        if (DltMeter.Handles(server))
+        {
+            DltMeter.Write(server, row.Address, value is double[] meterValues ? meterValues :
+                [Convert.ToDouble(value ?? throw new ArgumentException("表达式未返回数值。"), CultureInfo.InvariantCulture)]);
+            return;
+        }
         OperateResult result = value switch
         {
             bool v => server.Write(row.Address, v),

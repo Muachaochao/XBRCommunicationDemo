@@ -53,7 +53,8 @@
                 <TextBlock Classes="caption" Text="写入编码" VerticalAlignment="Center"/>
                 <ComboBox MinWidth="125" SelectedItem="{Binding WriteEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
               </WrapPanel>
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <TextBlock Text="{Binding MeterWriteHint}" IsVisible="{Binding IsDlt}" TextWrapping="Wrap" Classes="caption"/>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsEnabled="{Binding NumericWrite}">
                 <StackPanel Spacing="4" IsVisible="{Binding SeparateWriteAddress}" Width="166">
                   <TextBlock Text="写入地址" Classes="caption"/>
                   <AutoCompleteBox Text="{Binding WriteAddress, Mode=TwoWay}" ItemsSource="{Binding AddressHistory}" FilterMode="Contains" MinimumPrefixLength="0" HorizontalAlignment="Stretch"/>
@@ -139,7 +140,7 @@
                 <CheckBox Content="按字反转显示" IsChecked="{Binding BatchReverse}"/>
                 <arc:Button Variant="Primary" Content="批量读取" Command="{Binding ReadBatchCommand}"/>
                 <arc:Button Variant="Secondary" Content="重新解析缓存" Command="{Binding RenderBatchCommand}"/>
-                <arc:Button Variant="Secondary" Content="批量写入" Command="{Binding WriteBatchCommand}"/>
+                <arc:Button Variant="Secondary" Content="批量写入" IsVisible="{Binding !IsDlt}" Command="{Binding WriteBatchCommand}"/>
               </StackPanel>
               <TextBlock Classes="caption" Text="{Binding LengthUnit}"/>
               <TextBlock Text="{Binding BatchInfo}" Classes="caption"/>
@@ -456,6 +457,57 @@
               </DataGrid>
               <TextBlock Text="{Binding SelectedExample.Note}" Classes="caption" TextWrapping="Wrap" />
               <TextBlock Text="双击示例可填入地址，不会自动发出读写请求。范围示例需改为单个地址。" Classes="caption" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
+    <TabItem Header="电表抄读" IsVisible="{Binding IsDlt}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <StackPanel Spacing="10" Margin="0,12">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <i:LucideIcon Kind="Gauge" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" Size="17"/>
+                  <TextBlock Text="电表抄读" Classes="title" VerticalAlignment="Center"/>
+                </StackPanel>
+                <SelectableTextBlock Grid.Column="1" Text="{Binding MeterAddressResult}" Foreground="{DynamicResource StudioAccent}"
+                                     FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <arc:Button Grid.Column="2" x:Name="MeterNumber" Variant="Secondary" Command="{Binding ReadMeterAddressCommand}"
+                            IsVisible="{Binding !IsDlt1997}" IsEnabled="{Binding CanOperate}">读取表地址</arc:Button>
+                <arc:Button Grid.Column="3" Command="{Binding BrowseExamplesCommand}" Variant="Ghost">地址示例</arc:Button>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="9">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding MeterField}" Classes="caption"/>
+                  <TextBox Text="{Binding MeterIdentifiers}" x:Name="MeterIds" Classes="mono" PlaceholderText="数据标识"/>
+                </StackPanel>
+                <arc:Button Grid.Column="1" Variant="Secondary" Command="{Binding UseReadIdentifierCommand}" VerticalAlignment="Bottom" Size="Medium">使用读取地址</arc:Button>
+                <arc:Button Grid.Column="2" x:Name="MeterRead" Variant="Primary" IsEnabled="{Binding CanOperate}"
+                            Command="{Binding ReadMeterDetailsCommand}" VerticalAlignment="Bottom" Size="Medium">读取明细</arc:Button>
+              </Grid>
+              <TextBlock Classes="caption" Text="{Binding MeterHint}" TextWrapping="Wrap"/>
+              <DataGrid x:Name="MeterResults" ItemsSource="{Binding MeterValues}" IsReadOnly="True" CanUserResizeColumns="True" AutoGenerateColumns="False" Height="154">
+                <DataGrid.Columns>
+                  <DataGridTextColumn x:DataType="vm:MeterReading" Header="序号" Binding="{Binding Index}" Width="64"/>
+                  <DataGridTextColumn x:DataType="vm:MeterReading" Header="标识" Binding="{Binding Identifier}" Width="140"/>
+                  <DataGridTextColumn x:DataType="vm:MeterReading" Header="名称" Binding="{Binding Name}" Width="1.4*" MinWidth="120"/>
+                  <DataGridTextColumn x:DataType="vm:MeterReading" Header="返回值" Binding="{Binding Value}" Width="1.2*" MinWidth="120"/>
+                  <DataGridTextColumn x:DataType="vm:MeterReading" Header="单位" Binding="{Binding Unit}" Width="88"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" IsVisible="{Binding IsDlt698}">
+                <TextBlock Classes="caption" Text="GET 请求 APDU" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding MeterApdu}" Classes="mono"/>
+                <arc:Button Grid.Column="2" x:Name="MeterApduRequest" IsEnabled="{Binding CanOperate}"
+                            Command="{Binding ReadMeterApduCommand}" Variant="Secondary">读取 APDU</arc:Button>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="原始返回" Classes="caption" VerticalAlignment="Center"/>
+                <arc:CopyButton Grid.Column="1" Value="{Binding MeterResponse}" IsIconOnly="False" Label="复制返回值" CopiedLabel="已复制" FailedLabel="复制失败" IsEnabled="{Binding !!MeterResponse.Length}"/>
+              </Grid>
+              <TextBox Text="{Binding MeterResponse, Mode=OneWay}" Classes="mono" TextWrapping="Wrap" AcceptsReturn="True" Height="66" IsReadOnly="True"/>
             </StackPanel>
           </DataTemplate>
         </views:DeferredPanel.Template>

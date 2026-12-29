@@ -10,11 +10,13 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生会话 | 每个入口启动对应本机示例，校验实际数据，关闭后无连接或采集 | [146/146，另有 92 项走经典窗口](baseline/device-matrix.tsv) |
+| 原生会话 | 每个入口启动对应本机示例，校验实际数据，关闭后无连接或采集 | [158/158，另有 80 项走经典窗口](baseline/device-matrix.tsv) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
 | 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [15/15](baseline/monitoring-integration.json) |
 | PLC 模拟器 | 协议握手、本地与远端读写、禁写、重连、RX/TX、客户端列表、边界与释放 | [176/176](baseline/server-simulation.json) |
+| DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
+| IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
 | 机器人 | 变量读写、状态和坐标解析、UDP 接收、只读限制 | [102/102](baseline/robots.json)，未发送运动指令 |
 | FANUC 0i | 节点表、程序号、参数读取、XML 加载和自检 | [20/20 自检，45 个节点](baseline/fanuc-cnc.json) |
 | 消息工具 | 订阅、保留消息、取消订阅、问答、广播与二进制帧 | [14/14](baseline/messaging.json) |
@@ -33,6 +35,8 @@
 .\tools\Test-Workbench.ps1
 dotnet run --project probes/DesktopSmoke -- --published
 dotnet run --project probes/DesktopSmoke -- --matrix
+dotnet run --project probes/DesktopSmoke -- --meters
+dotnet run --project probes/DesktopSmoke -- --iec
 dotnet run -c Release --project probes/DesktopSmoke -- --timings
 dotnet run --project probes/MonitoringSoak -- 28800 10 20 500 artifacts/monitoring-soak-8h.json
 ```

@@ -30,6 +30,7 @@ namespace Xbr.Communication;
 
 public sealed record PlcOptions
 {
+    public DltOptions? Meter { get; init; }
     public int FrameFormat { get; init; } = 1;
     public byte WaitTime { get; init; }
     public bool SumCheck { get; init; } = true;
@@ -117,10 +118,14 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsFins => Form is "FormOmron" or "FormOmronUdp";
     public bool IsCip => Form is "FormAllenBrandly" or "FormOmronCip" or "FormMelsecCipNet"
         or "FormOmronConnectedCip" or "FormAllenBrandlyConnectedCip" or "FormInovanceConnectedCip";
+    public bool IsDlt => Form.StartsWith("FormDLT", StringComparison.Ordinal);
+    public bool IsDlt698 => Form.StartsWith("FormDLT698", StringComparison.Ordinal);
+    public bool IsDlt1997 => Form.StartsWith("FormDLT645With1997", StringComparison.Ordinal);
     public bool IsRkc => Form is "FormRkcTemperatureControllerOverTcp" or "FormRkcTemperatureController";
     public bool IsFanuc => Form == "FormFanucRobot";
     public PlcOptions Defaults() => new()
     {
+        Meter = IsDlt ? new() : null,
         Slot = Form switch { "FormSiemensS300" => 2, "FormSiemensS400" => 3, _ => 0 },
         LocalTsap = Form == "FormSiemensS200" ? 0x4d57 : null,
         DestinationTsap = Form == "FormSiemensS200" ? 0x4d57 : null,
@@ -196,7 +201,13 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     internal DeviceCommunication CreateClient(PlcOptions options)
     {
         if (options.ConnectTimeout < 1 || options.ReceiveTimeout < 1) throw new ArgumentException("连接和接收超时必须为正整数。");
+        if (IsDlt) options.Meter?.Validate();
         var client = clientFactory();
+        if (IsDlt)
+        {
+            DltMeter.Configure(client, options.Meter ?? new());
+            return client;
+        }
         switch (client)
         {
             case DeviceSerialPort endpoint:
@@ -267,7 +278,13 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
 
     internal DeviceServer CreateServer(PlcOptions options)
     {
+        if (IsDlt) options.Meter?.Validate();
         var server = serverFactory();
+        if (IsDlt)
+        {
+            DltMeter.Configure(server, options.Meter ?? new());
+            return server;
+        }
         if (IsSerial) ConfigureSerialServer(server, options);
         if (server is OmronFinsServer fins && IsFins)
         {
@@ -383,7 +400,8 @@ public static class PlcDrivers
         new("FormMegMeetSerial", null, "麦格米特 Modbus RTU · 串口", "D100", 502, () => new MegMeetSerial(), () => new ModbusTcpServer(), serial: true),
         new("FormInvtModbusRtu", null, "英威腾 Modbus RTU · 串口", "D100", 502, () => new ModbusRtu(), () => new ModbusTcpServer(), serial: true),
         new("FormDeltaDvpSerial", null, "台达 Modbus RTU · 串口", "D100", 502, () => new DeltaSerial(), () => new ModbusTcpServer(), serial: true),
-        new("FormDeltaDvpSerialAscii", null, "台达 Modbus ASCII · 串口", "D100", 502, () => new DeltaSerialAscii(), () => new ModbusTcpServer(), serial: true)
+        new("FormDeltaDvpSerialAscii", null, "台达 Modbus ASCII · 串口", "D100", 502, () => new DeltaSerialAscii(), () => new ModbusTcpServer(), serial: true),
+        .. DltMeter.Drivers
     ];
 
     public static int Find(string form) => Array.FindIndex(All, d => d.Form == form || d.ServerForm == form);

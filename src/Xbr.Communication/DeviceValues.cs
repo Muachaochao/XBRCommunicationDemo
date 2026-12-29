@@ -33,6 +33,7 @@ internal static class DeviceValues
 
     public static void Write(IReadWriteNet device, string address, string type, string text, string? encoding = null)
     {
+        if (type != "Double" && DltMeter.Handles(device)) DltMeter.RequireNumeric();
         // The WinForms string button uses the default HSL overload for ASCII writes.
         if (type is "String" or "S7 STRING")
         {
@@ -51,6 +52,11 @@ internal static class DeviceValues
         if (token.StartsWith('[') != token.EndsWith(']')) throw new FormatException("数组应使用成对的方括号。");
         var parts = array ? Expand(token, type != "Bool") : [];
         T[] Numbers<T>() where T : INumberBase<T> => parts.Select(Number<T>).ToArray();
+        if (DltMeter.Handles(device))
+        {
+            DltMeter.Write(device, address, array ? Numbers<double>() : [Number<double>(token)]);
+            return;
+        }
         OperateResult result = type switch
         {
             "Bool" => array ? device.Write(address, parts.Select(item => BooleanValue(item, true)).ToArray()) : device.Write(address, BooleanValue(token, false)),

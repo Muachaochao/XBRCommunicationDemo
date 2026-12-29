@@ -209,20 +209,20 @@ Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Classic	See ClassicCatalog
 Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Classic	See ClassicCatalog
 Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645	DLT645 [电力规约]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645OverTcp	DLT645 OverTcp	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645Server	DLT645 Server	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645With1997	DLT645-1997	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645With1997OverTcp	DLT645-1997 OverTcp	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT645With1997Server	DLT645-1997 Server	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT698	DLT698 [电力规约]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT698OverTcp	DLT698 OverTcp	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT698TcpNet	DLT698 TcpNet	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDLT698Server	DLT698 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDLT645	DLT645 [电力规约]	Avalonia	PASS Serial protocol over loopback TCP 02-01-01-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT645OverTcp	DLT645 OverTcp	Avalonia	PASS TCP 02-01-01-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT645Server	DLT645 Server	Avalonia	PASS TCP 02-01-01-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT645With1997	DLT645-1997	Avalonia	PASS Serial protocol over loopback TCP B6-11 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT645With1997OverTcp	DLT645-1997 OverTcp	Avalonia	PASS TCP B6-11 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT645With1997Server	DLT645-1997 Server	Avalonia	PASS TCP B6-11 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT698	DLT698 [电力规约]	Avalonia	PASS Serial protocol over loopback TCP 20-04-02-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT698OverTcp	DLT698 OverTcp	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT698TcpNet	DLT698 TcpNet	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
+Instrument [仪器仪表]	FormDLT698Server	DLT698 Server	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormShineInLight	光源控制器	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
+Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
 Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Classic	See ClassicCatalog

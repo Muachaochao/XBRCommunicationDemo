@@ -47,7 +47,7 @@ public static class DeviceCatalog
         _ => null
     };
     public static bool IsNative(string form) => ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
-        MessagingDefinition.ForPage(form) != null ||
+        MessagingDefinition.ForPage(form) != null || form is "FormIEC104" or "FormIEC104Server" ||
         form == "FormCncFanuc" || form == "FormFanucCncServer" && FanucCncService.Available;
 
     public static Bitmap Image(string key)

@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.Iec104View" x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="12">
+    <TabControl Classes="device" x:Name="IecTabs" SelectedIndex="{Binding IecTab, Mode=TwoWay}">
+      <TabItem Header="点值监视">
+        <WrapPanel Classes="fields" Margin="0,12,0,0">
+          <ComboBox Width="144" ItemsSource="{Binding IecCalls}" SelectedIndex="{Binding IecMode, Mode=TwoWay}"/>
+          <arc:Button x:Name="Interrogate" Variant="Primary" Size="Medium" Command="{Binding InterrogateCommand}" IsEnabled="{Binding CanOperate}">发送总召</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding SendIecUCommand}" CommandParameter="07" IsEnabled="{Binding CanOperate}" ToolTip.Tip="STARTDT · 0x07">启动传输</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding SendIecUCommand}" CommandParameter="13" IsEnabled="{Binding CanOperate}" ToolTip.Tip="STOPDT · 0x13">停止传输</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding SendIecUCommand}" CommandParameter="43" IsEnabled="{Binding CanOperate}" ToolTip.Tip="TESTFR · 0x43">测试链路</arc:Button>
+        </WrapPanel>
+      </TabItem>
+      <TabItem Header="模拟站">
+        <StackPanel Spacing="10" Margin="0,12,0,0">
+          <WrapPanel Classes="fields" IsVisible="{Binding !IsServerRunning}">
+            <StackPanel Spacing="4" Width="112"><TextBlock Text="监听端口" Classes="caption"/><TextBox Text="{Binding ServerPort}"/></StackPanel>
+            <StackPanel Spacing="4" Width="92"><TextBlock Text="公共地址" Classes="caption"/><TextBox Text="{Binding ServerStation}"/></StackPanel>
+            <StackPanel Spacing="4" Width="108"><TextBlock Text="每类点数" Classes="caption"/><TextBox Text="{Binding IecCount}"/></StackPanel>
+            <CheckBox Content="仅本机访问" IsChecked="{Binding LoopbackOnly}" VerticalAlignment="Bottom"/>
+            <arc:Button Variant="Primary" Command="{Binding StartServerCommand}" VerticalAlignment="Bottom" Size="Medium">启动模拟站</arc:Button>
+          </WrapPanel>
+          <WrapPanel Classes="fields" IsVisible="{Binding IsServerRunning}">
+            <TextBlock Text="{Binding ServerStatus}" Classes="code" VerticalAlignment="Center"/>
+            <arc:Button Variant="Secondary" Command="{Binding StopServerCommand}">停止模拟站</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding UseSimulatorAsClientCommand}" IsEnabled="{Binding CanEditConnection}">填入客户端</arc:Button>
+          </WrapPanel>
+          <WrapPanel Classes="fields" IsVisible="{Binding IsServerRunning}">
+            <TextBlock Classes="caption" Text="信息体地址" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding IecAddress}" Width="96" />
+            <TextBlock Classes="caption" Text="本地值" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding IecValue}" Width="140"/>
+            <arc:Button x:Name="UpdateIecPoint" Variant="Primary" Command="{Binding SetIecPointCommand}" Size="Medium">更新模拟点</arc:Button>
+          </WrapPanel>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="写入与设定">
+        <StackPanel Spacing="12" Margin="0,14">
+          <WrapPanel Classes="fields">
+            <StackPanel Spacing="4" Width="210"><TextBlock Classes="caption" Text="类型标识"/><ComboBox ItemsSource="{Binding IecCommands}" SelectedIndex="{Binding IecWriteType, Mode=TwoWay}" HorizontalAlignment="Stretch"/></StackPanel>
+            <StackPanel Spacing="4" Width="190"><TextBlock Classes="caption" Text="传送原因"/><ComboBox ItemsSource="{Binding IecCauses}" SelectedIndex="{Binding IecCause, Mode=TwoWay}" HorizontalAlignment="Stretch"/></StackPanel>
+          </WrapPanel>
+          <WrapPanel Classes="fields">
+            <StackPanel Spacing="4" Width="146"><TextBlock Classes="caption" Text="信息体地址 IOA"/><TextBox Text="{Binding IecAddress}"/></StackPanel>
+            <StackPanel Spacing="4" Width="254"><TextBlock Classes="caption" Text="目标值"/><TextBox Text="{Binding IecValue}"/></StackPanel>
+            <arc:Button Variant="Primary" Size="Medium" x:Name="SendIecSetting" IsEnabled="{Binding CanOperate}" Command="{Binding SendIecControlCommand}" VerticalAlignment="Bottom">发送到站点</arc:Button>
+          </WrapPanel>
+          <TextBlock Text="此命令会写入当前连接的站点。发送后请到点值监视或 ASDU 报文核对反馈。" Classes="caption" TextWrapping="Wrap"/>
+          <Separator/>
+          <TextBlock Text="自定义 I 帧" Classes="title"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBox Text="{Binding IecAsdu}" Classes="mono"/>
+            <arc:Button Grid.Column="1" Variant="Secondary" IsEnabled="{Binding CanOperate}" Command="{Binding SendIecAsduCommand}">发送 ASDU</arc:Button>
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="ASDU 报文">
+        <StackPanel Spacing="10" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Classes="caption" Text="保留最近 200 帧，最新在上" VerticalAlignment="Center"/>
+            <arc:CopyButton Grid.Column="1" Value="{Binding IecHex}" Label="复制报文" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" IsEnabled="{Binding !!IecHex.Length}"/>
+            <arc:Button Grid.Column="2" Variant="Ghost" Command="{Binding ClearIecFramesCommand}">清空</arc:Button>
+          </Grid>
+          <DataGrid ItemsSource="{Binding IecRecords}" SelectedItem="{Binding SelectedIecRecord, Mode=TwoWay}" IsReadOnly="True" CanUserResizeColumns="True" AutoGenerateColumns="False" Height="210">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="#" Binding="{Binding Sequence}" Width="56"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="时间" Binding="{Binding Time}" Width="122"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="站号" Binding="{Binding Station}" Width="64"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="类型" Binding="{Binding Type}" Width="64"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="类型说明" Binding="{Binding TypeName}" Width="1.2*" MinWidth="110"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="传送原因" Binding="{Binding Cause}" Width="*" MinWidth="115"/>
+              <DataGridTextColumn x:DataType="com:IecFrame" Header="数量" Binding="{Binding Count}" Width="68"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBox Text="{Binding IecHex, Mode=OneWay}" IsReadOnly="True" Classes="mono" AcceptsReturn="True" TextWrapping="Wrap" Height="82"/>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock Text="{Binding IecSummary}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <CheckBox Grid.Column="1" Content="暂停刷新" IsChecked="{Binding IecPaused}"/>
+    </Grid>
+    <StackPanel Spacing="9" IsVisible="{Binding ShowIecData}">
+      <WrapPanel Classes="fields">
+        <arc:SegmentedControl SelectedIndex="{Binding IecKind, Mode=TwoWay}" HorizontalAlignment="Left">
+          <arc:SegmentedItem Content="单点遥信"/>
+          <arc:SegmentedItem Content="双点遥信"/>
+          <arc:SegmentedItem Content="归一化值"/>
+          <arc:SegmentedItem Content="标度化值"/>
+          <arc:SegmentedItem Content="短浮点值"/>
+          <arc:SegmentedItem Content="比特串"/>
+        </arc:SegmentedControl>
+        <arc:SearchField Width="133" Size="Small" Text="{Binding IecFilter, Mode=TwoWay}" Placeholder="筛选 IOA"/>
+        <TextBlock Text="{Binding IecStats}" Classes="caption" VerticalAlignment="Center"/>
+      </WrapPanel>
+      <DataGrid x:Name="IecGrid" ItemsSource="{Binding IecRows}" SelectedItem="{Binding SelectedIecPoint, Mode=TwoWay}"
+                IsReadOnly="True" CanUserResizeColumns="True" AutoGenerateColumns="False" Height="285" FrozenColumnCount="2">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="站号" Binding="{Binding Station}" Width="65"/>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="IOA 地址" Binding="{Binding Address}" Width="112"/>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="当前值" Binding="{Binding Value}" Width="*" MinWidth="110"/>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="品质" Binding="{Binding Quality}" Width="88"/>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="时标" Binding="{Binding Time}" Width="*" MinWidth="80"/>
+          <DataGridTextColumn x:DataType="com:IecPoint" Header="传送原因" Binding="{Binding Cause}" Width="1.4*" MinWidth="138"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -63,6 +63,7 @@ public abstract class MonitoredDevice
     public Task<byte[]> WriteBatchBytesAsync(string address, string display, string text) => Execute(() =>
     {
         var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。"); var t = c.ByteTransform;
+        if (DltMeter.Handles(c)) DltMeter.RequireNumeric();
         var parts = text.Trim().Trim('[', ']').Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         T[] Parse<T>(Func<string, T> parse) => parts.Select(parse).ToArray(); var ci = CultureInfo.InvariantCulture;
         byte[] bytes = display switch
@@ -100,6 +101,12 @@ public abstract class MonitoredDevice
         tag.Validate(); var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。");
         var culture = CultureInfo.InvariantCulture; var array = tag.Length > 0;
         string[] Parts() => text.Trim().Trim('[', ']').Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        if (DltMeter.Handles(c))
+        {
+            if (tag.DataTypeCode != "double") DltMeter.RequireNumeric();
+            DltMeter.Write(c, tag.Address, array ? Parts().Select(s => double.Parse(s, culture)).ToArray() : [double.Parse(text, culture)]);
+            return "写后回读一致";
+        }
         OperateResult result = tag.DataTypeCode switch
         {
             "bool" => array ? c.Write(tag.Address, Parts().Select(x => x == "1" || (x != "0" && bool.Parse(x))).ToArray()) :

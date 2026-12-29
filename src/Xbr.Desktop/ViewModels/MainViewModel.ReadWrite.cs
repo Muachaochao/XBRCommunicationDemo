@@ -49,6 +49,7 @@ public partial class MainViewModel
     partial void OnStringLengthChanged(string value) => OnPropertyChanged(nameof(InputLength));
     partial void OnDataTypeChanged(string value)
     {
+        OnPropertyChanged(nameof(NumericWrite));
         OnPropertyChanged(nameof(IsStringType));
         OnPropertyChanged(nameof(LengthEditable));
         OnPropertyChanged(nameof(InputLength));
@@ -107,7 +108,7 @@ public partial class MainViewModel
             if (IsIndustrial)
             {
                 await industrial.WriteAsync(address, type, WriteValue, encoding: encoding);
-                Result = "写入成功";
+                Result = IsDlt ? "写后回读一致" : "写入成功";
             }
             else Result = await service.WriteAsync(address, type, WriteValue, encoding);
             WriteSuccessCount++;

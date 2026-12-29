@@ -41,6 +41,8 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         ("FormKuka", "KUKA 变量代理"), ("FormKukaTcp", "KUKA TCP"), ("FormABBWebApi", "ABB Web"),
         ("FormYRC1000", "安川 YRC1000"), ("FormYRCHighEthernet", "安川高速以太网"), ("FormYamahaRCX", "雅马哈 RCX"), ("FormEstunTcp", "埃斯顿 Estun"),
         ("FormEfort", "EFORT 新版"), ("FormEfortPrevious", "EFORT 旧版"), ("FormHyundaiUdp", "现代机器人 UDP"),
+        ("FormIEC104", "IEC 104 模拟站"),
+        ("FormDLT645OverTcp", "电表 DL/T 645-2007"), ("FormDLT645With1997OverTcp", "电表 DL/T 645-1997"), ("FormDLT698OverTcp", "电表 DL/T 698"),
         ("FormMqttClient", "MQTT 发布订阅"), ("FormMqttSyncClient", "MQTT 同步通信"),
         ("FormWebsocketClient", "WebSocket"), ("FormWebsocketQANet", "WebSocket 问答"),
         .. FanucCncService.Available ? new[] { ("FormCncFanuc", "FANUC 0i CNC") } : []

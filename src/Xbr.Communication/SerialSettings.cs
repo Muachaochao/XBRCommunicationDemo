@@ -13,7 +13,7 @@ public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBi
             "FormDeltaDvpSerialAscii" => new(name, DataBits: 7, Parity: "Even"),
         "FormMelsecLinks" or "FormInovanceLinks" or "FormFatekPrograme" =>
             new(name, DataBits: 7, Parity: "Even", StopBits: "Two"),
-        "FormSiemensPPI" => new(name, Parity: "Even"),
+        "FormSiemensPPI" or "FormDLT645" or "FormDLT698" => new(name, Parity: "Even"),
         _ => new(name)
     };
 

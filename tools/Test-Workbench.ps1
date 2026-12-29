@@ -12,7 +12,7 @@ try {
     Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q')
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
-        'RobotIntegration','FanucCncIntegration','MessagingIntegration')) {
+        'RobotIntegration','FanucCncIntegration','MessagingIntegration','MeterIntegration','Iec104Integration')) {
         Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
     }
     $smoke = @('run','--no-build','--project','probes/DesktopSmoke','--')

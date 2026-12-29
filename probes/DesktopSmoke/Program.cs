@@ -503,6 +503,8 @@ internal static partial class Program
         WaitUntil(() => ws.Packets.Any(m => m.Direction == "问答返回"), "WebSocket QA sample");
         Capture("websocket-qa");
         Await(window.CloseDocumentsAsync());
+        VerifyMeters(shell);
+        VerifyIec(shell);
         var server = window.OpenDevice("FormS7Server");
         Pump(180);
         Check(server.SelectedTab == 4 && ((TabControl)Named("WorkspaceTabs")).SelectedIndex == 4, "Opening service page did not select the server tab");
@@ -580,7 +582,12 @@ internal static partial class Program
                 Await(vm.StartDemoAsync());
                 Check(!vm.HasError && vm.IsServerRunning && vm.IsConnected && vm.Host == "127.0.0.1", vm.LastAction);
                 string operation;
-                if (vm.IsMessaging)
+                if (vm.IsIec)
+                {
+                    Check(vm.IecTotal == 600 && vm.IecComplete == 1 && vm.IecRows[1].Value == "23.5", vm.LastAction);
+                    operation = "100 IOAs x 6 types, general interrogation completed";
+                }
+                else if (vm.IsMessaging)
                 {
                     WaitUntil(() => vm.Packets.Any(packet => packet.Direction != "服务端收到"), "Missing message response: " + vm.LastAction);
                     operation = vm.Messaging!.Title + " publish/receive";
@@ -630,6 +637,14 @@ internal static partial class Program
                     Check(vm.Tags.Count == 2 && vm.IsMonitoring && vm.IsSimulating, vm.LastAction);
                     Execute(vm.StopTableCommand);
                     Execute(vm.StopSimulationCommand);
+                    if (vm.IsDlt)
+                    {
+                        Check(vm.MeterIdentifiers == vm.Address, "Meter default differs");
+                        Execute(vm.ReadMeterDetailsCommand);
+                        Check(vm.MeterValues.Length > 0, vm.LastAction);
+                        vm.Address = vm.Tags[0].Address;
+                        vm.Length = "1";
+                    }
                     if (vm.IsRkc) vm.Address = "S1";
                     vm.WriteValue = "123";
                     Execute(vm.WriteCommand);
@@ -701,6 +716,8 @@ internal static partial class Program
             window = new MainWindow(shell);
             window.Show();
             Pump(300);
+            if (args.Contains("--iec")) { VerifyIec(shell); return 0; }
+            if (args.Contains("--meters")) { VerifyMeters(shell); return 0; }
             if (args.Contains("--timings"))
             {
                 CheckTimings(shell, args.Contains("--baseline"));

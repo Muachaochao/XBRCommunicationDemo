@@ -1,0 +1,223 @@
+{
+  "total": 54,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "Original 645, 1997, 698 form mappings and address tables",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / active energy",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645 / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / active energy",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645OverTcp / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / active energy",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997 / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / active energy",
+      "passed": true
+    },
+    {
+      "name": "FormDLT645With1997OverTcp / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / A-XDR three phase voltage",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / OAD list and read APDU",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698 / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / A-XDR three phase voltage",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / OAD list and read APDU",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698OverTcp / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / TCP loopback with configured station",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / local setter, network verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / remote write, local verification",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / point table and simulation",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / invalid input rejected before TX",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / A-XDR three phase voltage",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / OAD list and read APDU",
+      "passed": true
+    },
+    {
+      "name": "FormDLT698TcpNet / restart and FE prefix",
+      "passed": true
+    },
+    {
+      "name": "Input validation on saved meter address",
+      "passed": true
+    }
+  ]
+}

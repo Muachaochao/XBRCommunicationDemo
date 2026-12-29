@@ -21,12 +21,14 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **146 个原生入口** 完成本机用例，**92 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **158 个原生入口** 完成本机用例，**80 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
 | [PLC 与仪表](docs/PLC-MIGRATION.md) | TCP、UDP、串口通道、协议参数、地址示例、标量与数组、采集、虚拟服务端、数据池及表达式 |
 | [Modbus TCP](docs/MODBUS-TCP.md) | FC23、站号搜索、批量读写、解析子表、点表 XML、历史 CSV、曲线、普通及原始报文 |
+| [DL/T 电表](docs/baseline/screenshots/dlt698.png) | 645-1997、645-2007、698，含串口、网络与虚拟电表，按数据标识读值及写后校验 |
+| [IEC 60870-5-104](docs/baseline/screenshots/iec104.png) | 总召、变位、模拟站、点值与品质、写入反馈、ASDU 记录 |
 | [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
 | [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |
 | [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |

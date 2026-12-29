@@ -53,6 +53,7 @@ public partial class DeviceView : UserControl
         ProtocolHost.Child = viewModel switch
         {
             null => null,
+            { IsIec: true } => new Iec104View(),
             { IsMessaging: true } => new MessagingView(),
             { IsCnc: true } => new CncView(),
             { IsRobot: true } => new RobotView(),

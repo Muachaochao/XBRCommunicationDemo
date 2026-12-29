@@ -2,8 +2,10 @@
   <Folder Name="/probes/">
     <Project Path="probes/DesktopSmoke/DesktopSmoke.csproj" />
     <Project Path="probes/FanucCncIntegration/FanucCncIntegration.csproj" />
+    <Project Path="probes/Iec104Integration/Iec104Integration.csproj" />
     <Project Path="probes/LegacyModbus/LegacyModbus.csproj" />
     <Project Path="probes/MessagingIntegration/MessagingIntegration.csproj" />
+    <Project Path="probes/MeterIntegration/MeterIntegration.csproj" />
     <Project Path="probes/ModbusMatrix/ModbusMatrix.csproj" />
     <Project Path="probes/MonitoringIntegration/MonitoringIntegration.csproj" />
     <Project Path="probes/MonitoringSoak/MonitoringSoak.csproj" />

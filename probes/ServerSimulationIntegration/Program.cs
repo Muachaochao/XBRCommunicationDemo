@@ -196,6 +196,7 @@ for (int protocol = 0; protocol < 3; protocol++)
 for (var index = 0; index < PlcDrivers.All.Length; index++)
 {
     var driver = PlcDrivers.All[index];
+    if (driver.IsDlt) continue; // MeterIntegration verifies typed values and the original DI/OAD defaults.
     var plc = new IndustrialPlcService();
     var address = driver.Address;
     foreach (var series in driver.SeriesNames)

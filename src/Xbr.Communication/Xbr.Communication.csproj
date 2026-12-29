@@ -17,6 +17,7 @@
   </ItemGroup>
   <!-- Compile upstream address tables in place so addresses, units and notes remain in sync. -->
   <ItemGroup>
+    <Compile Include="..\\..\\HslCommunicationDemo\\Instrument\\DLTHelper.cs" Link="AddressTables\\Instrument\\DLTHelper.cs" />
     <Compile Include="..\..\HslCommunicationDemo\Instrument\CPLHelper.cs" Link="AddressTables\Instrument\CPLHelper.cs" />
     <Compile Include="..\..\HslCommunicationDemo\Instrument\RkcHelper.cs" Link="AddressTables\Instrument\RkcHelper.cs" />
     <Compile Include="..\..\HslCommunicationDemo\Modbus\Helper.cs" Link="AddressTables\Modbus\Helper.cs" />

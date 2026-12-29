@@ -22,7 +22,8 @@ public partial class MainViewModel
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
             ServerPort, SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
-            SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength);
+            SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
+            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null);
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -52,6 +53,19 @@ public partial class MainViewModel
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
         SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (IsIec)
+        {
+            IecTab = saved.IsServer ? 1 : 0;
+            if (saved.Iec is { } station)
+            {
+                Station = station.Station;
+                ServerStation = station.ServerStation;
+                IecCount = station.PointCount;
+                IecKind = Math.Clamp(station.Kind, 0, 5);
+            }
+            Log("已加载 IEC 104 站点参数。");
+            return;
+        }
         if (IsMessaging)
         {
             MessageTab = saved.IsServer ? 1 : 0;
@@ -149,7 +163,8 @@ public partial class MainViewModel
             ServerFormatIndex = simulator.DataFormat;
         }
         LoopbackOnly = true;
-        LocalAddress = InitialAddress;
+        if (IsDlt && saved.Plc is { } meterClient) RestoreMeter(meterClient, saved.PlcServer);
+        else LocalAddress = InitialAddress;
         ApplyTable(saved.Table);
         for (int index = 0; index < Math.Min(Tags.Count, saved.Series.Length); index++)
         {

@@ -61,6 +61,7 @@ public partial class MainViewModel
         SimulationPath = Path.Combine(directory, "simulation-table.xml");
         TablePath = Path.Combine(directory, "point-table.xml");
         HistoryPath = Path.Combine(directory, "trend.csv");
+        if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
         if (IsCnc) { InitializeCnc(directory); return; }
         if (IsRobot) { InitializeRobot(); return; }
@@ -96,6 +97,18 @@ public partial class MainViewModel
         InitializeExamples();
         if (IsUdp) ServerTransportIndex = 1;
         Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;
+        if (IsDlt)
+        {
+            Types = ["Double", "String", "Hex"];
+            LocalType = DataType = "Double";
+            MeterIdentifiers = Address;
+            if (IsDlt698) Length = LocalCount = "3";
+            if (IsDlt2007) LocalAddress = "02-01-01-00";
+            if (IsDlt698) WriteValue = LocalValue = "[222,223,224]";
+            foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
+            if (page.IsServer) SelectedTab = ServerTab;
+            return;
+        }
         SimulationRows.Add(new() { Name = "计数器", Address = InitialAddress, TimeMilliseconds = "100", Expression = "x * 10", Mark = "Int64" });
         SimulationRows.Add(new()
         {
@@ -138,7 +151,8 @@ public partial class MainViewModel
         try
         {
             var port = int.Parse(ServerPort);
-            if (IsMessaging) await StartMessageServer(port);
+            if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
+            else if (IsMessaging) await StartMessageServer(port);
             else if (IsCnc) await Cnc.StartAsync(port, CncSnapshot());
             else if (IsRobot) { await StartRobotServer(port); port = Controller.Simulator.Port; }
             else if (IsIndustrial) await industrial.StartServerAsync(driverIndex, port, IndustrialOptions(true));
@@ -171,9 +185,10 @@ public partial class MainViewModel
         if (IsSerial) SerialKindIndex = 1;
         Host = ServerIpv6 ? "::1" : "127.0.0.1";
         Port = IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
-        if (IsCnc || IsRobot || IsMessaging)
+        if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
-            if (IsMessaging) MessageTab = 0;
+            if (IsIec) { Station = ServerStation; IecTab = 0; }
+            else if (IsMessaging) MessageTab = 0;
             else if (IsCnc) CncTab = 0;
             else RobotTab = 0;
             Log($"已填入本机模拟器 {Host}:{Port}");
@@ -183,7 +198,9 @@ public partial class MainViewModel
         FormatIndex = ServerFormatIndex;
         StringReverse = ServerStringReverse;
         AddressMappingIndex = ServerMappingIndex;
-        Address = BatchAddress = SearchAddress = LocalAddress = InitialAddress;
+        Address = BatchAddress = SearchAddress = InitialAddress;
+        if (!IsDlt) LocalAddress = InitialAddress;
+        else { MeterIdentifiers = Address; MeterFe = ServerMeterFe; }
         Status = "未连接";
         Log($"已填入本机模拟器 {Host}:{Port}");
         SelectedTab = 0;
@@ -198,7 +215,7 @@ public partial class MainViewModel
     private Task LocalWrite() => Run(async () =>
     {
         await simulationServer.WriteLocalAsync(LocalAddress, LocalType, LocalValue);
-        LocalResult = "写入成功";
+        LocalResult = IsDlt ? "写后回读一致" : "写入成功";
         AppendSimulationLog($"本地写 {LocalAddress} · {LocalValue}");
     });
 
@@ -224,6 +241,7 @@ public partial class MainViewModel
         await Run(async () =>
         {
             if (IsRobot) { await StartRobotDemo(); return; }
+            if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
             LoopbackOnly = true;
             ServerIpv6 = ServerRtuOverTcp = false;
@@ -245,36 +263,44 @@ public partial class MainViewModel
                 }
                 return;
             }
-            var first = InitialAddress;
-            var second = IsRkc ? "S1" : NextAddress(first, 4);
-            SimulationRows.Clear();
-            SimulationRows.Add(new()
+            if (IsDlt)
             {
-                Name = "入口温度",
-                Address = first,
-                TimeMilliseconds = "200",
-                Expression = "(short)(52 + 9 * Math.Sin(x / 9.0))",
-                Mark = "°C"
-            });
-            SimulationRows.Add(new()
+                SimulationRows.Clear();
+                foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
+            }
+            else
             {
-                Name = "出口温度",
-                Address = second,
-                TimeMilliseconds = "200",
-                Expression = "(short)(35 + 6 * Math.Cos(x / 7.0))",
-                Mark = "°C"
-            });
-            if (IsRkc)
-            {
-                SimulationRows[0].Name = "测量值";
-                SimulationRows[1].Name = "设定值";
-                foreach (var row in SimulationRows) row.Expression = row.Expression.Replace("(short)", "");
+                var first = InitialAddress;
+                var second = IsRkc ? "S1" : NextAddress(first, 4);
+                SimulationRows.Clear();
+                SimulationRows.Add(new()
+                {
+                    Name = "入口温度",
+                    Address = first,
+                    TimeMilliseconds = "200",
+                    Expression = "(short)(52 + 9 * Math.Sin(x / 9.0))",
+                    Mark = "°C"
+                });
+                SimulationRows.Add(new()
+                {
+                    Name = "出口温度",
+                    Address = second,
+                    TimeMilliseconds = "200",
+                    Expression = "(short)(35 + 6 * Math.Cos(x / 7.0))",
+                    Mark = "°C"
+                });
+                if (IsRkc)
+                {
+                    SimulationRows[0].Name = "测量值";
+                    SimulationRows[1].Name = "设定值";
+                    foreach (var row in SimulationRows) row.Expression = row.Expression.Replace("(short)", "");
+                }
             }
             try
             {
                 await StartDemoServer();
                 UseSimulatorAsClient();
-                DataType = IsRkc ? "Double" : "Int16";
+                DataType = IsRkc || IsDlt ? "Double" : "Int16";
                 await ConnectCore();
                 var expressions = SimulationRows.Select(row => row.Definition()).ToArray();
                 await simulationServer.RunSimulationOnceAsync(expressions, snapshot =>
@@ -291,8 +317,8 @@ public partial class MainViewModel
                     {
                         Name = source.Name,
                         Address = source.Address,
-                        Unit = "°C",
-                        DataTypeCode = IsRkc ? "double" : "short",
+                        Unit = IsDlt ? source.Mark : IsRkc ? "" : "°C",
+                        DataTypeCode = IsRkc || IsDlt ? "double" : "short",
                         IsPlotted = true,
                         CurveColor = Tags.Count == 0 ? "#2875ED" : "#00A37A"
                     };
@@ -303,7 +329,7 @@ public partial class MainViewModel
                 await SampleTableAsync(CancellationToken.None);
                 if (Tags.Any(row => row.Error.Length > 0)) throw new InvalidOperationException("本机点表回读失败。");
                 SelectedTab = 3;
-                Log($"本机联调已启动 · {ServerPort} · 两个温度点，每 250 ms 采集");
+                Log($"本机联调已启动 · {ServerPort} · 两个点位，每 250 ms 采集");
             }
             catch
             {
@@ -318,7 +344,7 @@ public partial class MainViewModel
     private void AddSimulationRow()
     {
         if (IsSimulating) return;
-        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * (IsS7 ? 8 : 4)) };
+        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsDlt ? LocalAddress : IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * (IsS7 ? 8 : 4)) };
         SimulationRows.Add(row); SelectedSimulationRow = row;
     }
     [RelayCommand] private void RemoveSimulationRow() { if (!IsSimulating && SelectedSimulationRow is not null) SimulationRows.Remove(SelectedSimulationRow); }
@@ -391,7 +417,8 @@ public partial class MainViewModel
     }
     private async Task StopSimulatorAsync()
     {
-        if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
+        if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
+        else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
         else if (IsCnc) await Cnc.StopAsync();
         else if (IsRobot) await Controller.Simulator.StopAsync();
         else await simulationServer.StopAsync();

@@ -44,6 +44,9 @@ namespace Xbr.Communication
             if (key is "FormXinJETcpNet" or "FormXinJESerialOverTcp" or "FormXinJEXCSerial") return Plc.XINJE.Helper.GetXinJEAddress();
             DeviceAddressExample[] rows = key switch
             {
+                _ when driver?.IsDlt698 == true => DLTHelper.GetDlt698Address(),
+                _ when driver?.IsDlt1997 == true => DLTHelper.GetDlt6451997Address(),
+                _ when driver?.IsDlt == true => DLTHelper.GetDlt645Address(),
                 "FormEstunTcp" or "FormModbus" or "FormModbusServer" or "FormModbusUdp" or "FormModbusRtuOverTcp" or "FormModbusAsciiOverTcp" or "FormModbusRtu" or "FormModbusAscii" => HslCommunicationDemo.Modbus.Helper.GetModbusAddressExamples(),
                 "FormMegMeetTcpNet" or "FormMegMeetSerialOverTcp" or "FormMegMeetSerial" => Plc.MegMeet.Helper.GetMegMeetAddress(),
                 "FormWeConModbus" or "FormWeConModbusRtu" => Plc.WeCon.Helper.GetWeConLx5vAddress(),

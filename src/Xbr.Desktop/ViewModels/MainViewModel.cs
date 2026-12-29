@@ -86,7 +86,12 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private Task Connect() => Run(ConnectCore);
     private async Task ConnectCore()
     {
-        if (IsMessaging) await Messenger.ConnectAsync(MessageOptions());
+        if (IsIec)
+        {
+            await Iec.ConnectAsync(Host, int.Parse(Port), ushort.Parse(Station), int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout));
+            RefreshIec(true);
+        }
+        else if (IsMessaging) await Messenger.ConnectAsync(MessageOptions());
         else if (IsCnc)
             await Cnc.ConnectAsync(Host, int.Parse(Port), int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout));
         else if (IsRobot)
@@ -96,7 +101,8 @@ public partial class MainViewModel : ViewModelBase
         }
         else if (IsIndustrial)
         {
-            await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), IndustrialOptions());
+            await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), IndustrialOptions(),
+                IsDlt2007 ? MeterPassword : null, IsDlt2007 ? MeterOperator : null);
             Negotiated = industrial.Negotiated;
         }
         else await service.ConnectAsync(Options(), IsModbusUdp);
@@ -109,7 +115,8 @@ public partial class MainViewModel : ViewModelBase
     {
         await StopTableAsync();
         await StopPollingAsync();
-        if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
+        if (IsIec) await Iec.DisconnectAsync();
+        else if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
         else if (IsCnc) await Cnc.DisconnectAsync();
         else if (IsRobot) await Controller.DisconnectAsync();
         else if (IsIndustrial) await industrial.DisconnectAsync();
@@ -138,7 +145,7 @@ public partial class MainViewModel : ViewModelBase
         if (pending != null) await pending.Task;
         try { await DisconnectCore(); }
         finally { await StopSimulatorAsync(); }
-        RobotPassword = MessagePassword = "";
+        MeterPassword = MeterOperator = RobotPassword = MessagePassword = "";
         searchCancellation?.Dispose();
     }
 }

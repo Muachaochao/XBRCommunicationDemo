@@ -11,7 +11,7 @@ using HslCommunication.Profinet.Siemens;
 namespace Xbr.Communication;
 
 // The same HSL client/server classes used by FormMelsecBinary, FormSiemens and FormOmron.
-public sealed class IndustrialPlcService : MonitoredDevice
+public sealed partial class IndustrialPlcService : MonitoredDevice
 {
     public static readonly string[] Protocols = PlcDrivers.All.Select(x => x.Label).ToArray();
     protected override IReadWriteNet? ActiveClient => client;
@@ -28,7 +28,8 @@ public sealed class IndustrialPlcService : MonitoredDevice
     }
     public static string DefaultAddress(int protocol) => PlcDrivers.All[protocol].Address;
 
-    public Task ConnectAsync(int protocol, string host, int port, PlcOptions? options = null) => Run(() =>
+    public Task ConnectAsync(int protocol, string host, int port, PlcOptions? options = null,
+        string? meterPassword = null, string? meterOperator = null) => Run(() =>
     {
         Validate(protocol, port);
         if (string.IsNullOrWhiteSpace(host)) throw new ArgumentException("主机不能为空。");
@@ -38,6 +39,11 @@ public sealed class IndustrialPlcService : MonitoredDevice
         var next = driver.CreateClient(options);
         try
         {
+            if (next is HslCommunication.Instrument.DLT.Helper.IDlt645 meter && !driver.IsDlt1997)
+            {
+                if (!string.IsNullOrEmpty(meterPassword)) meter.Password = meterPassword;
+                if (!string.IsNullOrEmpty(meterOperator)) meter.OpCode = meterOperator;
+            }
             next.ReceiveTimeOut = options.ReceiveTimeout;
             if (next is DeviceSerialPort serial)
                 SerialSettings.Open(serial, options, host, port);
