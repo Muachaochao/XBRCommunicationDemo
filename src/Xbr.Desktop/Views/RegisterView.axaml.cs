@@ -50,6 +50,12 @@ public partial class RegisterView : UserControl
         }
         catch (Exception ex) { vm.ReportSheetError(ex); }
     }
+    private void AnalyzeTagClick(object? sender, RoutedEventArgs e)
+    {
+        if (boundViewModel is { } vm && sender is Control { DataContext: TagRow row })
+            vm.AnalyzeCurve(row);
+    }
+
     private void EditCurve(object? sender, RoutedEventArgs e)
     {
         if (boundViewModel is { } vm && sender is Control { DataContext: TagRow row })
@@ -64,6 +70,12 @@ public partial class RegisterView : UserControl
     private void ResetCurveWindow(object? sender, RoutedEventArgs e)
     {
         if (boundViewModel is { } vm) vm.CurveWindowMinutes = "0";
+    }
+
+    private void SizeCurve(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is LineChart chart && e.NewSize.Height > 0)
+            chart.PlotHeight = Math.Max(60, e.NewSize.Height - 96);
     }
 
     private void CurveReady(object? sender, RoutedEventArgs e)

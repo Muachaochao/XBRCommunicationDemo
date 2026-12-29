@@ -10,11 +10,13 @@ public partial class MainViewModel
     public string DemoLabel => IsUtility ? "运行示例" : "本机联调";
     public string DemoHint => IsUtility ? "在新文档中运行本地示例  F5" : "在新文档中启动本机模拟并回读  F5";
     public string IdleLabel => IsHttp ? "未启用" : IsUtility ? "本地工具" : IsReceiver || IsTerminal && Page.IsServer ? ScaleSerialActive ? (IsServerRunning ? "网络与串口接收" : "串口接收") : IsServerRunning ? "监听中" : "未监听" : "未连接";
+    public SignalWorkspace? Signals { get; private set; }
     public UtilityViewModel? Utility { get; private set; }
 
     private void InitializeUtility(string folder)
     {
         Status = "本地工具";
+        if (SignalLab.Supports(Page.Key)) { Signals = new(this); return; }
         Utility = new(this, folder);
         if (Utility.IsChecksum) Utility.CheckExampleCommand.Execute(null);
     }

@@ -13,6 +13,7 @@
     <Project Path="probes/RobotIntegration/RobotIntegration.csproj" />
     <Project Path="probes/SecsIntegration/SecsIntegration.csproj" />
     <Project Path="probes/HttpIntegration/HttpIntegration.csproj" />
+    <Project Path="probes/SignalIntegration/SignalIntegration.csproj" />
     <Project Path="probes/ServerSimulationIntegration/ServerSimulationIntegration.csproj" />
     <Project Path="probes/UtilityIntegration/UtilityIntegration.csproj" />
     <Project Path="probes/TerminalIntegration/TerminalIntegration.csproj" />

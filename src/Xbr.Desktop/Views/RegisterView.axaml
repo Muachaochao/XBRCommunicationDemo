@@ -409,6 +409,7 @@
                               <Line StartPoint="0,6" EndPoint="23,6" Stroke="{Binding CurveStroke}" StrokeThickness="3" StrokeDashArray="2,1" IsVisible="{Binding CurveDashed}"/>
                             </Grid>
                           </Button>
+                          <arc:Button Variant="Secondary" Size="Small" x:Name="AnalyzeTag" Click="AnalyzeTagClick" AutomationProperties.Name="分析点位采样" ToolTip.Tip="在新文档中对最近的连续有效采样进行滤波分析，至少 16 点">FFT</arc:Button>
                         </StackPanel>
                       </Border>
                     </DataTemplate>
@@ -451,7 +452,7 @@
                 <arc:Button Variant="Ghost" x:Name="FullTrendWindow" Click="ResetCurveWindow" ToolTip.Tip="显示全部 4000 轮内的历史">全部</arc:Button>
               </WrapPanel>
               <TextBlock Grid.Row="4" Text="时间窗应为 0 至 525600 分钟，当前显示全部数据。" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding HasInvalidCurveWindow}"/>
-              <arc:LineChart Grid.Row="5" x:Name="CurveChart" VerticalAlignment="Stretch" MinHeight="140" Loaded="CurveReady" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}"
+              <arc:LineChart Grid.Row="5" x:Name="CurveChart" VerticalAlignment="Stretch" MinHeight="140" Loaded="CurveReady" SizeChanged="SizeCurve" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}"
                              Height="{Binding PlotHeight}" ShowLegend="True" Curve="Linear" EmptyLabel="从数据表勾选数值点位并开始采集"/>
               <TextBlock Grid.Row="6" Text="{Binding CurveSummary}" TextWrapping="Wrap" Classes="caption"/>
               <Grid Grid.Row="7" ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding !ExpandCurve}">

@@ -1,0 +1,91 @@
+{
+  "source": "Installed HSL 13.0.4.0 WinForms curves and Avalonia signal plots",
+  "comparison": "Float samples. Three 256-point transforms at 0.02. Same generated noisy input reused for filters 0.002 and 0.03. PID 100 and 40.5 for 64 ticks each. Reference plot sampled after each block because it retains only 100 points.",
+  "defaults": {
+    "FourierTransform": [
+      "0",
+      "0",
+      "0"
+    ],
+    "FourierFilter": [
+      "0.002"
+    ],
+    "FormPid": [
+      "0.7",
+      "0.4",
+      "0",
+      "2",
+      "1",
+      "100",
+      "0",
+      "0",
+      "0",
+      "2",
+      "0"
+    ]
+  },
+  "measurements": [
+    {
+      "label": "\u65B9\u6CE2 \u00B7 samples",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u65B9\u6CE2 \u00B7 FFT",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u65B9\u6CE2 \u00B7 inverse",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u6B63\u5F26\u6CE2 \u00B7 samples",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u6B63\u5F26\u6CE2 \u00B7 FFT",
+      "length": 256,
+      "maxAbsoluteError": 9.8628245E-15
+    },
+    {
+      "label": "\u6B63\u5F26\u6CE2 \u00B7 inverse",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u6DF7\u5408\u6CE2 \u00B7 samples",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u6DF7\u5408\u6CE2 \u00B7 FFT",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "\u6DF7\u5408\u6CE2 \u00B7 inverse",
+      "length": 256,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "Noise \u00B7 0.002",
+      "length": 1024,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "Noise \u00B7 0.03",
+      "length": 1024,
+      "maxAbsoluteError": 0
+    },
+    {
+      "label": "PID output",
+      "length": 128,
+      "maxAbsoluteError": 0
+    }
+  ],
+  "compared": 4480,
+  "maxAbsoluteError": 9.8628245E-15
+}

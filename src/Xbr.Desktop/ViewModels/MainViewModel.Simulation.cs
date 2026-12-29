@@ -287,7 +287,8 @@ public partial class MainViewModel
             if (IsCjt) { await StartCjtDemo(); return; }
             if (IsFreedom) { await StartFreedomDemo(); return; }
             if (Terminal != null) { await Terminal.StartAsync(true); return; }
-            if (IsUtility) { await Utility!.DemoAsync(); return; }
+            if (Signals != null) { Signals.Demo(); return; }
+            if (Utility != null) { await Utility.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }
             if (IsHttp) { await StartHttpDemo(); return; }
             if (IsSecs) { await StartSecsDemo(); return; }

@@ -178,6 +178,21 @@ public partial class MainViewModel
     }
     [RelayCommand] private async Task StopTable() => await StopTableAsync();
     private async Task StopTableAsync() { monitorCancellation?.Cancel(); if (monitorTask != null) await monitorTask; monitorCancellation?.Dispose(); monitorCancellation = null; monitorTask = null; IsMonitoring = false; }
+    public event Action<SignalSnapshot>? InspectSnapshot;
+
+    public void AnalyzeCurve(TagRow row)
+    {
+        try
+        {
+            if (!Tags.Contains(row) || !IsPlottable(row)) throw new ArgumentException("请选择一个数值或布尔点位。");
+            if (HasInvalidCurveWindow) throw new ArgumentException("请先调整曲线时间窗。");
+            var snapshot = SignalSnapshot.Capture(trends.Get(row.Id), ParseCurveWindow());
+            HasError = false;
+            InspectSnapshot?.Invoke(snapshot);
+        }
+        catch (Exception ex) { HasError = true; Log(ex.Message); }
+    }
+
     private void RefreshCurve()
     {
         var plotted = Tags.Where(row => row.IsPlotted).ToArray();

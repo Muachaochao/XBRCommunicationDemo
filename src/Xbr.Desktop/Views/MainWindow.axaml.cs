@@ -143,6 +143,18 @@ public partial class MainWindow : Window
         return vm;
     }
 
+    private void OpenSignalDocument(SignalSnapshot snapshot)
+    {
+        if (closing) return;
+        var vm = new MainViewModel(DeviceCatalog.Page("FourierFilter"))
+        {
+            DisplayName = "FFT · " + (string.IsNullOrWhiteSpace(snapshot.Tag.Name) ? snapshot.Tag.Address : snapshot.Tag.Name),
+            ShowLog = false
+        };
+        vm.Signals!.LoadHistory(snapshot);
+        AttachDocument(vm,true);
+    }
+
     private void RenameSavedPane(MainViewModel session)
     {
         var pane = documents.FirstOrDefault(pair => pair.Value == session).Key;
@@ -187,6 +199,7 @@ public partial class MainWindow : Window
         view.DemoRequested += () => OpenPage(page, null, true);
         view.SaveRequested += () => SaveDocument(pane, vm, false);
         view.OriginalRequested += () => LaunchClassic(page);
+        vm.InspectSnapshot += OpenSignalDocument;
         documents.Add(pane, vm);
         Model.Track(vm);
         var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
@@ -275,6 +288,7 @@ public partial class MainWindow : Window
             return;
         }
         if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
+        vm.InspectSnapshot -= OpenSignalDocument;
         Model.Release(vm);
         if (activeDocument == e.Pane) ActivateDocument(Workbench.ActivePane);
         var task = vm.CloseAsync();

@@ -5,6 +5,18 @@ internal static partial class Program
 {
     private static string CheckUtility(MainViewModel vm)
     {
+        if (vm.Signals is { } signals)
+        {
+            Check(vm.IsUtility && !vm.IsConnected && !vm.IsServerRunning, "Signal demo must remain offline");
+            if (signals.IsPid)
+            {
+                Check(signals.Pid.Ticks >= 80 && signals.Pid.Goal == 100 && signals.Running, "PID demo");
+                return "Local PID with 80 steps, Kp 0.7 Ki 0.4 target 100";
+            }
+            Check(signals.Bands.Count == (signals.IsNoise ? 1 : 3) && signals.Bands.All(b =>
+                b.Frame.Filtered.Length == (signals.IsNoise ? 1024 : 256) && b.Frame.Spectrum.Length == b.Frame.Samples.Length), "FFT demo");
+            return signals.IsNoise ? "Local 1024-point FFT filter" : "Three 256-point FFTs and inverse filters";
+        }
         Check(vm.IsUtility && !vm.IsConnected && !vm.IsServerRunning && vm.Utility != null, "Utility started a network session");
         var tool = vm.Utility!;
         if (tool.IsBytes)

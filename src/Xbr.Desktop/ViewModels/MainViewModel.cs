@@ -170,6 +170,7 @@ public partial class MainViewModel : ViewModelBase
         ReleasePair();
         cncTesting?.Cancel();
         cjtScan?.Cancel();
+        Signals?.Dispose();
         Utility?.Cancel();
         Terminal?.Cancel();
         Refresh();

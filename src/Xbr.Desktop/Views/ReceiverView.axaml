@@ -90,7 +90,7 @@ x:Class="Xbr.Desktop.Views.ReceiverView" x:DataType="vm:MainViewModel">
                   <arc:Button Variant="Secondary" Command="{Binding ApplyScaleLimitCommand}" Grid.Column="1" x:Name="SetRange">设量程</arc:Button>
                 </Grid>
               </StackPanel>
-              <arc:LineChart x:Name="WeightChart" Grid.Column="1" VerticalAlignment="Stretch" ItemsSource="{Binding ScaleTimes}" Label="重量趋势" Unit="{Binding ScaleUnit}" YMinimum="0" YMaximum="{Binding ScaleLimit}" ShowLegend="False" Curve="Linear" Height="250" EmptyLabel="收到称重数据后显示趋势"/>
+              <arc:LineChart x:Name="WeightChart" PlotHeight="176" Grid.Column="1" VerticalAlignment="Stretch" ItemsSource="{Binding ScaleTimes}" Label="重量趋势" Unit="{Binding ScaleUnit}" YMinimum="0" YMaximum="{Binding ScaleLimit}" ShowLegend="False" Curve="Linear" Height="250" EmptyLabel="收到称重数据后显示趋势"/>
             </Grid>
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">

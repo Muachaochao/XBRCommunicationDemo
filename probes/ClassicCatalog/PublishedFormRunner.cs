@@ -126,7 +126,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -135,6 +135,7 @@ internal static class PublishedFormRunner
         assembly.GetType("HslCommunicationDemo.FormMain", true).GetField("WriteSuccessNotShowWindow").SetValue(null, true);
         var ns = target switch
         {
+            "FourierTransform" or "FourierFilter" or "FormPid" => "HslCommunicationDemo.Algorithms",
             "FormSecsHsmsServer" => "HslCommunicationDemo.PLC.Secs",
             "FormSickBarCode" => "HslCommunicationDemo.BarCode",
             "FormToledoTcpServer" => "HslCommunicationDemo.Toledo",
@@ -471,9 +472,82 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveSignals(Form form, string target)
+    {
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        string Input(string name) => Child<TextBox>(form, name).Text;
+        void Output(float[] points)
+        {
+            byte[] data = new byte[points.Length * sizeof(float)];
+            Buffer.BlockCopy(points, 0, data, 0, data.Length);
+            Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(Convert.ToBase64String(data))));
+        }
+        float[] Curve(string name, string key)
+        {
+            var chart = Child<Control>(form, name);
+            var series = chart.GetType().GetMethod("GetCurveItem").Invoke(chart, new object[] { key });
+            if (series == null) throw new InvalidOperationException("Missing curve " + name + " " + key);
+            var data = (float[])series.GetType().GetField("Data", flags).GetValue(series);
+            return data.ToArray();
+        }
+        if (target == "FormPid")
+        {
+            var timer = (System.Windows.Forms.Timer)form.GetType().GetField("timer", flags).GetValue(form);
+            timer.Stop();
+            var tick = form.GetType().GetMethod("Timer_Tick", flags);
+            var pid = (HslCommunication.Algorithms.PID.PIDHelper)form.GetType().GetField("pIDHelper", flags).GetValue(form);
+            var initial = Enumerable.Range(1, 5).Select(i => Input("textBox" + i))
+                .Concat(new[] { timer.Interval.ToString(), pid.Kp.ToString(), pid.Ki.ToString(), pid.Kd.ToString(), pid.DeadBand.ToString(), pid.SetValue.ToString() });
+            Console.WriteLine("PRESET " + string.Join("\t", initial));
+            Press(form, "button2");
+            var history = new System.Collections.Generic.List<float>();
+            foreach (string goal in new[] { "100", "40.5" })
+            {
+                Set(form, "textBox5", goal);
+                Press(form, "button1");
+                for (int i = 0; i < 64; i++) tick.Invoke(form, new object[] { timer, EventArgs.Empty });
+                // The original only retains the most recent 100 samples.
+                var points = Curve("userCurve1", "Pid");
+                if (points.Length < 64) throw new InvalidOperationException("PID curve samples " + points.Length);
+                history.AddRange(points.Skip(points.Length - 64));
+            }
+            Output(history.ToArray());
+            timer.Dispose();
+            return;
+        }
+        if (target == "FourierFilter")
+        {
+            Console.WriteLine("PRESET " + Input("textBox1"));
+            float[] Fetch(string name) => (float[])form.GetType().GetField(name, flags).GetValue(form);
+            Output(Fetch("values"));
+            Output(Fetch("filters"));
+            Set(form, "textBox1", "0.03");
+            Press(form, "button2");
+            Output(Fetch("filters"));
+            return;
+        }
+        Console.WriteLine("PRESET " + string.Join("\t", Enumerable.Range(1, 3).Select(i => Input("textBox_curve" + i))));
+        for (int i = 0; i < 3; i++)
+        {
+            string input = "userCurve" + new[] { 1, 4, 6 }[i];
+            string spectrum = "userCurve" + new[] { 2, 3, 5 }[i];
+            Output(Curve(input, "A"));
+            Output(Curve(spectrum, "A"));
+            Set(form, "textBox_curve" + (i + 1), "0.02");
+            // HslButton is a custom control. Dispatch its Click event, including the stock handler.
+            var button = Child<Control>(form, "userButton" + (6 - i));
+            bool received = false;
+            button.Click += (_, _) => received = true;
+            typeof(Control).GetMethod("OnClick", flags).Invoke(button, new object[] { EventArgs.Empty });
+            if (!received) throw new InvalidOperationException("No click on " + button.Name);
+            Output(Curve(input, "滤波数据"));
+        }
+    }
+
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FourierTransform" or "FourierFilter" or "FormPid") { DriveSignals(form, target); return; }
         if (target is "FormHttpClient" or "FormHttpServer") { DriveHttp(form, target == "FormHttpServer", port); return; }
         if (target is "FormSecsGem" or "FormSecsHsmsServer") { DriveSecs(form, target.EndsWith("Server"), port); return; }
         if (target is "FormOpenProtocol" or "FormOpenProtocolServer") { DriveOpenProtocol(form, target.EndsWith("Server"), port); return; }

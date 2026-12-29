@@ -53,12 +53,13 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **193 个原生入口** 完成本机用例，**45 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **196 个原生入口** 完成本机用例，**42 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
 | [PLC 与仪表](docs/PLC-MIGRATION.md) | TCP、UDP、串口通道、协议参数、地址示例、标量与数组、采集、虚拟服务端、数据池及表达式 |
 | [F6 联调模拟](docs/LOCAL-PEERS.md) | 51 个独立服务端与 85 个配套模拟器，支持 SLC、DF1、南京自动化 DCS、宇电 AIBUS、[德力西三相电参数](docs/baseline/screenshots/delixi-power.png) |
+| [傅立叶变换、滤波与 PID](docs/SIGNALS.md) | 对照原版 4,480 个输出点。点击实时曲线的 FFT 可[分析采样快照](docs/baseline/screenshots/signal-plc.png)，原页继续采集 |
 | [HTTP 与 Web API](docs/HTTP-WORKBENCH.md) | 7 种方法、5 种请求体、自定义请求头、200 条历史、[本机虚拟 PLC](docs/baseline/screenshots/http-plc.png)、[RPC 注册表和调用统计](docs/baseline/screenshots/http-registry.png) |
 | [SECS/GEM 与 HSMS](docs/SECS-GEM.md) | 71 条主机模板、56 条设备应答、2 条可选 S7 示例、[双向消息](docs/baseline/screenshots/secs-messages.png)、GEM 操作、控制帧和 XML 交换 |
 | [Open Protocol](docs/OPEN-PROTOCOL.md) | 37 个客户端预设、31 个发布模板、[报警订阅与确认](docs/baseline/screenshots/open-alarms.png)、拧紧结果和自定义字段解析 |
