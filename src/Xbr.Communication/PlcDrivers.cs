@@ -1,6 +1,7 @@
 using HslCommunication.Core;
 using HslCommunication.Core.Device;
 using HslCommunication.ModBus;
+using HslCommunication.Profinet.Turck;
 using HslCommunication.Profinet.Delta;
 using HslCommunication.Profinet.MegMeet;
 using HslCommunication.Robot.Estun;
@@ -51,6 +52,8 @@ public sealed record PlcOptions
     public int? DestinationTsap { get; init; }
     public int Pdu { get; init; } = -1;
     public bool CreateTagWithWrite { get; init; } = true;
+    public bool ContextAutoIncrement { get; init; }
+    public int ReaderBlockSize { get; init; } = 8;
     public bool ContextCheck { get; init; }
     public byte Station { get; init; } = 1;
     public byte Source { get; init; } = 1;
@@ -114,9 +117,9 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         };
     }
     public bool IsS7 => Form.StartsWith("FormSiemensS", StringComparison.Ordinal);
-    public bool IsMc => Form is "FormMelsecBinary" or "FormMelsecAscii" or "FormKeyenceBinary" or "FormKeyenceAscii" or "FormPanasonicBinary" or "FormMelsecUdp" or "FormMelsecAsciiUdp";
+    public bool IsMc => Form is "FormMelsecRBinary" or "FormMelsecBinary" or "FormMelsecAscii" or "FormKeyenceBinary" or "FormKeyenceAscii" or "FormPanasonicBinary" or "FormMelsecUdp" or "FormMelsecAsciiUdp";
     public bool IsFins => Form is "FormOmron" or "FormOmronUdp";
-    public bool IsCip => Form is "FormAllenBrandly" or "FormOmronCip" or "FormMelsecCipNet"
+    public bool IsCip => Form is "FormAllenBrandlyMicroCip" or "FormkossiCip" or "FormAllenBrandly" or "FormOmronCip" or "FormMelsecCipNet"
         or "FormOmronConnectedCip" or "FormAllenBrandlyConnectedCip" or "FormInovanceConnectedCip";
     public bool IsDlt => Form.StartsWith("FormDLT", StringComparison.Ordinal);
     public bool IsDlt698 => Form.StartsWith("FormDLT698", StringComparison.Ordinal);
@@ -125,6 +128,8 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsFanuc => Form == "FormFanucRobot";
     public PlcOptions Defaults() => new()
     {
+        ConnectTimeout = Form == "FormMelsecRBinary" ? 3000 : 2000,
+        BitToWord = Form != "FormMelsecRBinary",
         Meter = IsDlt ? new() : null,
         Slot = Form switch { "FormSiemensS300" => 2, "FormSiemensS400" => 3, _ => 0 },
         LocalTsap = Form == "FormSiemensS200" ? 0x4d57 : null,
@@ -141,6 +146,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         var station = options.Station;
         switch (serialClient)
         {
+            case LSCnet endpoint: endpoint.Station = station; break;
             case MelsecFxLinks endpoint:
                 endpoint.Station = station; endpoint.Format = options.FrameFormat;
                 endpoint.SumCheck = options.SumCheck; endpoint.WaittingTime = options.WaitTime; break;
@@ -213,6 +219,12 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             case DeviceSerialPort endpoint:
                 ConfigureSerial(endpoint, options);
                 break;
+            case LSCnetOverTcp ls: ls.Station = options.Station; break;
+            case OmronCipNet cip when Form == "FormkossiCip":
+                cip.Slot = options.Slot;
+                cip.ContextCheck = options.ContextCheck;
+                cip.ContextIdAutoIncrement = options.ContextAutoIncrement;
+                break;
             case AllenBradleyNet cip:
                 cip.Slot = options.Slot;
                 cip.ContextCheck = options.ContextCheck;
@@ -242,6 +254,13 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
                 rtu.Crc16CheckEnable = options.CheckCrc;
                 rtu.DataFormat = (DataFormat)options.DataFormat;
                 rtu.IsStringReverse = options.StringReverse;
+                break;
+            case MelsecMcRNet r:
+                r.NetworkNumber = options.NetworkNumber;
+                r.NetworkStationNumber = options.NetworkStation;
+                r.TargetIOStation = options.TargetIO;
+                r.EnableWriteBitToWordRegister = options.BitToWord;
+                r.ByteTransform.IsStringReverseByteWord = options.StringReverse;
                 break;
             case MelsecMcNet mc:
                 mc.NetworkNumber = options.NetworkNumber;
@@ -279,7 +298,11 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     internal DeviceServer CreateServer(PlcOptions options)
     {
         if (IsDlt) options.Meter?.Validate();
+        if (Form == "FormTurckReaderNet" && options.ReaderBlockSize is < 1 or > 64)
+            throw new ArgumentOutOfRangeException(nameof(options.ReaderBlockSize), "每块字节数应为 1 至 64。");
         var server = serverFactory();
+        if (server is LsCnetServer ls) ls.Station = options.Station;
+        if (server is ReaderServer reader) reader.BytesOfBlock = options.ReaderBlockSize;
         if (IsDlt)
         {
             DltMeter.Configure(server, options.Meter ?? new());
@@ -401,6 +424,13 @@ public static class PlcDrivers
         new("FormInvtModbusRtu", null, "英威腾 Modbus RTU · 串口", "D100", 502, () => new ModbusRtu(), () => new ModbusTcpServer(), serial: true),
         new("FormDeltaDvpSerial", null, "台达 Modbus RTU · 串口", "D100", 502, () => new DeltaSerial(), () => new ModbusTcpServer(), serial: true),
         new("FormDeltaDvpSerialAscii", null, "台达 Modbus ASCII · 串口", "D100", 502, () => new DeltaSerialAscii(), () => new ModbusTcpServer(), serial: true),
+        new("FormMelsecRBinary", null, "三菱 iQ-R · MC Binary", "D100", 6000, () => new MelsecMcRNet(), () => new McRServer()),
+        new("FormLsisCnetOverTcp", null, "LSIS Cnet · TCP", "MB100", 2000, () => new LSCnetOverTcp(), () => new LsCnetServer()),
+        new("FormLsisCnet", null, "LSIS Cnet · 串口", "M100", 2000, () => new LSCnet(), () => new LsCnetServer(), serial: true),
+        new("FormKeyenceKvOld", null, "基恩士 KV · 旧型号", "DM100", 8501, () => new LegacyKvClient(), () => new KeyenceNanoServer()),
+        new("FormAllenBrandlyMicroCip", null, "罗克韦尔 Micro CIP", "A1", 44818, () => new AllenBradleyMicroCip(), () => new MicroCipServer()),
+        new("FormkossiCip", null, "科伺 CIP", "A1", 44818, () => new OmronCipNet(), () => new OmronCipServer()),
+        new("FormTurckReaderNet","FormTurckReaderServer","图尔克 RFID 读写器","100",5500,()=>new BoundedReader(),()=>new TagReaderServer()),
         .. DltMeter.Drivers
     ];
 

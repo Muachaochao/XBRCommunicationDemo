@@ -20,7 +20,9 @@ public partial class MainViewModel
     public bool IsRtu => Driver?.IsRtu == true;
     public bool IsUdp => Page.Key == "FormFreedomUdpNet" || Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
     public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
-    public bool HasStation => IsIec || IsModbus || IsRtu || IsEstun || (HasSerialStation && !IsDlt);
+    public bool IsKossi => Page.Key == "FormkossiCip";
+    public bool IsRfid => Driver?.Form == "FormTurckReaderNet";
+    public bool HasStation => Page.Key == "FormLsisCnetOverTcp" || IsIec || IsModbus || IsRtu || IsEstun || (HasSerialStation && !IsDlt);
     public bool UsesCrc => IsRtu && !Page.Key.Contains("Ascii", StringComparison.Ordinal);
     public bool IsEstun => Driver?.IsEstun == true;
     public bool HasRobotData => IsFanuc || IsEstun;
@@ -48,7 +50,15 @@ public partial class MainViewModel
     public bool HasStringReverse => HasFormat || IsMc;
     public string DeviceTitle => IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
-    public string AddressHint => IsCjt ? "90-1F 当前流量   ·   D1-20 上月结算量   ·   写入仅支持 Hex" : IsFreedom ? "stx=n; 表示跳过响应前 n 字节。写入值必须包含在报文内。" : IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
+    public string AddressHint => Page.Key switch
+    {
+        "FormKeyenceKvOld" => "DM100 字寄存器  ·  R1.00 继电器。旧 KV 数组逐项读写，中断时已写入的值会保留。",
+        "FormLsisCnet" or "FormLsisCnetOverTcp" => "M100  ·  MB100 字节  ·  MW100 字  ·  站号必须与模拟器一致",
+        "FormMelsecRBinary" => "D100 字寄存器  ·  M100 位寄存器  ·  iQ-R 二进制扩展地址",
+        "FormTurckReaderNet" or "FormTurckReaderServer" => "100 字节地址  ·  100.1 位地址  ·  在 RFID 载码体中查看数据块",
+        _ => RegisterAddressHint
+    };
+    private string RegisterAddressHint => IsCjt ? "90-1F 当前流量   ·   D1-20 上月结算量   ·   写入仅支持 Hex" : IsFreedom ? "stx=n; 表示跳过响应前 n 字节。写入值必须包含在报文内。" : IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
         IsS7 ? "M100   ·   M200.0   ·   DB1.0" :
         IsMc ? "D100   ·   M100   ·   X10   ·   Y10" :
         IsFins ? "D100   ·   D100.0   ·   W100   ·   H100" :
@@ -66,6 +76,8 @@ public partial class MainViewModel
     [ObservableProperty] private string networkNumber = "0";
     [ObservableProperty] private string networkStation = "0";
     [ObservableProperty] private string targetIo = "03FF";
+    [ObservableProperty] private bool contextAutoIncrement;
+    [ObservableProperty] private string readerBlockSize = "8";
     [ObservableProperty] private bool bitToWord = true;
     [ObservableProperty] private string slot = "0";
     [ObservableProperty] private string rack = "0";
@@ -119,6 +131,8 @@ public partial class MainViewModel
             UseStation = UseKeyenceStation,
             CreateTagWithWrite = CreateTagWithWrite,
             ContextCheck = ContextCheck,
+            ContextAutoIncrement = ContextAutoIncrement,
+            ReaderBlockSize = IsRfid && server ? int.Parse(ReaderBlockSize) : 8,
             Unit = byte.Parse(FinsUnit),
             DataFormat = server ? ServerFormatIndex : FormatIndex,
             CvSeries = FinsType == 1,

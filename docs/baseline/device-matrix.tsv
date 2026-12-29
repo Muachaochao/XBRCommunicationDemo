@@ -7,7 +7,7 @@ Melsec Plc [三菱]	FormMelsecBinary	MC (Binary)	Avalonia	PASS TCP D100 Int16 wr
 Melsec Plc [三菱]	FormMelsecUdp	MC Udp(Binary)	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
 Melsec Plc [三菱]	FormMelsecAscii	MC (ASCII)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Melsec Plc [三菱]	FormMelsecAsciiUdp	MC Udp(ASCII)	Avalonia	PASS UDP D100 Int16 write/read 123 and 2 tags
-Melsec Plc [三菱]	FormMelsecRBinary	MC R (Binary)	Classic	See ClassicCatalog
+Melsec Plc [三菱]	FormMelsecRBinary	MC R (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Melsec Plc [三菱]	FormMelsecSerial	Fx Serial【编程口】	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
 Melsec Plc [三菱]	FormMelsecSerialOverTcp	Fx Serial OverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Melsec Plc [三菱]	FormFxSerialServer	Fx Serial Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
@@ -64,9 +64,9 @@ Omron Plc[欧姆龙]	FormOmronUdpServer	Fins Udp Server	Avalonia	PASS UDP D100 I
 Omron Plc[欧姆龙]	FormOmronHostLinkServer	HostLink Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Omron Plc[欧姆龙]	FormOmronHostLinkCModeServer	Cmode Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLsisFEnet	LSis Fast Enet	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
-LSis Plc	FormLsisCnet	LSis Cnet	Classic	See ClassicCatalog
+LSis Plc	FormLsisCnet	LSis Cnet	Avalonia	PASS Serial protocol over loopback TCP M100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLsisCpu	LSis Cpu	Classic	See ClassicCatalog
-LSis Plc	FormLsisCnetOverTcp	LSis Cnet OverTcp	Classic	See ClassicCatalog
+LSis Plc	FormLsisCnetOverTcp	LSis Cnet OverTcp	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLSisServer	LSis Virtual Server	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
 Cimon[西蒙]	FormCimonHmiProtocol	HmiProtocol	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Cimon[西蒙]	FormCimonServer	CimonHmiServer	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
@@ -77,14 +77,14 @@ Keyence Plc[基恩士]	FormKeyenceNanoSerialOverTcp	Nano OverTcp	Avalonia	PASS T
 Keyence Plc[基恩士]	FormKeyenceNanoServer	Nano Server	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
 Keyence Plc[基恩士]	FormKeyenceSR2000	SR2000 [读码]	Classic	See ClassicCatalog
 Keyence Plc[基恩士]	FormKeyenceDLEN1	DL-EN1 [传感器]	Classic	See ClassicCatalog
-Keyence Plc[基恩士]	FormKeyenceKvOld	Kv300/Older	Classic	See ClassicCatalog
+Keyence Plc[基恩士]	FormKeyenceKvOld	Kv300/Older	Avalonia	PASS TCP DM100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicBinary	MC-3E (Binary)	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicMew	Mewtocol	Avalonia	PASS Serial protocol over loopback TCP DT100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicMewOverTcp	Mewtocol OverTcp	Avalonia	PASS TCP DT100 Int16 write/read 123 and 2 tags
 Panasonic Plc[松下]	FormPanasonicMewtocolServer	Mewtocol Server	Avalonia	PASS TCP DT100 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandly	EtherNet/IP(CIP)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyConnectedCip	Connected CIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
-AllenBrandly[罗克韦尔]	FormAllenBrandlyMicroCip	MicroCip(Micro800)	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormAllenBrandlyMicroCip	MicroCip(Micro800)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyBrowser	CIP Browser	Classic	See ClassicCatalog
 AllenBrandly[罗克韦尔]	FormCipServer	CIP Virtual Server	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyPCCC	CIP PCCC	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
@@ -139,7 +139,7 @@ Delta Plc[台达]	FormDeltaDvpSerialAscii	Delta Serial Ascii	Avalonia	PASS Seria
 Delta Plc[台达]	FormDeltaSerialAsciiOverTcp	Delta Ascii Over Tcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Delta Plc[台达]	FormDeltaDvpTcpNet	Delta Tcp Net	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Orientalmotor[东方马达]	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	Classic	See ClassicCatalog
-KossiC[科伺]	FormkossiCip	EIP	Classic	See ClassicCatalog
+KossiC[科伺]	FormkossiCip	EIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 ID Card[身份证]	FormSAMSerial	SAM Serial	Classic	See ClassicCatalog
 ID Card[身份证]	FormSAMTcpNet	SAM Tcp	Classic	See ClassicCatalog
 Redis	FormRedisClient	Redis Client	Classic	See ClassicCatalog
@@ -206,8 +206,8 @@ Hsl Protocal[HSL 协议]	FormUpdateServer	SoftUpdate [软件更新]	Classic	See 
 Hsl Protocal[HSL 协议]	FormPlainSocket	Plain Net [明文交互]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormDtuServer	Dtu Server[DTU服务器]	Classic	See ClassicCatalog
 Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Classic	See ClassicCatalog
-Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Classic	See ClassicCatalog
-Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Classic	See ClassicCatalog
+Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
+Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
 Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Classic	See ClassicCatalog
 Instrument [仪器仪表]	FormDLT645	DLT645 [电力规约]	Avalonia	PASS Serial protocol over loopback TCP 02-01-01-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT645OverTcp	DLT645 OverTcp	Avalonia	PASS TCP 02-01-01-00 Double write/read 123 and 2 tags

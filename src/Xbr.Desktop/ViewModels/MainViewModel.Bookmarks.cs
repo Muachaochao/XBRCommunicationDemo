@@ -137,6 +137,7 @@ public partial class MainViewModel
             DestinationNode = plc.Destination.ToString();
             Station = plc.Station.ToString();
             ContextCheck = plc.ContextCheck;
+            ContextAutoIncrement = plc.ContextAutoIncrement;
             CheckCrc = plc.CheckCrc;
             FormatIndex = plc.DataFormat;
             StringReverse = plc.StringReverse;
@@ -163,6 +164,7 @@ public partial class MainViewModel
         }
         if (saved.PlcServer is { } simulator)
         {
+            ReaderBlockSize = simulator.ReaderBlockSize.ToString();
             ServerRemoteWrite = simulator.RemoteWrite;
             ServerStation = simulator.Station.ToString();
             CreateTagWithWrite = simulator.CreateTagWithWrite;

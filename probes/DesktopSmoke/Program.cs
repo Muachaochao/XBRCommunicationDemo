@@ -506,6 +506,7 @@ internal static partial class Program
         VerifyMeters(shell);
         VerifyIec(shell);
         VerifyUtilities(shell);
+        VerifyPlcOptions(shell);
         VerifyCjt(shell);
         VerifyFreedom(shell);
         VerifyTerminal(shell);
@@ -590,6 +591,7 @@ internal static partial class Program
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
                 else if (vm.IsFreedom) operation = CheckFreedom(vm);
                 else if (vm.IsCjt) operation = CheckCjt(vm);
+                else if (vm.IsRfid) operation = CheckCarrier(vm);
                 else if (vm.IsIec)
                 {
                     Check(vm.IecTotal == 600 && vm.IecComplete == 1 && vm.IecRows[1].Value == "23.5", vm.LastAction);
@@ -727,6 +729,7 @@ internal static partial class Program
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
             if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
             if (args.Contains("--cjt")) { VerifyCjt(shell); return 0; }
+            if (args.Contains("--plc-options")) { VerifyPlcOptions(shell); return 0; }
             if (args.Contains("--utilities")) { VerifyUtilities(shell); return 0; }
             if (args.Contains("--iec")) { VerifyIec(shell); return 0; }
             if (args.Contains("--meters")) { VerifyMeters(shell); return 0; }

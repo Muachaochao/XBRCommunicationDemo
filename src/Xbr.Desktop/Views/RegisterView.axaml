@@ -636,5 +636,54 @@
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
     </TabItem>
+    <TabItem Header="RFID 载码体" IsVisible="{Binding IsRfid}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <StackPanel Margin="0,14,0,8" Spacing="12">
+              <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="16,12">
+                <Grid ColumnDefinitions="1.2*,*,*,Auto" ColumnSpacing="14">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="caption" Text="载码体 UID"/>
+                    <SelectableTextBlock Text="{Binding TagUid}" FontFamily="Consolas" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource StudioAccent}"/>
+                  </StackPanel>
+                  <StackPanel Spacing="5" Grid.Column="1">
+                    <TextBlock Classes="caption" Text="块数 × 每块字节数"/>
+                    <TextBlock Text="{Binding TagGeometry}" FontWeight="SemiBold" FontSize="15"/>
+                  </StackPanel>
+                  <StackPanel Spacing="5" Grid.Column="2">
+                    <TextBlock Classes="caption" Text="容量"/>
+                    <TextBlock Text="{Binding TagCapacity}" FontWeight="SemiBold" FontSize="15"/>
+                  </StackPanel>
+                  <arc:Button Variant="Secondary" Command="{Binding ReadTagInfoCommand}" Grid.Column="3" VerticalAlignment="Center" IsEnabled="{Binding CanOperate}" x:Name="ReadTagInfo"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="读取载码体" VerticalAlignment="Center"/></StackPanel></arc:Button>
+                </Grid>
+              </Border>
+              <WrapPanel Classes="fields">
+                <StackPanel Width="105" Spacing="4">
+                  <TextBlock Classes="caption" Text="起始块"/>
+                  <TextBox Text="{Binding TagFirstBlock}" MaxLength="3" x:Name="FirstBlock"/>
+                </StackPanel>
+                <StackPanel Width="105" Spacing="4">
+                  <TextBlock Classes="caption" Text="读取块数"/>
+                  <TextBox Text="{Binding TagBlockCount}" MaxLength="2"/>
+                </StackPanel>
+                <arc:Button Variant="Primary" Command="{Binding ReadTagBlocksCommand}" VerticalAlignment="Bottom" x:Name="ReadTagBlocks" IsEnabled="{Binding CanOperate}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Download" Size="15" VerticalAlignment="Center"/><TextBlock Text="读取数据块" VerticalAlignment="Center"/></StackPanel></arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding UseTagBlockCommand}" VerticalAlignment="Bottom" x:Name="UseTagBlock" IsEnabled="{Binding !!SelectedBlock}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/><TextBlock Text="填入读写页" VerticalAlignment="Center"/></StackPanel></arc:Button>
+                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding TagReadHint}"/>
+              </WrapPanel>
+              <DataGrid x:Name="RfidTable" ItemsSource="{Binding TagBlocks}" SelectedItem="{Binding SelectedBlock, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" Height="281" RowHeight="30">
+                <DataGrid.Columns>
+                  <DataGridTextColumn x:DataType="com:RfidBlock" Header="块号" Binding="{Binding Index}" Width="84"/>
+                  <DataGridTextColumn x:DataType="com:RfidBlock" Header="字节地址" Binding="{Binding Offset}" Width="110"/>
+                  <DataGridTextColumn x:DataType="com:RfidBlock" Header="十六进制" Binding="{Binding Hex}" Width="SizeToCells" MinWidth="303" FontFamily="Consolas"/>
+                  <DataGridTextColumn x:DataType="com:RfidBlock" Header="ASCII" Binding="{Binding Text}" Width="*" MinWidth="128" FontFamily="Consolas"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBox Classes="mono" Text="{Binding TagExample,Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" Height="66"/>
+            </StackPanel>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
   </TabControl>
 </UserControl>

@@ -265,6 +265,115 @@ for (var index = 0; index < PlcDrivers.All.Length; index++)
         }
     });
 }
+async Task TestPair(string form, string operation, Func<IndustrialPlcService, Task> test, Func<PlcOptions, PlcOptions>? change = null)
+{
+    var driver = PlcDrivers.Find(form);
+    var options = PlcDrivers.All[driver].Defaults() with { ReceiveTimeout = 1400 };
+    if (change != null) options = change(options);
+    await Check(PlcDrivers.All[driver].Label + " / " + operation, async () =>
+    {
+        var device = new IndustrialPlcService();
+        var port = FreePort();
+        try
+        {
+            await device.StartServerAsync(driver, port, options);
+            await device.ConnectAsync(driver, "127.0.0.1", port, options);
+            await test(device);
+        }
+        finally
+        {
+            await device.DisconnectAsync();
+            await device.StopServerAsync();
+        }
+    });
+}
+static async Task MustFail(Func<Task> operation)
+{
+    try { await operation(); }
+    catch (Exception ex) when (ex is ArgumentException or FormatException or HslOperationException or InvalidDataException) { return; }
+    throw new Exception("Invalid operation was accepted");
+}
+
+await TestPair("FormMelsecRBinary", "扩展软元件、奇数位和 32 位数组", async plc =>
+{
+    await plc.WriteAsync("M200", "Bool", "[true,false,true]");
+    Equal("True, False, True", await plc.ReadAsync("M200", "Bool", 3, true));
+    await plc.WriteAsync("D120", "Int32", "[-32502,78412]");
+    Equal("-32502, 78412", await plc.ReadAsync("D120", "Int32", 2, true));
+    Equal("-32502, 78412", await plc.ReadAsync("D120", "Int32", 2));
+});
+foreach (string form in new[] { "FormLsisCnet", "FormLsisCnetOverTcp" })
+{
+    await TestPair(form, "站号 12、非零偏移、字节数组、跨通道回读", async plc =>
+    {
+        await plc.WriteAsync("MB101", "Hex", "20 21 30 42 53");
+        Equal("2021304253", await plc.ReadAsync("MB101", "Hex", 5, true));
+        await plc.WriteAsync("MB101", "Int32", "-20502040", true);
+        Equal("-20502040", await plc.ReadAsync("MB101", "Int32", 1));
+    }, o => o with { Station = 12 });
+}
+await TestPair("FormKeyenceKvOld", "DM 数组与继电器", async plc =>
+{
+    await plc.WriteAsync("DM200", "UInt16", "[34567,43210]");
+    Equal("34567, 43210", await plc.ReadAsync("DM200", "UInt16", 2, true));
+    Equal("34567, 43210", await plc.ReadAsync("DM200", "UInt16", 2));
+    await plc.WriteAsync("DM202", "Double", "-123.625");
+    Equal("-123.625", await plc.ReadAsync("DM202", "Double", 1));
+    await MustFail(() => plc.WriteAsync("DM210", "Hex", "01 02 03"));
+    await MustFail(() => plc.WriteAsync("DM65535", "UInt16", "[1,2]"));
+    await plc.WriteAsync("R100", "Bool", "true");
+    Equal("True", await plc.ReadAsync("R100", "Bool", 1));
+    await plc.WriteAsync("R1.15", "Bool", "[true,false,true]");
+    Equal("True, False, True", await plc.ReadAsync("R1.15", "Bool", 3));
+});
+foreach (string form in new[] { "FormAllenBrandlyMicroCip", "FormkossiCip" })
+{
+    await TestPair(form, "带索引的 CIP 标记和上下文", async plc =>
+    {
+        await plc.WriteAsync("A1[3]", "Int16", "[10,20,30]");
+        Equal("10, 20, 30", await plc.ReadAsync("A1[3]", "Int16", 3, true));
+        Equal("10, 20, 30", await plc.ReadAsync("A1[3]", "Int16", 3));
+    }, o => o with { ContextCheck = true, ContextAutoIncrement = true });
+}
+foreach (var width in new[] { 4, 8, 16, 64 })
+{
+    await TestPair("FormTurckReaderNet", $"{width} B/块 · 载码体、跨块、分包、越界拦截", async plc =>
+    {
+        var info = await plc.ReadRfidAsync();
+        if (info.Uid.Length != 16 || info.BlockSize != width || info.Blocks != 249) throw new Exception("Bad tag dimensions");
+        await plc.WriteAsync((width - 1).ToString(), "Hex", "41 42 43 44");
+        var rows = (await plc.ReadRfidAsync(0, 18)).Rows;
+        Equal("18", rows.Count.ToString());
+        Equal("A", rows[0].Text[^1].ToString());
+        Equal("BCD", rows[1].Text[..3]);
+        Equal("41424344", await plc.ReadAsync((width - 1).ToString(), "Hex", 4, true));
+        await plc.WriteAsync("100.1", "Bool", "true");
+        Equal("True", await plc.ReadAsync("100.1", "Bool", 1, true));
+        await MustFail(() => plc.ReadRfidAsync(info.Blocks - 1, 2));
+        await MustFail(() => plc.WriteAsync((width * info.Blocks - 1).ToString(), "Int16", "1"));
+        await MustFail(() => plc.ReadAsync("32768.7", "Bool", 1));
+        await MustFail(() => plc.ReadAsync("100.8", "Bool", 1));
+    }, o => o with { ReaderBlockSize = width });
+}
+await Check("图尔克 / 非法块大小拒绝监听", async () =>
+{
+    var plc = new IndustrialPlcService();
+    try
+    {
+        foreach (int size in new[] { 0, 65 })
+            await MustFail(() => plc.StartServerAsync(PlcDrivers.Find("FormTurckReaderServer"), FreePort(), new() { ReaderBlockSize = size }));
+    }
+    finally { await plc.StopServerAsync(); }
+});
+foreach (var form in new[] { "FormMelsecRBinary", "FormLsisCnetOverTcp", "FormAllenBrandlyMicroCip", "FormTurckReaderNet" })
+{
+    await TestPair(form, "只读模式拒绝写入", async plc =>
+    {
+        var address = PlcDrivers.All[PlcDrivers.Find(form)].Address;
+        await MustFail(() => plc.WriteAsync(address, "Int16", "45"));
+        Equal("0", await plc.ReadAsync(address, "Int16", 1, true));
+    }, o => o with { RemoteWrite = false });
+}
 Directory.CreateDirectory("docs/baseline");
 await File.WriteAllTextAsync("docs/baseline/server-simulation.json", JsonSerializer.Serialize(new
 {

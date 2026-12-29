@@ -129,6 +129,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsIndustrial) await industrial.DisconnectAsync();
         else await service.DisconnectAsync();
         IsConnected = false;
+        if (IsRfid) ClearRfid();
         Negotiated = "";
         Status = "未连接";
         Log("连接已关闭");

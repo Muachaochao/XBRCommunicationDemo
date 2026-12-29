@@ -85,6 +85,7 @@ public partial class MainViewModel
             PlcSeries = defaults.Series;
             FormatIndex = ServerFormatIndex = defaults.DataFormat;
             Slot = defaults.Slot.ToString();
+            BitToWord = defaults.BitToWord;
             LocalTsap = defaults.LocalTsap?.ToString("X4") ?? "";
             DestinationTsap = defaults.DestinationTsap?.ToString("X4") ?? "";
             StringReverse = ServerStringReverse = defaults.StringReverse;
@@ -101,6 +102,7 @@ public partial class MainViewModel
         InitializeExamples();
         if (IsUdp) ServerTransportIndex = 1;
         Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;
+        if (Page.Key == "FormLsisCnet") BatchAddress = "MW100";
         if (IsDlt)
         {
             Types = ["Double", "String", "Hex"];
@@ -117,7 +119,7 @@ public partial class MainViewModel
         SimulationRows.Add(new()
         {
             Name = "随机数",
-            Address = NextAddress(InitialAddress, IsS7 ? 8 : 4),
+            Address = NextAddress(InitialAddress, SimulationStride),
             TimeMilliseconds = "300",
             Expression = "r.Next(0, 1000)",
             Mark = "Int32"
@@ -143,6 +145,7 @@ public partial class MainViewModel
         "Inovance AM" or "Inovance EVO" => "MW100",
         _ => "D100"
     };
+    private int SimulationStride => IsS7 || IsRfid || Page.Key.StartsWith("FormLsis", StringComparison.Ordinal) ? 8 : 4;
     private static string NextAddress(string address, int offset)
     {
         var start = address.Length;
@@ -351,7 +354,13 @@ public partial class MainViewModel
                 SelectedTag = Tags[0];
                 await SampleTableAsync(CancellationToken.None);
                 if (Tags.Any(row => row.Error.Length > 0)) throw new InvalidOperationException("本机点表回读失败。");
-                SelectedTab = 3;
+                if (IsRfid)
+                {
+                    TagFirstBlock = (100 / int.Parse(ReaderBlockSize)).ToString();
+                    await ReadCarrier(true);
+                    SelectedTab = 14;
+                }
+                else SelectedTab = 3;
                 Log($"本机联调已启动 · {ServerPort} · 两个点位，每 250 ms 采集");
             }
             catch
@@ -367,7 +376,7 @@ public partial class MainViewModel
     private void AddSimulationRow()
     {
         if (IsSimulating) return;
-        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsDlt ? LocalAddress : IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * (IsS7 ? 8 : 4)) };
+        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsDlt ? LocalAddress : IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * SimulationStride) };
         SimulationRows.Add(row); SelectedSimulationRow = row;
     }
     [RelayCommand] private void RemoveSimulationRow() { if (!IsSimulating && SelectedSimulationRow is not null) SimulationRows.Remove(SelectedSimulationRow); }

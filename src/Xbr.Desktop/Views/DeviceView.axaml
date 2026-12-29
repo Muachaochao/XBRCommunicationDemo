@@ -234,6 +234,7 @@
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding CanChooseSlot}">
                       <StackPanel Spacing="4" Width="100" ><TextBlock Text="槽号 Slot" Classes="caption"/><TextBox Text="{Binding Slot}" /></StackPanel>
+                      <CheckBox Content="上下文 ID 递增" IsChecked="{Binding ContextAutoIncrement}" IsVisible="{Binding IsKossi}"/>
                       <CheckBox Content="检查上下文 ID" IsChecked="{Binding ContextCheck}" />
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding UsingCom}">

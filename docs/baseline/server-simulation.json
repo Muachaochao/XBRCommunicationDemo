@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "total": 176,
+  "total": 198,
   "failures": 0,
   "checks": [
     {
@@ -882,11 +882,121 @@
       "name": "\u53F0\u8FBE Modbus ASCII \u00B7 \u4E32\u53E3 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
       "passed": true,
       "error": ""
+    },
+    {
+      "name": "\u4E09\u83F1 iQ-R \u00B7 MC Binary TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "LSIS Cnet \u00B7 TCP TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "LSIS Cnet \u00B7 \u4E32\u53E3 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u57FA\u6069\u58EB KV \u00B7 \u65E7\u578B\u53F7 TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u7F57\u514B\u97E6\u5C14 Micro CIP TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u79D1\u4F3A CIP TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u4E09\u83F1 iQ-R \u00B7 MC Binary / \u6269\u5C55\u8F6F\u5143\u4EF6\u3001\u5947\u6570\u4F4D\u548C 32 \u4F4D\u6570\u7EC4",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "LSIS Cnet \u00B7 \u4E32\u53E3 / \u7AD9\u53F7 12\u3001\u975E\u96F6\u504F\u79FB\u3001\u5B57\u8282\u6570\u7EC4\u3001\u8DE8\u901A\u9053\u56DE\u8BFB",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "LSIS Cnet \u00B7 TCP / \u7AD9\u53F7 12\u3001\u975E\u96F6\u504F\u79FB\u3001\u5B57\u8282\u6570\u7EC4\u3001\u8DE8\u901A\u9053\u56DE\u8BFB",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u57FA\u6069\u58EB KV \u00B7 \u65E7\u578B\u53F7 / DM \u6570\u7EC4\u4E0E\u7EE7\u7535\u5668",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u7F57\u514B\u97E6\u5C14 Micro CIP / \u5E26\u7D22\u5F15\u7684 CIP \u6807\u8BB0\u548C\u4E0A\u4E0B\u6587",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u79D1\u4F3A CIP / \u5E26\u7D22\u5F15\u7684 CIP \u6807\u8BB0\u548C\u4E0A\u4E0B\u6587",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 / 4 B/\u5757 \u00B7 \u8F7D\u7801\u4F53\u3001\u8DE8\u5757\u3001\u5206\u5305\u3001\u8D8A\u754C\u62E6\u622A",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 / 8 B/\u5757 \u00B7 \u8F7D\u7801\u4F53\u3001\u8DE8\u5757\u3001\u5206\u5305\u3001\u8D8A\u754C\u62E6\u622A",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 / 16 B/\u5757 \u00B7 \u8F7D\u7801\u4F53\u3001\u8DE8\u5757\u3001\u5206\u5305\u3001\u8D8A\u754C\u62E6\u622A",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 / 64 B/\u5757 \u00B7 \u8F7D\u7801\u4F53\u3001\u8DE8\u5757\u3001\u5206\u5305\u3001\u8D8A\u754C\u62E6\u622A",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B / \u975E\u6CD5\u5757\u5927\u5C0F\u62D2\u7EDD\u76D1\u542C",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u4E09\u83F1 iQ-R \u00B7 MC Binary / \u53EA\u8BFB\u6A21\u5F0F\u62D2\u7EDD\u5199\u5165",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "LSIS Cnet \u00B7 TCP / \u53EA\u8BFB\u6A21\u5F0F\u62D2\u7EDD\u5199\u5165",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u7F57\u514B\u97E6\u5C14 Micro CIP / \u53EA\u8BFB\u6A21\u5F0F\u62D2\u7EDD\u5199\u5165",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u56FE\u5C14\u514B RFID \u8BFB\u5199\u5668 / \u53EA\u8BFB\u6A21\u5F0F\u62D2\u7EDD\u5199\u5165",
+      "passed": true,
+      "error": ""
     }
   ],
   "receivedFrames": 221,
   "messages": [
-    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 55842",
+    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 65068",
     "\u6A21\u62DF\u5199\u5165\u5DF2\u542F\u52A8\uFF0C\u5171 2 \u9879",
     "\u6A21\u62DF\u5199\u5165\u5DF2\u505C\u6B62",
     "RX 000000000006010300640004",

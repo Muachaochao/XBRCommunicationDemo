@@ -43,6 +43,10 @@
           <TextBlock Text="监听端口" Classes="caption"/>
           <TextBox Text="{Binding ServerPort}"/>
         </StackPanel>
+        <StackPanel Spacing="4" Width="119" IsVisible="{Binding IsRfid}">
+          <TextBlock Classes="caption" Text="每块字节数"/>
+          <TextBox Text="{Binding ReaderBlockSize}" MaxLength="2" x:Name="ReaderBlockSize"/>
+        </StackPanel>
         <StackPanel Spacing="4" Width="120" IsVisible="{Binding IsModbus}">
           <TextBlock Text="传输方式" Classes="caption"/>
           <ComboBox ItemsSource="{Binding ServerTransports}" SelectedIndex="{Binding ServerTransportIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
@@ -128,12 +132,13 @@
               <arc:Button Variant="Secondary" Command="{Binding LocalWriteCommand}" Grid.Column="5" VerticalAlignment="Bottom" IsEnabled="{Binding IsServerRunning}">本地写</arc:Button>
             </Grid>
             <SelectableTextBlock Text="{Binding LocalResult}" IsVisible="{Binding !!LocalResult.Length}" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccent}"/>
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding !IsRfid}">
               <views:FileLocation Text="{Binding MemoryPath, Mode=TwoWay}" Purpose="数据池" Extension="bin"/>
               <arc:Button Variant="Secondary" Command="{Binding LoadMemoryCommand}" Grid.Column="1" IsEnabled="{Binding IsServerRunning}">恢复数据池</arc:Button>
               <arc:Button Variant="Secondary" Command="{Binding SaveMemoryCommand}" Grid.Column="2" IsEnabled="{Binding IsServerRunning}">保存数据池</arc:Button>
             </Grid>
-            <TextBlock Classes="caption" Text="启动后可直接在模拟器内读写数据。客户端只能在“允许客户端写入”打开时写入。" TextWrapping="Wrap"/>
+            <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsRfid}" Text="图尔克的本地操作和表达式通过 127.0.0.1 的读卡器通道执行，计入客户端及报文统计。禁用客户端写入时，本地写入也会被拒绝。"/>
+            <TextBlock Classes="caption" IsVisible="{Binding !IsRfid}" Text="启动后可直接在模拟器内读写数据。客户端只能在“允许客户端写入”打开时写入。" TextWrapping="Wrap"/>
           </StackPanel>
         </DataTemplate>
       </views:DeferredPanel.Template>

@@ -90,6 +90,13 @@ namespace Xbr.Communication
                 "FormXinJEInternalTcp" when form == "FormXinJEInternalServer" => Plc.XINJE.Helper.GetXinJEInternalServerAddress(),
                 "FormXinJEInternalTcp" => Plc.XINJE.Helper.GetXinJEInternalAddress(),
                 "FormBeckhoffAdsNet" => Plc.Beckhoff.Helper.GetDeviceAddressExamples(),
+                "FormLsisCnet" or "FormLsisCnetOverTcp" => Plc.Lsis.Helper.GetLsisCnetAddress(),
+                "FormMelsecRBinary" => Plc.Melsec.Helper.GetMcAddress(),
+                "FormKeyenceKvOld" => Plc.Keyence.Helper.GetKeyenceKvOld(),
+                "FormTurckReaderNet" => [
+                    new("100","字节地址",false,true,"从载码体第 100 字节开始读写。"),
+                    new("100.1","位地址",true,false,"读取第 100 字节的第 1 位。",dataType:"Bool")
+                ],
                 "FormLsisFEnet" => Plc.Lsis.Helper.GetLsisCnetAddress(false),
                 "FormDigitronCPLOverTcp" or "FormDigitronCPL" => CPLHelper.GetCPLAddress(),
                 "FormRkcTemperatureControllerOverTcp" or "FormRkcTemperatureController" => RkcHelper.GetRkcAddress(),
