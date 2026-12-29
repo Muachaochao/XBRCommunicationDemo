@@ -198,19 +198,37 @@
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
             <StackPanel Spacing="10" Margin="0,14,0,8">
-              <StackPanel Orientation="Horizontal" Spacing="8">
+              <WrapPanel ItemSpacing="6" LineSpacing="6">
                 <arc:Button Variant="Primary" Content="添加点位" Command="{Binding AddTagCommand}" IsEnabled="{Binding CanEditTable}"/>
                 <arc:Button Variant="Secondary" Content="删除选中" Command="{Binding RemoveTagCommand}" IsEnabled="{Binding CanEditTable}"/>
                 <arc:Button Variant="Secondary" Content="读取一轮" Command="{Binding ReadTableCommand}" IsEnabled="{Binding CanOperate}"/>
                 <arc:Button Variant="Primary" Content="开始采集" Command="{Binding StartTableCommand}" IsEnabled="{Binding CanOperate}"/>
                 <arc:Button Variant="Secondary" Content="停止采集" Command="{Binding StopTableCommand}" IsEnabled="{Binding IsMonitoring}"/>
-              </StackPanel>
+                <arc:Button Variant="Secondary" x:Name="PointSheetButton" Command="{Binding EditPointSheetCommand}" IsEnabled="{Binding CanEditTable}" ToolTip.Tip="批量编辑、填充与粘贴点位">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <i:LucideIcon Kind="Sheet" Size="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="电子表格" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </arc:Button>
+              </WrapPanel>
               <Grid ColumnDefinitions="Auto,90,Auto,90,*">
                 <TextBlock Text="周期间隔 / ms" VerticalAlignment="Center" Classes="caption"/>
                 <TextBox Grid.Column="1" Text="{Binding TableInterval}" Margin="8,0" IsEnabled="{Binding CanEditTable}"/>
                 <TextBlock Grid.Column="2" Text="点间休眠 / ms" VerticalAlignment="Center" Classes="caption"/>
                 <TextBox Grid.Column="3" Text="{Binding TableSleep}" Margin="8,0" IsEnabled="{Binding CanEditTable}"/>
                 <TextBlock Grid.Column="4" Text="{Binding TableStatus}" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Text="剪贴板" Classes="caption" VerticalAlignment="Center"/>
+                <arc:SegmentedControl Grid.Column="1" x:Name="PointFormat" SelectedIndex="{Binding PointClipboardFormat, Mode=TwoWay}" HorizontalAlignment="Left">
+                  <arc:SegmentedItem x:Name="PointXml" Content="XML"/>
+                  <arc:SegmentedItem x:Name="PointCsv" Content="CSV" ToolTip.Tip="与 HSL 一致，使用制表符分隔和八列表头"/>
+                </arc:SegmentedControl>
+                <arc:Button Grid.Column="2" x:Name="CopyPoints" Variant="Secondary" Click="CopyPoints">复制点表</arc:Button>
+                <arc:Button Grid.Column="3" x:Name="PastePoints" Variant="Secondary" Click="PastePoints" IsEnabled="{Binding CanEditTable}" ToolTip.Tip="追加到点表，先预览后应用">导入剪贴板</arc:Button>
+                <arc:Button Grid.Column="5" x:Name="PreviewInitial" IsVisible="{Binding HasValueWrite}" Variant="Secondary" IsEnabled="{Binding CanOperate}"
+                            Command="{Binding PreviewInitialCommand}" ToolTip.Tip="逐行预览，确认后才发送">全部写初始值</arc:Button>
+                <arc:Button Grid.Column="6" x:Name="ClearPoints" Variant="Ghost" Command="{Binding ClearPointsCommand}" IsEnabled="{Binding CanEditTable}">删除全部</arc:Button>
               </Grid>
               <DataGrid x:Name="TagGrid" ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}" AutoGenerateColumns="False" CanUserResizeColumns="True" Height="260" FrozenColumnCount="2" IsReadOnly="{Binding !CanEditTable}">
                 <DataGrid.Columns>
@@ -219,11 +237,11 @@
                   <DataGridTemplateColumn Header="类型" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="models:TagRow">
-                        <ComboBox ItemsSource="{Binding AvailableTypes}" SelectedItem="{Binding DataTypeCode, Mode=TwoWay}"/>
+                        <ComboBox IsEnabled="{Binding !$parent[DataGrid].IsReadOnly}" ItemsSource="{Binding AvailableTypes}" SelectedItem="{Binding DataTypeCode, Mode=TwoWay}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="60"/>
+                  <DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="68"/>
                   <DataGridTemplateColumn Header="当前值" Width="146" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="models:TagRow">
@@ -233,18 +251,19 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="55"/>
+                  <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="68"/>
                   <DataGridTextColumn Header="表达式 x" Binding="{Binding Expression}" Width="100"/>
                   <DataGridTemplateColumn Header="字符串编码" Width="105">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="models:TagRow">
-                        <ComboBox ItemsSource="{Binding AvailableEncodings}" SelectedItem="{Binding Encoding, Mode=TwoWay}"/>
+                        <ComboBox IsEnabled="{Binding !$parent[DataGrid].IsReadOnly}" ItemsSource="{Binding AvailableEncodings}" SelectedItem="{Binding Encoding, Mode=TwoWay}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridCheckBoxColumn Header="曲线" Binding="{Binding IsPlotted, Mode=TwoWay}" Width="50"/>
+                  <DataGridTextColumn Header="初始值" Binding="{Binding DefaultValue}" Width="105"/>
+                  <DataGridCheckBoxColumn Header="曲线" Binding="{Binding IsPlotted, Mode=TwoWay}" Width="74"/>
                   <DataGridTextColumn Header="颜色" Binding="{Binding CurveColor}" Width="90"/>
-                  <DataGridCheckBoxColumn Header="虚线" Binding="{Binding CurveDashed, Mode=TwoWay}" Width="50"/>
+                  <DataGridCheckBoxColumn Header="虚线" Binding="{Binding CurveDashed, Mode=TwoWay}" Width="74"/>
                   <DataGridTextColumn Header="更新时间" Binding="{Binding LastUpdated}" Width="132" IsReadOnly="True"/>
                   <DataGridTextColumn Header="错误" Binding="{Binding Error}" Width="180" IsReadOnly="True"/>
                   <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="120"/>
@@ -253,7 +272,7 @@
               <TextBlock Text="{Binding TableInstructions}" Classes="caption"/>
               <Grid ColumnDefinitions="*,Auto,Auto">
                 <views:FileLocation Text="{Binding TablePath, Mode=TwoWay}" Purpose="点表"/>
-                <arc:Button Variant="Secondary" Grid.Column="1" Content="加载点表" Command="{Binding LoadTableCommand}" IsEnabled="{Binding CanEditTable}" Margin="8,0"/>
+                <arc:Button Variant="Secondary" Grid.Column="1" Content="导入点表" ToolTip.Tip="从 XML 追加点位并预览" Command="{Binding LoadTableCommand}" IsEnabled="{Binding CanEditTable}" Margin="8,0"/>
                 <arc:Button Variant="Secondary" Grid.Column="2" Content="保存点表" Command="{Binding SaveTableCommand}"/>
               </Grid>
             </StackPanel>

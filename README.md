@@ -15,6 +15,12 @@
 
 ![本机联调的两路曲线](docs/baseline/screenshots/curve-styles.png)
 
+## 用电子表格编辑点表
+
+选择“数据表”，停止采集后打开“电子表格”，可以从 Excel 粘贴点位、向下填充、撤销，再核对变更。应用点表不会向设备发指令。XML 和 HSL CSV 支持从剪贴板追加，初始值单独预览和确认写入。详见[点表操作与报文对照](docs/POINT-TABLE.md)。
+
+![点表批量编辑](docs/baseline/screenshots/point-sheet-small.png)
+
 ## 从设备列表找到协议
 
 - 按 `Ctrl+Home` 返回起始页。点击[设备图谱](docs/baseline/screenshots/device-map.png)中的品牌可筛选设备。`F1` 展示本地 HSL 版本和[原版更新摘要](docs/baseline/screenshots/versions.png)，`Ctrl+Shift+K` 查找[快捷键](docs/baseline/screenshots/shortcuts-small.png)。

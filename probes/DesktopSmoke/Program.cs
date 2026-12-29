@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using TKCode.Arc;
+using DataGrid = Avalonia.Controls.DataGrid;
 using Xbr.Communication;
 using Xbr.Desktop;
 using Xbr.Desktop.Models;
@@ -729,6 +730,9 @@ internal static partial class Program
             window.Show();
             Pump(300);
             if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
+            if (args.Contains("--initial")) { CheckInitialWrites(shell, args.Contains("--classic-points"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--point-io")) { VerifyPointExchange(shell, store, args.Contains("--classic-points"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--sheet")) { VerifyPointSheet(shell); return 0; }
             if (args.Contains("--explorer")) { VerifyExplorer(shell, store); return 0; }
             if (args.Contains("--curve-ui")) { CheckCurveTools(shell); return 0; }
             if (args.Contains("--help-ui")) { CheckHomeTools(shell); return 0; }

@@ -35,8 +35,15 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--help-ui')
     Invoke-WorkbenchDotnet ($smoke + '--curve-ui')
     Invoke-WorkbenchDotnet ($smoke + '--explorer')
-    if ($SkipPublished) { Invoke-WorkbenchDotnet ($smoke + '--device-xml') }
+    Invoke-WorkbenchDotnet ($smoke + '--sheet')
+    if ($SkipPublished) {
+        Invoke-WorkbenchDotnet ($smoke + '--point-io')
+        Invoke-WorkbenchDotnet ($smoke + '--initial')
+        Invoke-WorkbenchDotnet ($smoke + '--device-xml')
+    }
     if (-not $SkipPublished) {
+        Invoke-WorkbenchDotnet ($smoke + '--point-io' + '--classic-points')
+        Invoke-WorkbenchDotnet ($smoke + '--initial' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml' + '--classic-xml')
         Invoke-WorkbenchDotnet ($smoke + '--defaults')
         Invoke-WorkbenchDotnet ($smoke + '--published')

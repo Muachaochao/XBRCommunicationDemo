@@ -72,7 +72,7 @@ public partial class MainViewModel
     public bool IsEditingCurve => EditingCurve is not null;
     public bool HasInvalidCurveWindow => !string.IsNullOrWhiteSpace(CurveWindowMinutes) &&
         (!double.TryParse(CurveWindowMinutes, out var minutes) || !double.IsFinite(minutes) || minutes < 0 || minutes > 525600);
-    public bool CanEditTable => !IsMonitoring && !IsBusy;
+    public bool CanEditTable => TableIdle && !TableOverlay;
     partial void OnIsMonitoringChanged(bool value) { Refresh(); OnPropertyChanged(nameof(CanEditTable)); }
     [RelayCommand]
     private Task ReadBatch() => Run(async () =>
@@ -223,7 +223,7 @@ public partial class MainViewModel
         if (IsBusy) return; IsBusy = true;
         try
         {
-            var definition = row.Definition(); await Monitor.WriteTagAsync(definition, value);
+            var definition = row.Definition(); await Monitor.WriteTableCellAsync(definition, value);
             var sample = (await Monitor.ReadTableAsync([definition])).Single();
             row.Value = sample.Success ? sample.Value : ""; row.Error = sample.Error; row.LastUpdated = sample.Timestamp.ToLocalTime().ToString("HH:mm:ss.fff");
             trends.Add(row.Id, sample); RefreshCurve(); Result = sample.Success ? $"{row.Name} 写入并回读成功" : sample.Error; Log(Result);
@@ -237,7 +237,6 @@ public partial class MainViewModel
         if (File.Exists(full)) File.Copy(full, full + "." + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".bak"); write(full);
     }
     [RelayCommand] private void SaveTable() { try { var table = TableSnapshot(); if (table.Interval < 0 || table.SleepTime < 0) throw new ArgumentException("间隔不能为负数。"); BackupWrite(TablePath, p => table.Save(importedTable).Save(p)); Log("点表已保存，使用原版 DataTableItem 格式"); } catch (Exception ex) { Log(ex.Message); } }
-    [RelayCommand] private void LoadTable() { if (!CanEditTable) return; try { var e = XElement.Load(TablePath); var table = TableDefinition.Load(e); ApplyTable(table); importedTable = e; Log("点表已加载"); } catch (Exception ex) { Log(ex.Message); } }
     private void ApplyTable(TableDefinition table)
     {
         foreach (var row in Tags) UntrackRow(row);
@@ -256,6 +255,7 @@ public partial class MainViewModel
     }
     private void TagRow_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (applyingSheet) return;
         if (e.PropertyName is nameof(TagRow.IsPlotted) or nameof(TagRow.Name) or nameof(TagRow.Address) or nameof(TagRow.CurveColor) or nameof(TagRow.CurveDashed) or nameof(TagRow.DataTypeCode) or nameof(TagRow.Length)) RefreshCurve();
     }
     private string CurveLabel(TagRow row)

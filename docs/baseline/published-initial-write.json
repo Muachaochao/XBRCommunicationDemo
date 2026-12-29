@@ -1,0 +1,219 @@
+{
+  "library": "13.0.4",
+  "rows": 15,
+  "skipped": 2,
+  "failed": 14,
+  "notExecuted": 15,
+  "transactionIdOmitted": true,
+  "handler": "DataTableControl.WriteDataTableItem",
+  "original": {
+    "Values": [
+      "WRITE 1 OK",
+      "WRITE 3 OK",
+      "WRITE 4 OK",
+      "WRITE 5 OK",
+      "WRITE 6 OK",
+      "WRITE 7 OK",
+      "WRITE 8 OK",
+      "WRITE 9 OK",
+      "WRITE 10 OK",
+      "WRITE 11 OK",
+      "WRITE 12 OK",
+      "WRITE 13 OK",
+      "WRITE 14 ERR"
+    ],
+    "Requests": [
+      "000000060105000CFF00",
+      "0000000601060064FFE2",
+      "0000000B0110006E00020409320001",
+      "0000000B011000780002040000420E",
+      "0000000F011000820004080000000000003FF2",
+      "0000000F0110008C0004089F70FCE5FFFFFFFF",
+      "0000000601060096EB36",
+      "0000000B011000A0000204D720FFFE",
+      "0000000D011000AA00030600010002012C",
+      "0000000B011000B400020401020F10",
+      "00000006010300C80004",
+      "0000000B011000C800020441424344",
+      "00000006010600DC007B",
+      "0000000601060384001D"
+    ],
+    "Responses": [
+      "000000060105000CFF00",
+      "0000000601060064FFE2",
+      "000000060110006E0002",
+      "00000006011000780002",
+      "00000006011000820004",
+      "000000060110008C0004",
+      "0000000601060096EB36",
+      "00000006011000A00002",
+      "00000006011000AA0003",
+      "00000006011000B40002",
+      "0000000B0103080000000000000000",
+      "00000006011000C80002",
+      "00000006010600DC007B",
+      "00000003018602"
+    ],
+    "Presets": null
+  },
+  "actual": {
+    "Values": [
+      "WRITE 1 OK",
+      "WRITE 3 OK",
+      "WRITE 4 OK",
+      "WRITE 5 OK",
+      "WRITE 6 OK",
+      "WRITE 7 OK",
+      "WRITE 8 OK",
+      "WRITE 9 OK",
+      "WRITE 10 OK",
+      "WRITE 11 OK",
+      "WRITE 12 OK",
+      "WRITE 13 OK",
+      "WRITE 14 ERR"
+    ],
+    "Requests": [
+      "000000060105000CFF00",
+      "0000000601060064FFE2",
+      "0000000B0110006E00020409320001",
+      "0000000B011000780002040000420E",
+      "0000000F011000820004080000000000003FF2",
+      "0000000F0110008C0004089F70FCE5FFFFFFFF",
+      "0000000601060096EB36",
+      "0000000B011000A0000204D720FFFE",
+      "0000000D011000AA00030600010002012C",
+      "0000000B011000B400020401020F10",
+      "00000006010300C80004",
+      "0000000B011000C800020441424344",
+      "00000006010600DC007B",
+      "0000000601060384001D"
+    ],
+    "Responses": [
+      "000000060105000CFF00",
+      "0000000601060064FFE2",
+      "000000060110006E0002",
+      "00000006011000780002",
+      "00000006011000820004",
+      "000000060110008C0004",
+      "0000000601060096EB36",
+      "00000006011000A00002",
+      "00000006011000AA0003",
+      "00000006011000B40002",
+      "0000000B0103080000000000000000",
+      "00000006011000C80002",
+      "00000006010600DC007B",
+      "00000003018602"
+    ],
+    "Presets": null
+  },
+  "invalidCases": [
+    {
+      "name": "ulong-table",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    },
+    {
+      "name": "uint-over-int32",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    },
+    {
+      "name": "invalid-byte-size",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    },
+    {
+      "name": "modbus-byte",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    },
+    {
+      "name": "byte-limit",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    },
+    {
+      "name": "bad-value",
+      "requests": 1,
+      "rejected": true,
+      "original": {
+        "Values": [
+          "WRITE 1 OK",
+          "WRITE 2 ERR"
+        ],
+        "Requests": [
+          "00000006010600640016"
+        ],
+        "Responses": [
+          "00000006010600640016"
+        ],
+        "Presets": null
+      }
+    }
+  ]
+}

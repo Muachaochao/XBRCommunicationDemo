@@ -54,7 +54,8 @@
       <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
     </Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="*,Auto">
+  <Panel>
+  <Grid RowDefinitions="*,Auto" IsVisible="{Binding !TableOverlay}">
     <ScrollViewer x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <StackPanel x:Name="PageBody" MinWidth="654" Spacing="12" Margin="16,14,16,12">
         <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
@@ -336,4 +337,19 @@
       </Grid>
     </Border>
   </Grid>
+  <ContentControl IsVisible="{Binding SheetOpen}" Content="{Binding PointSheet}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.ContentTemplate>
+      <DataTemplate x:DataType="vm:PointSheetViewModel">
+        <views:PointSheetView/>
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
+  <views:DeferredPanel IsVisible="{Binding InitialReview}">
+    <views:DeferredPanel.Template>
+      <DataTemplate x:DataType="vm:MainViewModel">
+        <views:InitialValuesView/>
+      </DataTemplate>
+    </views:DeferredPanel.Template>
+  </views:DeferredPanel>
+  </Panel>
 </UserControl>

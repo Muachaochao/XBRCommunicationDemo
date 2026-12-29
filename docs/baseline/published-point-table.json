@@ -1,0 +1,154 @@
+{
+  "library": "13.0.4",
+  "control": "DataTableControl",
+  "Interval": 850,
+  "SleepTime": 11,
+  "originalXml": [
+    {
+      "Name": "点位1",
+      "Address": "100",
+      "DataTypeCode": "bool",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 0 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位2",
+      "Address": "110",
+      "DataTypeCode": "byte",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 1 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位3",
+      "Address": "120",
+      "DataTypeCode": "short",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "x * 0.01",
+      "Unit": "°C",
+      "Description": "测试 2 & 通道",
+      "DefaultValue": "123"
+    },
+    {
+      "Name": "点位4",
+      "Address": "130",
+      "DataTypeCode": "ushort",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 3 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位5",
+      "Address": "140",
+      "DataTypeCode": "int",
+      "Length": 3,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 4 & 通道",
+      "DefaultValue": "[1,2,3]"
+    },
+    {
+      "Name": "点位6",
+      "Address": "150",
+      "DataTypeCode": "uint",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 5 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位7",
+      "Address": "160",
+      "DataTypeCode": "long",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 6 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位8",
+      "Address": "170",
+      "DataTypeCode": "ulong",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 7 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位9",
+      "Address": "180",
+      "DataTypeCode": "float",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 8 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位10",
+      "Address": "190",
+      "DataTypeCode": "double",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 9 & 通道",
+      "DefaultValue": ""
+    },
+    {
+      "Name": "点位11",
+      "Address": "200",
+      "DataTypeCode": "string",
+      "Length": 12,
+      "StringEncoding": "UTF8",
+      "Expression": "",
+      "Unit": "",
+      "Description": "测试 10 & 通道",
+      "DefaultValue": "XBR"
+    },
+    {
+      "Name": "尾项",
+      "Address": "400",
+      "DataTypeCode": "short",
+      "Length": -1,
+      "StringEncoding": "ASCII",
+      "Expression": "",
+      "Unit": "",
+      "Description": "",
+      "DefaultValue": ""
+    }
+  ],
+  "originalHeaders": [
+    "数据名",
+    "设备地址",
+    "数据类型",
+    "字符编码",
+    "长度",
+    "单位",
+    "表达式",
+    "注释"
+  ],
+  "matchedRows": 12,
+  "trailingRowAppended": true,
+  "matchedHeaderAndEightColumns": true,
+  "systemClipboardUsed": false
+}

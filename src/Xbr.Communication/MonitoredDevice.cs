@@ -99,11 +99,24 @@ public abstract class MonitoredDevice
         }
         return (IReadOnlyList<BatchParseResult>)results;
     });
-    public Task WriteTagAsync(TagDefinition tag, string text) => Execute(() =>
+    public Task WriteTagAsync(TagDefinition tag, string text) => WriteTagCore(tag,text,false);
+
+    // The installed demo's table and its ordinary typed write buttons use
+    // different conversions. Keep that distinction for repeatable wire traces.
+    public Task WriteTableCellAsync(TagDefinition tag,string text) => WriteTagCore(tag,text,true);
+    private Task WriteTagCore(TagDefinition tag,string text,bool hslTable) => Execute(() =>
     {
         RequireValueWrite();
         tag.Validate(); var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。");
-        var culture = CultureInfo.InvariantCulture; var array = tag.Length > 0;
+        var culture = CultureInfo.InvariantCulture; var array = hslTable ? tag.Length >= 0 : tag.Length > 0;
+        if(hslTable && tag.DataTypeCode=="ulong")
+            throw new NotSupportedException("HSL 13.0.4 点表不支持写入 ulong，可使用读写页。");
+        if(hslTable && tag.DataTypeCode=="string")
+        {
+            // DataTableControl requests the declared string length before
+            // writing. Its return value does not replace the entered text.
+            _=c.ReadString(tag.Address,(ushort)Math.Max(0,tag.Length),GetEncoding(tag.StringEncoding));
+        }
         string[] Parts() => text.Trim().Trim('[', ']').Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         if (DltMeter.Handles(c))
         {
@@ -118,12 +131,14 @@ public abstract class MonitoredDevice
             "short" => array ? c.Write(tag.Address, Parts().Select(x => short.Parse(x, culture)).ToArray()) : c.Write(tag.Address, short.Parse(text, culture)),
             "ushort" => array ? c.Write(tag.Address, Parts().Select(x => ushort.Parse(x, culture)).ToArray()) : c.Write(tag.Address, ushort.Parse(text, culture)),
             "int" => array ? c.Write(tag.Address, Parts().Select(x => int.Parse(x, culture)).ToArray()) : c.Write(tag.Address, int.Parse(text, culture)),
+            "uint" when hslTable && !array => c.Write(tag.Address,int.Parse(text,culture)),
             "uint" => array ? c.Write(tag.Address, Parts().Select(x => uint.Parse(x, culture)).ToArray()) : c.Write(tag.Address, uint.Parse(text, culture)),
             "long" => array ? c.Write(tag.Address, Parts().Select(x => long.Parse(x, culture)).ToArray()) : c.Write(tag.Address, long.Parse(text, culture)),
             "ulong" => array ? c.Write(tag.Address, Parts().Select(x => ulong.Parse(x, culture)).ToArray()) : c.Write(tag.Address, ulong.Parse(text, culture)),
             "float" => array ? c.Write(tag.Address, Parts().Select(x => float.Parse(x, culture)).ToArray()) : c.Write(tag.Address, float.Parse(text, culture)),
             "double" => array ? c.Write(tag.Address, Parts().Select(x => double.Parse(x, culture)).ToArray()) : c.Write(tag.Address, double.Parse(text, culture)),
             "string" => c.Write(tag.Address, text, GetEncoding(tag.StringEncoding)),
+            "byte" when hslTable && !array => WriteTableByte(c,tag.Address,byte.Parse(text,culture)),
             "byte" => WriteByte(c, tag, text, array),
             _ => throw new ArgumentException($"类型不受支持：{tag.DataTypeCode}")
         };
@@ -271,6 +286,20 @@ public abstract class MonitoredDevice
         var chars = value.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray();
         var result = new string(chars);
         return string.IsNullOrEmpty(result) || char.IsDigit(result[0]) ? $"value_{result}" : result;
+    }
+    private static OperateResult WriteTableByte(IReadWriteNet client,string address,byte value)
+    {
+        var signature=new[] {typeof(string),typeof(byte)};
+        try
+        {
+            var method=client.GetType().GetMethod("Write",signature) ?? client.GetType().GetMethod("WriteByte",signature)
+                ?? throw new NotSupportedException("当前协议不支持直接写入 byte。");
+            return (OperateResult)method.Invoke(client,[address,value])!;
+        }
+        catch (System.Reflection.AmbiguousMatchException ex)
+        {
+            throw new NotSupportedException("此协议没有明确的单字节写入方法。请核对设备地址和寄存器宽度。",ex);
+        }
     }
     private static OperateResult WriteByte(IReadWriteNet client, TagDefinition tag, string text, bool array)
     {

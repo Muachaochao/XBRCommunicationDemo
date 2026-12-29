@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.PointSheetView" x:DataType="vm:PointSheetViewModel">
+  <Border Classes="panel" Margin="14,12" Padding="14,13" Background="{DynamicResource StudioSurface}">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+          <i:LucideIcon Kind="Sheet" Foreground="{DynamicResource StudioAccent}" Size="19" VerticalAlignment="Center"/>
+          <TextBlock Text="编辑点表" FontSize="16" Classes="title" VerticalAlignment="Center"/>
+          <arc:Badge Size="Small" Content="{Binding CountLabel}" Tone="Info"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Device}" TextTrimming="CharacterEllipsis" Classes="caption" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding !Reviewing}">
+          <arc:Button Variant="Secondary" Click="Cancel" x:Name="SheetCancel">取消</arc:Button>
+          <arc:Button Click="Review" x:Name="SheetReview">核对变更</arc:Button>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Reviewing}">
+          <arc:Button Variant="Secondary" Click="Resume" x:Name="SheetResume">返回编辑</arc:Button>
+          <arc:Button Click="Apply" x:Name="SheetApply">应用到点表</arc:Button>
+        </StackPanel>
+      </Grid>
+      <arc:DataGrid Grid.Row="1" x:Name="SheetGrid" IsVisible="{Binding !Reviewing}"
+                    Density="Compact" ShowToolbar="True" ShowSelectionStats="True" ShowRowNumbers="True"
+                    IsStriped="True" ShowTotals="False" IsRowCheckEnabled="True" ShowContextMenu="True"
+                    CanInsertRows="True" CanDeleteRows="True" MaxPasteCells="2400" PasteOverflow="AppendRows"
+                    MaxViewportHeight="Infinity" ValidationMode="Flag" UndoLimit="40"
+                    ExportFileName="点表定义" ExportFormats="All" NeutralizeCsvFormulas="True"
+                    EmptyMessage="点击添加行录入点位" AutomationProperties.Name="点位定义草稿"/>
+      <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="12" IsVisible="{Binding Reviewing}">
+        <Border CornerRadius="6" Background="{DynamicResource StudioMuted}" Padding="12,10">
+          <StackPanel Spacing="7">
+            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Message}" Foreground="{DynamicResource StudioWarm}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <DataGrid Grid.Row="1" x:Name="PointChanges" ItemsSource="{Binding Changes}" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="操作" Binding="{Binding Kind}" Width="64" x:DataType="vm:PointChange"/>
+            <DataGridTextColumn Header="点位" Binding="{Binding Name}" Width="*" MinWidth="84" x:DataType="vm:PointChange"/>
+            <DataGridTextColumn Header="原定义" Binding="{Binding Source}" Width="1.2*" MinWidth="108" x:DataType="vm:PointChange"/>
+            <DataGridTextColumn Header="新定义" Binding="{Binding Target}" Width="1.2*" MinWidth="108" x:DataType="vm:PointChange"/>
+            <DataGridTextColumn Header="修改项" Binding="{Binding Fields}" Width="1.5*" MinWidth="92" x:DataType="vm:PointChange"/>
+            <DataGridTextColumn Header="历史数据" Binding="{Binding History}" Width="80" x:DataType="vm:PointChange"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+      <StackPanel Grid.Row="2" Spacing="5">
+        <TextBlock Text="{Binding Message}" x:Name="SheetMessage" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding ShowMessage}" TextWrapping="Wrap"/>
+        <TextBlock Text="双击编辑，Ctrl+V 粘贴，Ctrl+Z 撤销。追加行和更新值分两步撤销。" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !Reviewing}"/>
+        <TextBlock Text="仅更改本页点位配置。不会读写设备或启动采集，应用后按 Ctrl+S 保存连接。" Classes="caption" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

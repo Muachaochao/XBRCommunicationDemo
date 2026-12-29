@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.InitialValuesView" x:DataType="vm:MainViewModel">
+  <Border Classes="panel" Margin="14,12">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel Spacing="6">
+          <TextBlock Text="核对设备初始值" Classes="title" FontSize="17"/>
+          <TextBlock Text="{Binding InitialTarget}" TextWrapping="Wrap" Classes="caption"/>
+        </StackPanel>
+        <arc:Badge Grid.Column="1" Content="设备写入" Tone="Warning" VerticalAlignment="Center"/>
+      </Grid>
+      <Border Grid.Row="1" Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="12,9">
+        <TextBlock Text="{Binding InitialSummary}" TextWrapping="Wrap" Foreground="{DynamicResource StudioWarm}"/>
+      </Border>
+      <DataGrid Grid.Row="2" x:Name="InitialGrid" ItemsSource="{Binding InitialPoints}" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="vm:InitialPoint" Header="行" Binding="{Binding Index}" Width="52"/>
+          <DataGridTextColumn x:DataType="vm:InitialPoint" Header="点位" Binding="{Binding Name}" Width="1.2*" MinWidth="86"/>
+          <DataGridTextColumn x:DataType="vm:InitialPoint" Header="地址" Binding="{Binding Address}" Width="*" MinWidth="88"/>
+          <DataGridTextColumn x:DataType="vm:InitialPoint" Header="类型" Binding="{Binding DataType}" Width="98"/>
+          <DataGridTemplateColumn Header="初始值" Width="1.7*" MinWidth="112">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:InitialPoint">
+                <TextBlock Margin="10,4" Text="{Binding Initial}" TextWrapping="Wrap" ToolTip.Tip="{Binding Initial}" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="状态" Width="92">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:InitialPoint">
+                <arc:Badge Margin="8,2" Tone="{Binding Tone}" Content="{Binding State}" Size="Small" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Classes="caption" IsVisible="{Binding !InitialFinished}" Text="请确认目标设备、地址、类型和待写入值。" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        <TextBlock Classes="caption" IsVisible="{Binding InitialFinished}" Text="写入已结束，请返回点表核对当前值。" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        <arc:Button Grid.Column="1" x:Name="ExitInitial" Variant="Secondary" Command="{Binding CancelInitialCommand}" IsVisible="{Binding !IsBusy}">返回点表</arc:Button>
+        <arc:Button Grid.Column="1" x:Name="StopInitial" Variant="Secondary" Command="{Binding CancelInitialCommand}" IsVisible="{Binding IsBusy}">停止后续写入</arc:Button>
+        <arc:Button Grid.Column="2" x:Name="ConfirmInitial" IsVisible="{Binding !InitialFinished}" IsEnabled="{Binding CanOperate}"
+                    Command="{Binding WriteInitialCommand}" Content="{Binding InitialTitle}"/>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

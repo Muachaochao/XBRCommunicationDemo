@@ -19,6 +19,10 @@ internal static class Program
                 return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]));
             if (args.Length == 3 && args[0] == "--plc")
                 return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), 0, args[2]);
+            if (args.Length == 2 && args[0] == "--point-write")
+                return PublishedPointTable.Write(Assembly.LoadFrom(release), int.Parse(args[1]));
+            if (args.Length == 1 && args[0] == "--point-table")
+                return PublishedPointTable.Verify(Assembly.LoadFrom(release));
             if (args.Length == 1 && args[0] == "--device-xml")
                 return Verify(Assembly.LoadFrom(release), true, checkXml: true);
             if (args.Length > 1 && args[0] == "--defaults")

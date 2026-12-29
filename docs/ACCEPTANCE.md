@@ -17,6 +17,9 @@
 | 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [159 个窗体、1,197 个共同字段、96 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
+| Arc 电子表格 | Excel 区域粘贴、添加行、两步撤销与重做、校验、取消和重新核对。未主动读取时没有 I/O | [编辑和预览截图](POINT-TABLE.md)，历史仅清除受影响的行 |
+| 原版点表交换 | 11 种类型和追加一行，原版控件载入、保存 XML，核对 8 个 CSV 列和初始值 | [12/12](baseline/published-point-table.json)，CSV 按原版列名和字段重组 |
+| 初始值写入 | 原版逐行写入方法与 Avalonia 在独立回环模拟器上执行，首错停止 | [14 个请求和 14 个应答](baseline/published-initial-write.json) 匹配，额外 6 组拒写比较。初始值写入依赖用户主动确认 |
 | 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [17/17](baseline/monitoring-integration.json) |
 | PLC 模拟器 | 协议握手、远端和本地读写、禁写、重连、收发报文、数组、载码体及范围校验 | [198/198](baseline/server-simulation.json) |
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
@@ -51,6 +54,9 @@ dotnet run --project probes/DesktopSmoke -- --bookmarks
 dotnet run --project probes/DesktopSmoke -- --explorer
 dotnet run --project probes/DesktopSmoke -- --help-ui
 dotnet run --project probes/DesktopSmoke -- --curve-ui
+dotnet run --project probes/DesktopSmoke -- --sheet
+dotnet run --project probes/DesktopSmoke -- --point-io --classic-points
+dotnet run --project probes/DesktopSmoke -- --initial --classic-points
 dotnet run --project probes/DesktopSmoke -- --device-xml --classic-xml
 dotnet run --project probes/DesktopSmoke -- --defaults
 dotnet run --project probes/DesktopSmoke -- --published

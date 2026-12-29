@@ -33,7 +33,7 @@ internal static partial class Program
                 if (!page.IsServer && (vm.IsModbus || vm.IsIndustrial) && !vm.IsDlt)
                     item = item with
                     {
-                        Table = new([new("sample", item.Address, "short", Unit: "V", Description: "demo")], 750, 5),
+                        Table = new([new("sample", item.Address, "short", Unit: "V", Description: "demo", DefaultValue: "123")], 750, 5),
                         Series = [new(true, "#3388EE", false)]
                     };
                 yield return item;
@@ -118,7 +118,7 @@ internal static partial class Program
             if (points)
             {
                 tables++;
-                if (row?.Table.Tags.SingleOrDefault() is not { Name: "sample", DataTypeCode: "short", Unit: "V", Description: "demo" }
+                if (row?.Table.Tags.SingleOrDefault() is not { Name: "sample", DataTypeCode: "short", Unit: "V", Description: "demo", DefaultValue: "123" }
                     || row.Table.Interval != 750 || row.Table.SleepTime != 5 || row.Table.Tags[0].Address != expected.Element("DataTableItem")?.Attribute("Address")?.Value)
                     errors.Add("point table");
             }

@@ -22,6 +22,28 @@ public partial class RegisterView : UserControl
         DataContextChanged += (_, _) => AttachViewModel(DataContext as MainViewModel);
     }
 
+    private async void CopyPoints(object? sender, RoutedEventArgs args)
+    {
+        if (boundViewModel is not { } vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        var csv = vm.PointClipboardFormat == 1;
+        try
+        {
+            await clipboard.SetTextAsync(vm.TableClipboardText(csv));
+            vm.PointsCopied(csv);
+        }
+        catch (Exception ex) { vm.ReportSheetError(ex); }
+    }
+    private async void PastePoints(object? sender, RoutedEventArgs args)
+    {
+        if (boundViewModel is not { CanEditTable: true } vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        var csv = vm.PointClipboardFormat == 1;
+        try
+        {
+            string? content = await clipboard.TryGetTextAsync();
+            if (vm == boundViewModel && vm.CanEditTable) vm.AppendPoints(content ?? "", csv);
+        }
+        catch (Exception ex) { vm.ReportSheetError(ex); }
+    }
     private void EditCurve(object? sender, RoutedEventArgs e)
     {
         if (boundViewModel is { } vm && sender is Control { DataContext: TagRow row })
@@ -63,7 +85,7 @@ public partial class RegisterView : UserControl
     private void ExampleDoubleTapped(object? sender, TappedEventArgs args)
     {
         if (args.Source is not Avalonia.Visual source ||
-            source.FindAncestorOfType<DataGridRow>()?.DataContext is not HslCommunicationDemo.DemoControl.DeviceAddressExample row ||
+            source.FindAncestorOfType<Avalonia.Controls.DataGridRow>()?.DataContext is not HslCommunicationDemo.DemoControl.DeviceAddressExample row ||
             boundViewModel is not { } vm) return;
         args.Handled = true;
         vm.SelectedExample = row;

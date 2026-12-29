@@ -64,6 +64,7 @@ Avalonia 12.2.2、CommunityToolkit.Mvvm 8.4.2、net10.0-windows 在同一进程�
 - 布尔单值支持 1、0、True、False。数组元素还能使用 On、Off。原版会拒绝没有方括号的 On 或 Off，拒绝时不能产生写请求。
 - 普通 String 的初始长度为 10，默认 ASCII。读写编码可分别选择 ASCII、Unicode、Unicode-big、UTF8、UTF32、ANSI 或 GB2312。ASCII 写入采用原版默认重载。字符串中的空字符在普通结果中显示为 `\\0`。
 - `MonitoredDevice` 处理批量、点表、写后回读及解析。批量支持 Hex、ASCII、Byte、Int16、UInt16、Int32、UInt32、Float、Double、Int64、UInt64 和 Bits。Bits 只读。支持缓存重解析、按字反转、行宽、正则定位、固定与动态子表长度、编码及 C# 示例。
+- [点表](POINT-TABLE.md)可用 Arc 表格编辑并预览，追加原版 XML 和制表符 CSV。安装版的初始值保存在 XML 中，只有主动确认写入才会发出命令。
 - 点表单轮使用同一个时间戳，失败行保留错误并继续后续点。历史保留 4000 轮。曲线显示成功的完整轮次，可调颜色、虚线、线宽、平滑和时间窗。CSV 保留错误行。
 - 保存的明文 XML 保留原版 DataTableItem 语义。工作台保存列表是独立 JSON，不接管原版加密配置。
 
@@ -73,7 +74,7 @@ Avalonia 12.2.2、CommunityToolkit.Mvvm 8.4.2、net10.0-windows 在同一进程�
 |---|---|
 | [原版按钮对照](baseline/published-modbus.json) | 58 项界面操作及 58 对线上请求、响应。覆盖四种字节序、读写、线圈、数组表达式、浮点、十六进制、7 种字符串编码、分包、FC23 和无效输入 |
 | [通信分支矩阵](baseline/modbus-matrix.json) | 21 项 Framework 与现代服务双方 API 对照，另有 2 项站号搜索停止、取消和恢复。含异常 83/02、接收超时、禁用 06 与分批边界 |
-| [监控与解析](baseline/monitoring-integration.json) | 15 项批量和点表用例，含错误隔离、字符串长度、官方 XML、写后回读、缓存、取消释放、4000 轮截断及 CSV |
+| [监控与解析](baseline/monitoring-integration.json) | 17 项批量和点表用例，含错误隔离、字符串长度、官方 XML、写后回读、缓存、取消释放、4000 轮截断及 CSV |
 
 按钮对照在独立 STA 进程中加载本机未修改的示例 EXE，实例化原版 FormModbus 并运行 WinForms 消息循环。两侧使用状态相同的独立回环服务。原版通过按钮 PerformClick，新版使用 Avalonia 离屏指针点击。地址和取值从同一测试计划提供。设置临时默认配置并关闭本测试进程内的连接提示框，未加载用户保存的设备。
 

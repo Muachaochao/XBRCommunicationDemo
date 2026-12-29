@@ -47,6 +47,7 @@ public partial class MainViewModel : ViewModelBase
     public bool CanDisconnect => IsConnected && !IsBusy;
     partial void OnIsConnectedChanged(bool value)
     {
+        connectionGeneration++;
         if (!value) ReleasePair();
         Refresh();
     }

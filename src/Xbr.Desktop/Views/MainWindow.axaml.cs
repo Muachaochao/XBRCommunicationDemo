@@ -248,6 +248,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            if (session.SheetOpen) { Model.Notify("请先核对并应用点表草稿，或取消编辑。"); return; }
             if (session.IsUtility) { Model.Notify("本地工具不保存连接。可以在工具页复制结果。"); return; }
             var name = session.DisplayName;
             if (copy || session.BookmarkId == null)
@@ -421,6 +422,7 @@ public partial class MainWindow : Window
     private void KeyShortcut(object? sender, KeyEventArgs e)
     {
         if (QuickOpen.IsOpen) return;
+        if (Model.ActiveSession?.SheetOpen == true && e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) return;
         if (e.KeyModifiers == KeyModifiers.Control)
         {
             switch (e.Key)

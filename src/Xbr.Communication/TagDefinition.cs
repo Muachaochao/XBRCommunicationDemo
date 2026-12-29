@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace Xbr.Communication;
 
 public sealed record TagDefinition(string Name, string Address, string DataTypeCode, int Length = -1,
-    string StringEncoding = "ASCII", string Expression = "", string Unit = "", string Description = "")
+    string StringEncoding = "ASCII", string Expression = "", string Unit = "", string Description = "", string DefaultValue = "")
 {
     public static readonly string[] DataTypes = ["bool", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "string"];
     public void Validate()
@@ -16,14 +16,15 @@ public sealed record TagDefinition(string Name, string Address, string DataTypeC
         var e = original == null ? new XElement("DataTableItem") : new XElement(original);
         foreach (var (key, value) in new[]{("Name",Name),("Address",Address),("DataTypeCode",DataTypeCode),("Length",Length==-1?null:Length.ToString(CultureInfo.InvariantCulture)),
             ("StringEncoding",DataTypeCode=="string"?StringEncoding:null),("Expression",string.IsNullOrEmpty(Expression)?null:Expression),
-            ("Unit",string.IsNullOrEmpty(Unit)?null:Unit),("Description",string.IsNullOrEmpty(Description)?null:Description)}) e.SetAttributeValue(key, value);
+            ("Unit",string.IsNullOrEmpty(Unit)?null:Unit),("Description",string.IsNullOrEmpty(Description)?null:Description),
+            ("DefaultValue",string.IsNullOrEmpty(DefaultValue)?null:DefaultValue)}) e.SetAttributeValue(key, value);
         return e;
     }
     public static TagDefinition FromXml(XElement e)
     {
         string Get(string name, string fallback = "") => e.Attribute(name)?.Value ?? fallback;
         int len = int.TryParse(Get("Length"), out var length) ? length : -1;
-        var result = new TagDefinition(Get("Name"), Get("Address"), Get("DataTypeCode").ToLowerInvariant(), len, Get("StringEncoding", "ASCII"), Get("Expression"), Get("Unit"), Get("Description")); result.Validate(); return result;
+        var result = new TagDefinition(Get("Name"), Get("Address"), Get("DataTypeCode").ToLowerInvariant(), len, Get("StringEncoding", "ASCII"), Get("Expression"), Get("Unit"), Get("Description"),Get("DefaultValue")); result.Validate(); return result;
     }
 }
 public sealed record TagSample(TagDefinition Tag, DateTimeOffset Timestamp, string Value, double? NumericValue, int ErrorCode = 0, string Error = "")
@@ -176,10 +177,23 @@ public sealed class TrendBuffer(int capacity = 4000)
         var cutoff = frames[^1].Timestamp - window.Value;
         return frames.Where(frame => frame.Timestamp >= cutoff).ToArray();
     }
+    public void Remove(string id)
+    {
+        if (!samples.Remove(id, out var queue)) return;
+        totals.Remove(id);
+        foreach (var sample in queue)
+        {
+            // A timestamp can be shared by readings from several channels.
+            if (!timeline.TryGetValue(sample.Timestamp, out var round)) continue;
+            round.Cells.Remove(id);
+            if (round.Cells.Count == 0) timeline.Remove(sample.Timestamp);
+        }
+    }
+
     public void Clear() { samples.Clear(); timeline.Clear(); totals.Clear(); }
     public string ToCsv()
     {
-        static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
+        static string Quote(string value) => PointImport.QuoteCell(value);
         var lines = new List<string> { "Timestamp,Name,Address,Type,Value,Unit,ErrorCode,Error" };
         foreach (var s in samples.Values.SelectMany(q => q).OrderBy(s => s.Timestamp)) lines.Add(string.Join(",", new[] { s.Timestamp.ToString("O"), s.Tag.Name, s.Tag.Address, s.Tag.DataTypeCode, s.Value, s.Tag.Unit, s.ErrorCode.ToString(CultureInfo.InvariantCulture), s.Error }.Select(Quote)));
         return string.Join(Environment.NewLine, lines);
