@@ -23,7 +23,7 @@ public partial class MainViewModel
             ServerPort, SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
-            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null);
+            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot());
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -53,6 +53,12 @@ public partial class MainViewModel
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
         SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (Terminal is { } debug)
+        {
+            debug.Restore(saved.Terminal);
+            Log("已加载调试参数，未启动收发。");
+            return;
+        }
         if (IsIec)
         {
             IecTab = saved.IsServer ? 1 : 0;

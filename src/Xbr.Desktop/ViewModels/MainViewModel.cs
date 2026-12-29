@@ -48,7 +48,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsConnectedChanged(bool value) => Refresh();
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) => Refresh();
-    private void Refresh() { OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
+    private void Refresh() { Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
     private void Log(string value) { LastAction = value; Logs.Insert(0, $"{DateTime.Now:HH:mm:ss.fff}  {value}"); while (Logs.Count > 500) Logs.RemoveAt(Logs.Count - 1); }
     private ConnectionOptions Options() => new() { Host = Host, Port = int.Parse(Port), Station = byte.Parse(Station), ConnectTimeout = int.Parse(ConnectTimeout), ReceiveTimeout = int.Parse(ReceiveTimeout), DataFormat = FormatIndex, AddressStartWithZero = AddressZero, StringReverse = StringReverse, CheckMessageId = MessageCheck, StationCheck = StationCheck, DisableFunctionCode06 = Disable06, BroadcastStation = string.IsNullOrWhiteSpace(Broadcast) ? -1 : int.Parse(Broadcast), WordReadBatchLength = string.IsNullOrWhiteSpace(BatchLength) ? 120 : int.Parse(BatchLength), AddressMapping = AddressMappings[AddressMappingIndex] };
     [ObservableProperty] private string lastAction = "就绪";
@@ -86,6 +86,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private Task Connect() => Run(ConnectCore);
     private async Task ConnectCore()
     {
+        if (Terminal != null) { await Terminal.StartAsync(); return; }
         if (IsIec)
         {
             await Iec.ConnectAsync(Host, int.Parse(Port), ushort.Parse(Station), int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout));
@@ -113,6 +114,8 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private Task Disconnect() => Run(DisconnectCore);
     private async Task DisconnectCore()
     {
+        if (Terminal != null) { await Terminal.StopAsync(); return; }
+        if (IsUtility) return;
         await StopTableAsync();
         await StopPollingAsync();
         if (IsIec) await Iec.DisconnectAsync();
@@ -140,6 +143,8 @@ public partial class MainViewModel : ViewModelBase
     {
         closing = true;
         cncTesting?.Cancel();
+        Utility?.Cancel();
+        Terminal?.Cancel();
         Refresh();
         await StopSearch();
         if (pending != null) await pending.Task;
@@ -147,5 +152,6 @@ public partial class MainViewModel : ViewModelBase
         finally { await StopSimulatorAsync(); }
         MeterPassword = MeterOperator = RobotPassword = MessagePassword = "";
         searchCancellation?.Dispose();
+        Utility?.Dispose();
     }
 }

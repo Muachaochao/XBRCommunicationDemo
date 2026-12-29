@@ -14,11 +14,11 @@ public partial class MainViewModel
     public DeviceNode Page { get; }
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
-    public bool ShowRegisterTabs => !IsRobot && !IsCnc && !IsMessaging && !IsIec;
+    public bool ShowRegisterTabs => !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs;
     public bool IsModbusUdp => Page.Key == "FormModbusUdp";
     public bool IsRtu => Driver?.IsRtu == true;
-    public bool IsUdp => IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
+    public bool IsUdp => Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
     public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
     public bool HasStation => IsIec || IsModbus || IsRtu || IsEstun || (HasSerialStation && !IsDlt);
     public bool UsesCrc => IsRtu && !Page.Key.Contains("Ascii", StringComparison.Ordinal);
@@ -46,7 +46,7 @@ public partial class MainViewModel
     public bool IsFanuc => Driver?.IsFanuc == true;
     public bool HasFormat => IsFins || IsModbus || IsRtu;
     public bool HasStringReverse => HasFormat || IsMc;
-    public string DeviceTitle => IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
+    public string DeviceTitle => IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
     public string AddressHint => IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
         IsS7 ? "M100   ·   M200.0   ·   DB1.0" :

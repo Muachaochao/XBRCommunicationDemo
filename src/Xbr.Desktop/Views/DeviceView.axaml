@@ -37,18 +37,18 @@
               <Image Width="23" Height="23" Source="{Binding Page.Icon}"/>
               <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="{Binding DeviceTitle}" TextTrimming="CharacterEllipsis" MaxWidth="258" ToolTip.Tip="{Binding DeviceTitle}" FontSize="17" Classes="title"/>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" ClipToBounds="True">
-                <arc:Badge IsVisible="{Binding !IsConnected}" Size="Small" Content="未连接"/>
+                <arc:Badge IsVisible="{Binding !IsConnected}" Size="Small" Content="{Binding IdleLabel}"/>
                 <arc:Badge IsVisible="{Binding IsConnected}" Size="Small" Content="已连接" Tone="Success"/>
                 <arc:Badge IsVisible="{Binding IsServerRunning}" Size="Small" Content="本机服务" Tone="Info"/>
                 <TextBlock Classes="caption" Text="{Binding Negotiated}" ToolTip.Tip="{Binding Negotiated}" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
-              <arc:Button Grid.Column="3" x:Name="LocalDemo" AutomationProperties.Name="本机联调" Variant="Ghost" Click="RunLocalDemo" IsVisible="{Binding HasLocalDemo}" ToolTip.Tip="在新文档中启动本机模拟并回读  F5">
+              <arc:Button Grid.Column="3" x:Name="LocalDemo" AutomationProperties.Name="{Binding DemoLabel}" Variant="Ghost" Click="RunLocalDemo" IsVisible="{Binding HasLocalDemo}" ToolTip.Tip="{Binding DemoHint}">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <i:LucideIcon Kind="Play" Size="15"/>
-                  <TextBlock Classes="actionCaption" Text="本机联调"/>
+                  <TextBlock Classes="actionCaption" Text="{Binding DemoLabel}"/>
                 </StackPanel>
               </arc:Button>
-              <arc:Button Grid.Column="4" Variant="Ghost" Click="SaveDevice" AutomationProperties.Name="保存连接" ToolTip.Tip="保存连接和点表  Ctrl+S">
+              <arc:Button Grid.Column="4" Variant="Ghost" Click="SaveDevice" IsVisible="{Binding !IsUtility}" AutomationProperties.Name="保存连接" ToolTip.Tip="保存连接和点表  Ctrl+S">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <i:LucideIcon Kind="Bookmark" Size="15"/>
                   <TextBlock Classes="actionCaption" Text="保存连接"/>
@@ -61,7 +61,7 @@
                 </StackPanel>
               </arc:Button>
             </Grid>
-            <WrapPanel Classes="fields" IsVisible="{Binding IsSerial}" IsEnabled="{Binding CanEditConnection}">
+            <WrapPanel Classes="fields" IsVisible="{Binding ShowSerialFields}" IsEnabled="{Binding CanEditConnection}">
               <StackPanel Spacing="4" Width="136" ><TextBlock Text="连接通道" Classes="caption"/><ComboBox ItemsSource="{Binding SerialKinds}" SelectedIndex="{Binding SerialKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="SerialChannel"/></StackPanel>
               <StackPanel Spacing="4" Width="84" IsVisible="{Binding UsingCom}"><TextBlock Text="数据位" Classes="caption"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding SerialDataBits, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
               <StackPanel Spacing="4" Width="127" IsVisible="{Binding UsingCom}"><TextBlock Text="校验位" Classes="caption"/><ComboBox ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
@@ -69,7 +69,7 @@
               <arc:Button Variant="Secondary" Command="{Binding RefreshSerialPortsCommand}" VerticalAlignment="Bottom" Size="Medium" IsVisible="{Binding UsingCom}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="刷新串口" VerticalAlignment="Center"/></StackPanel></arc:Button>
               <TextBlock Text="串口协议通过 TCP 收发，模拟服务仅使用本机端口。" Classes="caption" IsVisible="{Binding !UsingCom}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
             </WrapPanel>
-            <Grid ColumnDefinitions="2*,*,Auto,Auto,Auto" ColumnSpacing="10">
+            <Grid ColumnDefinitions="2*,*,Auto,Auto,Auto" IsVisible="{Binding HasClientFields}" ColumnSpacing="10">
               <StackPanel Spacing="4" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}">
                 <TextBlock Text="串口" Classes="caption"/>
                 <AutoCompleteBox x:Name="ComPort" ItemsSource="{Binding SerialPorts}" Text="{Binding SerialName, Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="选择或输入 COM 口"/>
@@ -229,10 +229,10 @@
                       <CheckBox Content="检查上下文 ID" IsChecked="{Binding ContextCheck}" />
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding UsingCom}">
-                      <StackPanel Spacing="4" Width="120" ><TextBlock Text="收发延时 / ms" Classes="caption"/><TextBox Text="{Binding SerialDelay}" /></StackPanel>
+                      <StackPanel Spacing="4" Width="120" IsVisible="{Binding !IsTerminal}"><TextBlock Text="收发延时 / ms" Classes="caption"/><TextBox Text="{Binding SerialDelay}" /></StackPanel>
                       <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}"/>
                       <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}"/>
-                      <CheckBox Content="读取前清空缓冲区" IsChecked="{Binding ClearBeforeRead}"/>
+                      <CheckBox Content="读取前清空缓冲区" IsVisible="{Binding !IsTerminal}" IsChecked="{Binding ClearBeforeRead}"/>
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding HasLinkFormat}">
                       <StackPanel Spacing="4" Width="110" ><TextBlock Text="帧格式" Classes="caption"/><ComboBox ItemsSource="{Binding FrameFormats}" SelectedItem="{Binding FrameFormat, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
@@ -243,7 +243,7 @@
                     <WrapPanel Classes="fields" IsVisible="{Binding IsRtu}">
                       <StackPanel Spacing="4" Width="110" IsVisible="{Binding HasSeries}" IsEnabled="{Binding !IsServerRunning}"><TextBlock Text="PLC 型号" Classes="caption"/><ComboBox ItemsSource="{Binding SeriesNames}" SelectedItem="{Binding PlcSeries, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
                       <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
-                      <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}" IsVisible="{Binding IsSerial}"/>
+                      <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}" IsVisible="{Binding HasSerialStation}"/>
                       <CheckBox Content="校验 CRC16" IsChecked="{Binding CheckCrc}" IsVisible="{Binding UsesCrc}"/>
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding IsFins}">

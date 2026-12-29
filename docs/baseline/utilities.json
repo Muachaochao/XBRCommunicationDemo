@@ -1,0 +1,291 @@
+{
+  "total": 71,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "ABCD word and double-word bytes",
+      "passed": true
+    },
+    {
+      "name": "Byte round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "Int16 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "UInt16 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "Int32 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "UInt32 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "Int64 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "UInt64 round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "Float round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "Double round trip ABCD",
+      "passed": true
+    },
+    {
+      "name": "BADC word and double-word bytes",
+      "passed": true
+    },
+    {
+      "name": "Byte round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "Int16 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "UInt16 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "Int32 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "UInt32 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "Int64 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "UInt64 round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "Float round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "Double round trip BADC",
+      "passed": true
+    },
+    {
+      "name": "CDAB word and double-word bytes",
+      "passed": true
+    },
+    {
+      "name": "Byte round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "Int16 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "UInt16 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "Int32 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "UInt32 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "Int64 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "UInt64 round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "Float round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "Double round trip CDAB",
+      "passed": true
+    },
+    {
+      "name": "DCBA word and double-word bytes",
+      "passed": true
+    },
+    {
+      "name": "Byte round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Int16 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "UInt16 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Int32 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "UInt32 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Int64 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "UInt64 round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Float round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Double round trip DCBA",
+      "passed": true
+    },
+    {
+      "name": "Encoding ASCII",
+      "passed": true
+    },
+    {
+      "name": "Encoding Unicode",
+      "passed": true
+    },
+    {
+      "name": "Encoding UTF8",
+      "passed": true
+    },
+    {
+      "name": "Encoding UTF32",
+      "passed": true
+    },
+    {
+      "name": "Encoding ANSI",
+      "passed": true
+    },
+    {
+      "name": "Encoding GB2312",
+      "passed": true
+    },
+    {
+      "name": "Encoding Unicode-big",
+      "passed": true
+    },
+    {
+      "name": "Encoding Base64",
+      "passed": true
+    },
+    {
+      "name": "Encoding XML",
+      "passed": true
+    },
+    {
+      "name": "Encoding JSON",
+      "passed": true
+    },
+    {
+      "name": "Reverse by word with HSL odd trailing byte",
+      "passed": true
+    },
+    {
+      "name": "Date and time offsets",
+      "passed": true
+    },
+    {
+      "name": "URL, deflate, Unicode",
+      "passed": true
+    },
+    {
+      "name": "Reject malformed / partial / excessive numeric inputs",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u4E2D\u6587",
+      "passed": true
+    },
+    {
+      "name": "Regex example Email",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u8EAB\u4EFD\u8BC1",
+      "passed": true
+    },
+    {
+      "name": "Regex example IPv4",
+      "passed": true
+    },
+    {
+      "name": "Regex example HTML \u6807\u8BB0",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u624B\u673A\u53F7",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u65E5\u671F",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u82F1\u6587\u6570\u5B57",
+      "passed": true
+    },
+    {
+      "name": "Regex example \u82F1\u6587\u6570\u5B57 4\u201340",
+      "passed": true
+    },
+    {
+      "name": "Match groups, replacement templates, C# quoting",
+      "passed": true
+    },
+    {
+      "name": "Regex rejects malformed and excessive operations",
+      "passed": true
+    },
+    {
+      "name": "Sequence persistence with separate ABC and XYZ prefixes",
+      "passed": true
+    },
+    {
+      "name": "One million in-memory orders",
+      "passed": true
+    },
+    {
+      "name": "WinForms CRC16 sample",
+      "passed": true
+    },
+    {
+      "name": "WinForms FCS sample",
+      "passed": true
+    },
+    {
+      "name": "WinForms ACC sample",
+      "passed": true
+    },
+    {
+      "name": "WinForms LRC sample",
+      "passed": true
+    }
+  ]
+}

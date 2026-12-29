@@ -33,6 +33,8 @@
 | IEC 60870-5-104 | HslCommunicationDemo/Instrument/FormIEC104.cs、FormIEC104Server.cs |
 | 机器人与数控 | FormFanucRobot、FormEstunTcp、FormABBWebApi、FormKuka、FormYRC1000、FormYamahaRCX、FormCncFanuc 等对应窗体 |
 | 消息通信 | FormMqttClient、FormMqttServer、FormMqttSyncClient、FormWebsocketClient、FormWebsocketServer、FormWebsocketQANet |
+| 本地调试 | FormByteTransfer、FormSeqCreate、HslDebug/FormCheck、FormRegexTest |
+| TCP、UDP、串口调试 | HslDebug/FormTcpDebug、FormTcpServer、FormSerialDebug、DebugControl 和 PacketMessageItem |
 | 已支持的入口、窗口类型和本机验收 | [按设备逐项查阅](baseline/device-matrix.tsv) |
 
 ## 组件和本地文件

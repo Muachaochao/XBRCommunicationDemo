@@ -61,6 +61,8 @@ public partial class MainViewModel
         SimulationPath = Path.Combine(directory, "simulation-table.xml");
         TablePath = Path.Combine(directory, "point-table.xml");
         HistoryPath = Path.Combine(directory, "trend.csv");
+        if (IsTerminal) { InitializeTerminal(); return; }
+        if (IsUtility) { InitializeUtility(directory); return; }
         if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
         if (IsCnc) { InitializeCnc(directory); return; }
@@ -150,6 +152,7 @@ public partial class MainViewModel
     {
         try
         {
+            if (Terminal != null) { await Terminal.StartAsync(); return; }
             var port = int.Parse(ServerPort);
             if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
             else if (IsMessaging) await StartMessageServer(port);
@@ -240,6 +243,8 @@ public partial class MainViewModel
         if (!CanQuickStart || Tags.Count > 0) return;
         await Run(async () =>
         {
+            if (Terminal != null) { await Terminal.StartAsync(true); return; }
+            if (IsUtility) { await Utility!.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }
             if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
@@ -417,6 +422,8 @@ public partial class MainViewModel
     }
     private async Task StopSimulatorAsync()
     {
+        if (Terminal != null) { await Terminal.StopAsync(); return; }
+        if (IsUtility) return;
         if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
         else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
         else if (IsCnc) await Cnc.StopAsync();

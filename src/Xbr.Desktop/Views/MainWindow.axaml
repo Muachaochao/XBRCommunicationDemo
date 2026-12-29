@@ -74,9 +74,12 @@
               <MenuItem Header="Modbus 服务端" Command="{Binding OpenCommand}" CommandParameter="FormModbusServer"/>
               <Separator/>
               <MenuItem Header="TCP 调试" Command="{Binding OpenCommand}" CommandParameter="FormTcpDebug"/>
+              <MenuItem Header="TCP 服务端" Command="{Binding OpenCommand}" CommandParameter="FormTcpServer"/>
               <MenuItem Header="串口调试" Command="{Binding OpenCommand}" CommandParameter="FormSerialDebug"/>
               <MenuItem Header="字节转换" Command="{Binding OpenCommand}" CommandParameter="FormByteTransfer"/>
+              <MenuItem Header="报文校验" Command="{Binding OpenCommand}" CommandParameter="FormCheck"/>
               <MenuItem Header="正则表达式" Command="{Binding OpenCommand}" CommandParameter="FormRegexTest"/>
+              <MenuItem Header="流水号生成器" Command="{Binding OpenCommand}" CommandParameter="FormSeqCreate"/>
             </MenuFlyout>
           </Button.Flyout>
         </Button>

@@ -73,7 +73,7 @@ internal static class DeviceValues
         Check(result);
     }
 
-    private static Encoding StringEncoding(string? encoding) => encoding switch
+    internal static Encoding StringEncoding(string? encoding) => encoding switch
     {
         null => Encoding.UTF8,
         "Unicode" => Encoding.Unicode,
@@ -91,7 +91,7 @@ internal static class DeviceValues
         _ => throw new FormatException("单值请用 1、0、True 或 False。On 和 Off 仅用于布尔数组。")
     };
 
-    private static T Number<T>(string value) where T : INumberBase<T>
+    internal static T Number<T>(string value) where T : INumberBase<T>
     {
         if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
             return T.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -102,7 +102,7 @@ internal static class DeviceValues
 
     // The original read/write control accepts [from:to] and [value*count].
     // Check the range length before expanding so malformed input cannot exhaust memory.
-    private static string[] Expand(string token, bool numeric)
+    internal static string[] Expand(string token, bool numeric)
     {
         var match = numeric ? Regex.Match(token, @"^\[(-?[0-9]+)([:*])(-?[0-9]+)\]$", RegexOptions.CultureInvariant) : Match.Empty;
         if (!match.Success)

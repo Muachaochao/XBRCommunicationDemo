@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.UtilityView" x:DataType="vm:UtilityViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBox.toolEditor"><Setter Property="Height" Value="216"/></Style>
+    <Style Selector="TextBox#RegexCode"><Setter Property="Height" Value="108"/></Style>
+    <Style Selector="arc|CopyButton.toolCopy"><Setter Property="IsIconOnly" Value="False"/></Style>
+    <Style Selector="views|UtilityView.compact TextBox.toolEditor"><Setter Property="Height" Value="132"/></Style>
+    <Style Selector="views|UtilityView.compact TextBox#RegexCode"><Setter Property="Height" Value="78"/></Style>
+    <Style Selector="views|UtilityView.compact arc|CopyButton.toolCopy"><Setter Property="IsIconOnly" Value="True"/></Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="14" Margin="0,12,0,8" IsEnabled="{Binding !Session.IsBusy}">
+    <StackPanel Spacing="12" IsVisible="{Binding IsBytes}">
+      <WrapPanel Classes="fields">
+        <StackPanel Spacing="5" Width="148">
+          <TextBlock Classes="caption" Text="数据类型"/>
+          <ComboBox x:Name="ByteType" SelectedItem="{Binding Format, Mode=TwoWay}" ItemsSource="{Binding Formats}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel Spacing="5" IsVisible="{Binding Numeric}">
+          <TextBlock Classes="caption" Text="字节序"/>
+          <arc:SegmentedControl x:Name="ByteOrder" SelectedIndex="{Binding OrderIndex, Mode=TwoWay}">
+            <arc:SegmentedItem Content="ABCD"/>
+            <arc:SegmentedItem Content="BADC"/>
+            <arc:SegmentedItem Content="CDAB"/>
+            <arc:SegmentedItem Content="DCBA"/>
+          </arc:SegmentedControl>
+        </StackPanel>
+        <CheckBox Content="字符串按字反转" IsChecked="{Binding Reverse}" IsVisible="{Binding UsesText}" VerticalAlignment="Bottom"/>
+        <StackPanel Spacing="5" IsVisible="{Binding IsTime}" Width="190">
+          <TextBlock Classes="caption" Text="起始时间"/>
+          <TextBox Text="{Binding Epoch}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="8">
+          <arc:Button Variant="Primary" Size="Medium" x:Name="ByteForward" Content="{Binding ForwardLabel}" Command="{Binding ProcessCommand}" CommandParameter="forward"/>
+          <arc:Button Variant="Secondary" Size="Medium" x:Name="ByteReverse" Content="{Binding ReverseLabel}" Command="{Binding ProcessCommand}" CommandParameter="reverse"/>
+        </StackPanel>
+      </WrapPanel>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsRegex}" Spacing="10">
+      <Grid ColumnDefinitions="*,160,166" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="caption" Text="正则表达式"/>
+          <TextBox Classes="mono" x:Name="PatternField" Text="{Binding Pattern}" MaxLength="2048" PlaceholderText="输入表达式，或选择常用示例"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="caption" Text="匹配选项"/>
+          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Options}" SelectedItem="{Binding Option, Mode=TwoWay}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Classes="caption" Text="常用示例"/>
+          <ComboBox x:Name="PatternList" HorizontalAlignment="Stretch" PlaceholderText="选择表达式" ItemsSource="{Binding Samples}" SelectedItem="{Binding Sample, Mode=TwoWay}"/>
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="caption" Text="替换模板   ·   支持 $1、$&amp;、x、x.Trim()、x.ToUpper()、x.ToLower()"/>
+          <TextBox Classes="mono" x:Name="ReplacementField" Text="{Binding Replacement}" MaxLength="512" PlaceholderText="留空则删除匹配内容"/>
+        </StackPanel>
+        <arc:Button Grid.Column="1" x:Name="RegexMatch" Variant="Primary" VerticalAlignment="Bottom" Size="Medium" Command="{Binding ProcessCommand}" CommandParameter="match">匹配</arc:Button>
+        <arc:Button Grid.Column="2" x:Name="RegexReplace" Variant="Secondary" VerticalAlignment="Bottom" Size="Medium" Command="{Binding ProcessCommand}" CommandParameter="replace">替换</arc:Button>
+      </Grid>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsChecksum}" Spacing="10">
+      <WrapPanel Classes="fields">
+        <arc:SegmentedControl x:Name="CheckSelector" SelectedIndex="{Binding CheckMode, Mode=TwoWay}">
+          <arc:SegmentedItem Content="CRC16"/><arc:SegmentedItem Content="FCS"/><arc:SegmentedItem Content="ACC"/><arc:SegmentedItem Content="LRC"/>
+        </arc:SegmentedControl>
+        <TextBlock Text="{Binding CheckPurpose}" Classes="caption"/>
+        <arc:Button Variant="Ghost" Command="{Binding CheckExampleCommand}">载入原版示例</arc:Button>
+      </WrapPanel>
+      <WrapPanel Classes="fields">
+        <StackPanel Spacing="4"><TextBlock Classes="caption" Text="输入格式"/><arc:SegmentedControl SelectedIndex="{Binding CheckEncoding, Mode=TwoWay}"><arc:SegmentedItem Content="Hex"/><arc:SegmentedItem Content="ASCII"/></arc:SegmentedControl></StackPanel>
+        <StackPanel Spacing="4" Width="106" IsVisible="{Binding IsCrc}"><TextBlock Classes="caption" Text="多项式"/><TextBox Text="{Binding Polynomial}"/></StackPanel>
+        <StackPanel Spacing="4" Width="106" IsVisible="{Binding IsCrc}"><TextBlock Classes="caption" Text="填充因子"/><TextBox Text="{Binding FillValue}"/></StackPanel>
+        <StackPanel Spacing="4" Width="106" IsVisible="{Binding !IsCrc}"><TextBlock Classes="caption" Text="头部字节数"/><TextBox Text="{Binding SkipHead}"/></StackPanel>
+        <StackPanel Spacing="4" Width="106" IsVisible="{Binding !IsCrc}"><TextBlock Classes="caption" Text="尾部字节数"/><TextBox Text="{Binding SkipTail}"/></StackPanel>
+        <arc:Button Variant="Primary" Size="Medium" VerticalAlignment="Bottom" Command="{Binding ProcessCommand}" CommandParameter="calculate" x:Name="CalculateCheck">计算</arc:Button>
+        <arc:Button Variant="Secondary" Size="Medium" VerticalAlignment="Bottom" Command="{Binding ProcessCommand}" CommandParameter="verify" x:Name="VerifyCheck">校验</arc:Button>
+      </WrapPanel>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsOrder}" Spacing="10">
+      <TextBlock Classes="title" Text="生成流水号"/>
+      <TextBlock Classes="caption" Text="固定前缀 ABC 与自定义前缀共用递增计数。日期格式为 yyyyMMdd，序号至少 7 位。计数保存在本机，跨日期连续。"/>
+      <WrapPanel Classes="fields">
+        <arc:Button x:Name="DefaultOrder" Variant="Primary" Size="Medium" Command="{Binding ProcessCommand}" CommandParameter="abc">获取 ABC 流水号</arc:Button>
+        <TextBox Width="112" MaxLength="24" Text="{Binding Prefix}" PlaceholderText="自定义前缀"/>
+        <arc:Button Variant="Secondary" Size="Medium" Command="{Binding ProcessCommand}" CommandParameter="custom">自定义取号</arc:Button>
+        <arc:Button x:Name="OrderBenchmark" Variant="Secondary" Size="Medium" Command="{Binding ProcessCommand}" CommandParameter="million">百万次性能测试</arc:Button>
+      </WrapPanel>
+      <TextBlock Classes="caption" Text="运行示例和性能测试使用独立的内存计数。"/>
+    </StackPanel>
+    <Grid x:Name="ResultsGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,*" RowSpacing="6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding !IsOrder}">
+        <TextBlock Classes="title" Text="输入"/>
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding InputStats}"/>
+        <arc:Button Grid.Column="2" Variant="Ghost" Command="{Binding ClearCommand}">清空</arc:Button>
+      </Grid>
+      <TextBox x:Name="ToolInput" Grid.Row="1" IsVisible="{Binding !IsOrder}" Text="{Binding Input}" Classes="mono toolEditor" PlaceholderText="{Binding Hint}" MaxLength="131072" VerticalContentAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap" Padding="12"/>
+      <Grid x:Name="ResultHeading" Grid.Column="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Classes="title" Text="结果"/>
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Summary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}"/>
+        <arc:Button Grid.Column="2" Variant="Ghost" IsVisible="{Binding !IsOrder}" x:Name="ResultToInput" Command="{Binding ReuseCommand}" IsEnabled="{Binding !!Output.Length}">填入左侧</arc:Button>
+        <arc:Button Grid.Column="2" Variant="Ghost" IsVisible="{Binding IsOrder}" Command="{Binding ClearCommand}">清空</arc:Button>
+        <arc:CopyButton Grid.Column="3" Value="{Binding Output}" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败" Classes="toolCopy" AutomationProperties.Name="复制结果" IsEnabled="{Binding !!Output.Length}"/>
+      </Grid>
+      <TextBox x:Name="ToolOutput" Grid.Column="1" Grid.Row="1" Text="{Binding TextPreview, Mode=OneWay}" Classes="mono toolEditor" VerticalContentAlignment="Top" AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap" Padding="12" Background="{DynamicResource StudioMuted}" PlaceholderText="运行后在这里查看结果"/>
+    </Grid>
+    <StackPanel Spacing="10" IsVisible="{Binding IsBytes}">
+      <WrapPanel Classes="fields">
+        <TextBlock Classes="caption" Text="文本工具"/>
+        <arc:Button Variant="Secondary" Command="{Binding ProcessCommand}" CommandParameter="url">URL 编码</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding ProcessCommand}" CommandParameter="unurl">URL 解码</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding ProcessCommand}" CommandParameter="deflate">压缩</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding ProcessCommand}" CommandParameter="inflate">解压缩</arc:Button>
+        <TextBlock Text="Deflate 使用 UTF-8 文本与 Hex 互转" Classes="caption"/>
+      </WrapPanel>
+      <Separator/>
+      <WrapPanel Classes="fields">
+        <TextBlock Classes="caption" Text="文件工具"/>
+        <arc:Button Variant="Secondary" Click="OpenFile">打开文件</arc:Button>
+        <arc:Button Variant="Secondary" Click="SaveFile" IsEnabled="{Binding CanSave}">保存字节</arc:Button>
+        <arc:Button Variant="Secondary" Click="DigestFile">文件 MD5</arc:Button>
+        <arc:Button Variant="Secondary" Click="PasteImage">剪贴板图片转 Base64</arc:Button>
+      </WrapPanel>
+      <TextBlock Classes="caption" Text="可拖入 1 MiB 以内的文件。选择 Base64 类型可直接读取文件编码。"/>
+    </StackPanel>
+    <StackPanel Spacing="6" IsVisible="{Binding ShowToolCode}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="title" Text="C# 示例"/>
+        <arc:CopyButton Grid.Column="1" Value="{Binding Code}" Label="复制代码" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" IsEnabled="{Binding !!Code.Length}"/>
+      </Grid>
+      <TextBox x:Name="RegexCode" Text="{Binding Code, Mode=OneWay}" Classes="mono" AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap" Padding="12" Background="{DynamicResource StudioMuted}"/>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

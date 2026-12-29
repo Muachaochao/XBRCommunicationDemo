@@ -46,7 +46,22 @@ public static class DeviceCatalog
         "FormWeConModbus" => "WeCon LX5V",
         _ => null
     };
-    public static bool IsNative(string form) => ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
+    public static string? TerminalTitle(string form) => form switch
+    {
+        "FormTcpDebug" => "TCP / UDP 调试",
+        "FormTcpServer" => "TCP / UDP 调试",
+        "FormSerialDebug" => "串口调试",
+        _ => null
+    };
+    public static string? UtilityTitle(string form) => form switch
+    {
+        "FormByteTransfer" => "字节转换",
+        "FormRegexTest" => "正则表达式",
+        "FormCheck" => "报文校验",
+        "FormSeqCreate" => "流水号生成器",
+        _ => null
+    };
+    public static bool IsNative(string form) => TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
         MessagingDefinition.ForPage(form) != null || form is "FormIEC104" or "FormIEC104Server" ||
         form == "FormCncFanuc" || form == "FormFanucCncServer" && FanucCncService.Available;
 

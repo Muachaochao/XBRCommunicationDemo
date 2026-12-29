@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.TerminalView" x:DataType="vm:TerminalViewModel">
+  <UserControl.Styles>
+    <Style Selector="WrapPanel.tools">
+      <Setter Property="ItemSpacing" Value="10"/>
+      <Setter Property="LineSpacing" Value="8"/>
+    </Style>
+    <Style Selector="TextBlock.form">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+    </Style>
+    <Style Selector="DataGrid#TerminalGrid">
+      <Setter Property="Height" Value="184"/>
+    </Style>
+    <Style Selector="views|TerminalView.compact DataGrid#TerminalGrid">
+      <Setter Property="Height" Value="130"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Margin="0,10,0,5" Spacing="10">
+    <WrapPanel Classes="tools" IsVisible="{Binding !Online}">
+      <arc:SegmentedControl SelectedIndex="{Binding Transport, Mode=TwoWay}" x:Name="TransportKind" IsVisible="{Binding Network}" IsEnabled="{Binding CanEdit}">
+        <arc:SegmentedItem Content="TCP"/>
+        <arc:SegmentedItem Content="UDP"/>
+      </arc:SegmentedControl>
+      <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding Server}" IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="监听端口" Classes="form"/>
+        <TextBox Width="84" Text="{Binding Session.ServerPort}" x:Name="DebugPort"/>
+        <CheckBox Content="仅本机" IsChecked="{Binding Session.LoopbackOnly}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHandshake}" IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="本地端口" Classes="form"/>
+        <TextBox Width="92" Text="{Binding BindPort}" PlaceholderText="自动分配"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding Session.UsingCom}" IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="流控制" Classes="form"/>
+        <ComboBox Width="142" ItemsSource="{Binding FlowOptions}" SelectedIndex="{Binding Flow, Mode=TwoWay}"/>
+        <CheckBox Content="读至缓冲为空" IsChecked="{Binding UntilEmpty}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7" IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="缓冲 / B" Classes="form"/>
+        <TextBox Width="80" Text="{Binding BufferSize}" ToolTip.Tip="TCP 与串口单次读取缓冲，UDP 为每个数据报的显示上限"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" IsVisible="{Binding Server}">
+        <arc:Button Variant="Primary" Size="Medium" x:Name="ListenTerminal" Content="启动服务" IsVisible="{Binding !Online}" IsEnabled="{Binding CanEdit}" Command="{Binding Session.StartServerCommand}"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Counts}" Classes="caption" VerticalAlignment="Center"/>
+    </WrapPanel>
+    <Grid IsVisible="{Binding Online}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+      <TextBlock Text="{Binding EndpointSummary}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EndpointSummary}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Text="{Binding Counts}" Classes="caption"/>
+      <arc:Button Grid.Column="2" Variant="Secondary" x:Name="StopTerminal" Content="关闭服务" IsVisible="{Binding Server}" Command="{Binding Session.StopServerCommand}" IsEnabled="{Binding !Session.IsBusy}"/>
+      <arc:Button Grid.Column="2" Variant="Secondary" x:Name="DebugDisconnect" Content="断开连接" IsVisible="{Binding !Server}" Command="{Binding Session.DisconnectCommand}" IsEnabled="{Binding !Session.IsBusy}"/>
+    </Grid>
+    <TabControl Classes="device" SelectedIndex="{Binding Tab, Mode=TwoWay}" x:Name="DebugTabs">
+      <TabItem Header="收发记录">
+        <StackPanel Margin="0,9,0,0" Spacing="8">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+            <ComboBox Width="88" ItemsSource="{Binding Directions}" SelectedIndex="{Binding Direction, Mode=TwoWay}" ToolTip.Tip="显示方向" AutomationProperties.Name="方向"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="接收" Classes="form"/>
+              <ComboBox Width="118" ItemsSource="{Binding Encodings}" SelectedItem="{Binding ReceiveEncoding, Mode=TwoWay}"/>
+            </StackPanel>
+            <TextBox Grid.Column="2" x:Name="TerminalFilter" Text="{Binding Filter}" PlaceholderText="搜索内容、Hex 或对端"/>
+            <CheckBox Grid.Column="3" Content="暂停显示" IsChecked="{Binding Paused}" x:Name="PauseFrames"/>
+            <arc:Button Grid.Column="4" Variant="Ghost" Command="{Binding ClearFramesCommand}" ToolTip.Tip="清空记录并将计数归零">清空</arc:Button>
+          </Grid>
+          <DataGrid x:Name="TerminalGrid" IsReadOnly="True" AutoGenerateColumns="False" RowHeight="29"
+          ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame, Mode=TwoWay}" DoubleTapped="FrameDetails">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="vm:TerminalRow" Header="#" Binding="{Binding Id}" Width="48"/>
+              <DataGridTextColumn x:DataType="vm:TerminalRow" Header="时间" Binding="{Binding Time}" Width="130"/>
+              <DataGridTemplateColumn Header="方向" Width="62">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:TerminalRow">
+                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <arc:Badge IsVisible="{Binding IsRx}" Size="Small" Content="RX" Tone="Success"/>
+                      <arc:Badge IsVisible="{Binding !IsRx}" Size="Small" Content="TX" Tone="Info"/>
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn x:DataType="vm:TerminalRow" Header="对端" Binding="{Binding Endpoint}" Width="148"/>
+              <DataGridTextColumn x:DataType="vm:TerminalRow" Header="字节" Binding="{Binding Length}" Width="64"/>
+              <DataGridTextColumn x:DataType="vm:TerminalRow" Header="内容 · 双击查看详情" Binding="{Binding Preview}" Width="*" MinWidth="160"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="详细报文">
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <WrapPanel Classes="tools">
+            <TextBlock Text="{Binding CurrentSize}" Classes="caption"/>
+            <arc:Button Variant="Secondary" Command="{Binding CopyToSendCommand}" IsEnabled="{Binding !!CurrentHex.Length}">填入发送框</arc:Button>
+            <arc:CopyButton Label="复制 Hex" IsIconOnly="False" CopiedLabel="已复制" FailedLabel="复制失败" Value="{Binding CurrentHex}" IsEnabled="{Binding !!CurrentHex.Length}"/>
+          </WrapPanel>
+          <TextBox Classes="mono" Text="{Binding CurrentText, Mode=OneWay}" Height="88" TextWrapping="Wrap" IsReadOnly="True" AcceptsReturn="True"/>
+          <TextBox Classes="mono" Text="{Binding CurrentHex, Mode=OneWay}" Height="96" TextWrapping="Wrap" IsReadOnly="True" AcceptsReturn="True"/>
+          <TextBlock Classes="caption" Text="{Binding AddressHint}"/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="数据包列表">
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <WrapPanel Classes="tools">
+            <TextBox Width="148" PlaceholderText="名称" Text="{Binding PacketName}"/>
+            <TextBox Width="156" PlaceholderText="说明" Text="{Binding PacketDescription}"/>
+            <arc:Button Variant="Secondary" Command="{Binding AddPacketCommand}" x:Name="AddPacket">添加发送框内容</arc:Button>
+            <arc:Button Variant="Ghost" Command="{Binding LoadPacketCommand}">填入</arc:Button>
+            <arc:Button Variant="Ghost" Command="{Binding DeletePacketCommand}">移除</arc:Button>
+          </WrapPanel>
+          <DataGrid x:Name="PacketList" ItemsSource="{Binding Packets}" SelectedItem="{Binding SelectedPacket, Mode=TwoWay}"
+          DoubleTapped="LoadSelected" IsReadOnly="True" AutoGenerateColumns="False" Height="158" RowHeight="30">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="vm:PacketPreset" Header="名称" Binding="{Binding Name}" Width="156"/>
+              <DataGridTextColumn x:DataType="vm:PacketPreset" Header="说明" Binding="{Binding Description}" Width="186"/>
+              <DataGridTextColumn x:DataType="vm:PacketPreset" Header="发送内容" Binding="{Binding Message}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <WrapPanel Classes="tools">
+            <arc:Button Variant="Secondary" Click="ImportPackets">导入 XML</arc:Button>
+            <arc:Button Variant="Secondary" Click="ExportPackets">导出 XML</arc:Button>
+            <TextBlock Text="沿用原版 PacketMessageItem 字段。双击填入发送框。" Classes="caption"/>
+          </WrapPanel>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="连接握手" IsVisible="{Binding HasHandshake}">
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <TextBlock Text="每行一条 Hex，收到对端数据后再发送下一条。握手内容只保留在本页。" Classes="caption"/>
+          <TextBox Text="{Binding Handshake}" IsEnabled="{Binding CanEdit}" Classes="mono" AcceptsReturn="True" Height="170" MaxLength="65535" TextWrapping="Wrap" PlaceholderText="留空则直接连接"/>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+    <WrapPanel Classes="tools" IsVisible="{Binding Server}">
+      <TextBlock Text="{Binding PeerStatus}" Classes="form"/>
+      <ComboBox Width="214" ItemsSource="{Binding Peers}" SelectedItem="{Binding Peer, Mode=TwoWay}" PlaceholderText="等待对端" IsEnabled="{Binding !Broadcast}"/>
+      <CheckBox IsChecked="{Binding Broadcast}" Content="广播"/>
+      <TextBlock Text="{Binding AddressHint}" Classes="caption"/>
+    </WrapPanel>
+    <WrapPanel Classes="tools">
+      <StackPanel Orientation="Horizontal" Spacing="7">
+        <TextBlock Text="发送" Classes="form"/>
+        <ComboBox Width="122" ItemsSource="{Binding Encodings}" SelectedItem="{Binding SendEncoding, Mode=TwoWay}" IsEnabled="{Binding !IsSending}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7">
+        <TextBlock Text="追加" Classes="form"/>
+        <ComboBox Width="104" ItemsSource="{Binding Endings}" SelectedItem="{Binding Ending, Mode=TwoWay}" IsEnabled="{Binding !IsSending}"/>
+      </StackPanel>
+      <CheckBox Content="列表顺序" IsChecked="{Binding UseList}" IsEnabled="{Binding !IsSending}"/>
+      <CheckBox Content="自动返回" IsChecked="{Binding AutoReply}" IsEnabled="{Binding Online}" ToolTip.Tip="开启时固定发送框内容，收到数据后返回给该对端"/>
+      <StackPanel Orientation="Horizontal" Spacing="5" IsEnabled="{Binding !IsSending}">
+        <CheckBox IsChecked="{Binding Cycle}" Content="循环"/>
+        <TextBox Text="{Binding Interval}" Width="72" IsEnabled="{Binding Cycle}"/>
+        <TextBlock Text="ms" Classes="caption"/>
+      </StackPanel>
+    </WrapPanel>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBox x:Name="TerminalPayload" Height="64" Classes="mono" MaxLength="131072" AcceptsReturn="True" TextWrapping="Wrap"
+      Text="{Binding TxText}" PlaceholderText="{Binding PayloadHint}" IsReadOnly="{Binding IsSending}" ToolTip.Tip="可用单独一行 &lt;sleep=100&gt; 将报文分段并延时发送"/>
+      <arc:Button Grid.Column="1" x:Name="SendTerminal" Width="100" Height="62" Variant="Primary" IsEnabled="{Binding CanSend}" IsVisible="{Binding !IsSending}" Command="{Binding SendCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="Send" Size="16"/>
+          <TextBlock Text="发送"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Grid.Column="1" x:Name="StopSending" Width="100" Height="62" Variant="Secondary" IsVisible="{Binding IsSending}" Command="{Binding StopSendingCommand}">停止发送</arc:Button>
+    </Grid>
+  </StackPanel>
+</UserControl>

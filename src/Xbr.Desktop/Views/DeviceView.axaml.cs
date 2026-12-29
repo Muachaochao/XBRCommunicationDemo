@@ -53,6 +53,8 @@ public partial class DeviceView : UserControl
         ProtocolHost.Child = viewModel switch
         {
             null => null,
+            { Terminal: { } terminal } => new TerminalView { DataContext = terminal },
+            { Utility: { } utility } => new UtilityView { DataContext = utility },
             { IsIec: true } => new Iec104View(),
             { IsMessaging: true } => new MessagingView(),
             { IsCnc: true } => new CncView(),

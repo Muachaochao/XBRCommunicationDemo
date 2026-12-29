@@ -182,17 +182,17 @@ Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Classic	See 
 Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Classic	See ClassicCatalog
 Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Classic	See ClassicCatalog
 Freedom[自由协议]	FormFreedomSerial	Serial [串口]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormRegexTest	Regex [正则表达式]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormCheck	Check [校验码调试]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormSerialDebug	Serial [串口调试]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormTcpDebug	Tcp/Ip Client [网口调试]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormTcpServer	Tcp/Ip Server [网口调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormRegexTest	Regex [正则表达式]	Avalonia	PASS Local regex, three IPv4 matches and C# sample
+Debug About[调试技术]	FormCheck	Check [校验码调试]	Avalonia	PASS Local CRC16, 6-byte Modbus request plus 84 0A
+Debug About[调试技术]	FormSerialDebug	Serial [串口调试]	Avalonia	PASS Local serial debug over TCP request and reply with CRC16
+Debug About[调试技术]	FormTcpDebug	Tcp/Ip Client [网口调试]	Avalonia	PASS Local TCP request and reply with CRC16
+Debug About[调试技术]	FormTcpServer	Tcp/Ip Server [网口调试]	Avalonia	PASS Local TCP request and reply with CRC16
 Debug About[调试技术]	FormSerialToTcp	Serial2Tcp [串口转网口]	Classic	See ClassicCatalog
 Debug About[调试技术]	FormTcpToTcp	Tcp2Tcp [网口转网口]	Classic	See ClassicCatalog
 Debug About[调试技术]	FormPingIpAddress	PingTest [网络测试]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormByteTransfer	Bytes Data [数据调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormByteTransfer	Bytes Data [数据调试]	Avalonia	PASS Local Int32 array to DCBA bytes
 Debug About[调试技术]	FormMail	Mail [邮件调试]	Classic	See ClassicCatalog
-Debug About[调试技术]	FormSeqCreate	Order Number [订单号调试]	Classic	See ClassicCatalog
+Debug About[调试技术]	FormSeqCreate	Order Number [订单号调试]	Avalonia	PASS Local ABC and XYZ sequence without using persistent counters
 Debug About[调试技术]	FormRegister	Regist [注册码调试]	Classic	See ClassicCatalog
 Debug About[调试技术]	FormHslVpn	PortMapping [端口映射]	Classic	See ClassicCatalog
 Hsl Protocal[HSL 协议]	FormSimplifyNet	Simplify Net [同步交互]	Classic	See ClassicCatalog

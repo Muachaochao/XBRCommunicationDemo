@@ -154,7 +154,9 @@ public partial class MainWindow : Window
             if (simulate)
             {
                 if (prior?.Page.Key == page.Key && vm.HasSeries) vm.PlcSeries = prior.PlcSeries;
-                Model.Notify("正在启动本机联调…");
+                if (prior?.Page.Key == page.Key && prior.Terminal is { } debug && vm.Terminal != null)
+                    vm.Terminal.Transport = debug.Transport;
+                Model.Notify(vm.IsUtility ? "正在运行示例…" : "正在启动本机联调…");
                 await vm.StartDemoAsync();
                 if (!closing && Model.ActiveSession == vm) Model.Notify(vm.LastAction, vm.HasError);
             }
@@ -196,6 +198,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            if (session.IsUtility) { Model.Notify("本地工具不保存连接。可以在工具页复制结果。"); return; }
             var name = session.DisplayName;
             if (copy || session.BookmarkId == null)
             {

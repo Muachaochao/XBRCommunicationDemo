@@ -21,7 +21,7 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **158 个原生入口** 完成本机用例，**80 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **165 个原生入口** 完成本机用例，**73 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
@@ -32,6 +32,8 @@
 | [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
 | [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |
 | [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |
+| [本地调试](docs/baseline/screenshots/byte-transform.png) | 字节、字节序、编码、校验码、正则表达式及流水号 |
+| [TCP、UDP 与串口调试](docs/baseline/screenshots/terminal-tcp.png) | 自定义收发、分段延时、单播及广播、握手、数据包 XML、暂停与筛选 |
 
 [逐项设备清单](docs/baseline/device-matrix.tsv) · [原版与新界面报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
 

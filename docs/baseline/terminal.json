@@ -1,0 +1,67 @@
+{
+  "total": 15,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "TCP loopback request, direct response, counters, clear",
+      "passed": true
+    },
+    {
+      "name": "TCP two peers, unicast and broadcast",
+      "passed": true
+    },
+    {
+      "name": "TCP handshake, no reply timeout, cancellation",
+      "passed": true
+    },
+    {
+      "name": "TCP collision detection and rebind",
+      "passed": true
+    },
+    {
+      "name": "TCP client bind port and bounded history",
+      "passed": true
+    },
+    {
+      "name": "UDP loopback request, direct response, counters, clear",
+      "passed": true
+    },
+    {
+      "name": "UDP two peers, unicast and broadcast",
+      "passed": true
+    },
+    {
+      "name": "UDP handshake, no reply timeout, cancellation",
+      "passed": true
+    },
+    {
+      "name": "UDP collision detection and rebind",
+      "passed": true
+    },
+    {
+      "name": "UDP client bind port and bounded history",
+      "passed": true
+    },
+    {
+      "name": "TCP disconnect visible and released",
+      "passed": true
+    },
+    {
+      "name": "TCP stream segmented into 2-byte reads",
+      "passed": true
+    },
+    {
+      "name": "UDP short preview preserves datagram count",
+      "passed": true
+    },
+    {
+      "name": "Serial and terminal validation before opening hardware",
+      "passed": true
+    },
+    {
+      "name": "Encodings, suffixes, delay lines",
+      "passed": true
+    }
+  ]
+}

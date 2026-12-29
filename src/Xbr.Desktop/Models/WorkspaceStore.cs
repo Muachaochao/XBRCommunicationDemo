@@ -5,6 +5,8 @@ using Xbr.Communication;
 
 namespace Xbr.Desktop.Models;
 
+public sealed record TerminalBookmark(int Transport, string BindPort, string BufferSize, int Flow, bool UntilEmpty, int SerialKind,
+    SerialSettings? Com, string Tx, string Rx, string Ending, string Interval);
 public sealed record IecBookmark(string Station, string ServerStation, string PointCount, int Kind);
 public sealed record SeriesStyle(bool Plot, string Color, bool Dashed);
 
@@ -15,11 +17,11 @@ public sealed record ConnectionBookmark(
     ModbusServerOptions? Server = null, PlcOptions? PlcServer = null, string? RobotUnit = null,
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
-    string Length = "1", string StringLength = "10", IecBookmark? Iec = null)
+    string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null)
 {
     [JsonIgnore]
     public string Detail => IsServer ? $"本机 · {ServerPort}" :
-        Plc?.Serial is { } com ? $"{com.Name} · {com.BaudRate}" : $"{Host}:{Port}";
+        (Plc?.Serial ?? Terminal?.Com) is { } com ? $"{com.Name} · {com.BaudRate}" : $"{Host}:{Port}";
     [JsonIgnore] public Bitmap Icon => DeviceCatalog.Page(Form).Icon;
 }
 

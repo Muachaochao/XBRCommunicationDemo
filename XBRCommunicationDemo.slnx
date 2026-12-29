@@ -11,6 +11,8 @@
     <Project Path="probes/MonitoringSoak/MonitoringSoak.csproj" />
     <Project Path="probes/RobotIntegration/RobotIntegration.csproj" />
     <Project Path="probes/ServerSimulationIntegration/ServerSimulationIntegration.csproj" />
+    <Project Path="probes/UtilityIntegration/UtilityIntegration.csproj" />
+    <Project Path="probes/TerminalIntegration/TerminalIntegration.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Xbr.Communication/Xbr.Communication.csproj" />

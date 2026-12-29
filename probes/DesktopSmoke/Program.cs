@@ -505,6 +505,8 @@ internal static partial class Program
         Await(window.CloseDocumentsAsync());
         VerifyMeters(shell);
         VerifyIec(shell);
+        VerifyUtilities(shell);
+        VerifyTerminal(shell);
         var server = window.OpenDevice("FormS7Server");
         Pump(180);
         Check(server.SelectedTab == 4 && ((TabControl)Named("WorkspaceTabs")).SelectedIndex == 4, "Opening service page did not select the server tab");
@@ -580,9 +582,11 @@ internal static partial class Program
                 vm.ConnectTimeout = "3000";
                 vm.ReceiveTimeout = "3000";
                 Await(vm.StartDemoAsync());
-                Check(!vm.HasError && vm.IsServerRunning && vm.IsConnected && vm.Host == "127.0.0.1", vm.LastAction);
+                Check(!vm.HasError && (vm.IsUtility || vm.IsServerRunning && vm.IsConnected && vm.Host == "127.0.0.1"), vm.LastAction);
                 string operation;
-                if (vm.IsIec)
+                if (vm.IsUtility) operation = CheckUtility(vm);
+                else if (vm.IsTerminal) operation = CheckTerminal(vm);
+                else if (vm.IsIec)
                 {
                     Check(vm.IecTotal == 600 && vm.IecComplete == 1 && vm.IecRows[1].Value == "23.5", vm.LastAction);
                     operation = "100 IOAs x 6 types, general interrogation completed";
@@ -716,6 +720,8 @@ internal static partial class Program
             window = new MainWindow(shell);
             window.Show();
             Pump(300);
+            if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
+            if (args.Contains("--utilities")) { VerifyUtilities(shell); return 0; }
             if (args.Contains("--iec")) { VerifyIec(shell); return 0; }
             if (args.Contains("--meters")) { VerifyMeters(shell); return 0; }
             if (args.Contains("--timings"))
