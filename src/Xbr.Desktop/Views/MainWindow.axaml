@@ -70,6 +70,7 @@
         <Button Classes="bar" Content="调试">
           <Button.Flyout>
             <MenuFlyout>
+              <MenuItem Header="报文日志" Click="JournalClicked" InputGesture="Ctrl+L"/>
               <MenuItem Header="本机联调" Click="DemoClicked" InputGesture="F5"/>
               <MenuItem Header="虚拟服务器" Click="ServerCenterClicked" InputGesture="F6"/>
               <MenuItem Header="Modbus TCP" Command="{Binding OpenCommand}" CommandParameter="FormModbus"/>
@@ -91,6 +92,7 @@
               <MenuItem Header="起始页" Click="HomeClicked" InputGesture="Ctrl+Home"/>
               <MenuItem Header="HSL 起始页" Click="ReferenceClicked"/>
               <MenuItem Header="联调工作台" Click="ModernClicked"/>
+              <MenuItem Header="活动文档" Click="MonitorClicked" InputGesture="F7"/>
               <MenuItem Header="设备列表" Click="ExplorerClicked"/>
               <MenuItem Header="保存列表" Click="BookmarksClicked" InputGesture="Ctrl+B"/>
               <Separator/>
@@ -159,16 +161,20 @@
       <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="14">
         <i:LucideIcon Kind="Activity" Size="15" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
         <TextBlock Grid.Column="1" Classes="connection" Classes.error="{Binding IsError}" Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"/>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+        <Button Classes="surface" Grid.Column="2" x:Name="DocumentCountButton" Padding="4,2" Click="MonitorClicked" ToolTip.Tip="查看所有文档  F7">
+          <StackPanel Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="PanelsTopLeft" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
           <TextBlock Classes="connection" Text="文档"/>
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding DocumentCount}"/>
         </StackPanel>
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+        </Button>
+        <Button Classes="surface" Grid.Column="3" x:Name="ConnectionCountButton" Padding="4,2" Click="OnlineClicked" ToolTip.Tip="定位已连接的设备">
+          <StackPanel Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="Cable" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
           <TextBlock Classes="connection" Text="连接"/>
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding ConnectedCount}"/>
         </StackPanel>
+        </Button>
         <Button Classes="surface" Grid.Column="4" x:Name="ServerCountButton" Padding="4,2" Click="ServerCenterClicked" ToolTip.Tip="打开虚拟服务器  F6">
           <StackPanel Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="Server" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
@@ -176,11 +182,13 @@
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding ServerCount}"/>
         </StackPanel>
         </Button>
-        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
+        <Button Classes="surface" Grid.Column="5" x:Name="MonitoringCountButton" Padding="4,2" Click="SamplingClicked" ToolTip.Tip="定位正在采集的文档">
+          <StackPanel Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="ChartLine" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
           <TextBlock Classes="connection" Text="采集"/>
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding MonitoringCount}"/>
         </StackPanel>
+        </Button>
       </Grid>
     </Border>
     <arc:Drawer x:Name="OptionsDrawer" Grid.RowSpan="3" Side="Right" PanelSize="448" Title="工作台设置"

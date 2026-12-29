@@ -509,6 +509,7 @@ public partial class MainViewModel
     }
     private void AppendSimulationLog(string message)
     {
+        Journal?.Message(message, HasError ? JournalSeverity.ERROR : JournalSeverity.INFO,"服务端");
         SimulationLog = $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}{SimulationLog}";
         if (SimulationLog.Length > 12000) SimulationLog = SimulationLog[..12000];
     }

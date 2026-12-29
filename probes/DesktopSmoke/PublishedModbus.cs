@@ -26,7 +26,7 @@ internal static partial class Program
 
     private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0, bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        var fixture = port == 0 ? new Fixture("normal", includeTransaction: preferences) : null;
+        var fixture = port == 0 && target != "FormLogRender" ? new Fixture("normal", includeTransaction: preferences) : null;
         try
         {
             var start = ClassicStart();

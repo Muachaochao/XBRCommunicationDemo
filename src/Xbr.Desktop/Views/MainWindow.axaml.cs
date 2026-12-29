@@ -126,7 +126,7 @@ public partial class MainWindow : Window
 
     private void ActivateDocument(DockPane? pane)
     {
-        if (pane == null || pane == home || pane == serverCenter) { activeDocument = null; Model.ActiveSession = null; }
+        if (pane == null || pane == home || pane == serverCenter || pane == activityPane) { activeDocument = null; Model.ActiveSession = null; }
         else if (documents.TryGetValue(pane, out var session))
         {
             activeDocument = pane;
@@ -204,6 +204,7 @@ public partial class MainWindow : Window
         vm.WriteAccepted += OnWriteAccepted;
         documents.Add(pane, vm);
         Model.Track(vm);
+        ActivityMonitor?.Add(vm, () => pane.Title ?? vm.DisplayName);
         var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
         Workbench.Open(pane, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
         var selected = activate || previous == null ? pane : previous;
@@ -282,6 +283,7 @@ public partial class MainWindow : Window
 
     private async void PaneClosed(object? sender, DockPaneEventArgs e)
     {
+        if (e.Pane != null && e.Pane == activityPane) { await ReleaseActivityAsync(e.Pane); return; }
         if (e.Pane != null && e.Pane == serverCenter)
         {
             serverCenter.Content = null;
@@ -292,6 +294,7 @@ public partial class MainWindow : Window
         if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
         vm.InspectSnapshot -= OpenSignalDocument;
         vm.WriteAccepted -= OnWriteAccepted;
+        ActivityMonitor?.Remove(vm);
         Model.Release(vm);
         if (activeDocument == e.Pane) ActivateDocument(Workbench.ActivePane);
         var task = vm.CloseAsync();
@@ -319,6 +322,7 @@ public partial class MainWindow : Window
     }
     public async Task CloseDocumentsAsync()
     {
+        if (activityPane != null) CloseDocument(activityPane);
         if (serverCenter != null) CloseDocument(serverCenter);
         foreach (var pane in documents.Keys.ToArray()) CloseDocument(pane);
         await Task.WhenAll(pendingClosures.ToArray());
@@ -376,6 +380,8 @@ public partial class MainWindow : Window
             quickItems.Add(new(id, label, group, detail, NormalizeQuery($"{label} {detail} {keys}"), hint, run));
         Add("find", "查找设备", "工作台", "在左侧设备列表中筛选", () => Search(""), "Ctrl K");
         Add("favorites", "常用设备", "工作台", "查看星标协议", () => { Search(""); Model.OnlyFavorites = true; }, keys: "收藏");
+        Add("monitor", "活动文档", "工作台", "定位连接、服务端、采集和异常", () => OpenActivity(), "F7", "通信监视 文档列表");
+        Add("journal", "报文日志", "工作台", "查看各页收发报文及运行事件", () => OpenActivity(1), "Ctrl L", "通信日志 TX RX");
         Add("servers", "虚拟服务器", "工作台", "管理本机服务、端口与配套客户端", OpenServerCenter, "F6", "模拟器");
         Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
         Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
@@ -454,6 +460,8 @@ public partial class MainWindow : Window
             switch (e.Key)
             {
                 case Key.OemComma: OpenSettings(); break;
+                case Key.L: OpenActivity(1); break;
+                case Key.Tab: CycleDocument(1); break;
                 case Key.P: QuickOpenClicked(sender, e); break;
                 case Key.K: case Key.F: FindDevice(sender, e); break;
                 case Key.B: BookmarksClicked(sender, e); break;
@@ -465,6 +473,8 @@ public partial class MainWindow : Window
         }
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) SaveCopyClicked(sender, e);
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.K) KeysClicked(sender, e);
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.Tab) CycleDocument(-1);
+        else if (e.Key == Key.F7 && e.KeyModifiers == KeyModifiers.None) OpenActivity();
         else if (e.Key == Key.F1) InfoClicked(sender, e);
         else if (e.Key == Key.F11 && e.KeyModifiers == KeyModifiers.None && Model.ActiveSession is { CanExpandPlot: true } plot)
             plot.TogglePlotCommand.Execute(null);
@@ -536,6 +546,7 @@ public partial class MainWindow : Window
     private void CloseClicked(object? sender, RoutedEventArgs e)
     {
         if (activeDocument != null) CloseDocument(activeDocument);
+        else if (activityPane != null && Workbench.ActivePane == activityPane) CloseDocument(activityPane);
         else if (serverCenter != null && Workbench.ActivePane == serverCenter) CloseDocument(serverCenter);
     }
     private async void CloseAllClicked(object? sender, RoutedEventArgs e)
@@ -546,7 +557,7 @@ public partial class MainWindow : Window
     private void ExitClicked(object? sender, RoutedEventArgs e) => Close();
     private void ResetLayout(object? sender, RoutedEventArgs e)
     {
-        var active = Workbench.ActivePane == serverCenter ? serverCenter : activeDocument;
+        var active = Workbench.ActivePane == activityPane ? activityPane : Workbench.ActivePane == serverCenter ? serverCenter : activeDocument;
         Model.LockLayout = false;
         Workbench.LoadLayout(initialLayout);
         Workbench.Activate(active ?? home);

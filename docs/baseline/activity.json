@@ -1,0 +1,21 @@
+{
+  "source": "Avalonia Headless with two independent Modbus TCP demos, one S7-1200 and an idle Mitsubishi document. Full TX/RX frame comparison in the monitor.",
+  "checks": 100,
+  "requests": [
+    "00 26 00 00 00 06 01 06 00 78 05 BB",
+    "00 27 00 00 00 06 01 03 00 78 00 01"
+  ],
+  "responses": [
+    "00 26 00 00 00 06 01 06 00 78 05 BB",
+    "00 27 00 00 00 05 01 03 02 05 BB"
+  ],
+  "serverRx": [
+    "00 26 00 00 00 06 01 06 00 78 05 BB",
+    "00 27 00 00 00 06 01 03 00 78 00 01"
+  ],
+  "serverTx": [
+    "00 26 00 00 00 06 01 06 00 78 05 BB",
+    "00 27 00 00 00 05 01 03 02 05 BB"
+  ],
+  "files": "Memory stream, record without display filters, pause and drain verified."
+}

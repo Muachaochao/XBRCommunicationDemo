@@ -185,6 +185,107 @@ await Verify("MBAP / malformed, truncated and unknown frames", () =>
     return Task.CompletedTask;
 });
 
+foreach (bool udp in new[] { false, true })
+{
+    await Verify($"Journal / {(udp ? "UDP" : "TCP")} backfill, live traffic, opt-out and detachment", async () =>
+    {
+        var server = new ModbusServerService();
+        var device = new ModbusService();
+        int port = LoopbackPort.Select(udp);
+        var queue = new JournalBuffer();
+        using var feed = queue.CreateFeed(7, "station-A");
+        try
+        {
+            await server.StartAsync(new(Port: port, Transport: udp ? "UDP" : "TCP"));
+            await device.ConnectAsync(new() { Host = "127.0.0.1", Port = port }, udp);
+            await device.SetTraceAsync(true);
+            await device.ReadAsync("100", "UInt16", 1);
+            await WaitFor(device.Traffic, 2);
+            feed.Bind(device.Traffic, server.Traffic);
+            feed.Bind(device.Traffic, server.Traffic);
+            var initial = queue.Take();
+            Assert(initial.Length == 4 && initial.All(row => row.DeviceId == 7 && row.Device == "station-A"), "Backfill once");
+            feed.Rename("station-B");
+            await device.ReadAsync("100", "UInt16", 1);
+            await WaitFor(device.Traffic, 4);
+            var live = queue.Take();
+            Assert(live.Length == 4 && live.All(row => row.Device == "station-B"), "Renamed");
+            foreach (var frame in live.Where(row => row.Origin == "客户端"))
+                Assert(live.Any(peer => peer.Direction != frame.Direction && peer.Text == frame.Text && peer.Origin == "服务端"), "Opposite records");
+            server.Traffic.Recording = false;
+            await device.SetTraceAsync(false);
+            await device.ReadAsync("100", "UInt16", 1);
+            Assert(queue.Take().Length == 0, "Opt-out was ignored");
+            await device.SetTraceAsync(true);
+            feed.Dispose();
+            feed.Message("late");
+            await device.ReadAsync("100", "UInt16", 1);
+            await WaitFor(device.Traffic, 6);
+            Assert(queue.Take().Length == 0 && device.Traffic.Recording, "Closed listener still active or changed device state");
+        }
+        finally
+        {
+            await device.DisconnectAsync();
+            await server.StopAsync();
+        }
+    });
+}
+
+await Verify("Journal / concurrent producers, monotonic sequence and memory limits", () =>
+{
+    var queue = new JournalBuffer();
+    using var feed = queue.CreateFeed(1, "limited");
+    Parallel.For(0, JournalBuffer.MaxPending + 256, i => feed.Message(i.ToString()));
+    var rows = queue.Take();
+    Assert(rows.Length == JournalBuffer.MaxPending && queue.Dropped == 256, "Queue limit");
+    Assert(rows.Zip(rows.Skip(1), (a, b) => a.Number + 1 == b.Number).All(ok => ok), "Producer ordering");
+    queue.Clear();
+    var longText = new string('a', JournalBuffer.MaxLength + 15);
+    for (int i = 0; i < 400; i++) feed.Message(longText);
+    var clipped = queue.Take();
+    Assert(clipped.All(row => row.Truncated && row.Size.StartsWith(longText.Length.ToString())), "Missing truncation");
+    Assert(queue.Dropped == 400 - clipped.Length && clipped.Sum(e => e.Text.Length) <= JournalBuffer.MaxCharacters, "Bounded payload");
+    return Task.CompletedTask;
+});
+await Verify("Journal / combined device, direction, severity, regex and plain text", () =>
+{
+    var queue = new JournalBuffer();
+    using var first = queue.CreateFeed(4, "one");
+    using var second = queue.CreateFeed(5, "two");
+    first.Message("Key[1]", JournalSeverity.INFO);
+    first.Message("Fault", JournalSeverity.ERROR);
+    second.Message("Fatal", JournalSeverity.FATAL);
+    var batch = queue.Take();
+    var plain = new JournalFilter(4, 3, JournalSeverity.DEBUG, "key[1]", false);
+    var index = new JournalFilter(0, 0, JournalSeverity.ERROR, "[a-z]+", true);
+    Assert(batch.Count(plain.Matches) == 1 && batch.Count(index.Matches) == 2, "Match count");
+    Assert(!batch.Any(new JournalFilter(5, 1, JournalSeverity.DEBUG, "", false).Matches), "Direction");
+    foreach (var bad in new[] { "[", "(", new string('x', 257), @"(ab)\1" })
+    {
+        try { _ = new JournalFilter(0, 0, JournalSeverity.DEBUG, bad, true); throw new Exception("Unsupported regex passed"); }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { }
+    }
+    return Task.CompletedTask;
+});
+
+await Verify("Journal / drain, UTF-8 text, line boundaries and file failure", async () =>
+{
+    var queue = new JournalBuffer();
+    using var feed = queue.CreateFeed(9, "生产线");
+    feed.Message("甲\r\n乙");
+    var row = queue.Take().Single();
+    var stream = new MemoryStream();
+    var writer = new JournalWriter(stream);
+    for (int i = 0; i < 80; i++) writer.Append(row);
+    await writer.DisposeAsync();
+    var lines = System.Text.Encoding.UTF8.GetString(stream.ToArray()).Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+    Assert(lines.Length == 80 && lines.All(l => l.Contains(@"甲\r\n乙") && l.Contains("生产线")) && writer.Dropped == 0 && writer.Written == 80 && writer.Error == null, "Writer did not drain");
+    var fail = new JournalWriter(new MemoryStream(new byte[1], writable: true));
+    fail.Append(row);
+    await fail.DisposeAsync();
+    Assert(!string.IsNullOrEmpty(fail.Error), "Writer failure not exposed");
+});
+
 Directory.CreateDirectory("docs/baseline");
 var report = new { total = checks.Count, passed = failures == 0, failures, checks };
 await File.WriteAllTextAsync("docs/baseline/client-traffic.json", JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));

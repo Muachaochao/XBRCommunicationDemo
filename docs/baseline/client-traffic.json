@@ -1,5 +1,5 @@
 {
-  "total": 20,
+  "total": 25,
   "passed": true,
   "failures": 0,
   "checks": [
@@ -81,6 +81,26 @@
     },
     {
       "name": "MBAP / malformed, truncated and unknown frames",
+      "passed": true
+    },
+    {
+      "name": "Journal / TCP backfill, live traffic, opt-out and detachment",
+      "passed": true
+    },
+    {
+      "name": "Journal / UDP backfill, live traffic, opt-out and detachment",
+      "passed": true
+    },
+    {
+      "name": "Journal / concurrent producers, monotonic sequence and memory limits",
+      "passed": true
+    },
+    {
+      "name": "Journal / combined device, direction, severity, regex and plain text",
+      "passed": true
+    },
+    {
+      "name": "Journal / drain, UTF-8 text, line boundaries and file failure",
       "passed": true
     }
   ]

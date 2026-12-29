@@ -31,6 +31,7 @@
 
 ## 从设备列表找到协议
 
+- 按 `F7` 打开[活动文档](docs/ACTIVITY.md)，从底栏直接查看连接和采集。按 `Ctrl+L` 看[报文日志](docs/baseline/screenshots/journal.png)，可按文档和收发方向筛选，定位回原页面。
 - 按 `Ctrl+,` 打开[工作台设置](docs/WORKBENCH-SETTINGS.md)，可设置窗口置顶、退出确认、时间精度、Bool 位串和定时读写失败后的行为。
 - 按 `Ctrl+Home` 返回起始页。点击[设备图谱](docs/baseline/screenshots/device-map.png)中的品牌可筛选设备。`F1` 展示本地 HSL 版本和[原版更新摘要](docs/baseline/screenshots/versions.png)，`Ctrl+Shift+K` 查找[快捷键](docs/baseline/screenshots/shortcuts-small.png)。
 - 在左侧右键选中协议，选择新建本机联调或定位配套虚拟服务器。定位只会在管理面板选中对应协议。对常用协议按 `Ctrl+D`，用星标按钮在[常用设备](docs/baseline/screenshots/catalog-favorites.png)中筛选。

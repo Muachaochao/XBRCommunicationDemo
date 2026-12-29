@@ -42,10 +42,11 @@
 | 调试助手 | 单播、广播、串口参数、超时、握手、会话隔离、分段、记录上限与端口释放 | [15/15](baseline/terminal.json) |
 | 自由协议 | 三种传输、偏移、整帧写入、类型转换、数组、点表和异常 | [24/24](baseline/freedom.json) |
 | 水气表 | 网络与串口管道、前导码、错站、地址改写、抄表、累计流量与点表 | [21/21](baseline/cjt188.json) |
-| 客户端报文 | TCP 与 UDP 和独立接收端对照，异常响应、中文含义、文本协议、容量与口令隔离 | [20/20](baseline/client-traffic.json) |
+| 客户端报文 | TCP 与 UDP 和独立接收端对照，异常响应、中文含义、文本协议、容量与口令隔离 | [25/25](baseline/client-traffic.json) |
 | HSL 布局 | 26 处图谱热区、版本筛选、联调与管理、采集中切换并保留两项布局。1000、1180、1420、1864 宽度及 100/125/150/200% 离屏抽测，核对统计收起和首屏按钮位置 | [大窗](baseline/screenshots/hsl-wide.png)、[深色小窗](baseline/screenshots/hsl-small-dark.png)、[经典设备栏](baseline/screenshots/explorer-classic.png)、[宽松设备栏](baseline/screenshots/explorer-modern.png) |
 | 设备树与起始页 | 右键定位、原版分组排序、正则平铺、恢复展开状态、常用设备跨工作台恢复、配套服务选中但保持停止 | [小窗筛选](baseline/screenshots/catalog-search-small.png)，[品牌图](baseline/screenshots/device-map-small.png) 26 个入口逐一点击，核对 14 项更新摘要 |
 | 曲线交互 | 双通道保持采集，两条曲线分别设置颜色、虚线、平滑、3.5 像素线宽、分钟窗、恢复设置，切离曲线自动还原 | [样式编辑](baseline/screenshots/curve-styles.png)，[1000×700 放大](baseline/screenshots/curve-focus-small.png) 可见横轴和失败计数 |
+| 通信监视 | [多设备切换、两端四帧配对](baseline/activity.json)、[12 组原版日志输出](baseline/published-journal.json) | [F7、Ctrl+L 及操作说明](ACTIVITY.md) |
 | 工作台设置 | [7 个原版默认项、2 种时间格式、6 次 Bool 读数和报文](baseline/published-preferences.json) | [8 个开关、定时失败、跨页生效、退出与窗口恢复](WORKBENCH-SETTINGS.md) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
 | 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |

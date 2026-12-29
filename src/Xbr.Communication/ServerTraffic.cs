@@ -25,6 +25,25 @@ public sealed record TrafficCounters(long Received, long Sent, long ReceivedByte
 /// </summary>
 public sealed class ServerTraffic
 {
+    // One short in-memory handoff only. The optional monitor performs filtering and file IO later.
+    private event Action<ServerFrame>? frameReady;
+    internal void Subscribe(Action<ServerFrame> receive, bool enable)
+    {
+        lock (sync)
+        {
+            frameReady -= receive;
+            if (!enable) return;
+            foreach (var row in frames) receive(row);
+            frameReady += receive;
+        }
+    }
+
+    private void Publish(ServerFrame frame)
+    {
+        frames.Enqueue(frame);
+        frameReady?.Invoke(frame);
+    }
+
     public const int MaxFrames = 200;
     public const int MaxBytes = 4096;
     private readonly object sync = new();
@@ -66,7 +85,7 @@ public sealed class ServerTraffic
             int length = Math.Min(MaxBytes, bytes.Length);
             string payload = length == 0 ? "" : BitConverter.ToString(bytes, 0, length).Replace('-', ' ');
             if (frames.Count == MaxFrames) frames.Dequeue();
-            frames.Enqueue(new(++sequence, DateTime.Now.ToString("HH:mm:ss.fff"), incoming ? "RX" : "TX",
+            Publish(new(++sequence, DateTime.Now.ToString("HH:mm:ss.fff"), incoming ? "RX" : "TX",
                 string.IsNullOrWhiteSpace(endpoint) ? "客户端" : endpoint, bytes.Length, payload));
             revision++;
             return true;

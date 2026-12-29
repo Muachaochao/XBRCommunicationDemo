@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -127,7 +128,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -138,6 +139,7 @@ internal static class PublishedFormRunner
         {
             "FourierTransform" or "FourierFilter" or "FormPid" => "HslCommunicationDemo.Algorithms",
             "FormSecsHsmsServer" => "HslCommunicationDemo.PLC.Secs",
+            "FormLogRender" => "HslCommunicationDemo.DemoControl",
             "FormShineInLight" => "HslCommunicationDemo.Light",
             "FormEcFanMachine" => "HslCommunicationDemo.Instrument",
             "FormSickBarCode" => "HslCommunicationDemo.BarCode",
@@ -149,7 +151,9 @@ internal static class PublishedFormRunner
             "FormInvtModbusRtu" => "HslCommunicationDemo.PLC.Invt",
             _ => "HslCommunicationDemo"
         };
-        using var form = (Form)Activator.CreateInstance(assembly.GetType(ns + "." + target, true));
+        using var journal = target == "FormLogRender" ? new HslCommunication.LogNet.LogNetSingle("") { ConsoleOutput = false } : null;
+        var formType = assembly.GetType(ns + "." + target, true);
+        using var form = (Form)(journal == null ? Activator.CreateInstance(formType) : Activator.CreateInstance(formType, journal));
         form.ShowInTaskbar = false;
         form.Opacity = 0;
         form.StartPosition = FormStartPosition.Manual;
@@ -475,6 +479,41 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveLogRender(Form form)
+    {
+        var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var type = form.GetType();
+        type.GetProperty("ShowLog").SetValue(form, true);
+        var log = (HslCommunication.LogNet.LogNetSingle)type.GetField("logNet", flags).GetValue(form);
+        using var file = new MemoryStream();
+        using var writer = new StreamWriter(file, Encoding.UTF8, 1024, true) { AutoFlush = true };
+        type.GetField("logOutputFileName", flags).SetValue(form, "memory.log");
+        type.GetField("logStreamWrite", flags).SetValue(form, writer);
+        var input = Child<TextBox>(form, "textBox2");
+        var display = Child<TextBox>(form, "textBox1");
+        var degree = Child<ComboBox>(form, "comboBox1");
+        var pause = Child<CheckBox>(form, "checkBox_stop_render");
+        Console.WriteLine($"PRESET {degree.SelectedItem}\t{pause.Checked}");
+        string last = "";
+        log.BeforeSaveToFile += (_, e) => Volatile.Write(ref last, e.HslMessage.Text);
+        HslCommunication.LogNet.HslMessageDegree Level(string name) => (HslCommunication.LogNet.HslMessageDegree)Enum.Parse(typeof(HslCommunication.LogNet.HslMessageDegree), name);
+        foreach (var step in DeviceUiStep.JournalCases())
+        {
+            display.Clear();
+            degree.SelectedItem = Level(step.Threshold);
+            pause.Checked = step.Pause;
+            input.Text = step.Pattern;
+            Press(form, "button_regex_filter");
+            log.RecordMessage(Level(step.Level), "fixture", step.Event);
+            var time = Stopwatch.StartNew();
+            while (Volatile.Read(ref last) != step.Event && time.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(3); }
+            if (Volatile.Read(ref last) != step.Event) throw new TimeoutException("HSL log event " + step.Event);
+            var stored = Encoding.UTF8.GetString(file.ToArray()).Contains(step.Event);
+            var result = $"{step.Event}|{display.Text.Contains(step.Event)}|{stored}";
+            Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(result)));
+        }
+    }
+
     private static void DriveField(Form form, string target, int port)
     {
         string TextOf(string name) => Child<Control>(form, name).Text;
@@ -644,6 +683,7 @@ internal static class PublishedFormRunner
 
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical, bool preferences)
     {
+        if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         if (target is "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient") { DriveField(form, target, port); return; }
         if (target is "FourierTransform" or "FourierFilter" or "FormPid") { DriveSignals(form, target); return; }

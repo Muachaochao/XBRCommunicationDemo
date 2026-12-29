@@ -2,6 +2,22 @@ using System.Collections.Generic;
 
 internal sealed class DeviceUiStep
 {
+    public static IEnumerable<(string Threshold, string Level, string Pattern, bool Pause, string Event)> JournalCases()
+    {
+        yield return ("DEBUG", "DEBUG", "", false, "XBR-LOG-01");
+        yield return ("DEBUG", "INFO", "", false, "XBR-LOG-02");
+        yield return ("WARN", "INFO", "", false, "XBR-LOG-03");
+        yield return ("WARN", "WARN", "", false, "XBR-LOG-04");
+        yield return ("WARN", "ERROR", "", false, "XBR-LOG-05");
+        yield return ("ERROR", "FATAL", "", false, "XBR-LOG-06");
+        yield return ("DEBUG", "DEBUG", @"LOG-0[78]", false, "XBR-LOG-07");
+        yield return ("DEBUG", "INFO", @"LOG-0[78]", false, "XBR-LOG-08");
+        yield return ("DEBUG", "ERROR", @"LOG-0[78]", false, "XBR-LOG-09");
+        yield return ("DEBUG", "INFO", "log-10", false, "XBR-LOG-10");
+        yield return ("DEBUG", "WARN", "", true, "XBR-LOG-11");
+        yield return ("INFO", "FATAL", "", false, "XBR-LOG-12");
+    }
+
     public string Type { get; }
     public string Button { get; }
     public string Address { get; }

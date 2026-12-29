@@ -17,6 +17,25 @@ public sealed record FrameSnapshot(long Total, long Tx, long Rx, long Dropped, l
 // text representation for ASCII drivers, never turn it into a replayable frame.
 public sealed class ClientTraffic
 {
+    // One short in-memory handoff only. The optional monitor performs filtering and file IO later.
+    private event Action<ClientFrame>? frameReady;
+    internal void Subscribe(Action<ClientFrame> receive, bool enable)
+    {
+        lock (sync)
+        {
+            frameReady -= receive;
+            if (!enable) return;
+            foreach (var row in buffer) receive(row);
+            frameReady += receive;
+        }
+    }
+
+    private void Publish(ClientFrame frame)
+    {
+        buffer.Enqueue(frame);
+        frameReady?.Invoke(frame);
+    }
+
     public const int MaxRecords = 200;
     public const int MaxLength = 4096;
     private readonly object sync = new();
@@ -107,7 +126,7 @@ public sealed class ClientTraffic
             if (sink == null || !ReferenceEquals(sender, sink)) return;
             if (direction == "TX") sent++; else received++;
             if (buffer.Count == MaxRecords) buffer.Dequeue();
-            buffer.Enqueue(new(++sequence, message.Time.ToString("HH:mm:ss.fff"), direction, content, binary, length, truncated));
+            Publish(new(++sequence, message.Time.ToString("HH:mm:ss.fff"), direction, content, binary, length, truncated));
             revision++;
         }
     }
@@ -129,7 +148,7 @@ public sealed class ClientTraffic
         {
             if (transmit) sent++; else received++;
             if (buffer.Count == MaxRecords) buffer.Dequeue();
-            buffer.Enqueue(new(++sequence, DateTime.Now.ToString("HH:mm:ss.fff"), transmit ? "TX" : "RX", text, true, data.Length, length < data.Length));
+            Publish(new(++sequence, DateTime.Now.ToString("HH:mm:ss.fff"), transmit ? "TX" : "RX", text, true, data.Length, length < data.Length));
             revision++;
         }
     }

@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ActivityView" x:DataType="vm:ActivityViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.running">
+      <Setter Property="Foreground" Value="{DynamicResource StudioGood}"/>
+    </Style>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="{DynamicResource StudioDanger}"/>
+    </Style>
+    <Style Selector="TextBlock.soft">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="TextBox.filter">
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer x:Name="MonitorScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Grid x:Name="MonitorBody" RowDefinitions="Auto,*,Auto" Margin="16,15,16,12" RowSpacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <i:LucideIcon Kind="Activity" Size="21" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+          <TextBlock Text="通信监视" Classes="title" FontSize="19" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="soft" Text="{Binding Totals}" ToolTip.Tip="{Binding Totals}"/>
+        <arc:SegmentedControl x:Name="MonitorTab" SelectedIndex="{Binding View,Mode=TwoWay}" Grid.Column="2">
+          <arc:SegmentedItem x:Name="MonitorTab0" Content="活动文档"/>
+          <arc:SegmentedItem x:Name="MonitorTab1" Content="报文日志"/>
+        </arc:SegmentedControl>
+      </Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding Activity}" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBox x:Name="DocumentQuery" Text="{Binding Query,Mode=TwoWay}" PlaceholderText="查找文档、协议或地址" Classes="filter"/>
+          <arc:SegmentedControl x:Name="ActivityFilter" SelectedIndex="{Binding Mode,Mode=TwoWay}" Grid.Column="1">
+            <arc:SegmentedItem x:Name="ActivityFilter0" Content="全部"/>
+            <arc:SegmentedItem x:Name="ActivityFilter1" Content="已连接"/>
+            <arc:SegmentedItem x:Name="ActivityFilter2" Content="采集"/>
+            <arc:SegmentedItem x:Name="ActivityFilter3" Content="服务端"/>
+            <arc:SegmentedItem x:Name="ActivityFilter4" Content="异常"/>
+          </arc:SegmentedControl>
+        </Grid>
+        <Grid Grid.Row="1">
+          <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" CanUserReorderColumns="False" SelectionMode="Single"  x:Name="ActiveDocuments" ItemsSource="{Binding Documents}" SelectedItem="{Binding Selected,Mode=TwoWay}" IsVisible="{Binding !Empty}" RowHeight="56" DoubleTapped="DocumentDoubleClick">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="设备文档" Width="1.15*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ActivityDocument">
+                    <Grid ColumnDefinitions="21,*" ColumnSpacing="10" Margin="12,0" VerticalAlignment="Center">
+                      <Image Width="20" Height="20" Source="{Binding Session.Page.Icon}"/>
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Session.Page.Group}" Classes="soft"/>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="状态" Width="93">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ActivityDocument">
+                    <StackPanel Orientation="Horizontal" Margin="10,0" Spacing="6" VerticalAlignment="Center">
+                      <Panel VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource StudioDim}"/>
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource StudioGood}" IsVisible="{Binding Running}"/>
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource StudioDanger}" IsVisible="{Binding Problem}"/>
+                      </Panel>
+                      <TextBlock FontSize="12" Text="{Binding State}" Classes.running="{Binding Running}" Classes.problem="{Binding Problem}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="地址与角色" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ActivityDocument">
+                    <StackPanel Spacing="3" VerticalAlignment="Center" Margin="10,0">
+                      <TextBlock Text="{Binding Endpoint}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Endpoint}"/>
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="soft" Text="{Binding Role}"/>
+                        <TextBlock Classes="soft" Text="·"/>
+                        <TextBlock Classes="soft" Text="{Binding Capture}"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="最近操作" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ActivityDocument">
+                    <TextBlock Text="{Binding Last}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Last}" Classes.problem="{Binding Problem}" Margin="10,0" VerticalAlignment="Center"/>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" IsVisible="{Binding Empty}">
+            <i:LucideIcon Kind="PanelsTopLeft" Size="30" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Classes="title" Text="{Binding EmptyTitle}" HorizontalAlignment="Center"/>
+            <TextBlock Classes="soft" Text="{Binding EmptyTip}" HorizontalAlignment="Center"/>
+            <arc:Button x:Name="MonitorEmpty" Variant="Secondary" HorizontalAlignment="Center" Command="{Binding EmptyCommandActionCommand}" Content="{Binding EmptyAction}"/>
+          </StackPanel>
+        </Grid>
+        <Border Classes="panel" Grid.Row="2" IsVisible="{Binding HasSelected}" Padding="13,11">
+          <StackPanel Spacing="7">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock Text="{Binding Selected.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Classes="soft" Text="{Binding Selected.Endpoint}" MaxWidth="292"/>
+            </Grid>
+            <TextBlock Classes="soft" Text="{Binding Selected.Last}" ToolTip.Tip="{Binding Selected.Last}"/>
+          </StackPanel>
+        </Border>
+        <Grid Grid.Row="3" IsVisible="{Binding HasSelected}">
+          <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !ConfirmClose}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <arc:Button Variant="Ghost" Command="{Binding AskCloseCommand}" x:Name="ActiveAskClose" >关闭文档</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding DuplicateCommand}" x:Name="ActiveDuplicate" IsEnabled="{Binding CanCopy}" ToolTip.Tip="以当前参数打开新文档，不连接、不写入">复制配置</arc:Button>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+              <arc:Button x:Name="ActiveToggleCapture" IsVisible="{Binding CanCapture}" Content="{Binding ToggleLabel}" Variant="Secondary" Command="{Binding ToggleCaptureCommand}" ToolTip.Tip="切换所选设备页的客户端报文记录"/>
+              <arc:Button Variant="Secondary" Command="{Binding ShowSourceCommand}" x:Name="ActiveShowSource" >查看日志</arc:Button>
+              <arc:Button Variant="Primary" Command="{Binding OpenSelectedCommand}" x:Name="ActiveOpenSelected" >
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/>
+                  <TextBlock Text="定位文档" VerticalAlignment="Center"/>
+                </StackPanel>
+              </arc:Button>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding ConfirmClose}">
+            <TextBlock Text="关闭此文档会停止关联任务，未保存的修改会丢失。" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <arc:Button Variant="Secondary" Command="{Binding CancelCloseCommand}" x:Name="ActiveCancelClose" Grid.Column="1">取消</arc:Button>
+            <arc:Button Variant="Primary" Command="{Binding CloseOneCommand}" x:Name="ActiveCloseOne" Grid.Column="2">确认关闭</arc:Button>
+          </Grid>
+        </Grid>
+      </Grid>
+      <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" RowSpacing="8" IsVisible="{Binding Journal}">
+        <Grid ColumnDefinitions="*,131,Auto" ColumnSpacing="8">
+          <ComboBox x:Name="JournalDevice" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Levels}" SelectedIndex="{Binding Degree,Mode=TwoWay}" x:Name="JournalLevel" HorizontalAlignment="Stretch" ToolTip.Tip="日志级别，包含所选等级和更高等级"/>
+          <arc:SegmentedControl x:Name="ActivityDirection" SelectedIndex="{Binding Channel,Mode=TwoWay}" Grid.Column="2">
+            <arc:SegmentedItem x:Name="ActivityDirection0" Content="全部"/>
+            <arc:SegmentedItem x:Name="ActivityDirection1" Content="TX"/>
+            <arc:SegmentedItem x:Name="ActivityDirection2" Content="RX"/>
+            <arc:SegmentedItem x:Name="ActivityDirection3" Content="事件"/>
+          </arc:SegmentedControl>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+          <TextBox x:Name="JournalFind" Text="{Binding Search,Mode=TwoWay}" PlaceholderText="筛选报文、来源或事件" Classes="filter" MaxLength="256"/>
+          <CheckBox x:Name="JournalPattern" Grid.Column="1" Content="正则" IsChecked="{Binding Regex,Mode=TwoWay}" VerticalAlignment="Center"/>
+          <arc:Button Variant="Ghost" Command="{Binding ClearFiltersCommand}" x:Name="ActiveClearFilters" Grid.Column="2">重置</arc:Button>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+            <arc:Switch x:Name="JournalPause" IsChecked="{Binding Paused,Mode=TwoWay}" AutomationProperties.Name="暂停日志显示" VerticalAlignment="Center"/>
+            <TextBlock Classes="soft" Text="暂停显示" ToolTip.Tip="暂停显示和文件输出，各设备的独立收发缓冲继续记录。"/>
+          </StackPanel>
+        </Grid>
+        <TextBlock Grid.Row="2" Text="{Binding FilterError}" Classes="problem" IsVisible="{Binding Invalid}"/>
+        <Grid Grid.Row="3">
+          <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" CanUserReorderColumns="False" SelectionMode="Single"  x:Name="ActivityLogs" ItemsSource="{Binding Entries}" SelectedItem="{Binding Current,Mode=TwoWay}" IsVisible="{Binding !NoEntries}" DoubleTapped="LogDoubleClick" RowHeight="31">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="时间" Width="114">
+              <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:JournalEntry">
+              <TextBlock Text="{Binding Time}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" FontFamily="Consolas" FontSize="13" ToolTip.Tip="{Binding Time}"/>
+              </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="文档" Width="142">
+              <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:JournalEntry">
+              <TextBlock Text="{Binding Device}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" FontSize="12" ToolTip.Tip="{Binding Device}"/>
+              </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="来源" Width="79">
+              <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:JournalEntry">
+              <TextBlock Text="{Binding Origin}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" FontSize="12" ToolTip.Tip="{Binding Origin}"/>
+              </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="类型" Width="73">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="com:JournalEntry">
+                    <TextBlock Text="{Binding Category}" Classes.problem="{Binding IsError}" Margin="10,0" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="内容" Width="*">
+              <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:JournalEntry">
+              <TextBlock Text="{Binding Preview}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" FontFamily="Consolas" FontSize="13" ToolTip.Tip="{Binding Preview}"/>
+              </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7" IsVisible="{Binding NoEntries}">
+            <i:LucideIcon Kind="Activity" Size="30" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Classes="title" Text="{Binding LogPlaceholder}" HorizontalAlignment="Center"/>
+            <TextBlock Classes="soft" Text="{Binding JournalHint}" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="4" Spacing="5">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Classes="soft" Text="{Binding RecordTitle}" ToolTip.Tip="{Binding RecordTitle}"/>
+            <CheckBox Grid.Column="1" Content="跟随最新" IsChecked="{Binding Follow,Mode=TwoWay}" VerticalAlignment="Center"/>
+            <arc:CopyButton Grid.Column="2" Value="{Binding RecordDetail}" IsEnabled="{Binding !NoEntries}" IsIconOnly="False" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败"/>
+            <arc:Button Variant="Ghost" Command="{Binding OpenSourceCommand}" x:Name="ActiveOpenSource" Grid.Column="3" IsEnabled="{Binding CanJump}">定位</arc:Button>
+          </Grid>
+          <TextBox x:Name="ActivityDetail" Text="{Binding RecordDetail}" Classes="mono" IsReadOnly="True" TextWrapping="Wrap" Height="79" VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+          <TextBlock Classes="soft" Text="{Binding LogStats}" ToolTip.Tip="{Binding LogStats}"/>
+          <arc:Button Variant="Ghost" Command="{Binding ClearCommand}" x:Name="ActiveClear" Grid.Column="1" ToolTip.Tip="清除本面板的内存记录，不影响设备页或已保存的日志">清空</arc:Button>
+          <arc:Button x:Name="JournalExport" Grid.Column="2" Variant="Secondary" Click="ExportLog" IsEnabled="{Binding CanExport}">导出筛选结果</arc:Button>
+          <arc:Button x:Name="JournalStart" Grid.Column="3" Variant="Primary" Click="StartLog" IsVisible="{Binding !Writing}" IsEnabled="{Binding CanSave}" ToolTip.Tip="写入符合级别的新记录，搜索条件仅影响画面。">持续写入文件</arc:Button>
+          <arc:Button Variant="Primary" Command="{Binding StopFileCommand}" x:Name="ActiveStopFile" Grid.Column="3" IsVisible="{Binding Writing}">停止写入</arc:Button>
+        </Grid>
+        <TextBlock Grid.Row="6" Classes="soft" Text="{Binding FileStatus}" ToolTip.Tip="{Binding FileStatus}" IsVisible="{Binding ShowLogNotice}"/>
+      </Grid>
+      <TextBlock Grid.Row="2" Text="{Binding Notice}" Classes="soft" ToolTip.Tip="{Binding Notice}" IsVisible="{Binding HasNotice}"/>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

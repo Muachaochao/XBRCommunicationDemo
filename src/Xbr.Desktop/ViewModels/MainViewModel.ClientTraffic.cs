@@ -32,7 +32,7 @@ public partial class MainViewModel
     {
         get
         {
-            if (SelectedTrace == null) return "最近 200 条仅保留在本页内存中。请勿记录含口令的指令。";
+            if (SelectedTrace == null) return "本页保留最近 200 条，报文日志可同步查看。请勿记录含口令的指令。";
             if (SelectedTrace.Truncated) return $"已截断 · 原长度 {SelectedTrace.Size}，不能填入发送框。";
             if (!SelectedTrace.Binary) return "原库的文本记录包含控制字符标记，仅供查看。";
             if (IsModbus)
@@ -72,7 +72,7 @@ public partial class MainViewModel
     {
         if (!HasClientTrace) return;
         await SetTrace(!TraceRecording);
-        Log(TraceRecording ? "客户端报文记录已开启，仅保留在本页内存中。" : "客户端报文记录已停止。");
+        Log(TraceRecording ? "客户端报文记录已开启，按 Ctrl+L 查看报文日志。" : "客户端报文记录已停止。");
     });
     private async Task SetTrace(bool record)
     {

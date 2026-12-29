@@ -1,0 +1,122 @@
+{
+  "source": "HSL 13.0.4 FormLogRender linked to HSL LogNetSingle. Real filter button and render callback. An in-memory UTF-8 stream substitutes for the file picker.",
+  "scope": "Compared severity, case-sensitive regular expressions, pause and append. Each result lists ID, visible in UI, written to file.",
+  "Presets": [
+    "DEBUG",
+    "False"
+  ],
+  "defaults": [
+    "DEBUG",
+    "False"
+  ],
+  "rows": [
+    {
+      "Threshold": "DEBUG",
+      "Level": "DEBUG",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-01",
+      "original": "XBR-LOG-01|True|True",
+      "current": "XBR-LOG-01|True|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "INFO",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-02",
+      "original": "XBR-LOG-02|True|True",
+      "current": "XBR-LOG-02|True|True"
+    },
+    {
+      "Threshold": "WARN",
+      "Level": "INFO",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-03",
+      "original": "XBR-LOG-03|False|False",
+      "current": "XBR-LOG-03|False|False"
+    },
+    {
+      "Threshold": "WARN",
+      "Level": "WARN",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-04",
+      "original": "XBR-LOG-04|True|True",
+      "current": "XBR-LOG-04|True|True"
+    },
+    {
+      "Threshold": "WARN",
+      "Level": "ERROR",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-05",
+      "original": "XBR-LOG-05|True|True",
+      "current": "XBR-LOG-05|True|True"
+    },
+    {
+      "Threshold": "ERROR",
+      "Level": "FATAL",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-06",
+      "original": "XBR-LOG-06|True|True",
+      "current": "XBR-LOG-06|True|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "DEBUG",
+      "Pattern": "LOG-0[78]",
+      "Pause": false,
+      "Event": "XBR-LOG-07",
+      "original": "XBR-LOG-07|True|True",
+      "current": "XBR-LOG-07|True|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "INFO",
+      "Pattern": "LOG-0[78]",
+      "Pause": false,
+      "Event": "XBR-LOG-08",
+      "original": "XBR-LOG-08|True|True",
+      "current": "XBR-LOG-08|True|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "ERROR",
+      "Pattern": "LOG-0[78]",
+      "Pause": false,
+      "Event": "XBR-LOG-09",
+      "original": "XBR-LOG-09|False|True",
+      "current": "XBR-LOG-09|False|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "INFO",
+      "Pattern": "log-10",
+      "Pause": false,
+      "Event": "XBR-LOG-10",
+      "original": "XBR-LOG-10|False|True",
+      "current": "XBR-LOG-10|False|True"
+    },
+    {
+      "Threshold": "DEBUG",
+      "Level": "WARN",
+      "Pattern": "",
+      "Pause": true,
+      "Event": "XBR-LOG-11",
+      "original": "XBR-LOG-11|False|False",
+      "current": "XBR-LOG-11|False|False"
+    },
+    {
+      "Threshold": "INFO",
+      "Level": "FATAL",
+      "Pattern": "",
+      "Pause": false,
+      "Event": "XBR-LOG-12",
+      "original": "XBR-LOG-12|True|True",
+      "current": "XBR-LOG-12|True|True"
+    }
+  ]
+}
