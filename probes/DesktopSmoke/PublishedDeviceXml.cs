@@ -31,6 +31,12 @@ internal static partial class Program
                     op.Mid = "19"; op.Fields = "002\n03"; op.Station = "1"; op.Spindle = "8"; op.Tab = 3;
                     op.Rules.Add(new OpenRule(11, 1, false, [new("数量", "21-23", "参数集"), new("标识", "24-N")]));
                 }
+                if (vm.Secs is { } secs)
+                {
+                    if (!page.IsServer) secs.AddProgramsCommand.Execute(null);
+                    secs.DeviceId = "7"; secs.ServerId = "13"; secs.AutoBack = false; secs.InitializeSelect = true;
+                    secs.EncodingIndex = 2; secs.ServerEncoding = 4; secs.MaxSessions = "12";
+                }
                 if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
                 if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
                 if (vm.IsModbus) { vm.BatchLength = "64"; vm.Broadcast = "249"; vm.Disable06 = true; vm.StationCheck = false; }
@@ -122,6 +128,17 @@ internal static partial class Program
                 string a = actual.Attribute(key)!.Value, b = expected.Attribute(key)!.Value;
                 if (a.Equals(b, StringComparison.OrdinalIgnoreCase)) continue;
                 errors.Add(key + "=" + a + " vs " + b);
+            }
+            if (SecsService.Supports(form))
+            {
+                var templates = expected.Elements().SelectMany(g => g.Elements("SecsTreeItem")).Select(SecsTemplate.FromXml).ToArray();
+                var host = form == "FormSecsGem";
+                var items = host ? row?.Secs?.Hosts : row?.Secs?.Equipment;
+                if (items == null || items.Length != (host ? 73 : 56) || !items.SequenceEqual(templates))
+                    errors.Add("SECS S/F, W, descriptions, data or alternate data");
+                if (host ? row is not { Port: 12402, Secs: { DeviceId: 7, Encoding: 2, AutoBack: false, InitializeSelect: true } } :
+                    row is not { ServerPort: "12401", Secs: { ServerId: 13, ServerEncoding: 4, MaxSessions: 12 } })
+                    errors.Add("SECS endpoint or options");
             }
             if (form == "FormOpenProtocol" && (row?.Open is not { Tab: 3, Read.Fields: "002\n03" } op ||
                 op.Rules is not [{ Fields: [{ Name: "数量", Range: "21-23", Description: "参数集" }, { Range: "24-N" }] }]))

@@ -176,8 +176,8 @@ Robot[机器人]	FormHyundaiUdp	Hyundai [现代]	Avalonia	PASS 现代机器人 U
 Robot[机器人]	FormYamahaRCX	YamahaRCX [雅马哈]	Avalonia	PASS YamahaRcx MOTOR
 CNC[数控机床]	FormCncFanuc	Fanuc 0i [Test]	Avalonia	PASS CNC program 6002
 CNC[数控机床]	FormFanucCncServer	Fanuc 0i Server [测试]	Avalonia	PASS CNC program 6002
-Secs [半导体]	FormSecsGem	Secs Gem	Classic	See ClassicCatalog
-Secs [半导体]	FormSecsHsmsServer	Secs Server	Classic	See ClassicCatalog
+Secs [半导体]	FormSecsGem	Secs Gem	Avalonia	PASS S1F1 -> S1F2 MDLN / SOFTRev
+Secs [半导体]	FormSecsHsmsServer	Secs Server	Avalonia	PASS S1F1 -> S1F2 MDLN / SOFTRev
 Sensor[传感器]	FormVibrationSensorClient	Vibration[捷杰振动]	Classic	See ClassicCatalog
 Freedom[自由协议]	FormFreedomTcpNet	TCP Net	Avalonia	PASS Freedom TCP Modbus raw request, stx=9, 123 to 456, table
 Freedom[自由协议]	FormFreedomUdpNet	UDP Net	Avalonia	PASS Freedom UDP Modbus raw request, stx=9, 123 to 456, table

@@ -21,6 +21,7 @@ public partial class DeviceView : UserControl
             if (boundViewModel is { } vm) vm.PlotViewport = e.NewSize.Height;
             PageBody.Width = Math.Max(654, e.NewSize.Width - 32);
             Classes.Set("compact", e.NewSize.Width < 870);
+            Classes.Set("short", e.NewSize.Height < 615);
             HeaderTitle.MaxWidth = e.NewSize.Width < 870 ? 218 : 258;
         };
         SizeChanged += (_, e) =>
@@ -57,6 +58,7 @@ public partial class DeviceView : UserControl
             null => null,
             { Terminal: { } terminal } => new TerminalView { DataContext = terminal },
             { Utility: { } utility } => new UtilityView { DataContext = utility },
+            { Secs: { } secs } => new SecsView { DataContext = secs },
             { Tightening: { } open } => new OpenProtocolView { DataContext = open },
             { IsReceiver: true } => new ReceiverView(),
             { IsReader: true } => new ReaderView(),

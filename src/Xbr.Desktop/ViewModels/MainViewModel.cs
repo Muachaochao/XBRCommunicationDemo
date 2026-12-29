@@ -96,7 +96,8 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Terminal != null) { await Terminal.StartAsync(); return; }
         if (IsReceiver) throw new InvalidOperationException("请在接收页启动服务。");
-        if (Tightening != null) await Tightening.ConnectAsync();
+        if (Secs != null) await Secs.ConnectAsync();
+        else if (Tightening != null) await Tightening.ConnectAsync();
         else if (IsReader) await ConnectReader();
         else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
         else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
@@ -132,7 +133,8 @@ public partial class MainViewModel : ViewModelBase
         if (IsUtility) return;
         await StopTableAsync();
         await StopPollingAsync();
-        if (Tightening != null) await Tightening.DisconnectAsync();
+        if (Secs != null) await Secs.Service.DisconnectAsync();
+        else if (Tightening != null) await Tightening.DisconnectAsync();
         else if (IsReceiver) { if (incoming != null) await incoming.StopDemoAsync(); }
         else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
         else if (instrument != null) await instrument.DisconnectAsync();

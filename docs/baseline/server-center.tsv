@@ -39,6 +39,7 @@ FormWebsocketServer	FormWebsocketClient	TCP	PASS	WebSocket echo	PASS
 FormAbbServer	FormABBWebApi	TCP	PASS	ABB controller state	PASS
 FormFanucRobotServer	FormFanucRobot	TCP	PASS	D1 Int16 write/read 123	PASS
 FormFanucCncServer	FormCncFanuc	TCP	PASS	CNC program 6002	PASS
+FormSecsHsmsServer	FormSecsGem	TCP	PASS	S1F1 -> S1F2 MDLN / SOFTRev	PASS
 FormTcpServer	FormTcpDebug	TCP	PASS	TCP RX 41424344	PASS
 FormSickBarCode	FormTcpDebug	TCP	PASS	A23X	PASS
 FormTurckReaderServer	FormTurckReaderNet	TCP	PASS	100 Int16 write/read 123	PASS

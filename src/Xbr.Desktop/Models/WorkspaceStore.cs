@@ -16,6 +16,9 @@ public sealed record TrendSettings(string Title, bool Smooth, double Width, stri
 public sealed record BatchSettings(string Address, string Count, string Display, string LineCount, bool Reverse, bool Parse,
     BatchParseDefinition[] Layout);
 
+public sealed record SecsBookmark(ushort DeviceId, ushort ServerId, int Encoding, int ServerEncoding, bool InitializeSelect,
+    bool AutoBack, uint? MaxSessions, SecsTemplate[]? Hosts, SecsTemplate[]? Equipment, bool Practice, int Tab);
+
 public sealed record OpenBookmark(string ConnectRevision, bool AutomaticAck, bool KeepAlive, string Extra,
     OpenRequest Read, OpenRequest Publish, int Tab, bool Pause, bool Formatted, OpenRule[] Rules);
 
@@ -27,7 +30,7 @@ public sealed record ConnectionBookmark(
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
     string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null,
-    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null)
+    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null)
 {
     public static string ValidateName(string name)
     {

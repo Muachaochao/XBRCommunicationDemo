@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.SecsView" x:DataType="vm:SecsWorkspace">
+  <UserControl.Styles>
+    <Style Selector="TextBox.secsInput"><Setter Property="Height" Value="108"/></Style>
+    <Style Selector="TextBox.secsResult"><Setter Property="Height" Value="115"/></Style>
+    <Style Selector="ListBox.secsTemplates"><Setter Property="Height" Value="306"/></Style>
+    <Style Selector="views|DeviceView.short TextBox.secsInput"><Setter Property="Height" Value="65"/></Style>
+    <Style Selector="views|DeviceView.short TextBox.secsResult"><Setter Property="Height" Value="76"/></Style>
+    <Style Selector="views|DeviceView.short ListBox.secsTemplates"><Setter Property="Height" Value="210"/></Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="7,3"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Border.well">
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+      <Setter Property="Padding" Value="10"/>
+      <Setter Property="CornerRadius" Value="7"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Margin="0,8,0,6" Spacing="10">
+    <arc:SegmentedControl SelectedIndex="{Binding Tab,Mode=TwoWay}" HorizontalAlignment="Left">
+      <arc:SegmentedItem x:Name="SecsTab0" Content="消息收发"/>
+      <arc:SegmentedItem x:Name="SecsTab1" Content="GEM"/>
+      <arc:SegmentedItem x:Name="SecsTab2" Content="HSMS 控制"/>
+      <arc:SegmentedItem x:Name="SecsTab3" Content="虚拟设备"/>
+      <arc:SegmentedItem x:Name="SecsTab4" Content="收发记录"/>
+      <arc:SegmentedItem x:Name="SecsTab5" Content="C# 示例"/>
+    </arc:SegmentedControl>
+    <StackPanel IsVisible="{Binding Editing}" Spacing="9">
+      <StackPanel IsVisible="{Binding NotDevice}">
+      <TextBlock Text="{Binding HostSummary}" IsVisible="{Binding Owner.IsConnected}" Classes="caption" TextTrimming="CharacterEllipsis"/>
+      <Grid IsVisible="{Binding !Owner.IsConnected}" IsEnabled="{Binding Owner.CanEditConnection}" ColumnDefinitions="Auto,67,112,Auto,*" ColumnSpacing="10">
+        <TextBlock Classes="caption" Text="设备 ID" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="1" Text="{Binding DeviceId}" MaxLength="5"/>
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Encodings}" SelectedIndex="{Binding EncodingIndex,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+        <CheckBox Grid.Column="3" IsChecked="{Binding InitializeSelect}">S0F0 初始化</CheckBox>
+        <CheckBox Grid.Column="4" IsChecked="{Binding AutoBack}" ToolTip.Tip="HSL 自动应答 S1F1、S1F13、S2F17">自动应答 S1F1</CheckBox>
+      </Grid>
+      </StackPanel>
+      <StackPanel Spacing="7" IsVisible="{Binding Device}">
+        <Grid IsVisible="{Binding !Owner.IsServerRunning}" ColumnDefinitions="Auto,80,Auto,68,102,*,Auto" ColumnSpacing="7">
+          <TextBlock Text="端口" VerticalAlignment="Center" Classes="caption"/>
+          <TextBox Grid.Column="1" Text="{Binding Owner.ServerPort}" IsEnabled="{Binding !Owner.IsServerRunning}"/>
+          <TextBlock Grid.Column="2" Text="ID" VerticalAlignment="Center" Classes="caption"/>
+          <TextBox Grid.Column="3" Text="{Binding ServerId}" IsEnabled="{Binding !Owner.IsServerRunning}"/>
+          <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" ItemsSource="{Binding Encodings}" SelectedIndex="{Binding ServerEncoding,Mode=TwoWay}" IsEnabled="{Binding !Owner.IsServerRunning}"/>
+          <TextBox Grid.Column="5" Text="{Binding MaxSessions}" IsEnabled="{Binding !Owner.IsServerRunning}" PlaceholderText="最大连接数" ToolTip.Tip="留空使用服务默认值"/>
+          <arc:Button Grid.Column="6" x:Name="SecsStart" IsVisible="{Binding !Owner.IsServerRunning}" Command="{Binding Owner.StartServerCommand}" Variant="Primary">启动设备</arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding EquipmentSummary}" IsVisible="{Binding Owner.IsServerRunning}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EquipmentSummary}"/>
+            <TextBlock Classes="caption" Text="{Binding Counters}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="练习应答" VerticalAlignment="Center" ToolTip.Tip="关闭时沿用原版示例。开启后返回数字 SVID 和允许联机的应答。"/>
+          <arc:Switch Grid.Column="2" x:Name="SecsPractice" IsChecked="{Binding Practice,Mode=TwoWay}" AutomationProperties.Name="练习应答"/>
+          <arc:Button Grid.Column="3" Variant="Ghost" Command="{Binding Owner.UseSimulatorAsClientCommand}" IsEnabled="{Binding Owner.IsServerRunning}">填入本机地址</arc:Button>
+          <arc:Button Grid.Column="4" x:Name="SecsStop" IsVisible="{Binding Owner.IsServerRunning}" Command="{Binding Owner.StopServerCommand}" Variant="Secondary">停止设备</arc:Button>
+        </Grid>
+      </StackPanel>
+      <Grid ColumnDefinitions="207,*" ColumnSpacing="13">
+        <Border CornerRadius="8" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" Padding="6">
+          <Grid RowDefinitions="Auto,*,Auto" RowSpacing="5">
+            <arc:SearchField x:Name="SecsSearch" Placeholder="S1F1、Alarm…" Size="Small" Text="{Binding Search,Mode=TwoWay}"/>
+            <ListBox Grid.Row="1" Classes="secsTemplates" Padding="0" Background="Transparent" BorderThickness="0" ItemsSource="{Binding Templates}" SelectedItem="{Binding Selected,Mode=TwoWay}" x:Name="SecsList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="com:SecsTemplate">
+                  <StackPanel Spacing="1" ToolTip.Tip="{Binding Display}" Margin="1,2">
+                    <TextBlock Text="{Binding Label}" FontFamily="Consolas" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Classes="caption"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+              <TextBlock Classes="caption" Text="{Binding TemplateHint}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <arc:Button x:Name="SecsAddPrograms" Grid.Column="1" Variant="Ghost" Padding="7,3" Command="{Binding AddProgramsCommand}" IsVisible="{Binding NotDevice}" ToolTip.Tip="从上游示例补入 S7F1、S7F3，保留已有定义">补入 S7</arc:Button>
+            </Grid>
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,55,Auto,55,Auto,*" ColumnSpacing="7">
+            <TextBlock Text="S" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <TextBox Grid.Column="1" Text="{Binding Stream}" MaxLength="3"/>
+            <TextBlock Grid.Column="2" Text="F" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <TextBox Grid.Column="3" Text="{Binding Function}" MaxLength="3"/>
+            <CheckBox Grid.Column="4" IsChecked="{Binding Wait}" VerticalAlignment="Center" ToolTip.Tip="W 位，要求对方返回应答">W</CheckBox>
+            <TextBox Grid.Column="5" Text="{Binding Title}" MaxLength="180" PlaceholderText="消息名称"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>
+                <arc:Button Variant="Ghost" Command="{Binding PreviewCommand}" x:Name="SecsPreview" CommandParameter="primary" Grid.Column="1" Padding="7,3">预览</arc:Button>
+              </Grid>
+              <TextBox Text="{Binding Xml}" x:Name="SecsXml" Classes="mono secsInput" MaxLength="65536" PlaceholderText="XML，留空表示无数据体" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" IsReadOnly="False" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="{Binding AlternateLabel}" VerticalAlignment="Center"/>
+                <arc:Button Variant="Ghost" Command="{Binding PreviewCommand}" x:Name="SecsPreviewAlt" CommandParameter="alternate" Grid.Column="1" Padding="7,3">预览</arc:Button>
+              </Grid>
+              <TextBox Text="{Binding Alternate}" x:Name="SecsAlternate" Classes="mono secsInput" MaxLength="65536" PlaceholderText="可选的 XML 数据体" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" IsReadOnly="False" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+            <arc:Button Variant="Secondary" Command="{Binding SaveItemCommand}" x:Name="SecsSave" ToolTip.Tip="按 S/F 新增或替换，按 Ctrl+S 将模板保存到连接">应用模板</arc:Button>
+            <arc:Button Variant="Ghost" Command="{Binding DeleteItemCommand}" x:Name="SecsDelete" Grid.Column="1" IsEnabled="{Binding !!Selected}">移除</arc:Button>
+            <StackPanel Grid.Column="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding NotDevice}" IsEnabled="{Binding Owner.CanOperate}">
+              <arc:Button Variant="Secondary" Command="{Binding SendCommand}" x:Name="SecsSend" CommandParameter="send" >只发送</arc:Button>
+              <arc:Button Variant="Primary" Command="{Binding SendCommand}" x:Name="SecsQuery" CommandParameter="read" >读取应答</arc:Button>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Device}" IsEnabled="{Binding Owner.IsServerRunning}">
+              <arc:Button Variant="Secondary" Command="{Binding SendCommand}" x:Name="SecsPublish" CommandParameter="send" >广播</arc:Button>
+              <arc:Button Variant="Primary" Command="{Binding SendCommand}" x:Name="SecsPollHost" CommandParameter="read" ToolTip.Tip="向首个连接的主机发起请求">查询主机</arc:Button>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
+            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding ResultTitle}" TextTrimming="CharacterEllipsis"/>
+            <ComboBox Grid.Column="1" SelectedIndex="{Binding Format,Mode=TwoWay}" ItemsSource="{Binding Formats}" Width="110"/>
+          </Grid>
+          <TextBox Text="{Binding Output,Mode=OneWay}" x:Name="SecsOutput" Classes="mono secsResult" MaxLength="65536" PlaceholderText="在左侧选择模板，或填写 XML 后点预览" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" IsReadOnly="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding GemVisible}" Spacing="10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <TextBlock Classes="caption" Text="状态变量 ID" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="1" Text="{Binding VariableIds}" MaxLength="1800" PlaceholderText="S1F11 可选，多个 ID 用逗号分隔"/>
+        <arc:Badge Grid.Column="2" Tone="Info" Content="{Binding GemHint}" VerticalAlignment="Center"/>
+      </Grid>
+      <UniformGrid Columns="3" Rows="2" Margin="-3" IsEnabled="{Binding Owner.CanOperate}">
+        <arc:Button x:Name="SecsS1F1" Command="{Binding GemCommand}" CommandParameter="S1F1" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S1F1" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="查询在线状态" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="SecsS1F11" Command="{Binding GemCommand}" CommandParameter="S1F11" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S1F11" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="状态变量名" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="SecsS1F13" Command="{Binding GemCommand}" CommandParameter="S1F13" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S1F13" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="建立通信" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="SecsS1F15" Command="{Binding GemCommand}" CommandParameter="S1F15" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S1F15" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="请求离线" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="SecsS1F17" Command="{Binding GemCommand}" CommandParameter="S1F17" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S1F17" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="请求在线" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button x:Name="SecsS2F13" Command="{Binding GemCommand}" CommandParameter="S2F13" Variant="Secondary" HorizontalAlignment="Stretch" Margin="3" Padding="8,9">
+          <StackPanel Spacing="4">
+            <TextBlock Text="S2F13" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+            <TextBlock Text="设备常量" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+      </UniformGrid>
+      <TextBox Text="{Binding GemOutput,Mode=OneWay}" x:Name="SecsGemOutput" Classes="mono" Height="162" MaxLength="65536" PlaceholderText="GEM 返回内容" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" IsReadOnly="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+      <TextBlock Text="原版示例设备用 SVID 占位且默认拒绝建连。可在“虚拟设备”里启用练习应答，测试数字 ID 和联机许可。" Classes="caption" TextWrapping="Wrap"/>
+    </StackPanel>
+    <StackPanel Spacing="12" IsVisible="{Binding ControlVisible}">
+      <Border Classes="well">
+        <StackPanel Spacing="9">
+          <TextBlock Text="HSMS 控制消息" FontWeight="SemiBold"/>
+          <TextBlock Text="Select 建立会话，Linktest 检查链路，Separate 用于分离会话。发送后可在收发记录中检查控制帧。" Classes="caption" TextWrapping="Wrap"/>
+          <WrapPanel Classes="fields" IsEnabled="{Binding Owner.CanOperate}">
+            <arc:Button Variant="Primary" Command="{Binding ControlCommand}" x:Name="SecsSelect" CommandParameter="1" >Select  01</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding ControlCommand}" x:Name="SecsLink" CommandParameter="5" >Linktest  05</arc:Button>
+            <arc:Button Variant="Secondary" Command="{Binding ControlCommand}" x:Name="SecsSeparate" CommandParameter="9" >Separate  09</arc:Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="Auto,85,Auto,85,Auto,*" ColumnSpacing="9">
+        <TextBlock Text="PType" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="1" Text="{Binding ProtocolType}" MaxLength="3"/>
+        <TextBlock Grid.Column="2" Text="SType" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="3" Text="{Binding SessionType}" MaxLength="3"/>
+        <arc:Button Variant="Secondary" Command="{Binding ControlCommand}" x:Name="SecsCustom" CommandParameter="custom" Grid.Column="4" IsEnabled="{Binding Owner.CanOperate}">自定义发送</arc:Button>
+      </Grid>
+      <TextBlock Text="{Binding LastControl}" Classes="caption"/>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding ShowingLogs}" Spacing="9">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <arc:SearchField x:Name="SecsFilter" Size="Small" Text="{Binding Filter,Mode=TwoWay}" Placeholder="S/F、消息号或来源"/>
+        <arc:SegmentedControl Grid.Column="1" SelectedIndex="{Binding Direction,Mode=TwoWay}">
+          <arc:SegmentedItem Content="全部"/>
+          <arc:SegmentedItem Content="RX"/>
+          <arc:SegmentedItem Content="TX"/>
+        </arc:SegmentedControl>
+        <CheckBox Grid.Column="2" x:Name="SecsFreeze" IsChecked="{Binding Pause}">暂停显示</CheckBox>
+        <arc:Button Variant="Ghost" Command="{Binding ClearHistoryCommand}" x:Name="SecsClear" Grid.Column="3">清空</arc:Button>
+      </Grid>
+      <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Current,Mode=TwoWay}" x:Name="SecsFrames" IsReadOnly="True" CanUserSortColumns="False" AutoGenerateColumns="False" Height="205">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="时间" Binding="{Binding Time}" Width="123"/>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="角色" Binding="{Binding Side}" Width="72"/>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="方向" Binding="{Binding Direction}" Width="64"/>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="消息" Binding="{Binding Status}" Width="*"/>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="System Bytes" Binding="{Binding Message}" Width="122"/>
+          <DataGridTextColumn x:DataType="com:SecsEntry" Header="字节" Binding="{Binding Size}" Width="80"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding Current.Status, FallbackValue='请选择报文'}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <ComboBox Grid.Column="1" SelectedIndex="{Binding Format,Mode=TwoWay}" ItemsSource="{Binding Formats}" Width="110"/>
+      </Grid>
+      <TextBox Text="{Binding Details,Mode=OneWay}" x:Name="SecsDetails" Classes="mono" Height="141" MaxLength="65536" PlaceholderText="选中一条有数据体的记录查看内容" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" IsReadOnly="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+    </StackPanel>
+    <arc:CodeBlock IsVisible="{Binding Examples}" Code="{Binding Code}" Language="csharp" FileName="SecsHsms.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+    <TextBlock Text="{Binding LastEvent}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LastEvent}"/>
+  </StackPanel>
+</UserControl>

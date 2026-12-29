@@ -71,7 +71,7 @@ public static partial class HslDeviceList
         ex is NotSupportedException or ArgumentException or FormatException or OverflowException or InvalidDataException or XmlException;
 
     // Never instantiate classes based on XML type names. Retain only known settings
-    // and the field rows of Open Protocol rules and leave all other payloads out of the model.
+    // and Open Protocol / SECS message definitions and leave all other payloads out of the model.
     public static async Task<DeviceListImport> ReadAsync(Stream stream)
     {
         using var reader = XmlReader.Create(stream, new XmlReaderSettings
@@ -88,7 +88,8 @@ public static partial class HslDeviceList
         int tagCount = 0, parseCount = 0;
         int encrypted = 0, unsupported = 0, invalid = 0, duplicate = 0, ignored = 0, count = 0;
         bool validRoot = false, tooMany = false;
-        XElement? device = null, openRule = null;
+        XElement? device = null, openRule = null, secsPart = null;
+        int secsNodes = 0;
         int ruleCount = 0, ruleFields = 0;
         void Complete()
         {
@@ -111,7 +112,8 @@ public static partial class HslDeviceList
         {
             if (reader.Depth > 24) throw new InvalidDataException("XML 层级过深。");
             if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == 1) { Complete(); continue; }
-            if (reader.Depth <= 2) openRule = null;
+            if (reader.Depth <= 2) openRule = secsPart = null;
+            if (reader.NodeType == XmlNodeType.EndElement && reader.Depth > 2) secsPart = secsPart?.Parent;
             if (reader.NodeType != XmlNodeType.Element) continue;
             if (reader.Depth == 0)
             {
@@ -124,8 +126,25 @@ public static partial class HslDeviceList
                 if (++count > MaxDevices) throw new InvalidDataException($"每个文件最多支持 {MaxDevices} 条设备记录。");
                 device = Attributes(reader);
                 tooMany = false;
-                tagCount = parseCount = ruleCount = 0;
+                tagCount = parseCount = ruleCount = secsNodes = 0;
                 if (reader.IsEmptyElement) Complete();
+            }
+            else if (reader.Depth == 2 && device != null && StreamGroup(reader.Name) && reader.NamespaceURI.Length == 0 &&
+                     (string?)device.Attribute("Type") is ("FormSecsGem" or "FormSecsHsmsServer"))
+            {
+                if (++secsNodes > 16384) tooMany = true;
+                if (tooMany) continue;
+                var group = Attributes(reader);
+                device.Add(group);
+                if (!reader.IsEmptyElement) secsPart = group;
+            }
+            else if (reader.Depth > 2 && secsPart != null)
+            {
+                if (++secsNodes > 16384 || reader.NamespaceURI.Length != 0) tooMany = true;
+                if (tooMany) continue;
+                var item = Attributes(reader);
+                secsPart.Add(item);
+                if (!reader.IsEmptyElement) secsPart = item;
             }
             else if (reader.Depth == 2 && device != null && reader.Name == "OpenParseRules" && reader.NamespaceURI.Length == 0)
             {

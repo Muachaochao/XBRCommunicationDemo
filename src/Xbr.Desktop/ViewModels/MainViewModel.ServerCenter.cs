@@ -68,10 +68,15 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsSecs || IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (Secs != null)
+        {
+            var counts = Secs.Service.ServerCounters;
+            return (Secs.Service.Sessions.ToString(), counts.Received.ToString("N0"), counts.Sent.ToString("N0"));
+        }
         if (Tightening != null)
         {
             var op = Tightening.Service.Inbox.Counts;
@@ -122,6 +127,7 @@ public partial class MainViewModel
                 "FormWebsocketServer" => "FormWebsocketClient",
                 "FormAbbServer" => "FormABBWebApi",
                 "FormFanucCncServer" => "FormCncFanuc",
+                "FormSecsHsmsServer" => "FormSecsGem",
                 "FormOpenProtocolServer" => "FormOpenProtocol",
                 "FormIEC104Server" => "FormIEC104",
                 _ => null
@@ -153,6 +159,7 @@ public partial class MainViewModel
         if (vm.IsCjt) { vm.CjtType = CjtType; vm.MeterFe = MeterFe; }
         if (vm.IsModbus) vm.ServerMappingIndex = vm.AddressMappingIndex = ServerMappingIndex;
         if (vm.IsDlt) vm.MeterFe = ServerMeterFe;
+        if (vm.Secs != null && Secs != null) { vm.Secs.DeviceId = Secs.ServerId; vm.Secs.EncodingIndex = Secs.ServerEncoding; }
         if (vm.IsIec) vm.IecCount = IecCount;
         if (vm.IsAbb)
         {
@@ -176,7 +183,8 @@ public partial class MainViewModel
 
     public void ShowListenerSettings()
     {
-        if (Tightening != null) Tightening.Tab = 4;
+        if (Secs != null) Secs.Tab = 3;
+        else if (Tightening != null) Tightening.Tab = 4;
         else if (IsReceiver) ReceiverTab = 0;
         else if (IsReader) ReaderTab = 1;
         else if (IsIec) IecTab = 1;

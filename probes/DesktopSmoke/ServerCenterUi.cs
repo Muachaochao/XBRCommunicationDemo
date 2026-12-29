@@ -13,8 +13,9 @@ internal static partial class Program
         Shortcut(PhysicalKey.Home);
         var hub = shell.Servers;
         var home = (ScrollViewer)Named("HomeScroll");
-        Named("ManageServersButton").BringIntoView();
-        Click(Named("ManageServersButton"));
+        var manage = Named(shell.HslStart ? "StartManage" : "ManageServersButton");
+        manage.BringIntoView();
+        Click(manage);
         var originals = DeviceCatalog.Pages.Values.Count(item => item.IsNative && item.IsServer);
         Check(hub.Empty && hub.Matches.Count(item => !item.Derived) == originals && hub.Matches.Length > originals,
             "Server catalog mismatch");
@@ -167,6 +168,12 @@ internal static partial class Program
                 return server.IsScale ? Math.Abs(server.ScaleValue - 13.89) < 0.001 : server.InputDisplay == "A23X";
             }, "Missing input event " + server.InputDisplay);
             return server.IsScale ? "13.89 kg" : "A23X";
+        }
+        if (client.Secs is { } secs)
+        {
+            Await(secs.GemCommand.ExecuteAsync("S1F1"));
+            Check(!client.HasError && secs.GemOutput.Contains("MDLN"), client.LastAction);
+            return "S1F1 -> S1F2 MDLN / SOFTRev";
         }
         if (client.Tightening is { } op)
         {

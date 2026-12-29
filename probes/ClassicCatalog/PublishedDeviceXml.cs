@@ -40,7 +40,7 @@ internal static class PublishedDeviceXml
             var name = (string)element.Attribute("Type");
             if (element.Name != "Device" || (string)element.Attribute("Name") != "XBR:Fixture" ||
                 (string)element.Attribute("IP") is string host && host != "127.0.0.1" ||
-                element.Elements().Any(item => item.Name != "DataTableItem" && item.Name != "XbrParse" &&
+                element.Elements().Any(item => item.Name != "DataTableItem" && item.Name != "XbrParse" && !ValidSecsGroup(name, item) &&
                         !(item.Name == "OpenParseRules" && name == "FormOpenProtocol" && item.Elements().All(i => i.Name == "OpenParseRuleItem" && !i.HasElements))) ||
                 element.Attributes().Any(a => !Allowed(a.Name.LocalName)))
                 throw new InvalidDataException("Expected a synthetic local test case.");
@@ -64,7 +64,7 @@ internal static class PublishedDeviceXml
                 // Only echo fields present in the synthetic input. Ignore
                 // additional properties a native form may have supplied.
                 result.Attributes().Where(a => element.Attribute(a.Name) == null || !Allowed(a.Name.LocalName)).Remove();
-                result.Elements().Where(a => a.Name != "DataTableItem" && !(name == "FormOpenProtocol" && a.Name == "OpenParseRules")).Remove();
+                result.Elements().Where(a => a.Name != "DataTableItem" && !ValidSecsGroup(name, a) && !(name == "FormOpenProtocol" && a.Name == "OpenParseRules")).Remove();
                 var bytes = Encoding.UTF8.GetBytes(result.ToString(SaveOptions.DisableFormatting));
                 Console.WriteLine("XML " + Convert.ToBase64String(bytes));
             }
@@ -92,6 +92,12 @@ internal static class PublishedDeviceXml
         field.SetValue(form, device);
         return device as IDisposable;
     }
+
+    private static bool ValidSecsGroup(string name, XElement group) =>
+        name is ("FormSecsGem" or "FormSecsHsmsServer") &&
+        group.Name.NamespaceName == "" && group.Name.LocalName.StartsWith("S", StringComparison.Ordinal) &&
+        byte.TryParse(group.Name.LocalName.Substring(1), out var stream) && stream is > 0 and <= 127 &&
+        group.Elements().All(item => item.Name == "SecsTreeItem");
 
     private static bool Allowed(string name) =>
         name.IndexOf("Password", StringComparison.OrdinalIgnoreCase) < 0 && !name.Contains("Pwd") &&

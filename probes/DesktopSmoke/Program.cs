@@ -594,6 +594,11 @@ internal static partial class Program
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
                 else if (vm.IsFreedom) operation = CheckFreedom(vm);
                 else if (vm.IsCjt) operation = CheckCjt(vm);
+                else if (vm.Secs is { } secs)
+                {
+                    Check(secs.Output.Contains("MDLN") && secs.Output.Contains("SOFTRev"), vm.LastAction);
+                    operation = "S1F1 -> S1F2 MDLN / SOFTRev";
+                }
                 else if (vm.Tightening is { } open)
                 {
                     Check(open.Reads == 1 && open.Cells.Last().Value == "001002", vm.LastAction);
@@ -747,6 +752,7 @@ internal static partial class Program
             Pump(300);
             if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
             if (args.Contains("--input-devices")) { CheckInputDevices(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--secs")) { CheckSecs(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--open-protocol")) { CheckOpenProtocol(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

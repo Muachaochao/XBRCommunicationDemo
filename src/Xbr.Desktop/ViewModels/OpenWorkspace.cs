@@ -41,7 +41,7 @@ public partial class OpenFieldEditor : ViewModelBase
     [ObservableProperty] private string description = "";
 }
 
-public sealed partial class OpenWorkspace : ViewModelBase
+public sealed partial class OpenWorkspace : ViewModelBase, IProtocolFeed
 {
     private readonly Func<Func<Task>, Task> run;
     private readonly Action<string> log;
@@ -52,6 +52,11 @@ public sealed partial class OpenWorkspace : ViewModelBase
     private bool changing;
     private (OpenRequest Request, long At)? pending;
     private OpenFrame? reply;
+    public event Action? Changed
+    {
+        add => Service.Inbox.Changed += value;
+        remove => Service.Inbox.Changed -= value;
+    }
     public OpenProtocolService Service { get; } = new();
     public MainViewModel Owner { get; }
 

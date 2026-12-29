@@ -144,6 +144,8 @@ FormFanucRobot	PASS	PASS	-	2	IP,Port
 FormFanucRobotServer	PASS	PASS	-	1	Port
 FormYamahaRCX	PASS	PASS	-	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormCncFanuc	PASS	PASS	-	3	IP,Port,Timeout
+FormSecsGem	PASS	PASS	-	6	IP,BaudRate,Station,Encoding,S0F0,AutoBack
+FormSecsHsmsServer	PASS	PASS	-	4	Port,SessionsMax,DeviceId,Encoding
 FormFreedomTcpNet	PASS	PASS	-	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,DataFormat,StringReverse
 FormFreedomUdpNet	PASS	PASS	-	4	IP,Port,DataFormat,StringReverse
 FormFreedomSerial	PASS	PASS	-	8	ComPort,BaudRate,DataBit,StopBit,Parity,RtsEnable,DataFormat,StringReverse

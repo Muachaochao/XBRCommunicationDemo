@@ -42,6 +42,7 @@ public sealed partial class WorkspaceViewModel
             "FormWebsocketClient" or "FormWebsocketQANet" => "FormWebsocketServer",
             "FormABBWebApi" => "FormAbbServer",
             "FormCncFanuc" => "FormFanucCncServer",
+            "FormSecsGem" => "FormSecsHsmsServer",
             "FormOpenProtocol" => "FormOpenProtocolServer",
             "FormIEC104" => "FormIEC104Server",
             "FormTcpDebug" => "FormTcpServer",

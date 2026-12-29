@@ -126,7 +126,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -135,6 +135,7 @@ internal static class PublishedFormRunner
         assembly.GetType("HslCommunicationDemo.FormMain", true).GetField("WriteSuccessNotShowWindow").SetValue(null, true);
         var ns = target switch
         {
+            "FormSecsHsmsServer" => "HslCommunicationDemo.PLC.Secs",
             "FormSickBarCode" => "HslCommunicationDemo.BarCode",
             "FormToledoTcpServer" => "HslCommunicationDemo.Toledo",
             "FormFanucRobot" => "HslCommunicationDemo.Robot",
@@ -368,9 +369,49 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveSecs(Form form, bool server, int port)
+    {
+        string Field(string name) => Child<TextBox>(form, "textBox_" + name).Text;
+        string encoding = Child<ComboBox>(form, "comboBox1").SelectedIndex.ToString();
+        string[] preset = server
+            ? new[] { Field("port"), Field("device_id"), encoding, Field("online_max") }
+            : new[] { Field("port"), Field("deviceID"), encoding, Child<CheckBox>(form, "checkBox2").Checked.ToString(),
+                Child<CheckBox>(form, "checkBox_autoBackS1F1").Checked.ToString() };
+        Console.WriteLine("PRESET " + string.Join("\t", preset));
+        void Output(string data) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(data)));
+        var tree = Child<TreeView>(form, "treeView1");
+        foreach (TreeNode group in tree.Nodes)
+            foreach (TreeNode node in group.Nodes)
+            {
+                var element = (System.Xml.Linq.XElement)node.Tag.GetType().GetMethod("ToXElement").Invoke(node.Tag, null);
+                Output(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
+            }
+
+        if (server) return; // The installed equipment form listens on all interfaces.
+        Set(form, "textBox_ip", "127.0.0.1");
+        Set(form, "textBox_port", port.ToString());
+        if (Field("ip") != "127.0.0.1") throw new InvalidOperationException("Loopback required");
+        Press(form, "button1");
+        var tabs = Child<TabControl>(form, "tabControl1");
+        foreach (string command in new[] { "S1F1", "s1f11", "s1f13", "s1f15", "s1f17", "s2f13" })
+        {
+            tabs.SelectedIndex = command == "s2f13" ? 2 : 1;
+            Child<TextBox>(form, "textBox_s1").Clear();
+            Press(form, "button_" + command);
+            var result = Field("s1");
+            if (result.Length == 0) throw new InvalidOperationException("Missing result for " + command);
+            Output(result);
+        }
+        Child<TabControl>(form, "tabControl_buttom").SelectedIndex = 1;
+        foreach (string command in new[] { "select", "linktest", "separate" })
+            Press(form, "button_control_" + command);
+        Press(form, "button2");
+    }
+
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormSecsGem" or "FormSecsHsmsServer") { DriveSecs(form, target.EndsWith("Server"), port); return; }
         if (target is "FormOpenProtocol" or "FormOpenProtocolServer") { DriveOpenProtocol(form, target.EndsWith("Server"), port); return; }
         if (target is "FormSickBarCode" or "FormToledoTcpServer") { DriveReceiver(form, target, port); return; }
         if (target is "FormKeyenceSR2000" or "FormKeyenceDLEN1") { DriveReader(form, target, port); return; }
