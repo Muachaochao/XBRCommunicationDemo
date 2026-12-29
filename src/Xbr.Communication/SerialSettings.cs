@@ -1,5 +1,6 @@
 using System.IO.Ports;
 using HslCommunication.Core.Device;
+using HslCommunication.Profinet.Siemens;
 using HslCommunication.Core.Pipe;
 
 namespace Xbr.Communication;
@@ -15,7 +16,7 @@ public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBi
             "FormDeltaDvpSerialAscii" => new(name, DataBits: 7, Parity: "Even"),
         "FormMelsecLinks" or "FormInovanceLinks" or "FormFatekPrograme" =>
             new(name, DataBits: 7, Parity: "Even", StopBits: "Two"),
-        "FormSiemensPPI" or "FormDLT645" or "FormDLT698" => new(name, Parity: "Even"),
+        "FormSiemensMPI" or "FormSiemensPPI" or "FormDLT645" or "FormDLT698" => new(name, Parity: "Even"),
         _ => new(name)
     };
 
@@ -54,20 +55,20 @@ public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBi
         {
             client.CommunicationPipe = settings.CreatePipe(options.ReceiveTimeout);
             DeviceValues.Check(client.Open());
+            if (client is SiemensMPI mpi && options.MpiHandshake) DeviceValues.Check(mpi.Handle());
             return;
         }
         // The simulated serial channel uses the same protocol encoder and a TCP pipe.
         // In particular an FX COM handshake cannot be performed on a TCP socket.
-        var tcp = new PipeTcpNet(host, port)
-        {
-            ConnectTimeOut = options.ConnectTimeout,
-            ReceiveTimeOut = options.ReceiveTimeout,
-            IsPersistentConnection = true
-        };
+        PipeTcpNet tcp = client is SiemensMPI target ? new MpiPipe(host, port, target, options.MpiHandshake) : new PipeTcpNet(host, port);
+        tcp.ConnectTimeOut = options.ConnectTimeout;
+        tcp.ReceiveTimeOut = options.ReceiveTimeout;
+        tcp.IsPersistentConnection = true;
         client.CommunicationPipe = tcp;
         // Keep protocol-level handshakes (e.g. Keyence CR/CC). The physical
         // FX programming port explicitly requires PipeSerialPort in Open().
         DeviceValues.Check(client is HslCommunication.Profinet.Melsec.MelsecFxSerial
             ? tcp.OpenCommunication() : client.Open());
+        if (client is SiemensMPI mp && options.MpiHandshake) DeviceValues.Check(mp.Handle());
     }
 }

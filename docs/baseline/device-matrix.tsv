@@ -31,7 +31,7 @@ Siemens Plc [西门子]	FormSiemensFW	Fetch/Write	Avalonia	PASS TCP M100 Int16 w
 Siemens Plc [西门子]	FormSiemensWebApi	WebApi	Classic	See ClassicCatalog
 Siemens Plc [西门子]	FormSiemensPPI	PPI	Avalonia	PASS Serial protocol over loopback TCP V100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensPPIOverTcp	PPI OverTcp	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
-Siemens Plc [西门子]	FormSiemensMPI	MPI	Classic	See ClassicCatalog
+Siemens Plc [西门子]	FormSiemensMPI	MPI	Avalonia	PASS Serial protocol over loopback TCP M100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormS7Server	S7 Virtual Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensPPIServer	S7 PPI Server	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormFetchWriteServer	Fetch Write Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags

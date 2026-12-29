@@ -222,6 +222,7 @@ public partial class MainWindow : Window
             var vm = OpenDevice(page.Key, saved);
             if (simulate)
             {
+                if (prior?.Page.Key == page.Key && vm.IsMpi) vm.MpiHandshake = prior.MpiHandshake;
                 if (prior?.Page.Key == page.Key && vm.HasSeries) vm.PlcSeries = prior.PlcSeries;
                 if (prior?.Page.Key == page.Key && prior.Terminal is { } debug && vm.Terminal != null)
                     vm.Terminal.Transport = debug.Transport;

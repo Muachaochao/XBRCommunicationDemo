@@ -178,6 +178,7 @@ internal sealed class DeviceUiStep
         ["FormMelsec3C"] = "D100",
         ["FormMelsec4C"] = "D100",
         ["FormSiemensPPI"] = "V100",
+        ["FormSiemensMPI"] = "M100",
         ["FormInovanceSerial"] = "MW100",
         ["FormInovanceLinks"] = "D100",
         ["FormOmronHostLink"] = "D100",

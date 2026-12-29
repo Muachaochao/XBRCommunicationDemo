@@ -82,6 +82,14 @@ namespace Xbr.Communication
                 "FormMegMeetTcpNet" or "FormMegMeetSerialOverTcp" or "FormMegMeetSerial" => Plc.MegMeet.Helper.GetMegMeetAddress(),
                 "FormWeConModbus" or "FormWeConModbusRtu" => Plc.WeCon.Helper.GetWeConLx5vAddress(),
                 "FormInvtModbus" or "FormInvtModbusRtu" => Plc.Invt.Helper.GetInvtAddress(),
+                "FormSiemensMPI" => [
+                    new("M100", "标志存储器", false, true, "按大端读写字或数组", dataType: "short"),
+                    new("M100.0", "标志位", true, false, "支持位读取，写入请使用整字节", dataType: "bool"),
+                    new("DB1.0", "数据块 DB1", false, true, "字节地址，对应 V0", dataType: "short"),
+                    new("V100", "变量存储器", false, true, "映射为 DB1.100", dataType: "short"),
+                    new("I0", "输入映像", false, true, "本机示例读取", dataType: "byte"),
+                    new("Q0", "输出映像", false, true, "本机示例读取", dataType: "byte")
+                ],
                 "FormSiemensPPIOverTcp" or "FormSiemensPPI" => Plc.Siemens.Helper.GetSiemensPPIAddress(),
                 "FormSiemensFW" => Plc.Siemens.Helper.GetSiemensFWAddress(),
                 "FormSiemensS7Plus" => Plc.Siemens.Helper.GetSiemensS7PlusAddress(),

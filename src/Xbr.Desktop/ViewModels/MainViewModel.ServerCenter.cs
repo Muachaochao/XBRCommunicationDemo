@@ -163,6 +163,7 @@ public partial class MainViewModel
         vm.FrameFormat = FrameFormat;
         vm.LinkWait = LinkWait;
         vm.UseKeyenceStation = UseKeyenceStation;
+        vm.MpiHandshake = MpiHandshake;
         vm.FxNewVersion = FxNewVersion;
         vm.ReaderBlockSize = ReaderBlockSize;
         if (vm.IsDf1) { vm.DestinationNode = DestinationNode; vm.SourceNode = SourceNode; }

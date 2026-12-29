@@ -62,6 +62,8 @@ public sealed class ServerTraffic
     {
         recording = capture;
         source = server.GetCommunicationServer();
+        if (server is MpiBenchServer mpi)
+            mpi.OnChallenge = bytes => Observe(false, "MPI", bytes);
         if (server is MrcBenchServer motor)
             motor.OnDatagram = (incoming, endpoint, bytes) => Observe(incoming, "UDP · " + endpoint, bytes);
         server.OnDataReceived += (_, peer, bytes) =>

@@ -29,7 +29,7 @@ public static partial class HslDeviceList
         public bool Udp => Driver?.Udp == true || Page.Key is "FormModbusUdp" or "FormFreedomUdpNet" or "FormYRCHighEthernet" or "FormHyundaiUdp";
         public void Validate()
         {
-            if (Page.Key is "FormVibrationSensorClient" or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
+            if (Page.Key is "FormVibrationSensorClient" or "FormSiemensMPI" or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
                 throw new NotSupportedException("该原版窗体未实现 XML 保存。");
             if (Driver == null && Map == null && (Robot == null || Robot.Protocol == RobotProtocol.AbbWeb) && !Water && !Raw && !Iec && !Cnc && !Http && !Secs && !Open && !Field && !Reader && Page.Key != "FormToledoTcpServer")
                 throw new NotSupportedException("尚未实现此设备的原版 XML 交换。");

@@ -1,0 +1,80 @@
+{
+  "total": 46,
+  "protocol": "Siemens MPI experimental loopback only",
+  "hardware": false,
+  "variants": [
+    "fragments",
+    "handshake",
+    "timeout",
+    "early-end",
+    "checksum",
+    "type",
+    "length",
+    "short"
+  ],
+  "byteReadLimit": 220,
+  "byteWriteLimit": 219,
+  "bitReadLimit": 1760,
+  "sample": [
+    {
+      "Direction": "RX",
+      "Content": "DC 02 02",
+      "Length": 3
+    },
+    {
+      "Direction": "TX",
+      "Content": "DC 00 00",
+      "Length": 3
+    },
+    {
+      "Direction": "RX",
+      "Content": "DC 00 02",
+      "Length": 3
+    },
+    {
+      "Direction": "TX",
+      "Content": "DC 02 00",
+      "Length": 3
+    },
+    {
+      "Direction": "TX",
+      "Content": "68 26 26 68 82 80 5C 16 02 F1 00 32 01 00 00 43 02 00 0E 00 06 05 01 12 0A 10 02 02 00 00 00 83 00 03 20 00 04 00 10 01 39 1D 16 E5",
+      "Length": 44
+    },
+    {
+      "Direction": "RX",
+      "Content": "68 08 08 68 80 82 5C 16 01 B0 07 00 2C 16 E5",
+      "Length": 15
+    },
+    {
+      "Direction": "RX",
+      "Content": "68 1A 1A 68 80 82 7C 16 01 F1 00 32 03 00 00 00 00 00 00 00 00 05 01 00 00 FF 04 00 00 C4 16 E5",
+      "Length": 32
+    },
+    {
+      "Direction": "TX",
+      "Content": "68 08 08 68 82 80 7C 16 02 B0 07 00 4D 16 E5",
+      "Length": 15
+    },
+    {
+      "Direction": "TX",
+      "Content": "68 20 20 68 82 80 7C 16 01 F1 00 32 01 00 00 33 02 00 0E 00 00 04 01 12 0A 10 02 00 02 00 00 83 00 03 20 D7 16 E5",
+      "Length": 38
+    },
+    {
+      "Direction": "RX",
+      "Content": "68 08 08 68 80 82 5C 16 01 B0 07 00 2C 16 E5",
+      "Length": 15
+    },
+    {
+      "Direction": "RX",
+      "Content": "68 1C 1C 68 80 82 5C 16 01 F1 00 32 03 00 00 00 00 00 00 00 00 04 01 00 00 FF 04 00 10 01 39 ED 16 E5",
+      "Length": 34
+    },
+    {
+      "Direction": "TX",
+      "Content": "68 08 08 68 82 80 5C 16 02 B0 07 00 2D 16 E5",
+      "Length": 15
+    }
+  ]
+}

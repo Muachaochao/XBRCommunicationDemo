@@ -19,9 +19,9 @@ internal static partial class Program
                 var serial = driver.IsSerial;
                 var flags = (driver.Udp ? "U" : serial ? "C" : "T") + (driver.HasStation ? "S" : "");
                 start.ArgumentList.Add(driver.Form + ":" + flags);
-                expected[driver.Form] = [vm.Port,driver.HasStation?vm.Station:"-",serial?vm.BaudRate:"-",
+                expected[driver.Form] = [driver.Form=="FormSiemensMPI"?"-":vm.Port,driver.HasStation?vm.Station:"-",serial?vm.BaudRate:"-",
                     serial?vm.SerialDataBits:"-",serial?vm.StopBitsOptions[vm.StopBitsIndex]:"-",
-                    serial?vm.ParityOptions[vm.ParityIndex].Split(' ').Last():"-"];
+                    serial&&driver.Form!="FormSiemensMPI"?vm.ParityOptions[vm.ParityIndex].Split(' ').Last():"-"];
                 if (driver.HasStation) Check(vm.HasStation && vm.ServerStation == vm.Station, driver.Form + " station");
             }
             finally { Await(vm.CloseAsync()); }

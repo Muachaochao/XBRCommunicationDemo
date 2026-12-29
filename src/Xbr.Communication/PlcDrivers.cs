@@ -38,6 +38,7 @@ public sealed record PlcOptions
     public int FrameFormat { get; init; } = 1;
     public byte WaitTime { get; init; }
     public bool SumCheck { get; init; } = true;
+    public bool MpiHandshake { get; init; } = true;
     public bool UseStation { get; init; }
     public SerialSettings? Serial { get; init; }
     public bool StationCheck { get; init; } = true;
@@ -162,7 +163,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         FrameFormat = Form == "FormInovanceLinks" ? 4 : 1,
         Station = Form switch
         {
-            "FormSiemensPPI" or "FormSiemensPPIOverTcp" => 2,
+            "FormSiemensMPI" or "FormSiemensPPI" or "FormSiemensPPIOverTcp" => 2,
             "FormPanasonicMew" or "FormPanasonicMewOverTcp" => 238,
             "FormFujiSPB" or "FormFujiSPBOverTcp" or "FormVigorSerial" or "FormVigorSerialOverTcp" or
             "FormKeyenceNanoSerial" or "FormKeyenceNanoSerialOverTcp" or "FormOmronHostLink" or "FormOmronHostLinkOverTcp" or
@@ -188,6 +189,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             case KeyenceNanoSerial endpoint: endpoint.Station = station; endpoint.UseStation = options.UseStation; break;
             case MelsecA3CNet endpoint:
                 endpoint.Station = station; endpoint.Format = options.FrameFormat; endpoint.SumCheck = options.SumCheck; break;
+            case SiemensMPI endpoint: endpoint.Station = station; break;
             case SiemensPPI endpoint: endpoint.Station = station; break;
             case PanasonicMewtocol endpoint: endpoint.Station = station; break;
             case TemperatureController endpoint: endpoint.Station = station; break;
@@ -233,6 +235,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
                 endpoint.Station = station; endpoint.Format = options.FrameFormat; endpoint.SumCheck = options.SumCheck; break;
             case MelsecA3CServer endpoint:
                 endpoint.Station = station; endpoint.Format = options.FrameFormat; endpoint.SumCheck = options.SumCheck; break;
+            case MpiBenchServer endpoint: endpoint.Station = station; endpoint.Handshake = options.MpiHandshake; break;
             case SiemensPPIServer endpoint: endpoint.Station = station; break;
             case PanasonicMewtocolServer endpoint: endpoint.Station = station; break;
             case TemperatureControllerServer endpoint: endpoint.Station = station; break;
@@ -515,6 +518,7 @@ public static class PlcDrivers
         new("FormAllenBrandlySLC", null, "罗克韦尔 SLC", "A9:0", 44818, () => new AllenBradleySLCNet("127.0.0.1"), () => new SlcEthernetServer()),
         new("FormAllenBradleyDF1Serial", null, "罗克韦尔 DF1 · 串口", "N7:0", 44818, () => new AllenBradleyDF1Serial(), () => new Df1PipeServer(), serial: true),
         new("FormOrientalMotorCip", null, "东方马达 MRC01 / MRCU", "input[48]", 44818, () => new MrcBenchClient(), () => new MrcBenchServer()),
+        new("FormSiemensMPI", null, "西门子 MPI · 串口", "M100", 2000, () => new SiemensMPI(), () => new MpiBenchServer(), serial: true),
         .. DltMeter.Drivers
     ];
 

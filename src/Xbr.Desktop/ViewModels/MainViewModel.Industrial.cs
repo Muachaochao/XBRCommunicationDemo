@@ -14,6 +14,9 @@ public partial class MainViewModel
     public DeviceNode Page { get; }
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
+    public bool IsMpi => Page.Key == "FormSiemensMPI";
+    public bool CanChangeBindAddress => !IsMpi && !IsMotor;
+    [ObservableProperty] private bool mpiHandshake = true;
     public bool ShowRegisterTabs => !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
     public bool IsModbusUdp => Page.Key == "FormModbusUdp";
@@ -61,6 +64,7 @@ public partial class MainViewModel
     {
         "FormAllenBrandlySLC" => "A9:0  ·  N7:0  ·  B3:0/2",
         "FormAllenBradleyDF1Serial" => "N7:0  ·  s=1;dst=2;src=1;N7:0",
+        "FormSiemensMPI" => "M100   ·   M100.0 位读取   ·   DB1.0   ·   V100   ·   数值按大端解析",
         "FormOrientalMotorCip" => "input[48] 输入区只读   ·   output[0] 输出区读写   ·   0 至 171 字节",
         "FormDcsNanJingAuto" => "连接时先查询状态，随后按 Modbus 寄存器地址读写",
         "FormDTSU6606" => "寄存器 768 起共 23 个字  ·  详见电参数",
@@ -146,6 +150,7 @@ public partial class MainViewModel
             FrameFormat = int.Parse(FrameFormat),
             SumCheck = SumCheck,
             WaitTime = byte.Parse(LinkWait),
+            MpiHandshake = MpiHandshake,
             UseStation = UseKeyenceStation,
             CreateTagWithWrite = CreateTagWithWrite,
             ContextCheck = ContextCheck,

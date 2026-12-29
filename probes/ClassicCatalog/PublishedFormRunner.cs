@@ -34,7 +34,15 @@ internal static partial class PublishedFormRunner
         using var form = (Form)Activator.CreateInstance(type);
         string key = type.Name;
         string port, station = "-", baud = "-", data = "-", stop = "-", parity = "-";
-        if (key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
+        if (key == "FormSiemensMPI")
+        {
+            // The original has no TCP port. Verify parity separately after the Load event.
+            port = "-";
+            baud = Child<TextBox>(form, "textBox2").Text;
+            data = Child<TextBox>(form, "textBox16").Text;
+            stop = Child<TextBox>(form, "textBox17").Text;
+        }
+        else if (key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
             port = Child<TextBox>(form, "textBox2").Text;
         else
         {
@@ -70,7 +78,7 @@ internal static partial class PublishedFormRunner
             }
             station = Child<TextBox>(form, field).Text;
         }
-        if (!ushort.TryParse(port, out _) || (station != "-" && !byte.TryParse(station, out _)) ||
+        if (port != "-" && !ushort.TryParse(port, out _) || (station != "-" && !byte.TryParse(station, out _)) ||
             (baud != "-" && (!int.TryParse(baud, out _) || !byte.TryParse(data, out _) ||
                 (stop != "1" && stop != "1.5" && stop != "2"))))
             throw new InvalidOperationException($"Invalid published defaults for {key}");
@@ -695,7 +703,8 @@ internal static partial class PublishedFormRunner
         if (target is "FormOpenProtocol" or "FormOpenProtocolServer") { DriveOpenProtocol(form, target.EndsWith("Server"), port); return; }
         if (target is "FormSickBarCode" or "FormToledoTcpServer") { DriveReceiver(form, target, port); return; }
         if (target is "FormKeyenceSR2000" or "FormKeyenceDLEN1") { DriveReader(form, target, port); return; }
-        if (target == "FormMelsecCipNet" || target == "FormFanucRobot" || target == "FormDcsNanJingAuto")
+        if (target == "FormSiemensMPI") SetupMpi(form, port);
+        else if (target == "FormMelsecCipNet" || target == "FormFanucRobot" || target == "FormDcsNanJingAuto")
         {
             Set(form, target is "FormFanucRobot" or "FormDcsNanJingAuto" ? "textBox1" : "textBox_ip", "127.0.0.1");
             Set(form, "textBox2", port.ToString());
@@ -720,7 +729,7 @@ internal static partial class PublishedFormRunner
             Set(form, "textBox15", "1");
             Child<ComboBox>(form, "comboBox1").SelectedIndex = format;
         }
-        Press(form, "button1");
+        if (target != "FormSiemensMPI") Press(form, "button1");
         if (target == "FormDAM3601")
         {
             var station = Child<TextBox>(form, "textBox_station").Text;

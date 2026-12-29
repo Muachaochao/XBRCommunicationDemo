@@ -139,6 +139,14 @@
                 </StackPanel>
               </ToggleButton>
             </Grid>
+            <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsMpi}" ColumnSpacing="9">
+              <arc:Badge Content="MPI 实验性" Tone="Warning" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <arc:Switch VerticalAlignment="Center" x:Name="MpiHandshakeSwitch" IsChecked="{Binding MpiHandshake,Mode=TwoWay}" IsEnabled="{Binding CanQuickStart}" AutomationProperties.Name="握手检查"/>
+                <TextBlock Text="握手检查" VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" Text="HSL 标注此驱动未通过实机测试。F5 使用本机 TCP 透传，不打开 COM 口。" VerticalAlignment="Center"/>
+            </Grid>
             <views:DeferredPanel IsVisible="{Binding IsMotor}">
               <views:DeferredPanel.Template>
                 <DataTemplate x:DataType="vm:MainViewModel">

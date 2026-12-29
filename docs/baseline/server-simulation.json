@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "total": 209,
+  "total": 211,
   "failures": 0,
   "checks": [
     {
@@ -924,6 +924,11 @@
       "error": ""
     },
     {
+      "name": "DAM3601 \u6E29\u5EA6\u6A21\u5757 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
       "name": "\u5FB7\u529B\u897F DTSU6606 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
       "passed": true,
       "error": ""
@@ -940,6 +945,11 @@
     },
     {
       "name": "\u7F57\u514B\u97E6\u5C14 DF1 \u00B7 \u4E32\u53E3 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "name": "\u897F\u95E8\u5B50 MPI \u00B7 \u4E32\u53E3 \u4E32\u53E3\u534F\u8BAE\u7ECF TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6A21\u62DF",
       "passed": true,
       "error": ""
     },
@@ -1051,10 +1061,10 @@
   ],
   "receivedFrames": 221,
   "messages": [
-    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 63766",
+    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 55329",
     "\u6A21\u62DF\u5199\u5165\u5DF2\u542F\u52A8\uFF0C\u5171 2 \u9879",
-    "\u6A21\u62DF\u5199\u5165\u5DF2\u505C\u6B62",
     "RX 000000000006010300640004",
+    "\u6A21\u62DF\u5199\u5165\u5DF2\u505C\u6B62",
     "RX 000100000006010300640004",
     "RX 000200000006010300640004",
     "RX 000300000006010600C810E1",

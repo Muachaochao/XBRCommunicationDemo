@@ -66,6 +66,7 @@ FormSiemensS400	FormSiemensS400	TCP	PASS	M100 Int16 write/read 123	PASS
 FormSiemensS200	FormSiemensS200	TCP	PASS	M100 Int16 write/read 123	PASS
 FormSiemensS200Smart	FormSiemensS200Smart	TCP	PASS	M100 Int16 write/read 123	PASS
 FormSiemensPPI	FormSiemensPPI	TCP	PASS	V100 Int16 write/read 123	PASS
+FormSiemensMPI	FormSiemensMPI	TCP	PASS	M100 Int16 write/read 123	PASS
 FormModbusUdp	FormModbusUdp	UDP	PASS	100 UInt16 write/read 123	PASS
 FormModbusRtu	FormModbusRtu	TCP	PASS	100 Int16 write/read 123	PASS
 FormModbusRtuOverTcp	FormModbusRtuOverTcp	TCP	PASS	100 Int16 write/read 123	PASS

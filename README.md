@@ -42,7 +42,7 @@
 
 1. 按 `F6` 打开[虚拟服务器](docs/baseline/screenshots/server-center.png)，搜索 Modbus。端口留空会分配本机端口，也可手动指定。点“启动服务”，再点“连接客户端”。
 2. 在客户端地址 `100` 写入 `173`，点击读取。回到 F6，在同协议下启第二台服务器，打开配套客户端读取相同地址，初始值为 `0`。从实例列表可定位到数据池、报文和日志。
-3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[141 项配对的实测操作](docs/baseline/server-center.tsv)
+3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[142 项配对的实测操作](docs/baseline/server-center.tsv)
 
 ## 保存与导入设备
 
@@ -56,7 +56,7 @@
 
 ## 覆盖范围
 
-当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **202 个原生入口** 完成本机用例，**36 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
+当前 13.0.4 对照包有 **47 组、238 个入口**。其中 **203 个原生入口** 完成本机用例，**35 个入口** 在单独的经典窗口打开。设备树沿用原版排序、名称和图标。原生入口表示已有 Avalonia 操作页，仍需逐项核验厂商专用命令。
 
 | 范围 | 本轮可用内容 |
 |---|---|
@@ -72,6 +72,7 @@
 | [Modbus TCP](docs/MODBUS-TCP.md) | FC23、站号搜索、批量读写、解析子表、点表 XML、历史 CSV、曲线、普通及原始报文 |
 | [DL/T 电表](docs/baseline/screenshots/dlt698.png) | 645-1997、645-2007、698，含串口、网络与虚拟电表，按数据标识读值及写后校验 |
 | [IEC 60870-5-104](docs/baseline/screenshots/iec104.png) | 总召、变位、模拟站、点值与品质、写入反馈、ASDU 记录 |
+| [西门子 MPI](docs/SIEMENS-MPI.md) | 实验性回环、握手、块号与位读、拆包和确认帧、[双实例报文](docs/baseline/screenshots/mpi-frames.png) |
 | [东方马达 MRC01 / MRCU](docs/ORIENTAL-MOTOR.md) | 本机 TCP 和 UDP 周期通信、两区读写、77 条地址示例、[F11 字节检查](docs/baseline/screenshots/motor-focus.png) |
 | [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
 | [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |

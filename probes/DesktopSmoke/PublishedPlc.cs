@@ -140,7 +140,7 @@ internal static partial class Program
             tx,
             fxPipe,
             library = PlcDrivers.LibraryVersion,
-            source = "HslCommunicationDemo.exe WinForms PerformClick (net481) and Avalonia control clicks (net10). Two fresh loopback servers per comparison. Serial protocols use each UI’s TCP pipe, no COM ports.",
+            source = "HslCommunicationDemo.exe WinForms PerformClick (net481) and Avalonia control clicks (net10). Two fresh loopback servers per comparison. Serial protocols use TCP pipes, no COM ports. For MPI the original controls use a pre-attached loopback record pipe in place of the COM-only Open button.",
             comparison = "Remove read labels, spaces and array brackets. Compare write indicators and all application requests/responses captured by HSL server callbacks in order. Check the read/write/batch presets. Validate and normalize bytes 4-7 of the EtherNet/IP encapsulation header (session handle) and bytes 60-63 of the initial successful Connected CIP Large Forward Open request (originator serial). Raw captures are retained.",
             results
         }, new JsonSerializerOptions { WriteIndented = true }));

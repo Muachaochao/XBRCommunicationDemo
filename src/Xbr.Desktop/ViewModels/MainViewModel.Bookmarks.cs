@@ -194,6 +194,7 @@ public partial class MainViewModel
             FrameFormat = plc.FrameFormat.ToString();
             LinkWait = plc.WaitTime.ToString();
             SumCheck = plc.SumCheck;
+            MpiHandshake = plc.MpiHandshake;
             UseKeyenceStation = plc.UseStation;
             StationCheck = plc.StationCheck;
             AddressZero = plc.AddressStartWithZero;
