@@ -101,6 +101,9 @@ internal sealed class DeviceUiStep
         ["FormMelsecBinary"] = "D100",
         ["FormSiemensS1200"] = "M100",
         ["FormOmron"] = "D100",
+        ["FormDTSU6606"] = "100",
+        ["FormYuDianAIBus"] = "10",
+        ["FormDcsNanJingAuto"] = "100",
         ["FormMelsecRBinary"] = "D100",
         ["FormKeyenceKvOld"] = "DM100",
         ["FormLsisCnetOverTcp"] = "MB100",
@@ -137,6 +140,8 @@ internal sealed class DeviceUiStep
         ["FormLsisFEnet"] = "MB100",
         ["FormFujiSPBOverTcp"] = "D100",
         ["FormFujiCSTNet"] = "BD100",
+        ["FormAllenBrandlySLC"] = "A9:0",
+        ["FormAllenBradleyDF1Serial"] = "N7:0",
         ["FormAllenBrandlyPCCC"] = "N7:0",
         ["FormAllenBrandly"] = "A1",
         ["FormOmronCip"] = "A1",
@@ -203,6 +208,17 @@ internal sealed class DeviceUiStep
         yield return new DeviceUiStep("Int16", "short", address);
         yield return new DeviceUiStep("Int16", "short", address, value: "-123");
         yield return new DeviceUiStep("Int16", "short", address);
+        if (form == "FormAllenBrandlySLC")
+        {
+            yield return new DeviceUiStep("Bool", "bool", "B3:0/1", value: "True");
+            yield return new DeviceUiStep("Bool", "bool", "B3:0/1");
+            yield return new DeviceUiStep("UInt16", "ushort", "B3:0");
+        }
+        if (form == "FormYuDianAIBus")
+        {
+            yield return new DeviceUiStep("Int16", "short", address, 4);
+            yield break;
+        }
         if (form == "FormKeyenceKvOld") yield break; // single word on the original
         yield return new DeviceUiStep("Int16", "short", address, value: "[17,-25,307]");
         yield return new DeviceUiStep("Int16", "short", address, 3);

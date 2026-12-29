@@ -856,5 +856,55 @@
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
     </TabItem>
+    <TabItem Header="电参数" x:Name="PowerTab" IsVisible="{Binding IsDelixi}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <StackPanel Spacing="12" Margin="0,12">
+              <WrapPanel Classes="fields">
+                <arc:Button Variant="Secondary" x:Name="StopPowerTable" Command="{Binding StopTableCommand}" IsVisible="{Binding IsMonitoring}">停止点表采集</arc:Button>
+                <arc:Button Variant="Primary" x:Name="ReadPower" Command="{Binding ReadPowerCommand}" IsEnabled="{Binding CanOperate}">读取电表</arc:Button>
+                <TextBlock Text="间隔 / ms" Classes="label"/>
+                <TextBox Width="76" Text="{Binding PowerInterval, Mode=TwoWay}" IsEnabled="{Binding !ReadingPower}"/>
+                <arc:Button Variant="Secondary" x:Name="StartPower" Command="{Binding StartPowerCommand}" IsEnabled="{Binding CanOperate}" IsVisible="{Binding !ReadingPower}">定时读取</arc:Button>
+                <arc:Button Variant="Secondary" x:Name="StopPower" Command="{Binding StopPollingCommand}" IsVisible="{Binding ReadingPower}">停止读取</arc:Button>
+                <arc:CopyButton IsIconOnly="False" Label="复制电参数" CopiedLabel="已复制" FailedLabel="复制失败" IsEnabled="{Binding HasPower}" Value="{Binding ElectricalTable}"/>
+                <arc:Button Variant="Ghost" Command="{Binding ShowClientTraceCommand}">查看报文</arc:Button>
+              </WrapPanel>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="三相电参数   ·   768 – 790" Classes="title"/>
+                <TextBlock Grid.Column="1" Text="{Binding PowerTime}" Classes="caption" VerticalAlignment="Center"/>
+              </Grid>
+              <Border IsVisible="{Binding !HasPower}" Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="20,30">
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                  <i:LucideIcon Kind="Activity" Size="24" HorizontalAlignment="Center"/>
+                  <TextBlock Text="连接后读取电表，显示三相电压、电流、功率与频率" HorizontalAlignment="Center"/>
+                  <TextBlock Text="无设备时可使用本机联调。停止点表采集后即可读取。" Classes="caption" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <StackPanel Spacing="12" IsVisible="{Binding HasPower}">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                  <arc:MetricCard Label="电网频率" Value="{Binding GridHz}" Decimals="2" Suffix=" Hz" IsChangeGlyphVisible="False"/>
+                  <arc:MetricCard Grid.Column="1" Label="总有功功率" Value="{Binding ActivePower}" Decimals="2" Suffix=" kW" IsChangeGlyphVisible="False"/>
+                  <arc:MetricCard Grid.Column="2" Label="总功率因数" Value="{Binding PowerFactor}" Decimals="3" IsChangeGlyphVisible="False"/>
+                </Grid>
+                <DataGrid x:Name="PowerValues" ItemsSource="{Binding Electrical.Phases}" Height="268"
+                          AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" CanUserResizeColumns="True">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="项目" Binding="{Binding Name}" Width="1.4*"/>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="单位" Binding="{Binding Unit}" Width="78"/>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="A 相" Binding="{Binding A}" Width="*"/>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="B 相" Binding="{Binding B}" Width="*"/>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="C 相" Binding="{Binding C}" Width="*"/>
+                    <DataGridTextColumn x:DataType="com:ElectricalRow" Header="合计" Binding="{Binding Total, TargetNullValue='—'}" Width="*"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+              <arc:CodeBlock Language="csharp" Code="var reading = device.ReadElectricalParameters();" FileName="DTSU6606.cs" CopyLabel="复制代码"/>
+            </StackPanel>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
   </TabControl>
 </UserControl>

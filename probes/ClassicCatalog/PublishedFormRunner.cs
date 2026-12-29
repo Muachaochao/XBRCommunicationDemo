@@ -33,7 +33,7 @@ internal static class PublishedFormRunner
         using var form = (Form)Activator.CreateInstance(type);
         string key = type.Name;
         string port, station = "-", baud = "-", data = "-", stop = "-", parity = "-";
-        if (key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
+        if (key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
             port = Child<TextBox>(form, "textBox2").Text;
         else
         {
@@ -59,6 +59,7 @@ internal static class PublishedFormRunner
                 case "FormOmronHostLinkOverTcp": field = "textBox1"; break;
                 case "FormKeyenceNanoSerial":
                 case "FormKeyenceNanoSerialOverTcp": field = "textBox3"; break;
+                case "FormYuDianAIBus":
                 case "FormDigitronCPL":
                 case "FormEstunTcp":
                 case "FormXinJEInternalTcp":
@@ -123,7 +124,7 @@ internal static class PublishedFormRunner
         } while (!button.Enabled && name != "button1" && name != "button2");
     }
 
-    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false)
+    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
         if (target != "FormModbus" && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
@@ -163,7 +164,7 @@ internal static class PublishedFormRunner
         Exception failure = null;
         form.Shown += (_, _) => form.BeginInvoke(new Action(() =>
         {
-            try { Drive(form, port, format, target, display, timed); }
+            try { Drive(form, port, format, target, display, timed, electrical); }
             catch (Exception error) { failure = error; }
             finally { form.Close(); }
         }));
@@ -172,12 +173,12 @@ internal static class PublishedFormRunner
         return 0;
     }
 
-    private static void Drive(Form form, int port, int format, string target, bool display, bool timed)
+    private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
-        if (target == "FormMelsecCipNet" || target == "FormFanucRobot")
+        if (target == "FormMelsecCipNet" || target == "FormFanucRobot" || target == "FormDcsNanJingAuto")
         {
-            Set(form, target == "FormFanucRobot" ? "textBox1" : "textBox_ip", "127.0.0.1");
+            Set(form, target is "FormFanucRobot" or "FormDcsNanJingAuto" ? "textBox1" : "textBox_ip", "127.0.0.1");
             Set(form, "textBox2", port.ToString());
         }
         else
@@ -217,8 +218,21 @@ internal static class PublishedFormRunner
         {
             string read = Child<ComboBox>(operations, "comboBox_read_address").Text;
             string write = Child<ComboBox>(operations, "comboBox_write_address").Text;
-            string batch = target is "FormFanucRobot" or "FormMelsecCipNet" ? "-" : Child<Control>(Child<Control>(form, "batchReadControl1"), "textBox_address").Text;
+            string batch = target is "FormDTSU6606" or "FormFanucRobot" or "FormMelsecCipNet" ? "-" : Child<Control>(Child<Control>(form, "batchReadControl1"), "textBox_address").Text;
             Console.WriteLine($"PRESET {read}\t{write}\t{batch}");
+        }
+        if (electrical)
+        {
+            Press(form, "button3");
+            // Voltage, current, power groups, factors and frequency. IDs follow the 13.0.4 form.
+            foreach (int id in new[] { 1, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 8 })
+            {
+                var field = Child<TextBox>(form, "textBox" + id);
+                if (!float.TryParse(field.Text, out _)) throw new InvalidOperationException("DTSU field " + id + " is empty");
+                Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(field.Text)));
+            }
+            Press(form, "button2");
+            return;
         }
         if (timed)
         {

@@ -45,3 +45,86 @@ FormDLT645Server	FormDLT645OverTcp	TCP	PASS	02-01-01-00 Double write/read 123	PA
 FormDLT645With1997Server	FormDLT645With1997OverTcp	TCP	PASS	B6-11 Double write/read 123	PASS
 FormDLT698Server	FormDLT698OverTcp	TCP	PASS	20-04-02-00 Double write/read 123	PASS
 FormIEC104Server	FormIEC104	TCP	PASS	IEC104 interrogation, 600 values	PASS
+FormMelsecCipNet	FormMelsecCipNet	TCP	PASS	A1 Int16 write/read 123	PASS
+FormMelsec1EAscii	FormMelsec1EAscii	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecUdp	FormMelsecUdp	UDP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecAscii	FormMelsecAscii	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecAsciiUdp	FormMelsecAsciiUdp	UDP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecRBinary	FormMelsecRBinary	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecSerial	FormMelsecSerial	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsecLinks	FormMelsecLinks	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsec3C	FormMelsec3C	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMelsec4C	FormMelsec4C	TCP	PASS	D100 Int16 write/read 123	PASS
+FormSiemensS1500	FormSiemensS1500	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensS300	FormSiemensS300	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensS400	FormSiemensS400	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensS200	FormSiemensS200	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensS200Smart	FormSiemensS200Smart	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensPPI	FormSiemensPPI	TCP	PASS	V100 Int16 write/read 123	PASS
+FormModbusUdp	FormModbusUdp	UDP	PASS	100 UInt16 write/read 123	PASS
+FormModbusRtu	FormModbusRtu	TCP	PASS	100 Int16 write/read 123	PASS
+FormModbusRtuOverTcp	FormModbusRtuOverTcp	TCP	PASS	100 Int16 write/read 123	PASS
+FormModbusAscii	FormModbusAscii	TCP	PASS	100 Int16 write/read 123	PASS
+FormModbusAsciiOverTcp	FormModbusAsciiOverTcp	TCP	PASS	100 Int16 write/read 123	PASS
+FormInovanceSerial	FormInovanceSerial	TCP	PASS	MW100 Int16 write/read 123	PASS
+FormInovanceSerialOverTcp	FormInovanceSerialOverTcp	TCP	PASS	MW100 Int16 write/read 123	PASS
+FormInovanceTcpNet	FormInovanceTcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormInovanceLinks	FormInovanceLinks	TCP	PASS	D100 Int16 write/read 123	PASS
+FormInovanceConnectedCip	FormInovanceConnectedCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormOmronConnectedCip	FormOmronConnectedCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormOmronHostLink	FormOmronHostLink	TCP	PASS	D100 Int16 write/read 123	PASS
+FormOmronHostLinkCMode	FormOmronHostLinkCMode	TCP	PASS	D100 Int16 write/read 123	PASS
+FormLsisCnet	FormLsisCnet	TCP	PASS	M100 Int16 write/read 123	PASS
+FormLsisCnetOverTcp	FormLsisCnetOverTcp	TCP	PASS	MB100 Int16 write/read 123	PASS
+FormKeyenceBinary	FormKeyenceBinary	TCP	PASS	D100 Int16 write/read 123	PASS
+FormKeyenceAscii	FormKeyenceAscii	TCP	PASS	D100 Int16 write/read 123	PASS
+FormKeyenceNanoSerial	FormKeyenceNanoSerial	TCP	PASS	DM100 Int16 write/read 123	PASS
+FormKeyenceKvOld	FormKeyenceKvOld	TCP	PASS	DM100 Int16 write/read 123	PASS
+FormPanasonicBinary	FormPanasonicBinary	TCP	PASS	D100 Int16 write/read 123	PASS
+FormPanasonicMew	FormPanasonicMew	TCP	PASS	DT100 Int16 write/read 123	PASS
+FormAllenBrandlyConnectedCip	FormAllenBrandlyConnectedCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormAllenBrandlyMicroCip	FormAllenBrandlyMicroCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormAllenBrandlySLC	FormAllenBrandlySLC	TCP	PASS	A9:0 Int16 write/read 123	PASS
+FormAllenBradleyDF1Serial	FormAllenBradleyDF1Serial	TCP	PASS	N7:0 Int16 write/read 123	PASS
+FormYASKAWAMemobusUdpNet	FormYASKAWAMemobusUdpNet	UDP	PASS	100 Int16 write/read 123	PASS
+FormDigitronCPL	FormDigitronCPL	TCP	PASS	100 Int16 write/read 123	PASS
+FormRkcTemperatureController	FormRkcTemperatureController	TCP	PASS	S1 Double write/read 123	PASS
+FormFatekPrograme	FormFatekPrograme	TCP	PASS	D100 Int16 write/read 123	PASS
+FormVigorSerial	FormVigorSerial	TCP	PASS	D100 Int16 write/read 123	PASS
+FormFujiSPB	FormFujiSPB	TCP	PASS	D100 Int16 write/read 123	PASS
+FormXinJEXCSerial	FormXinJEXCSerial	TCP	PASS	D100 Int16 write/read 123	PASS
+FormXinJESerialOverTcp	FormXinJESerialOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormXinJETcpNet	FormXinJETcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormWeConModbus	FormWeConModbus	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormWeConModbusRtu	FormWeConModbusRtu	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMegMeetSerial	FormMegMeetSerial	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMegMeetSerialOverTcp	FormMegMeetSerialOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMegMeetTcpNet	FormMegMeetTcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormInvtModbus	FormInvtModbus	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormInvtModbusRtu	FormInvtModbusRtu	TCP	PASS	D100 Int16 write/read 123	PASS
+FormDeltaDvpSerial	FormDeltaDvpSerial	TCP	PASS	D100 Int16 write/read 123	PASS
+FormDeltaSerialOverTcp	FormDeltaSerialOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormDeltaDvpSerialAscii	FormDeltaDvpSerialAscii	TCP	PASS	D100 Int16 write/read 123	PASS
+FormDeltaSerialAsciiOverTcp	FormDeltaSerialAsciiOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormDeltaDvpTcpNet	FormDeltaDvpTcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
+FormkossiCip	FormkossiCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormEfort	FormEfort	TCP	PASS	Six pose values and seven joints	PASS
+FormEfortPrevious	FormEfortPrevious	TCP	PASS	Six pose values and seven joints	PASS
+FormKuka	FormKuka	TCP	PASS	R1 write/read 123	PASS
+FormKukaTcp	FormKukaTcp	TCP	PASS	R1 write/read 123	PASS
+FormYRC1000	FormYRC1000	TCP	PASS	Robot read RALARM	PASS
+FormYRCHighEthernet	FormYRCHighEthernet	UDP	PASS	I000 write/read 123	PASS
+FormEstunTcp	FormEstunTcp	TCP	PASS	100 Int16 write/read 123	PASS
+FormYamahaRCX	FormYamahaRCX	TCP	PASS	Robot read MOTOR	PASS
+FormFreedomTcpNet	FormFreedomTcpNet	TCP	PASS	Raw FC06 then FC03, read 456	PASS
+FormFreedomUdpNet	FormFreedomUdpNet	UDP	PASS	Raw FC06 then FC03, read 456	PASS
+FormFreedomSerial	FormFreedomSerial	TCP	PASS	Raw FC06 then FC03, read 456	PASS
+FormDLT645	FormDLT645	TCP	PASS	02-01-01-00 Double write/read 123	PASS
+FormDLT645With1997	FormDLT645With1997	TCP	PASS	B6-11 Double write/read 123	PASS
+FormDLT698	FormDLT698	TCP	PASS	20-04-02-00 Double write/read 123	PASS
+FormDLT698TcpNet	FormDLT698TcpNet	TCP	PASS	20-04-02-00 Double write/read 123	PASS
+FormDTSU6606	FormDTSU6606	TCP	PASS	100 Int16 write/read 123	PASS
+FormCJT188	FormCJT188	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
+FormCJT188OverTcp	FormCJT188OverTcp	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
+FormYuDianAIBus	FormYuDianAIBus	TCP	PASS	10 Int16 write/read 123	PASS
+FormDcsNanJingAuto	FormDcsNanJingAuto	TCP	PASS	100 Int16 write/read 123	PASS

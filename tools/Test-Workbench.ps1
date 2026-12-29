@@ -42,6 +42,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--initial')
         Invoke-WorkbenchDotnet ($smoke + '--register')
         Invoke-WorkbenchDotnet ($smoke + '--repeat')
+        Invoke-WorkbenchDotnet ($smoke + '--power')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml')
     }
     if (-not $SkipPublished) {
@@ -49,6 +50,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--initial' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--register' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--repeat' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--power' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--device-xml' + '--classic-xml')
         Invoke-WorkbenchDotnet ($smoke + '--defaults')
         Invoke-WorkbenchDotnet ($smoke + '--published')

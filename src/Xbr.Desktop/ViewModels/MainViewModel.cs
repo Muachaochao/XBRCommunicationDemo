@@ -48,6 +48,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsConnectedChanged(bool value)
     {
         connectionGeneration++;
+        if (value && IsDelixi) ResetPower();
         OnPropertyChanged(nameof(ReadActions));
         OnPropertyChanged(nameof(WriteActions));
         if (!value) { CancelRepeatedWrite(); ReleasePair(); }

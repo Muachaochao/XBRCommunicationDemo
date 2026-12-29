@@ -10,6 +10,26 @@ namespace Xbr.Desktop.ViewModels;
 public sealed record ServerChoice(DeviceNode Page)
 {
     private readonly int driverIndex = PlcDrivers.Find(Page.Key);
+    public static bool Available(DeviceNode page)
+    {
+        if (!page.IsNative) return false;
+        if (page.IsServer) return true;
+        int index = PlcDrivers.Find(page.Key);
+        if (index >= 0) return PlcDrivers.All[index].ServerForm == null;
+        if (DeviceCatalog.ModbusMapping(page.Key) != null) return page.Key != "FormModbus";
+        if (FreedomService.Title(page.Key) != null || CjtMeterService.Title(page.Key) != null) return true;
+        return RobotDefinition.ForPage(page.Key) is { Protocol: not (RobotProtocol.AbbWeb or RobotProtocol.Hyundai) };
+    }
+
+    public bool Derived => !Page.IsServer;
+    public string Kind => Derived ? "联调模拟" : "独立服务端";
+    public string Description => $"{Title}  ·  {Kind}\n{Hint}";
+    public string Hint => !Derived ? "按原版独立服务端创建，本机回环访问。" :
+        driverIndex >= 0 && PlcDrivers.All[driverIndex].IsSerial || Page.Key is "FormCJT188" or "FormFreedomSerial"
+            ? "串口协议通过本机 TCP 透传，无需打开 COM 口。" :
+        FreedomService.Title(Page.Key) != null ? "用本机 Modbus 示例收发原始报文。" :
+        RobotDefinition.ForPage(Page.Key) != null ? "只模拟数据交互，不执行机械手运动。" :
+        "用于本机数据联调，仅覆盖已验证的协议操作。";
     public string Title => driverIndex >= 0 ? PlcDrivers.All[driverIndex].Label : Page.Key switch
     {
         "FormModbusServer" => "Modbus TCP",
@@ -19,7 +39,7 @@ public sealed record ServerChoice(DeviceNode Page)
         "FormIEC104Server" => "IEC 60870-5-104",
         "FormFanucCncServer" => "FANUC 0i CNC",
         "FormTcpServer" => "TCP / UDP 调试",
-        _ => Page.Label
+        _ => RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
     };
 
     public bool Matches(string normalized) => DeviceCatalog.NormalizeQuery(
@@ -54,7 +74,7 @@ public sealed partial class ServerInstance(MainViewModel session) : ObservableOb
             $"在线  {Online}     RX  {Received} 帧     TX  {Sent} 帧";
         State = Session.IsServerRunning ? "运行中" : Session.HasError ? "异常" : "已停止";
         CanStop = Session.IsServerRunning && !Session.IsBusy;
-        CanRestart = Session.Page.IsServer && Session.LoopbackOnly && Session.CanQuickStart;
+        CanRestart = (Session.Page.IsServer || Session.CenterListener) && Session.LoopbackOnly && Session.CanQuickStart;
         CanPair = CanStop && Session.LocalClientForm != null;
     }
 }
@@ -62,9 +82,11 @@ public sealed partial class ServerInstance(MainViewModel session) : ObservableOb
 public sealed partial class ServerCenterViewModel : ObservableObject
 {
     private readonly ServerChoice[] choices = DeviceCatalog.Pages.Values
-        .Where(page => page.IsServer && page.IsNative).Select(page => new ServerChoice(page)).ToArray();
+        .Where(ServerChoice.Available).OrderByDescending(page => page.IsServer)
+        .Select(page => new ServerChoice(page)).ToArray();
     public ObservableCollection<ServerInstance> Instances { get; } = [];
     [ObservableProperty] private ServerInstance? selected;
+    [ObservableProperty] private int catalogFilter;
     [ObservableProperty] private ServerChoice? choice;
     [ObservableProperty] private ServerChoice[] matches = [];
     [ObservableProperty] private string search = "";
@@ -93,6 +115,17 @@ public sealed partial class ServerCenterViewModel : ObservableObject
         OnPropertyChanged(nameof(Empty));
         OnPropertyChanged(nameof(RunningLabel));
     }
+    public string Overview => $"{choices.Count(c => !c.Derived)} 个服务端 · {choices.Count(c => c.Derived)} 个联调模拟 · F6";
+    public bool Locate(string key)
+    {
+        var target = choices.FirstOrDefault(choice => choice.Page.Key == key);
+        if (target == null) return false;
+        Search = "";
+        if (!Matches.Contains(target)) CatalogFilter = 0;
+        Choice = target;
+        return true;
+    }
+
     public string CatalogTitle => $"协议  ·  {Matches.Length} / {choices.Length}";
     public string RunningLabel => $"{Instances.Count(row => row.Session.IsServerRunning)} 个运行中";
     public bool HasChoice => Choice != null;
@@ -110,11 +143,14 @@ public sealed partial class ServerCenterViewModel : ObservableObject
 
     partial void OnSelectedChanged(ServerInstance? value) => OnPropertyChanged(nameof(HasSelection));
     partial void OnChoiceChanged(ServerChoice? value) => OnPropertyChanged(nameof(HasChoice));
-    partial void OnSearchChanged(string value)
+    partial void OnCatalogFilterChanged(int value) => ApplySearch();
+    partial void OnSearchChanged(string value) => ApplySearch();
+    private void ApplySearch()
     {
         var previous = Choice;
-        var input = DeviceCatalog.NormalizeQuery(value ?? "");
-        Matches = input.Length == 0 ? choices : choices.Where(choice => choice.Matches(input)).ToArray();
+        var input = DeviceCatalog.NormalizeQuery(Search ?? "");
+        Matches = choices.Where(choice => (CatalogFilter == 0 || choice.Derived == (CatalogFilter == 2)) &&
+            (input.Length == 0 || choice.Matches(input))).ToArray();
         Choice = previous != null && Matches.Contains(previous) ? previous : Matches.FirstOrDefault();
         OnPropertyChanged(nameof(CatalogTitle));
         OnPropertyChanged(nameof(NoMatches));
@@ -126,7 +162,7 @@ public sealed partial class ServerCenterViewModel : ObservableObject
         var added = false;
         if (row == null)
         {
-            if (!vm.Page.IsServer && !vm.IsServerRunning) return;
+            if (!vm.Page.IsServer && !vm.CenterListener && !vm.IsServerRunning) return;
             row = new ServerInstance(vm);
             Instances.Add(row);
             added = true;
@@ -169,6 +205,7 @@ public sealed partial class ServerCenterViewModel : ObservableObject
             requested = port;
         }
         var server = new MainViewModel(choice.Page);
+        server.PrepareCenterListener();
         bool added = false;
         try
         {
@@ -190,7 +227,11 @@ public sealed partial class ServerCenterViewModel : ObservableObject
     private void OpenSettings()
     {
         if (!closing && Choice != null && AddDocument != null)
-            AddDocument(new MainViewModel(Choice.Page), true);
+        {
+            var server = new MainViewModel(Choice.Page);
+            server.PrepareCenterListener();
+            AddDocument(server, true);
+        }
     }
 
     [RelayCommand]

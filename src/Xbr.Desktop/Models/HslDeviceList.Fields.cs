@@ -196,8 +196,8 @@ public static partial class HslDeviceList
             DestinationTsap = f.Word("XbrDestinationTSAP", defaults.DestinationTsap),
             Pdu = f.Number("Pdu", -1, -1, 65535),
             Unit = f.Byte("UnitNumber"),
-            Source = f.Byte("NetNumber", defaults.Source),
-            Destination = f.Value("DA1").Length == 0 ? null : f.Byte("DA1"),
+            Source = f.Byte(key == "FormAllenBradleyDF1Serial" ? "Sender" : "NetNumber", defaults.Source),
+            Destination = key == "FormAllenBradleyDF1Serial" ? f.Byte("Target", 2) : f.Value("DA1").Length == 0 ? null : f.Byte("DA1"),
             GatewayCount = f.Byte("GCT", defaults.GatewayCount),
             ServiceId = f.Byte("SID"),
             CvSeries = f.Number("OmronType", 0, 0, 1) == 1,
@@ -246,6 +246,8 @@ public static partial class HslDeviceList
             if (key == "FormTurckReaderServer") set("BytesOfBlock", p.ReaderBlockSize);
             return;
         }
+        if (driver.Form == "FormAllenBradleyDF1Serial") { set("Target", p.Destination ?? 2); set("Sender", p.Source); }
+        if (driver.Form == "FormDcsNanJingAuto") set("AddressStartWithZero", p.AddressStartWithZero);
         if (driver.IsRtu)
         {
             set("AddressStartWithZero", p.AddressStartWithZero); set("CRC16", p.CheckCrc);

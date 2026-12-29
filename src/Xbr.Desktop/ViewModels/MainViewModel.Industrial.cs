@@ -49,12 +49,21 @@ public partial class MainViewModel
     public bool IsFins => Driver?.IsFins == true;
     public bool IsFx => Driver?.Form is "FormMelsecSerialOverTcp" or "FormMelsecSerial";
     public bool IsFanuc => Driver?.IsFanuc == true;
-    public bool HasFormat => IsFreedom || IsFins || IsModbus || IsRtu;
+    public bool IsNanjingDcs => Page.Key == "FormDcsNanJingAuto";
+    public bool IsDelixi => Page.Key == "FormDTSU6606";
+    public bool IsDf1 => Page.Key == "FormAllenBradleyDF1Serial";
+    public bool IsAiBus => Page.Key == "FormYuDianAIBus";
+    public bool HasFormat => IsNanjingDcs || IsFreedom || IsFins || IsModbus || IsRtu;
     public bool HasStringReverse => HasFormat || IsMc;
     public string DeviceTitle => IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
     public string AddressHint => Page.Key switch
     {
+        "FormAllenBrandlySLC" => "A9:0  ·  N7:0  ·  B3:0/2",
+        "FormAllenBradleyDF1Serial" => "N7:0  ·  s=1;dst=2;src=1;N7:0",
+        "FormDcsNanJingAuto" => "连接时先查询状态，随后按 Modbus 寄存器地址读写",
+        "FormDTSU6606" => "寄存器 768 起共 23 个字  ·  详见电参数",
+        "FormYuDianAIBus" => "Int16 长度 1 读参数，4 读 PV、SV、状态和参数值",
         "FormKeyenceKvOld" => "DM100 字寄存器  ·  R1.00 继电器。旧 KV 数组逐项读写，中断时已写入的值会保留。",
         "FormLsisCnet" or "FormLsisCnetOverTcp" => "M100  ·  MB100 字节  ·  MW100 字  ·  站号必须与模拟器一致",
         "FormMelsecRBinary" => "D100 字寄存器  ·  M100 位寄存器  ·  iQ-R 二进制扩展地址",

@@ -15,12 +15,24 @@ internal static partial class Program
         var home = (ScrollViewer)Named("HomeScroll");
         Named("ManageServersButton").BringIntoView();
         Click(Named("ManageServersButton"));
-        Check(hub.Empty && hub.Matches.Length == DeviceCatalog.Pages.Values.Count(item => item.IsNative && item.IsServer),
+        var originals = DeviceCatalog.Pages.Values.Count(item => item.IsNative && item.IsServer);
+        Check(hub.Empty && hub.Matches.Count(item => !item.Derived) == originals && hub.Matches.Length > originals,
             "Server catalog mismatch");
         Pump(160);
         Check(((ListBox)Named("ServerKinds")).SelectedItem is ServerChoice { Page.Key: "FormModbusServer" },
             "Default simulated PLC");
         Capture("server-center-empty");
+        int all = hub.Matches.Length;
+        Click(Named("OriginalKinds"));
+        Check(hub.Matches.Length == originals && hub.Matches.All(item => item.Page.IsServer), "Original listener filter");
+        Click(Named("AdapterKinds"));
+        Check(hub.Matches.Length == all - originals && hub.Matches.All(item => !item.Page.IsServer), "Simulation filter");
+        Check(hub.Matches.Any(item => item.Page.Key == "FormKuka") &&
+            hub.Matches.Any(item => item.Page.Key == "FormDTSU6606") &&
+            hub.Matches.Any(item => item.Page.Key == "FormAllenBradleyDF1Serial"), "Missing virtual peers");
+        Capture("server-adapters");
+        Click(Named("AllKinds"));
+        Check(hub.Matches.Length == all, "Catalog restore");
         var search = (TextBox)Named("SearchServers");
         search.SetCurrentValue(TextBox.TextProperty, "not-a-device");
         Pump(60);
@@ -166,8 +178,22 @@ internal static partial class Program
         if (client.IsRobot)
         {
             Execute(client.ReadRobotCommand);
-            Check(!client.HasError && client.IsAbb && client.Result.Contains("motoron"), client.LastAction);
-            return "ABB controller state";
+            Check(!client.HasError && client.Result.Length != 0, client.LastAction);
+            if (client.IsAbb) { Check(client.Result.Contains("motoron"), "ABB state"); return "ABB controller state"; }
+            if (client.IsTelemetry)
+            {
+                Check(client.RobotPose.Length == 6 && client.RobotJoints.Length == 7, "Robot telemetry missing");
+                return "Six pose values and seven joints";
+            }
+            if (client.IsKuka || client.IsYrcUdp)
+            {
+                client.WriteVariable = client.IsKuka ? "R1" : "I000";
+                client.RobotValue = "123";
+                Execute(client.WriteRobotCommand);
+                Check(!client.HasError && client.Result == "123", client.LastAction);
+                return client.WriteVariable + " write/read 123";
+            }
+            return "Robot read " + client.Address;
         }
         if (client.IsCnc)
         {
@@ -175,6 +201,20 @@ internal static partial class Program
             Execute(client.ReadCncCommand);
             Check(!client.HasError && client.Result == "6002", client.LastAction);
             return "CNC program 6002";
+        }
+        if (client.IsFreedom)
+        {
+            Execute(client.WriteCommand);
+            Check(!client.HasError, client.LastAction);
+            Execute(client.ReadCommand);
+            Check(!client.HasError && client.Result == "456", client.LastAction);
+            return "Raw FC06 then FC03, read 456";
+        }
+        if (client.IsCjt)
+        {
+            Execute(client.ReadCommand);
+            Check(!client.HasError && client.Result == server.CjtCurrent, client.LastAction);
+            return "CJ/T188 read current flow " + client.Result;
         }
         if (client.IsDlt)
         {
@@ -197,6 +237,7 @@ internal static partial class Program
         var evidence = new List<string> { "Server\tClient\tTransport\tLoopback connection\tExchange\tRelease" };
         var errors = new List<string>();
         int count = 0;
+        Console.WriteLine($"Checking {hub.Matches.Length} local listeners, including {hub.Matches.Count(x => x.Derived)} simulated peers.");
         foreach (var choice in hub.Matches)
         {
             string key = choice.Page.Key;
@@ -214,6 +255,7 @@ internal static partial class Program
                 Check(!hub.HasError && client is { IsConnected: true, Host: "127.0.0.1", UsingCom: false } && client.Port == servicePort,
                     hub.Notice + " " + client?.LastAction);
                 string clientKey = client!.Page.Key;
+                if (choice.Derived) Check(clientKey == choice.Page.Key, "Unexpected companion protocol " + clientKey);
                 string operation = VerifyPairExchange(server, client);
                 Check(!client.HasError && client.IsConnected, client.LastAction);
                 Execute(client.DisconnectCommand);

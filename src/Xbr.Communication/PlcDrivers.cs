@@ -1,4 +1,6 @@
 using HslCommunication.Core;
+using HslCommunication.Instrument.Delixi;
+using HslCommunication.Instrument.Temperature;
 using HslCommunication.Core.Device;
 using HslCommunication.ModBus;
 using HslCommunication.Profinet.Turck;
@@ -84,7 +86,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public int Port { get; } = port;
     public bool IsSerial { get; } = serial;
     public bool Udp => Form is "FormMelsecUdp" or "FormMelsecAsciiUdp" or "FormOmronUdp" or "FormYASKAWAMemobusUdpNet";
-    public bool IsRtu => Form is "FormModbusRtuOverTcp" or "FormModbusAsciiOverTcp" or "FormInovanceSerialOverTcp"
+    public bool IsRtu => Form is "FormDTSU6606" or "FormModbusRtuOverTcp" or "FormModbusAsciiOverTcp" or "FormInovanceSerialOverTcp"
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
@@ -110,7 +112,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         Form is "FormInovanceSerialOverTcp" or "FormInovanceSerial"
         ? series is "AM" or "EVO" ? "MW100" : "D100"
         : Address;
-    public bool HasStation => !IsDlt && (IsRtu || IsEstun || IsRkc ||
+    public bool HasStation => !IsDlt && (IsRtu || IsEstun || IsRkc || Form == "FormDcsNanJingAuto" ||
         (IsSerial && Form != "FormMelsecSerial") || Form is
         "FormLsisCnetOverTcp" or "FormMelsecLinksOverTcp" or "FormMelsec3COverTcp" or "FormMelsec4COverTcp" or
         "FormSiemensPPIOverTcp" or "FormOmronHostLinkOverTcp" or "FormOmronHostLinkCModeOverTcp" or
@@ -167,7 +169,8 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             "FormXinJEInternalTcp" => 0,
             _ => 1
         },
-        DataFormat = Form is "FormXinJESerialOverTcp" or "FormXinJEXCSerial" ? 0 : 2,
+        DataFormat = Form is "FormDcsNanJingAuto" or "FormDTSU6606" or "FormXinJESerialOverTcp" or "FormXinJEXCSerial" ? 0 : 2,
+        Destination = Form == "FormAllenBradleyDF1Serial" ? (byte)2 : null,
         StringReverse = IsFins
     };
 
@@ -193,6 +196,12 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             case OmronHostLink endpoint: endpoint.UnitNumber = station; break;
             case OmronHostLinkCMode endpoint: endpoint.UnitNumber = station; break;
             case MelsecFxSerial fx: fx.IsNewVersion = options.FxNewVersion; break;
+            case AllenBradleyDF1Serial df1:
+                df1.Station = station;
+                df1.DstNode = options.Destination ?? 2;
+                df1.SrcNode = options.Source;
+                break;
+            case YuDianAIBus ai: ai.Station = station; break;
             case ModbusRtu bus:
                 var series = Series(options);
                 bus.Station = station;
@@ -292,6 +301,12 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             case EstunTcpNet estun:
                 estun.Station = options.Station;
                 break;
+            case NanjingDcsClient dcs:
+                dcs.Station = options.Station;
+                dcs.AddressStartWithZero = options.AddressStartWithZero;
+                dcs.DataFormat = (DataFormat)options.DataFormat;
+                dcs.IsStringReverse = options.StringReverse;
+                break;
             case ModbusRtuOverTcp rtu:
                 var series = Series(options);
                 if (rtu is InovanceSerialOverTcp inovance) inovance.Series = Enum.Parse<InovanceSeries>(series);
@@ -351,6 +366,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         if (Form == "FormTurckReaderNet" && options.ReaderBlockSize is < 1 or > 64)
             throw new ArgumentOutOfRangeException(nameof(options.ReaderBlockSize), "每块字节数应为 1 至 64。");
         var server = serverFactory();
+        if (server is Df1PipeServer df1) df1.Settings = options;
         if (server is LsCnetServer ls) ls.Station = options.Station;
         if (server is ReaderServer reader) reader.BytesOfBlock = options.ReaderBlockSize;
         if (IsDlt)
@@ -481,6 +497,11 @@ public static class PlcDrivers
         new("FormAllenBrandlyMicroCip", null, "罗克韦尔 Micro CIP", "A1", 44818, () => new AllenBradleyMicroCip(), () => new MicroCipServer()),
         new("FormkossiCip", null, "科伺 CIP", "A1", 44818, () => new OmronCipNet(), () => new OmronCipServer()),
         new("FormTurckReaderNet","FormTurckReaderServer","图尔克 RFID 读写器","100",5500,()=>new BoundedReader(),()=>new TagReaderServer()),
+        new("FormDcsNanJingAuto", null, "南京自动化 DCS", "100", 502, () => new NanjingDcsClient(), () => new DcsStatusServer()),
+        new("FormDTSU6606", null, "德力西 DTSU6606", "100", 502, () => new DTSU6606Serial(), () => new ModbusTcpServer(), serial: true),
+        new("FormYuDianAIBus", null, "宇电 AIBUS", "10", 502, () => new YuDianAIBus(), () => new AiBusServer(), serial: true),
+        new("FormAllenBrandlySLC", null, "罗克韦尔 SLC", "A9:0", 44818, () => new AllenBradleySLCNet("127.0.0.1"), () => new SlcEthernetServer()),
+        new("FormAllenBradleyDF1Serial", null, "罗克韦尔 DF1 · 串口", "N7:0", 44818, () => new AllenBradleyDF1Serial(), () => new Df1PipeServer(), serial: true),
         .. DltMeter.Drivers
     ];
 

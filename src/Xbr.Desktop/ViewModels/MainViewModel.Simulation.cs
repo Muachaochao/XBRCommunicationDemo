@@ -77,6 +77,8 @@ public partial class MainViewModel
             ReceiveTimeout = defaults.ReceiveTimeout.ToString();
             Station = ServerStation = defaults.Station.ToString();
             FrameFormat = defaults.FrameFormat.ToString();
+            if (IsDf1) { DestinationNode = defaults.Destination!.Value.ToString(); SourceNode = defaults.Source.ToString(); }
+            if (Page.Key == "FormAllenBrandlySLC") StringLength = "1";
             if (IsSerial)
             {
                 PopulateSerialPorts();
@@ -295,7 +297,19 @@ public partial class MainViewModel
                 }
                 return;
             }
-            if (IsDlt)
+            if (IsDelixi)
+            {
+                SimulationRows.Clear();
+                SimulationRows.Add(new() { Name = "A 相电压", Address = "768", TimeMilliseconds = "500", Expression = "(short)(2206 + 8 * Math.Sin(x / 6.0))", Mark = "V" });
+                SimulationRows.Add(new() { Name = "B 相电压", Address = "769", TimeMilliseconds = "500", Expression = "(short)(2198 + 7 * Math.Cos(x / 6.0))", Mark = "V" });
+            }
+            else if (IsAiBus)
+            {
+                SimulationRows.Clear();
+                SimulationRows.Add(new() { Name = "给定值", Address = "0", TimeMilliseconds = "300", Expression = "(short)(252 + 6 * Math.Sin(x / 8.0))", Mark = "℃" });
+                SimulationRows.Add(new() { Name = "上限报警", Address = "1", TimeMilliseconds = "300", Expression = "(short)350", Mark = "℃" });
+            }
+            else if (IsDlt)
             {
                 SimulationRows.Clear();
                 foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
@@ -335,6 +349,10 @@ public partial class MainViewModel
                 DataType = IsRkc || IsDlt ? "Double" : "Int16";
                 if (HasClientTrace) await SetTrace(true);
                 await ConnectCore();
+                if (IsDelixi)
+                    await simulationServer.WriteLocalAsync("768", "Int16", IndustrialPlcService.DelixiDemoWords);
+                if (IsAiBus)
+                    await simulationServer.WriteLocalAsync("1000", "Int16", "248");
                 var expressions = SimulationRows.Select(row => row.Definition()).ToArray();
                 await simulationServer.RunSimulationOnceAsync(expressions, snapshot =>
                 {
@@ -350,7 +368,8 @@ public partial class MainViewModel
                     {
                         Name = source.Name,
                         Address = source.Address,
-                        Unit = IsDlt ? source.Mark : IsRkc ? "" : "°C",
+                        Expression = IsDelixi || IsAiBus ? "x / 10.0" : "",
+                        Unit = IsDlt || IsDelixi || IsAiBus ? source.Mark : IsRkc ? "" : "°C",
                         DataTypeCode = IsRkc || IsDlt ? "double" : "short",
                         IsPlotted = true,
                         CurveColor = Tags.Count == 0 ? "#2875ED" : "#00A37A"

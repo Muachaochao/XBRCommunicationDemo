@@ -294,6 +294,64 @@ static async Task MustFail(Func<Task> operation)
     throw new Exception("Invalid operation was accepted");
 }
 
+await TestPair("FormAllenBrandlySLC", "SLC 文件隔离、位掩码和浮点数", async plc =>
+{
+    await plc.WriteAsync("N7:4", "UInt16", "1234");
+    await plc.WriteAsync("B7:4", "UInt16", "5");
+    await plc.WriteAsync("B7:4/1", "Bool", "true");
+    Equal("7", await plc.ReadAsync("B7:4", "UInt16", 1));
+    Equal("True", await plc.ReadAsync("B7:4/1", "Bool", 1));
+    await plc.WriteAsync("B7:4/0", "Bool", "false");
+    Equal("6", await plc.ReadAsync("B7:4", "UInt16", 1, true));
+    Equal("1234", await plc.ReadAsync("N7:4", "UInt16", 1));
+    await plc.WriteAsync("F8:0", "Float", "[1.25,2.5]");
+    Equal("2.5", await plc.ReadAsync("F8:1", "Float", 1));
+});
+await TestPair("FormAllenBradleyDF1Serial", "DF1 站号16、非默认节点、扩展地址、DLE转义", async plc =>
+{
+    await plc.WriteAsync("N300:300", "UInt16", "[4112,784,16]");
+    Equal("4112, 784, 16", await plc.ReadAsync("N300:300", "UInt16", 3));
+    Equal("784", await plc.ReadAsync("N300:301", "UInt16", 1, true));
+    Equal("0", await plc.ReadAsync("N300:299", "UInt16", 1));
+}, o => o with { Station = 16, Source = 19, Destination = 16 });
+
+foreach (var fileClient in new[] { "FormAllenBrandlySLC", "FormAllenBradleyDF1Serial" })
+{
+    await TestPair(fileClient, "数据池存档恢复、异常文件保留旧值", async plc =>
+    {
+        string path = Path.Combine(Path.GetTempPath(), "xbr-slc-" + Guid.NewGuid().ToString("N") + ".bin");
+        try
+        {
+            await plc.WriteAsync("N7:2", "Int16", "123");
+            await plc.SaveMemoryAsync(path);
+            await plc.WriteAsync("N7:2", "Int16", "456");
+            await plc.LoadMemoryAsync(path);
+            Equal("123", await plc.ReadAsync("N7:2", "Int16", 1));
+            await File.WriteAllBytesAsync(path, [1,2,3,4,5,6,7,8]);
+            await MustFail(() => plc.LoadMemoryAsync(path));
+            Equal("123", await plc.ReadAsync("N7:2", "Int16", 1));
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    });
+}
+await TestPair("FormDcsNanJingAuto", "状态握手、非默认站号和从 1 开始寻址", async plc =>
+{
+    await plc.WriteAsync("1", "UInt16", "300");
+    Equal("300", await plc.ReadAsync("0", "UInt16", 1, true));
+    Equal("300", await plc.ReadAsync("1", "UInt16", 1));
+}, o => o with { Station = 14, AddressStartWithZero = false });
+
+await TestPair("FormYuDianAIBus", "PV、SV、状态、参数、一次写一个字", async plc =>
+{
+    await plc.WriteAsync("1000", "Int16", "235", true);
+    await plc.WriteAsync("1001", "Int16", "51", true);
+    await plc.WriteAsync("0", "Int16", "240");
+    await plc.WriteAsync("10", "Int16", "-10");
+    Equal("235, 240, 51, -10", await plc.ReadAsync("10", "Int16", 4));
+    await MustFail(() => plc.WriteAsync("10", "Int16", "[998,999]"));
+    Equal("-10", await plc.ReadAsync("10", "Int16", 1));
+}, o => o with { Station = 18 });
+
 await TestPair("FormMelsecRBinary", "扩展软元件、奇数位和 32 位数组", async plc =>
 {
     await plc.WriteAsync("M200", "Bool", "[true,false,true]");

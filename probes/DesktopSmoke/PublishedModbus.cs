@@ -24,13 +24,13 @@ internal static partial class Program
         };
     }
 
-    private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0, bool display = false, bool timed = false)
+    private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0, bool display = false, bool timed = false, bool electrical = false)
     {
         var fixture = port == 0 ? new Fixture("normal") : null;
         try
         {
             var start = ClassicStart();
-            start.ArgumentList.Add(timed ? "--timer" : display ? "--radix" : target == "FormModbus" ? "--modbus" : "--plc");
+            start.ArgumentList.Add(electrical ? "--electrical" : timed ? "--timer" : display ? "--radix" : target == "FormModbus" ? "--modbus" : "--plc");
             start.ArgumentList.Add((fixture?.Port ?? port).ToString());
             start.ArgumentList.Add(target == "FormModbus" ? format.ToString() : target);
             using var process = Process.Start(start) ?? throw new InvalidOperationException(start.FileName);
@@ -69,7 +69,7 @@ internal static partial class Program
             if (target == "FormModbus") vm.FormatIndex = format;
             Press("ConnectButton");
             Check(vm.IsConnected, vm.LastAction);
-            string[] presets = [vm.Address, vm.WriteTarget, vm.IsFanuc || target == "FormMelsecCipNet" ? "-" : vm.BatchAddress];
+            string[] presets = [vm.Address, vm.WriteTarget, vm.IsFanuc || vm.IsDelixi || target == "FormMelsecCipNet" ? "-" : vm.BatchAddress];
             foreach (var step in target == "FormModbus" ? DeviceUiStep.ForFormat(format) : DeviceUiStep.ForPlc(target))
             {
                 if (step.Type == "FC23")

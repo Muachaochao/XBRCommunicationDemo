@@ -42,9 +42,20 @@ public partial class MainViewModel
 
     // The center can only start fresh loopback listeners. It never replays a
     // bookmark, accesses a physical serial device, or starts a saved expression.
+    internal bool CenterListener { get; private set; }
+
+    internal void PrepareCenterListener()
+    {
+        if (!ServerChoice.Available(Page)) throw new InvalidOperationException("此协议没有可用的本机模拟器。");
+        CenterListener = true;
+        LoopbackOnly = true;
+        if (!Page.IsServer) DisplayName = DeviceTitle + " · 联调模拟";
+        ShowListenerSettings();
+    }
+
     internal async Task CreateLocalListenerAsync(int? port)
     {
-        if (!Page.IsServer || !CanQuickStart || port is < 1 or > 65535)
+        if (!(Page.IsServer || CenterListener) || !CanQuickStart || port is < 1 or > 65535)
             throw new InvalidOperationException("服务端启动条件不满足。");
         LoopbackOnly = true;
         ServerIpv6 = false;
@@ -85,6 +96,7 @@ public partial class MainViewModel
             if (IsModbus)
             {
                 if (ServerRtuOverTcp) return ServerMappingIndex == 0 ? "FormModbusRtuOverTcp" : null;
+                if (CenterListener && !Page.IsServer && IsModbusUdp == (ServerTransportIndex == 1)) return Page.Key;
                 return ServerTransportIndex == 1 || (HasSecondPort && IsModbusUdp) ? "FormModbusUdp" : "FormModbus";
             }
             if (Driver != null) return Driver.Form;
@@ -120,6 +132,9 @@ public partial class MainViewModel
         vm.UseKeyenceStation = UseKeyenceStation;
         vm.FxNewVersion = FxNewVersion;
         vm.ReaderBlockSize = ReaderBlockSize;
+        if (vm.IsDf1) { vm.DestinationNode = DestinationNode; vm.SourceNode = SourceNode; }
+        if (vm.IsFreedom) vm.FillFreedom();
+        if (vm.IsCjt) { vm.CjtType = CjtType; vm.MeterFe = MeterFe; }
         if (vm.IsModbus) vm.ServerMappingIndex = vm.AddressMappingIndex = ServerMappingIndex;
         if (vm.IsDlt) vm.MeterFe = ServerMeterFe;
         if (vm.IsIec) vm.IecCount = IecCount;

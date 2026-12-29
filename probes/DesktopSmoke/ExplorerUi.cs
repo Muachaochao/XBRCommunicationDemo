@@ -73,6 +73,7 @@ internal static partial class Program
         Shortcut(PhysicalKey.Escape, RawInputModifiers.None);
         Check(shell.VisibleRows.Any(r => r.Key == "FormSiemensS1200") && !shell.UseRegex, "Search lost expanded vendor");
         Select("FormSiemensS1200");
+        shell.Servers.CatalogFilter = 2;
         shell.Servers.Search = "MQTT";
         Click(Named("LocateServer"));
         Check(shell.Servers.Choice?.Page.Key == "FormS7Server" && shell.ServerCount == 0 && shell.Servers.Empty,
@@ -105,7 +106,17 @@ internal static partial class Program
         Check(shell.VisibleRows.Single().Key == "FormModbusServer", "Combine server and favorite filters");
         shell.OnlyServers = false;
         Select("FormKuka");
-        Check(!Named("LocateServer").IsEffectivelyEnabled, "No independent KUKA listener in the center");
+        shell.Servers.CatalogFilter = 1;
+        shell.Servers.Search = "MQTT";
+        Right("FormKuka");
+        Choose("定位配套虚拟服务器");
+        Check(shell.Servers.Choice is { Page.Key: "FormKuka", Derived: true } && shell.Servers.Empty &&
+            shell.DocumentCount == 1 && shell.ServerCount == 0, "KUKA locate changed the running instances");
+        foreach (var kind in shell.Servers.Matches)
+        {
+            Check(WorkspaceViewModel.ServerKeyFor(kind.Page) == kind.Page.Key, "Misdirected center entry " + kind.Page.Key);
+        }
+        Check(shell.Servers.Matches.Length == DeviceCatalog.Pages.Values.Count(ServerChoice.Available), "Category was not reset");
         window.Width = 1000; window.Height = 700;
         Pump(350);
         Capture("catalog-favorites");

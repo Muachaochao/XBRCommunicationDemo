@@ -16,6 +16,8 @@ internal static class DeviceValues
         return type switch
         {
             "S7 STRING" when device is SiemensS7Net s7 => Format(s7.ReadString(address, Encoding.UTF8)),
+            "Bool" when count == 1 && device is HslCommunication.Profinet.AllenBradley.AllenBradleySLCNet =>
+                Format(device.ReadBool(address)),
             "Bool" => Format(device.ReadBool(address, count)),
             "Byte" when count == 1 => Format(ReadByte(device, address)),
             "Byte" => Format(device.Read(address, count)),

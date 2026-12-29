@@ -82,6 +82,8 @@ FormAllenBrandlyMicroCip	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,Rec
 FormCipServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,CreateTagWithWrite
 FormAllenBrandlyPCCC	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormPcccServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
+FormAllenBrandlySLC	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
+FormAllenBradleyDF1Serial	PASS	PASS	PASS	14	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,Target,Sender
 FormBeckhoffAdsNet	PASS	PASS	PASS	8	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Target,Sender,TagCache
 FormBeckhoffAdsServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
 FormGeSRTP	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
@@ -155,6 +157,9 @@ FormDLT698	PASS	PASS	-	15	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,Pi
 FormDLT698OverTcp	PASS	PASS	-	8	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,UseSecurityResquest,CA
 FormDLT698TcpNet	PASS	PASS	-	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,UseSecurityResquest
 FormDLT698Server	PASS	PASS	-	8	Port,TcpUdpBoth,IpV4V6,LocalIp,StringReverse,Station,EnableFE,StationMatch
+FormDTSU6606	PASS	PASS	-	15	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,AddressStartWithZero,DataFormat,StringReverse
 FormIEC104	PASS	PASS	-	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station
 FormCJT188	PASS	PASS	-	14	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,InstrumentType,FeHead
 FormCJT188OverTcp	PASS	PASS	-	9	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,InstrumentType,StationMatch,FeHead
+FormYuDianAIBus	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
+FormDcsNanJingAuto	PASS	PASS	PASS	6	IP,Port,Station,AddressStartWithZero,DataFormat,StringReverse

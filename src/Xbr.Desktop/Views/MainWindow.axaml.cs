@@ -42,9 +42,7 @@ public partial class MainWindow : Window
         explorer = new ExplorerView { DataContext = model };
         explorer.ServerRequested += key =>
         {
-            Model.Servers.Search = "";
-            Model.Servers.Choice = Model.Servers.Matches.FirstOrDefault(server => server.Page.Key == key);
-            OpenServerCenter();
+            if (Model.Servers.Locate(key)) OpenServerCenter();
         };
         explorer.ClassicRequested += LaunchClassic;
         explorer.SavedRequested += key =>
@@ -163,7 +161,7 @@ public partial class MainWindow : Window
     private void AttachServerDocument(MainViewModel session, bool activate)
     {
         if (closing) throw new InvalidOperationException("工作台正在关闭。");
-        AttachDocument(session, activate, session.IsServerRunning || !session.Page.IsServer);
+        AttachDocument(session, activate, session.IsServerRunning || (!session.Page.IsServer && !session.CenterListener));
     }
 
     private void AttachDocument(MainViewModel vm, bool activate, bool showPort = false)
@@ -171,7 +169,7 @@ public partial class MainWindow : Window
         var page = vm.Page;
         var previous = Workbench.ActivePane;
         var view = new DeviceView { DataContext = vm };
-        var title = showPort ? $"{vm.DeviceTitle}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
+        var title = showPort ? $"{(vm.CenterListener ? vm.DisplayName : vm.DeviceTitle)}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
         title = UniqueTitle(title);
         var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
         {

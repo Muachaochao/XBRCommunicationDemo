@@ -43,8 +43,8 @@ Modbus	FormModbusRtuOverTcp	Modbus Rtu OverTcp	Avalonia	PASS TCP 100 Int16 write
 Modbus	FormModbusAscii	Modbus Ascii	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
 Modbus	FormModbusAsciiOverTcp	ModbusAscii OverTcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
 Modbus	FormModbusServer	Modbus Server	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
-Inovance Plc[汇川]	FormInovanceSerial	InovanceSerial	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
-Inovance Plc[汇川]	FormInovanceSerialOverTcp	InovanceSerialOverTcp	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceSerial	InovanceSerial	Avalonia	PASS Serial protocol over loopback TCP MW100 Int16 write/read 123 and 2 tags
+Inovance Plc[汇川]	FormInovanceSerialOverTcp	InovanceSerialOverTcp	Avalonia	PASS TCP MW100 Int16 write/read 123 and 2 tags
 Inovance Plc[汇川]	FormInovanceTcpNet	InovanceTcpNet	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 Inovance Plc[汇川]	FormInovanceLinks	InovanceComputerLink	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
 Inovance Plc[汇川]	FormInovanceConnectedCip	ConnectedCip	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
@@ -89,8 +89,8 @@ AllenBrandly[罗克韦尔]	FormAllenBrandlyBrowser	CIP Browser	Classic	See Class
 AllenBrandly[罗克韦尔]	FormCipServer	CIP Virtual Server	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyPCCC	CIP PCCC	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormPcccServer	CIP PCCC Server	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
-AllenBrandly[罗克韦尔]	FormAllenBrandlySLC	SLC Net	Classic	See ClassicCatalog
-AllenBrandly[罗克韦尔]	FormAllenBradleyDF1Serial	DF1	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormAllenBrandlySLC	SLC Net	Avalonia	PASS TCP A9:0 Int16 write/read 123 and 2 tags
+AllenBrandly[罗克韦尔]	FormAllenBradleyDF1Serial	DF1	Avalonia	PASS Serial protocol over loopback TCP N7:0 Int16 write/read 123 and 2 tags
 Beckhoff Plc[倍福]	FormBeckhoffAdsNet	Beckhoff Ads Net	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 Beckhoff Plc[倍福]	FormBeckhoffAdsServer	Ads Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 GE Plc[通用电气]	FormGeSRTP	GE SRTP	Avalonia	PASS TCP R1 Int16 write/read 123 and 2 tags
@@ -220,12 +220,12 @@ Instrument [仪器仪表]	FormDLT698OverTcp	DLT698 OverTcp	Avalonia	PASS TCP 20-
 Instrument [仪器仪表]	FormDLT698TcpNet	DLT698 TcpNet	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT698Server	DLT698 Server	Avalonia	PASS TCP 20-04-02-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormShineInLight	光源控制器	Classic	See ClassicCatalog
-Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDTSU6606	DTSU6606 [德力西电表]	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
 Instrument [仪器仪表]	FormIEC104	IEC104 [电力规约]	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
 Instrument [仪器仪表]	FormIEC104Server	IEC104 Server	Avalonia	PASS 100 IOAs x 6 types, general interrogation completed
 Instrument [仪器仪表]	FormCJT188	CJT188 [水表，燃气]	Avalonia	PASS CJ/T 188 Serial over TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
 Instrument [仪器仪表]	FormCJT188OverTcp	CJT188 OverTcp	Avalonia	PASS CJ/T 188 TCP 17 queries, 27 values, sample flow 1234.56 to 88.76
-Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormYuDianAIBus	YuDianAIBus	Avalonia	PASS Serial protocol over loopback TCP 10 Int16 write/read 123 and 2 tags
 Toledo [托利多]	FormToledoTcpServer	Toledo Server [网口串口]	Classic	See ClassicCatalog
 Algorithms [算法]	FourierTransform	Fourier [傅立叶算法]	Classic	See ClassicCatalog
 Algorithms [算法]	FourierFilter	Fourier [傅立叶滤波]	Classic	See ClassicCatalog
@@ -234,6 +234,6 @@ Algorithms [算法]	FormRSADebug	RSA [加密解密]	Classic	See ClassicCatalog
 Algorithms [算法]	FormHslCertificate	Cert [Hsl证书]	Classic	See ClassicCatalog
 Special [特殊协议]	FormOpenProtocol	Open Protocol	Classic	See ClassicCatalog
 Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Classic	See ClassicCatalog
-Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Classic	See ClassicCatalog
+Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
 Special [特殊协议]	FormKnx	Knx	Classic	See ClassicCatalog
 Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Classic	See ClassicCatalog

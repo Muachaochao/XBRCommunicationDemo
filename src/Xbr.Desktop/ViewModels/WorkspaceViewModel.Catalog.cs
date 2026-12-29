@@ -32,16 +32,12 @@ public sealed partial class WorkspaceViewModel
     public static string? ServerKeyFor(DeviceNode page)
     {
         if (!page.IsNative || page.IsGroup) return null;
-        if (page.IsServer) return page.Key;
+        if (ServerChoice.Available(page)) return page.Key;
         int index = PlcDrivers.Find(page.Key);
         string? key = index >= 0 ? PlcDrivers.All[index].ServerForm : null;
-        // Only direct wire matches. Mapped Modbus, serial and UDP demos can
-        // still use the per-device simulator with the appropriate transport.
         key ??= page.Key switch
         {
             "FormModbus" => "FormModbusServer",
-            "FormSiemensS1500" or "FormSiemensS300" or "FormSiemensS400" or
-                "FormSiemensS200" or "FormSiemensS200Smart" => "FormS7Server",
             "FormMqttClient" or "FormMqttSyncClient" => "FormMqttServer",
             "FormWebsocketClient" or "FormWebsocketQANet" => "FormWebsocketServer",
             "FormABBWebApi" => "FormAbbServer",

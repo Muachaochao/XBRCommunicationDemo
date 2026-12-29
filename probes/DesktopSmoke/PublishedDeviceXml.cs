@@ -23,11 +23,12 @@ internal static partial class Program
                 vm.Port = "12402";
                 vm.ConnectTimeout = "3500"; vm.ReceiveTimeout = "4500";
                 if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
-                if (vm.IsModbus || vm.IsRtu) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
+                if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
                 if (vm.IsModbus) { vm.BatchLength = "64"; vm.Broadcast = "249"; vm.Disable06 = true; vm.StationCheck = false; }
                 if (vm.HasLinkFormat) vm.FrameFormat = vm.FrameFormats[^1];
                 if (vm.IsS7Classic) { vm.Rack = "1"; vm.Slot = "4"; vm.S7Type = 2; vm.LocalTsap = "0102"; }
                 if (vm.IsMc) { vm.NetworkNumber = "1"; vm.NetworkStation = "3"; vm.TargetIo = "04FE"; }
+                if (vm.IsDf1) { vm.SourceNode = "16"; vm.DestinationNode = "19"; }
                 if (vm.IsFins) { vm.SourceNode = "13"; vm.DestinationNode = "19"; vm.GatewayCount = "2"; vm.ServiceId = "4"; vm.FinsUnit = "2"; }
                 var item = vm.Snapshot(Guid.NewGuid().ToString("N"), "XBR:Fixture");
                 if (!page.IsServer && (vm.IsModbus || vm.IsIndustrial) && !vm.IsDlt)
