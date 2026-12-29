@@ -153,6 +153,7 @@ FormFreedomUdpNet	PASS	PASS	-	4	IP,Port,DataFormat,StringReverse
 FormFreedomSerial	PASS	PASS	-	8	ComPort,BaudRate,DataBit,StopBit,Parity,RtsEnable,DataFormat,StringReverse
 FormTurckReaderNet	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormTurckReaderServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,BytesOfBlock
+FormDAM3601	PASS	PASS	-	15	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,AddressStartWithZero,DataFormat,StringReverse
 FormDLT645	PASS	PASS	-	13	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,FeHead
 FormDLT645OverTcp	PASS	PASS	-	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,FeHead
 FormDLT645Server	PASS	PASS	-	8	Port,TcpUdpBoth,IpV4V6,LocalIp,StringReverse,Station,EnableFE,StationMatch

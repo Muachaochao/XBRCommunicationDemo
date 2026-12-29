@@ -59,6 +59,7 @@ internal static class PublishedFormRunner
                 case "FormOmronHostLinkOverTcp": field = "textBox1"; break;
                 case "FormKeyenceNanoSerial":
                 case "FormKeyenceNanoSerialOverTcp": field = "textBox3"; break;
+                case "FormDAM3601":
                 case "FormYuDianAIBus":
                 case "FormDigitronCPL":
                 case "FormEstunTcp":
@@ -126,7 +127,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -579,6 +580,27 @@ internal static class PublishedFormRunner
             Child<ComboBox>(form, "comboBox1").SelectedIndex = format;
         }
         Press(form, "button1");
+        if (target == "FormDAM3601")
+        {
+            var station = Child<TextBox>(form, "textBox_station").Text;
+            var formatIndex = Child<ComboBox>(form, "comboBox_dataformat").SelectedIndex;
+            var zero = Child<CheckBox>(form, "checkBox_startwith0").Checked;
+            var reverse = Child<CheckBox>(form, "checkBox_stringreverse").Checked;
+            Console.WriteLine($"PRESET {station}\t{formatIndex}\t{zero}\t{reverse}");
+            if (!Child<Control>(form, "panel2").Enabled) throw new InvalidOperationException("DAM3601 connect failed");
+            var boxes = (System.Collections.Generic.List<TextBox>)form.GetType().GetField("allTextBox",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(form);
+            int before = dialogCount;
+            Press(form, "button_read_bool");
+            int filled = boxes.Count(field => field.Text.Length > 0);
+            void Value(string text) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(text)));
+            Value(boxes.Count.ToString());
+            Value(filled.ToString());
+            Value((dialogCount - before).ToString());
+            foreach (var field in boxes.Where(field => field.Text.Length > 0)) Value(field.Text);
+            Press(form, "button2");
+            return;
+        }
         if (!(SynchronizationContext.Current is WindowsFormsSynchronizationContext))
             throw new InvalidOperationException("No STA message loop");
         var operations = Child<Control>(form, "userControlReadWriteOp1");

@@ -91,6 +91,7 @@ FormAllenBrandlyMicroCip	44818	-	-	-	-	-	PASS
 FormkossiCip	44818	-	-	-	-	-	PASS
 FormTurckReaderNet	5500	-	-	-	-	-	PASS
 FormDcsNanJingAuto	502	1	-	-	-	-	PASS
+FormDAM3601	502	1	9600	8	1	None	PASS
 FormDTSU6606	502	1	2400	8	1	Even	PASS
 FormYuDianAIBus	502	1	9600	8	1	None	PASS
 FormAllenBrandlySLC	44818	-	-	-	-	-	PASS

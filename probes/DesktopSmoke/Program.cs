@@ -671,6 +671,13 @@ internal static partial class Program
                         operation = "KUKA R1 write/read 123";
                     }
                 }
+                else if (vm.IsDam)
+                {
+                    Check(vm.TemperatureCount>=1 && vm.ReadingThermal && vm.IsSimulating && vm.TemperatureCells.All(c=>c.Current.HasValue),vm.LastAction);
+                    Execute(vm.StopPollingCommand);
+                    Execute(vm.StopSimulationCommand);
+                    operation = "DAM3601, 128 channels in 2 RTU blocks and scheduled read";
+                }
                 else
                 {
                     Check(vm.Tags.Count == 2 && vm.IsMonitoring && vm.IsSimulating, vm.LastAction);
@@ -762,6 +769,7 @@ internal static partial class Program
             if (args.Contains("--secs")) { CheckSecs(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--open-protocol")) { CheckOpenProtocol(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--dam")) { CheckDam(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--register")) { CheckRegisterUi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

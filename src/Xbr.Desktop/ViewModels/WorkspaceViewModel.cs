@@ -48,7 +48,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         ("FormIEC104", "IEC 104 模拟站"),
         ("FormKeyenceSR2000", "基恩士 SR2000"), ("FormKeyenceDLEN1", "基恩士 DL-EN1"),
         ("FormSickBarCode", "SICK 条码接收"), ("FormToledoTcpServer", "托利多称重"),
-        ("FormDTSU6606", "德力西电参数"), ("FormYuDianAIBus", "宇电 AIBUS"),
+        ("FormDAM3601", "DAM3601 温度采集"), ("FormDTSU6606", "德力西电参数"), ("FormYuDianAIBus", "宇电 AIBUS"),
         ("FormDLT645OverTcp", "电表 DL/T 645-2007"), ("FormDLT645With1997OverTcp", "电表 DL/T 645-1997"), ("FormDLT698OverTcp", "电表 DL/T 698"),
         ("FormMqttClient", "MQTT 发布订阅"), ("FormMqttSyncClient", "MQTT 同步通信"),
         ("FormWebsocketClient", "WebSocket"), ("FormWebsocketQANet", "WebSocket 问答"),

@@ -49,6 +49,7 @@ public partial class MainViewModel : ViewModelBase
     {
         connectionGeneration++;
         if (value && IsDelixi) ResetPower();
+        if (value && IsDam) ResetTemperatures();
         OnPropertyChanged(nameof(ReadActions));
         OnPropertyChanged(nameof(WriteActions));
         if (!value) { CancelRepeatedWrite(); ReleasePair(); }

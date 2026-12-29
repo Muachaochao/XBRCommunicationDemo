@@ -255,6 +255,16 @@ internal static partial class Program
             Check(!client.HasError && client.Result == server.CjtCurrent, client.LastAction);
             return "CJ/T188 read current flow " + client.Result;
         }
+        if (client.IsDam)
+        {
+            server.LocalType="Int16";
+            server.LocalValue="-20";
+            server.LocalAddress="x=4;127";
+            Execute(server.LocalWriteCommand);
+            Execute(client.ReadTemperaturesCommand);
+            Check(!server.HasError && !client.HasError && client.TemperatureCells[^1].Current == -1.25f,client.LastAction);
+            return "Write input 127 on server and read temperature 128 = -1.25 C";
+        }
         if (client.IsDlt)
         {
             client.Address = server.SimulationRows[0].Address;

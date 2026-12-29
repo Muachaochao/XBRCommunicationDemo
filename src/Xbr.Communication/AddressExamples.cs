@@ -69,6 +69,10 @@ namespace Xbr.Communication
                     new("22", "Addr 通信地址", false, true, "读取一个 Int16。", fill: true, unit: "", dataType: "short"),
                     new("47", "已运行时间", false, true, "读取一个 Int16。", fill: true, unit: "", dataType: "short")
                 ],
+                "FormDAM3601" => [
+                    new("x=4;0", "温度 1", false, true, "零基址时从 0 开始，首段读取 120 路。", dataType: "short"),
+                    new("x=4;120", "温度 121", false, true, "零基址时，最后 8 路从 120 开始。", dataType: "short")
+                ],
                 "FormDTSU6606" => [
                     new("100", "寄存器", false, true, "原版默认地址。"),
                     new("768", "电参数", false, true, "读取 23 个寄存器。电参数页提供分相和总量。", dataType: "short")

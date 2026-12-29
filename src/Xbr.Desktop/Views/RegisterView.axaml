@@ -15,8 +15,16 @@
         <WrapPanel/>
       </ItemsPanelTemplate>
     </TabControl.ItemsPanel>
-    <TabItem Header="读写">
-      <views:DeferredPanel>
+    <TabItem Header="{Binding ReadPanelTitle}">
+      <Panel>
+      <views:DeferredPanel IsVisible="{Binding IsDam}">
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:TemperatureView/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+      <views:DeferredPanel IsVisible="{Binding !IsDam}">
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
             <StackPanel Spacing="10" Margin="0,12">
@@ -230,8 +238,9 @@
           </DataTemplate>
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
+      </Panel>
     </TabItem>
-    <TabItem Header="批量读取" IsVisible="{Binding !IsRkc}">
+    <TabItem Header="批量读取" IsVisible="{Binding SupportsBatchPage}">
       <views:DeferredPanel>
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">

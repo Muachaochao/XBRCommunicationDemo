@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+Classes.overview="{Binding ExpandCurve}" x:Class="Xbr.Desktop.Views.TemperatureView" x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.thermal">
+      <Setter Property="Margin" Value="2"/>
+      <Setter Property="Padding" Value="1"/>
+      <Setter Property="Height" Value="48"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.thermal.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioAccent}"/>
+    </Style>
+    <Style Selector="views|TemperatureView.overview Button.thermal">
+      <Setter Property="Margin" Value="1"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="views|DeviceView.short views|TemperatureView.overview Button.thermal">
+      <Setter Property="Height" Value="21"/>
+    </Style>
+    <Style Selector="Viewbox.compactChannel">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="views|TemperatureView.overview Viewbox.compactChannel">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="views|TemperatureView.overview StackPanel.fullChannel">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Margin="0,12,0,6" Spacing="9">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <arc:Button x:Name="ReadDam" Variant="Primary" Command="{Binding ReadTemperaturesCommand}" IsEnabled="{Binding CanOperate}">温度数据读取</arc:Button>
+        <TextBlock Classes="caption" Text="间隔 ms" VerticalAlignment="Center"/>
+        <TextBox x:Name="DamInterval" Width="70" Text="{Binding ThermalInterval,Mode=TwoWay}" IsEnabled="{Binding !ReadingThermal}"/>
+        <arc:Button x:Name="StartDam" Command="{Binding StartTemperaturesCommand}" Variant="Secondary" IsVisible="{Binding !ReadingThermal}" IsEnabled="{Binding CanOperate}">定时读取</arc:Button>
+        <arc:Button x:Name="StopDam" Command="{Binding StopPollingCommand}" Variant="Secondary" IsVisible="{Binding ReadingThermal}">停止读取</arc:Button>
+      </StackPanel>
+      <arc:Button x:Name="DamFocus" Variant="Secondary" Content="{Binding TemperatureButtonTitle}" Grid.Column="1" HorizontalAlignment="Right" IsVisible="{Binding ThermalGrid}" Command="{Binding TogglePlotCommand}" ToolTip.Tip="一屏显示通道分布  F11"/>
+      <arc:CopyButton Grid.Column="2" IsIconOnly="False" Label="复制 128 路" CopiedLabel="已复制" FailedLabel="复制失败" IsEnabled="{Binding HasTemperature}" Value="{Binding TemperatureTable}"/>
+    </Grid>
+    <Border IsVisible="{Binding !ExpandCurve}" Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="13,9">
+      <Grid ColumnDefinitions="1.3*,*,1.3*,*" ColumnSpacing="10">
+        <StackPanel Grid.Column="0" Spacing="3">
+          <TextBlock Classes="caption" Text="最低温度 · 通道"/>
+          <TextBlock Text="{Binding TemperatureMin}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TemperatureMin}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="3">
+          <TextBlock Classes="caption" Text="平均温度"/>
+          <TextBlock Text="{Binding TemperatureMean}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TemperatureMean}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="3">
+          <TextBlock Classes="caption" Text="最高温度 · 通道"/>
+          <TextBlock Text="{Binding TemperatureMax}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TemperatureMax}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Spacing="3">
+          <TextBlock Classes="caption" Text="温差"/>
+          <TextBlock Text="{Binding TemperatureRange}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TemperatureRange}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+      <arc:SegmentedControl  SelectedIndex="{Binding ThermalTab,Mode=TwoWay}">
+        <arc:SegmentedItem x:Name="SigThermal0" Content="通道分布"/>
+        <arc:SegmentedItem x:Name="SigThermal1" Content="数值表"/>
+        <arc:SegmentedItem x:Name="SigThermal2" Content="单路趋势"/>
+      </arc:SegmentedControl>
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="caption" Text="{Binding TemperatureTime}" HorizontalAlignment="Right"/>
+    </Grid>
+    <StackPanel IsVisible="{Binding ThermalGrid}" Spacing="5">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Text="128 路 · °C" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Classes="caption" Text="点击通道查看趋势" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="caption" Text="本轮最低"/>
+          <Border VerticalAlignment="Center" Width="108" Height="6" CornerRadius="3">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0" Color="#684877DD"/>
+                <GradientStop Offset=".5" Color="#304D9A9C"/>
+                <GradientStop Offset="1" Color="#75DC7C42"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <TextBlock Classes="caption" Text="最高"/>
+        </StackPanel>
+      </Grid>
+      <ItemsControl x:Name="DamChannels" ItemsSource="{Binding TemperatureCells}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="8"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TemperatureCell">
+            <Button Classes="thermal" Classes.selected="{Binding Selected}" Click="InspectChannel" ToolTip.Tip="{Binding Status}" AutomationProperties.Name="{Binding Status}">
+              <Border CornerRadius="4" Background="{Binding Tint}" Padding="0,1" HorizontalAlignment="Stretch">
+                <Panel>
+                <Viewbox Classes="compactChannel" Stretch="Uniform" StretchDirection="DownOnly">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock FontSize="11" Foreground="{DynamicResource StudioAccent}" Text="{Binding Channel,StringFormat='{}{0:D2}'}" VerticalAlignment="Center"/>
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Display}" Foreground="{DynamicResource StudioInk}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Viewbox>
+                <StackPanel Classes="fullChannel" HorizontalAlignment="Center" Spacing="1">
+                  <TextBlock Text="{Binding Label}" Classes="caption" FontSize="11" HorizontalAlignment="Center"/>
+                  <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding Display}" HorizontalAlignment="Center" Foreground="{DynamicResource StudioInk}"/>
+                </StackPanel>
+                </Panel>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <DataGrid x:Name="DamGrid" IsVisible="{Binding ThermalTable}" ItemsSource="{Binding TemperatureCells}" AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" DoubleTapped="SelectRow" Height="440">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="vm:TemperatureCell" Header="通道" Binding="{Binding Label}" Width="110"/>
+        <DataGridTextColumn x:DataType="vm:TemperatureCell" Header="输入寄存器" Binding="{Binding Address}" Width="*"/>
+        <DataGridTextColumn x:DataType="vm:TemperatureCell" Header="温度 (°C)" Binding="{Binding Display}" Width="*"/>
+        <DataGridTextColumn x:DataType="vm:TemperatureCell" Header="较上一次 (°C)" Binding="{Binding Change}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <StackPanel IsVisible="{Binding ThermalTrend}" Spacing="7">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <ComboBox x:Name="DamPicker" Width="128" ItemsSource="{Binding TemperatureCells}" SelectedIndex="{Binding ChannelIndex,Mode=OneWay}" SelectionChanged="PickChannel">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:TemperatureCell">
+              <TextBlock Text="{Binding Label}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding ChannelCaption}" FontWeight="SemiBold"/>
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="caption" Text="最近 240 轮"/>
+      </Grid>
+      <views:WavePlot x:Name="DamPlot" Plot="{Binding TemperaturePlot}" Height="320"/>
+      <TextBlock Classes="caption" Text="定时读取会更新所有通道。切换通道可回看该点的历史温度。"/>
+    </StackPanel>
+    <TextBlock IsVisible="{Binding !ExpandCurve}" TextWrapping="Wrap" Classes="caption" Text="输入寄存器使用功能码 04。每轮按 120 路和 8 路两段读取，全部成功后更新。颜色只表示当轮的相对温度。"/>
+  </StackPanel>
+</UserControl>

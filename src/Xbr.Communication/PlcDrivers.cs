@@ -86,7 +86,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public int Port { get; } = port;
     public bool IsSerial { get; } = serial;
     public bool Udp => Form is "FormMelsecUdp" or "FormMelsecAsciiUdp" or "FormOmronUdp" or "FormYASKAWAMemobusUdpNet";
-    public bool IsRtu => Form is "FormDTSU6606" or "FormModbusRtuOverTcp" or "FormModbusAsciiOverTcp" or "FormInovanceSerialOverTcp"
+    public bool IsRtu => Form is "FormDAM3601" or "FormDTSU6606" or "FormModbusRtuOverTcp" or "FormModbusAsciiOverTcp" or "FormInovanceSerialOverTcp"
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
@@ -498,6 +498,7 @@ public static class PlcDrivers
         new("FormkossiCip", null, "科伺 CIP", "A1", 44818, () => new OmronCipNet(), () => new OmronCipServer()),
         new("FormTurckReaderNet","FormTurckReaderServer","图尔克 RFID 读写器","100",5500,()=>new BoundedReader(),()=>new TagReaderServer()),
         new("FormDcsNanJingAuto", null, "南京自动化 DCS", "100", 502, () => new NanjingDcsClient(), () => new DcsStatusServer()),
+        new("FormDAM3601", null, "DAM3601 温度模块", "0", 502, () => new DamTemperatureClient(), () => new ModbusTcpServer(), serial: true),
         new("FormDTSU6606", null, "德力西 DTSU6606", "100", 502, () => new DTSU6606Serial(), () => new ModbusTcpServer(), serial: true),
         new("FormYuDianAIBus", null, "宇电 AIBUS", "10", 502, () => new YuDianAIBus(), () => new AiBusServer(), serial: true),
         new("FormAllenBrandlySLC", null, "罗克韦尔 SLC", "A9:0", 44818, () => new AllenBradleySLCNet("127.0.0.1"), () => new SlcEthernetServer()),

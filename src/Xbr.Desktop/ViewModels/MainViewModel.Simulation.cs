@@ -317,7 +317,13 @@ public partial class MainViewModel
                 }
                 return;
             }
-            if (IsDelixi)
+            if (IsDam)
+            {
+                SimulationRows.Clear();
+                SimulationRows.Add(new() { Name = "温度 01", Address = "x=4;0", TimeMilliseconds = "500", Expression = "(short)(302 + 22 * Math.Sin(x / 5.0))", Mark = "°C" });
+                SimulationRows.Add(new() { Name = "温度 128", Address = "x=4;127", TimeMilliseconds = "500", Expression = "(short)(480 + 42 * Math.Cos(x / 6.0))", Mark = "°C" });
+            }
+            else if (IsDelixi)
             {
                 SimulationRows.Clear();
                 SimulationRows.Add(new() { Name = "A 相电压", Address = "768", TimeMilliseconds = "500", Expression = "(short)(2206 + 8 * Math.Sin(x / 6.0))", Mark = "V" });
@@ -369,6 +375,8 @@ public partial class MainViewModel
                 DataType = IsRkc || IsDlt ? "Double" : "Int16";
                 if (HasClientTrace) await SetTrace(true);
                 await ConnectCore();
+                if (IsDam)
+                    await simulationServer.WriteLocalAsync("x=4;0", "Int16", IndustrialPlcService.DamDemoWords);
                 if (IsDelixi)
                     await simulationServer.WriteLocalAsync("768", "Int16", IndustrialPlcService.DelixiDemoWords);
                 if (IsAiBus)
@@ -381,6 +389,12 @@ public partial class MainViewModel
                 });
                 await simulationServer.StartSimulationAsync(expressions, UpdateSimulationRow);
                 IsSimulating = true;
+                if (IsDam)
+                {
+                    await RefreshTemperatures();
+                    SelectedTab=0;
+                    return;
+                }
                 TableInterval = "250";
                 foreach (var source in SimulationRows)
                 {
@@ -416,7 +430,8 @@ public partial class MainViewModel
                 throw;
             }
         });
-        if (CanOperate && ShowRegisterTabs && !IsFreedom && !IsCjt) StartTable();
+        if (CanOperate && IsDam) StartTemperatures();
+        else if (CanOperate && ShowRegisterTabs && !IsFreedom && !IsCjt) StartTable();
     }
     [RelayCommand]
     private void AddSimulationRow()

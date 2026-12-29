@@ -51,16 +51,16 @@ public partial class MainViewModel
     [ObservableProperty] private double curveStrokeWidth = 2;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInvalidCurveWindow))] private string curveWindowMinutes = "5";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsEditingCurve))] private TagRow? editingCurve;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(PlotHeight), nameof(PlotButtonTitle))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(PlotHeight), nameof(PlotButtonTitle), nameof(TemperatureButtonTitle))]
     private bool expandCurve;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight))] private double plotViewport;
-    public bool CanExpandPlot => SelectedTab == 3 && ShowRegisterTabs;
+    public bool CanExpandPlot => ShowRegisterTabs && (SelectedTab == 3 || SelectedTab == 0 && IsDam && ThermalGrid);
     public string PlotButtonTitle => ExpandCurve ? "还原" : "放大";
     public double PlotPanelHeight => ExpandCurve ? Math.Max(368, PlotViewport - 106) : double.NaN;
     public double PlotHeight => ExpandCurve ? double.NaN : 300;
     partial void OnSelectedTabChanged(int value)
     {
-        if (value != 3) ExpandCurve = false;
+        ExpandCurve = false;
     }
     [RelayCommand]
     private void TogglePlot()

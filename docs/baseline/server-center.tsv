@@ -126,6 +126,7 @@ FormYamahaRCX	FormYamahaRCX	TCP	PASS	Robot read MOTOR	PASS
 FormFreedomTcpNet	FormFreedomTcpNet	TCP	PASS	Raw FC06 then FC03, read 456	PASS
 FormFreedomUdpNet	FormFreedomUdpNet	UDP	PASS	Raw FC06 then FC03, read 456	PASS
 FormFreedomSerial	FormFreedomSerial	TCP	PASS	Raw FC06 then FC03, read 456	PASS
+FormDAM3601	FormDAM3601	TCP	PASS	Write input 127 on server and read temperature 128 = -1.25 C	PASS
 FormDLT645	FormDLT645	TCP	PASS	02-01-01-00 Double write/read 123	PASS
 FormDLT645With1997	FormDLT645With1997	TCP	PASS	B6-11 Double write/read 123	PASS
 FormDLT698	FormDLT698	TCP	PASS	20-04-02-00 Double write/read 123	PASS

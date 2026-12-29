@@ -54,23 +54,23 @@ public partial class MainViewModel
         polling = new();
         ReadingPower = IsPolling = true;
         HasError = false;
-        pollingTask = PowerLoop(delay, polling.Token);
+        pollingTask = SensorLoop(delay, polling.Token, RefreshPower, "电参数", () => ReadingPower = false);
     }
 
-    private async Task PowerLoop(int delay, CancellationToken token)
+    private async Task SensorLoop(int delay, CancellationToken token, Func<Task> read, string source, Action stopped)
     {
         try
         {
             while (!token.IsCancellationRequested && !closing)
             {
                 var started = Stopwatch.GetTimestamp();
-                await RefreshPower();
+                await read();
                 await Task.Delay(Math.Max(1, delay - (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds), token);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception ex) { HasError = true; Log("电参数定时读取已停止 · " + ex.Message); }
-        finally { ReadingPower = IsPolling = false; }
+        catch (Exception ex) { HasError = true; Log(source + "定时读取已停止 · " + ex.Message); }
+        finally { stopped(); IsPolling = false; }
     }
 
     private void ResetPower()

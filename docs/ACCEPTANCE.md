@@ -10,15 +10,16 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 189 项通信示例核对本机交互，7 项本地工具核对转换和算法结果。关闭后无连接或采集 | [196/196，另有 42 项走经典窗口](baseline/device-matrix.tsv) |
-| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [136/136 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 85 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
-| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [103 个客户端、279 项](baseline/published-defaults.tsv) |
+| 原生入口 | 190 项通信示例核对本机交互，7 项本地工具核对转换和算法结果。关闭后无连接或采集 | [197/197，另有 41 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [137/137 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 86 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
+| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [104 个客户端、285 项](baseline/published-defaults.tsv) |
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [94 个窗体、630 次按钮操作、720 个请求和 720 个应答](baseline/published-plc.json) |
-| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [173 个窗体、1,293 个共同字段、100 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
+| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [174 个窗体、1,308 个共同字段、100 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 按类型读写 | 原版单点操作与新版类型按钮，整数数组与 16 至 64 位进制显示 | [22/22](baseline/published-register-display.json)，另验 S7 单字节相邻值和 [61 个 C# 示例编译](REGISTER-OPS.md) |
 | 定时读写 | 原版按钮和定时事件逐帧比对，核对区间、写入次数、错误和中止 | [14/14](baseline/published-timer.json)，另验跨页停止、断开、读失败继续与零请求取消 |
 | 读码和传感器 | SR2000 和 DL-EN1 的预填值、按钮、状态、请求和应答 | [12+4 次操作一致](baseline/published-readers.json)，[小窗口](baseline/screenshots/sr2000-small.png) |
+| DAM3601 | [原版首段报文一致，补齐 8 路](baseline/published-dam3601.json)，0 基和 1 基温度、断线、定时和全览 | [两组共 256 个读数，原版弹错单列](DAM3601.md) |
 | 傅立叶与 PID | 三组变换和逆变操作、相同噪声输入、两档滤波、两组目标、曲线快照、时钟关闭 | [4,480 点原版对照](baseline/published-signals.json)，[117 项算法和数据检查](SIGNALS.md) |
 | HTTP | HSL /Apis 与 10 组请求和响应、200 条历史、原版配置、RPC 注册、独立寄存器、取消和超时 | [原版操作对照](baseline/published-http.json)，[67 项通信检查和界面](HTTP-WORKBENCH.md) |
 | SECS/GEM 与 HSMS | 71/56 条预设、2 条可选示例、6 个 GEM 操作、3 个控制消息、反向请求和拒绝应答 | [9 对完整帧](baseline/published-secs.json)，[411 项通信检查和界面](SECS-GEM.md) |

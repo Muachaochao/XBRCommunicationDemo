@@ -208,7 +208,7 @@ Hsl Protocal[HSL 协议]	FormDtuServer	Dtu Server[DTU服务器]	Classic	See Clas
 Bar/RFID[扫码及RFID]	FormSickBarCode	Sick	Avalonia	PASS SICK XBR260042
 Bar/RFID[扫码及RFID]	FormTurckReaderNet	Turck Reader	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
 Bar/RFID[扫码及RFID]	FormTurckReaderServer	Turck Reader Server	Avalonia	PASS Turck ReaderNet RFID info, 12 blocks, 2 tags, Int16 123 and cross-block ABCDEF
-Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Classic	See ClassicCatalog
+Instrument [仪器仪表]	FormDAM3601	DAM3601 [阿尔泰科技]	Avalonia	PASS DAM3601, 128 channels in 2 RTU blocks and scheduled read
 Instrument [仪器仪表]	FormDLT645	DLT645 [电力规约]	Avalonia	PASS Serial protocol over loopback TCP 02-01-01-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT645OverTcp	DLT645 OverTcp	Avalonia	PASS TCP 02-01-01-00 Double write/read 123 and 2 tags
 Instrument [仪器仪表]	FormDLT645Server	DLT645 Server	Avalonia	PASS TCP 02-01-01-00 Double write/read 123 and 2 tags
