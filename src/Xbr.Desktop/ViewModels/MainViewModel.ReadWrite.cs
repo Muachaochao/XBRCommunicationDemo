@@ -78,7 +78,7 @@ public partial class MainViewModel
             {
                 FreeResponse = FreeInfo = "";
                 var exchange = await freedom.ExchangeAsync(address, type, count, encoding);
-                CaptureFreedom(exchange, false, address);
+                CaptureFreedom(exchange, false, address, type, count, encoding);
                 ReadSuccessCount++;
                 return exchange.Result;
             }

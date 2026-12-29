@@ -60,11 +60,18 @@ internal static partial class Program
         }
         finally { File.Delete(file); }
         t.LoadPacketCommand.Execute(null);
+        t.UseList = true;
+        t.TxText = "01 03 00 08 00 01";
+        Execute(t.SendCommand);
+        WaitUntil(() => t.Frames.Any(r => r.Direction == "TX" && r.Hex.StartsWith("01 03 00 08 00 01")), "Manual send ignored message editor");
+        t.AddPacketCommand.Execute(null);
         t.Cycle = true; t.UseList = true; t.Interval = "80";
         Click(Named("SendTerminal"));
-        WaitUntil(() => t.Frames.Length >= 8 && t.IsSending, vm.LastAction);
+        WaitUntil(() => t.Frames.Length >= 10 && t.IsSending, vm.LastAction);
         Click(Named("StopSending"));
         WaitUntil(() => !t.IsSending, vm.LastAction);
+        var sent = t.Frames.Where(r => r.Direction == "TX").Select(r => r.Hex).ToArray();
+        Check(sent.Length >= 5 && sent.Take(3).Distinct().Count() > 1, "No alternating packets");
         t.TxText = "private-send-buffer"; t.Handshake = "private-handshake-buffer";
         string json = JsonSerializer.Serialize(vm.Snapshot("debug", "终端"));
         Check(!json.Contains("private-") && !json.Contains("保持寄存器"), "Debug payload saved");

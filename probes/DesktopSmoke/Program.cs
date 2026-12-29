@@ -506,6 +506,7 @@ internal static partial class Program
         VerifyMeters(shell);
         VerifyIec(shell);
         VerifyUtilities(shell);
+        VerifyClientTraffic(shell);
         VerifyPlcOptions(shell);
         VerifyCjt(shell);
         VerifyFreedom(shell);
@@ -730,6 +731,7 @@ internal static partial class Program
             if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
             if (args.Contains("--cjt")) { VerifyCjt(shell); return 0; }
             if (args.Contains("--plc-options")) { VerifyPlcOptions(shell); return 0; }
+            if (args.Contains("--trace")) { VerifyClientTraffic(shell); return 0; }
             if (args.Contains("--utilities")) { VerifyUtilities(shell); return 0; }
             if (args.Contains("--iec")) { VerifyIec(shell); return 0; }
             if (args.Contains("--meters")) { VerifyMeters(shell); return 0; }

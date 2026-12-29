@@ -109,6 +109,7 @@
                 </arc:Button>
                 <TextBlock Text="上次耗时" Classes="caption"/>
                 <TextBlock Classes="code" VerticalAlignment="Center" Text="{Binding Elapsed}"/>
+                <arc:Button Variant="Ghost" Command="{Binding ShowClientTraceCommand}" x:Name="ShowTrace" IsVisible="{Binding HasClientTrace}" ToolTip.Tip="打开客户端收发和报文解读"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Activity" Size="15" VerticalAlignment="Center"/><TextBlock Text="查看报文" VerticalAlignment="Center"/></StackPanel></arc:Button>
               </WrapPanel>
               <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                 <TextBlock Classes="title" Text="操作结果"/>
@@ -359,16 +360,27 @@
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
             <StackPanel Spacing="12" Margin="0,14">
-              <TextBlock Classes="caption" Text="输入十六进制字节。完整报文需包含协议头。"/>
-              <TextBox Text="{Binding RawHex}" Classes="mono" AcceptsReturn="True" TextWrapping="Wrap" Height="110"/>
-              <CheckBox Content="由协议库添加报文头" IsVisible="{Binding !IsFreedom}" IsChecked="{Binding CoreMessage}"/>
-              <arc:Button Variant="Primary" Command="{Binding SendRawCommand}" IsEnabled="{Binding CanOperate}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <i:LucideIcon Kind="Send" Size="15" VerticalAlignment="Center"/>
-                  <TextBlock Text="发送报文" VerticalAlignment="Center"/>
-                </StackPanel>
-              </arc:Button>
-              <TextBox Classes="mono" IsReadOnly="True" Text="{Binding Result}" TextWrapping="Wrap" MinHeight="120"/>
+              <arc:SegmentedControl SelectedIndex="{Binding WireSection,Mode=TwoWay}" x:Name="WireSection" HorizontalAlignment="Left" IsVisible="{Binding HasClientTrace}">
+                <arc:SegmentedItem Content="客户端收发"/>
+                <arc:SegmentedItem Content="手动发送"/>
+              </arc:SegmentedControl>
+              <views:DeferredPanel IsVisible="{Binding ShowClientFrames}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel"><views:ClientTraceView/></DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
+              <StackPanel Spacing="10" IsVisible="{Binding ShowRawEditor}">
+                <TextBlock Classes="caption" Text="输入十六进制字节。完整报文需包含协议头。"/>
+                <TextBox x:Name="RawFrame" Text="{Binding RawHex}" Classes="mono" AcceptsReturn="True" TextWrapping="Wrap" Height="110"/>
+                <CheckBox Content="由协议库添加报文头" IsVisible="{Binding !IsFreedom}" IsChecked="{Binding CoreMessage}"/>
+                <arc:Button Variant="Primary" Command="{Binding SendRawCommand}" IsEnabled="{Binding CanOperate}" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="Send" Size="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="发送报文" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </arc:Button>
+                <TextBox Classes="mono" IsReadOnly="True" Text="{Binding Result}" TextWrapping="Wrap" MinHeight="120"/>
+              </StackPanel>
             </StackPanel>
           </DataTemplate>
         </views:DeferredPanel.Template>

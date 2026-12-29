@@ -1,0 +1,87 @@
+{
+  "total": 20,
+  "passed": true,
+  "failures": 0,
+  "checks": [
+    {
+      "name": "Modbus TCP / capture opt-in, real requests and replies match listener",
+      "passed": true
+    },
+    {
+      "name": "Modbus UDP / capture opt-in, real requests and replies match listener",
+      "passed": true
+    },
+    {
+      "name": "Modbus TCP / exception identified and matched to independent responder",
+      "passed": true
+    },
+    {
+      "name": "Modbus TCP / buffer bound and ordering",
+      "passed": true
+    },
+    {
+      "name": "FormSiemensS1200 / handshake and payload log",
+      "passed": true
+    },
+    {
+      "name": "FormMelsecRBinary / handshake and payload log",
+      "passed": true
+    },
+    {
+      "name": "FormKeyenceKvOld / handshake and payload log",
+      "passed": true
+    },
+    {
+      "name": "FormLsisCnetOverTcp / handshake and payload log",
+      "passed": true
+    },
+    {
+      "name": "Meter / never capture credential-bearing exchanges",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u8BFB\u7EBF\u5708",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u8BFB\u79BB\u6563\u8F93\u5165",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u8BFB\u4FDD\u6301\u5BC4\u5B58\u5668",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u8FD4\u56DE 2 B",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u5F00",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u503C 4660",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u5199\u591A\u7EBF\u5708",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u5199\u591A\u5BC4\u5B58\u5668",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u63A9\u7801\u5199\u5BC4\u5B58\u5668",
+      "passed": true
+    },
+    {
+      "name": "MBAP / \u5199 200 \u00D7 1",
+      "passed": true
+    },
+    {
+      "name": "MBAP / malformed, truncated and unknown frames",
+      "passed": true
+    }
+  ]
+}

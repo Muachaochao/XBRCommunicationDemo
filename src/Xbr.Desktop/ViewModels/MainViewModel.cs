@@ -109,6 +109,7 @@ public partial class MainViewModel : ViewModelBase
             Negotiated = industrial.Negotiated;
         }
         else await service.ConnectAsync(Options(), IsModbusUdp);
+        if (HasClientTrace) ResetTraceAfterConnect();
         IsConnected = true;
         Status = IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
         Log(Status);
@@ -128,6 +129,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsRobot) await Controller.DisconnectAsync();
         else if (IsIndustrial) await industrial.DisconnectAsync();
         else await service.DisconnectAsync();
+        if (HasClientTrace) { TraceRecording = false; TracePaused = false; RefreshClientDisplay(); }
         IsConnected = false;
         if (IsRfid) ClearRfid();
         Negotiated = "";

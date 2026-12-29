@@ -15,6 +15,7 @@
     <Project Path="probes/TerminalIntegration/TerminalIntegration.csproj" />
     <Project Path="probes/FreedomIntegration/FreedomIntegration.csproj" />
     <Project Path="probes/CjtMeterIntegration/CjtMeterIntegration.csproj" />
+    <Project Path="probes/ClientTrafficIntegration/ClientTrafficIntegration.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Xbr.Communication/Xbr.Communication.csproj" />

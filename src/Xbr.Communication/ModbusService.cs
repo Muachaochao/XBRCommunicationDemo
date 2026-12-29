@@ -5,7 +5,7 @@ using HslCommunication.ModBus;
 namespace Xbr.Communication;
 
 // Serializes all operations, including disconnect, on a single connection.
-public sealed class ModbusService : MonitoredDevice
+public sealed class ModbusService : TraceableDevice
 {
     protected override IReadWriteNet? ActiveClient => client;
     private ModbusTcpNet? client;
@@ -26,8 +26,12 @@ public sealed class ModbusService : MonitoredDevice
         next.BroadcastStation = options.BroadcastStation;
         next.WordReadBatchLength = options.WordReadBatchLength;
         next.RegisteredAddressMapping(ModbusAddressMappings.Resolve(options.AddressMapping));
-        var result = next.ConnectServer();
-        if (!result.IsSuccess) { next.Dispose(); Check(result); }
+        try
+        {
+            Traffic.Attach(next);
+            Check(next.ConnectServer());
+        }
+        catch { Traffic.Detach(); next.Dispose(); throw; }
         client = next; return true;
     });
     private void ReleaseClient()
@@ -35,9 +39,9 @@ public sealed class ModbusService : MonitoredDevice
         var previous = client;
         client = null;
         try { previous?.ConnectClose(); }
-        finally { previous?.Dispose(); }
+        finally { Traffic.Detach(); previous?.Dispose(); }
     }
-    public async Task DisconnectAsync() => await Execute(() => { ReleaseClient(); return true; });
+    public async Task DisconnectAsync() => await Execute(() => { ReleaseClient(); Traffic.Change(false, null); return true; });
     public Task<string> ReadAsync(string address, string type, ushort count, string? encoding = null) => Execute(() =>
         DeviceValues.Read(client ?? throw new InvalidOperationException("请先连接设备。"), address, type, count, encoding));
 

@@ -150,7 +150,7 @@ x:Class="Xbr.Desktop.Views.TerminalView" x:DataType="vm:TerminalViewModel">
         <TextBlock Text="追加" Classes="form"/>
         <ComboBox Width="104" ItemsSource="{Binding Endings}" SelectedItem="{Binding Ending, Mode=TwoWay}" IsEnabled="{Binding !IsSending}"/>
       </StackPanel>
-      <CheckBox Content="列表顺序" IsChecked="{Binding UseList}" IsEnabled="{Binding !IsSending}"/>
+      <CheckBox Content="循环时按列表发送" IsChecked="{Binding UseList}" IsEnabled="{Binding !IsSending}" ToolTip.Tip="手动发送使用输入框内容。启用循环后，按数据包列表顺序轮发。"/>
       <CheckBox Content="自动返回" IsChecked="{Binding AutoReply}" IsEnabled="{Binding Online}" ToolTip.Tip="开启时固定发送框内容，收到数据后返回给该对端"/>
       <StackPanel Orientation="Horizontal" Spacing="5" IsEnabled="{Binding !IsSending}">
         <CheckBox IsChecked="{Binding Cycle}" Content="循环"/>

@@ -64,24 +64,34 @@ public partial class MainViewModel
     [RelayCommand]
     private void FillFreedom()
     {
+        if (!IsConnected) FormatIndex = 0;
         Address = BatchAddress = FreedomService.ReadRegister;
         WriteAddress = FreedomService.WriteRegister;
         RawHex = Address.Split(';')[1];
         DataType = "UInt16";
         Length = "1";
-        Log("已填入 Modbus 读写示例，尚未发送。示例使用 ABCD。");
+        Log(FormatIndex == 0 ? "已填入 Modbus 读写示例，尚未发送。字节序 ABCD。" : "示例使用 ABCD，请断开连接后更改字节序。");
     }
 
-    private void CaptureFreedom(FreedomExchange exchange, bool write, string address)
+    private void CaptureFreedom(FreedomExchange exchange, bool write, string address, string type = "Hex", ushort count = 1, string? encoding = null)
     {
         FreeResponse = exchange.Response;
         FreeInfo = $"{exchange.Response.Split(' ').Length} B  ·  跳过 {exchange.Skip} B  ·  {Formats[FormatIndex]}";
         var literal = JsonSerializer.Serialize(address);
-        FreeCode = "// device 为已连接的 " + Page.Key[4..] + "\n" +
+        string method = type == "Hex" ? "Read" : "Read" + type;
+        string extra = type == "String" ? ", " + (encoding switch
+        {
+            "Unicode-big" => "System.Text.Encoding.BigEndianUnicode",
+            "GB2312" or "ANSI" => $"System.Text.Encoding.GetEncoding({MonitoredDevice.GetEncoding(encoding).CodePage})",
+            _ => "System.Text.Encoding." + (encoding ?? "UTF8")
+        }) : "";
+        string prefix = type == "String" && encoding is "GB2312" or "ANSI"
+            ? "System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);\n" : "";
+        FreeCode = prefix + "// device 为已连接的 " + Page.Key[4..] + "\n" +
             $"device.ByteTransform = new HslCommunication.Core.RegularByteTransform(HslCommunication.Core.DataFormat.{Formats[FormatIndex]});\n" +
             $"device.ByteTransform.IsStringReverseByteWord = {(StringReverse ? "true" : "false")};\n" +
-            (write ? $"var reply = device.Write({literal}, Array.Empty<byte>());" :
-            $"var reply = device.Read({literal}, 1);");
+            (write ? $"var reply = device.Write({literal}, System.Array.Empty<byte>());" :
+            $"var reply = device.{method}({literal}, {count}{extra});");
     }
 
     private async Task StartFreedomDemo()

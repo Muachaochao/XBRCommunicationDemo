@@ -1,0 +1,81 @@
+using Avalonia.Controls;
+using TKCode.Arc;
+using Xbr.Desktop.ViewModels;
+
+internal static partial class Program
+{
+    private static void VerifyClientTraffic(WorkspaceViewModel shell)
+    {
+        var vm = window.OpenDevice("FormModbus");
+        Pump(180);
+        Check(vm.HasClientTrace && !vm.TraceRecording, "Trace default");
+        Click(Named("ShowTrace"));
+        Pump(180);
+        Check(vm.SelectedTab == 5 && vm.WireSection == 0 && Named("ClientFrameList").IsEffectivelyVisible, "Trace tab hidden");
+        Click(Named("StartTrace"));
+        WaitUntil(() => !vm.IsBusy && vm.TraceRecording, vm.LastAction);
+        vm.ServerPort = FreePort().ToString();
+        Execute(vm.StartServerCommand);
+        vm.UseSimulatorAsClientCommand.Execute(null);
+        Execute(vm.ConnectCommand);
+        Check(vm.IsConnected && vm.TraceRecording, vm.LastAction);
+        vm.Address = "100"; vm.DataType = "UInt16"; vm.WriteValue = "523"; vm.Length = "1";
+        Execute(vm.WriteCommand);
+        Execute(vm.ReadCommand);
+        Check(vm.Result == "523", vm.LastAction);
+        vm.WriteValue = "[17,25,98]";
+        Execute(vm.WriteCommand);
+        vm.Length = "3";
+        Execute(vm.ReadCommand);
+        Check(vm.Result == "17, 25, 98", vm.LastAction);
+        Click(Named("ShowTrace"));
+        WaitUntil(() => vm.TraceRows.Length >= 8, vm.LastAction);
+        Check(vm.TraceRows.Length == 8 && vm.TraceRows.Count(r => r.CanFill) == 4, "Wrong wire count");
+        var tx = vm.TraceRows.First(f => f.Direction == "TX");
+        vm.SelectedTrace = tx;
+        Pump(140);
+        Check(vm.TraceTitle.Contains("FC03") && vm.TraceTitle.Contains("数量 3"), vm.TraceTitle);
+        Capture("client-frames");
+        double width = window.Width, height = window.Height;
+        window.Width = 1000; window.Height = 700;
+        Pump(180);
+        Capture("client-frames-small");
+        var scroll = (ScrollViewer)Named("BodyScroll");
+        Check(scroll.Extent.Width <= scroll.Viewport.Width + 2, "Trace overflow");
+        Check(Named("ClientFrameList").Bounds.Height < 160, "Trace table did not shrink");
+        window.Width = width; window.Height = height;
+        Pump(200);
+        vm.TraceFilter = "写多寄存器"; vm.TraceDirection = 1;
+        Check(vm.TraceRows.Length == 1 && vm.CanFillTrace, vm.TraceTitle);
+        Click(Named("TracePause"));
+        Check(vm.TracePaused, "Trace pause");
+        Execute(vm.ReadCommand);
+        WaitUntil(() => !vm.IsBusy, vm.LastAction);
+        Pump(480);
+        Check(vm.TraceSummary.Contains("TX  4"), vm.TraceSummary);
+        Click(Named("TracePause"));
+        WaitUntil(() => vm.TraceSummary.Contains("TX  5"), vm.TraceSummary);
+        vm.TraceDirection = 0; vm.TraceFilter = "";
+        vm.SelectedTrace = tx;
+        vm.CoreMessage = true;
+        Pump(100);
+        Click(Named("FillTrace"));
+        Check(vm.WireSection == 1 && !vm.CoreMessage && vm.RawHex == tx.Content && Named("RawFrame").IsEffectivelyVisible, "Trace fill");
+        Check(vm.TraceRows.Length == 10, "Fill must never auto-send");
+        ((SegmentedControl)Named("WireSection")).SelectedIndex = 0;
+        Pump(160);
+        vm.SelectedTrace = vm.TraceRows.First(f => f.Direction == "RX");
+        Check(!vm.CanFillTrace, "Reply marked as request");
+        Click(Named("StopTrace"));
+        WaitUntil(() => !vm.IsBusy && !vm.TraceRecording, vm.LastAction);
+        Click(Named("ClearTrace"));
+        Check(vm.TraceRows.Length == 0 && vm.TraceContent == "", "Clear trace");
+        Execute(vm.DisconnectCommand);
+        Await(window.CloseDocumentsAsync());
+        vm = window.OpenDevice("FormDLT645OverTcp");
+        vm.SelectedTab = 5; Pump(170);
+        Check(!vm.HasClientTrace && vm.ShowRawEditor && Named("RawFrame").IsEffectivelyVisible, "Do not log meter credentials");
+        Await(window.CloseDocumentsAsync());
+        Console.WriteLine("Client frames UI checks passed.");
+    }
+}

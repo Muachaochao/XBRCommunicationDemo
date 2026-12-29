@@ -39,7 +39,15 @@ internal static partial class Program
         Check(!vm.HasError && vm.BatchContent.Contains("456"), vm.LastAction);
         vm.SelectedTab = 12;
         Pump(180);
-        Check(vm.FreeCode.Contains("device.Read"), "Missing code sample");
+        Check(vm.FreeCode.Contains("device.ReadUInt16(") && vm.FreeCode.Contains(", 1);"), "Typed code sample");
+        vm.Address = FreedomService.ReadPair; vm.Length = "2";
+        Execute(vm.ReadCommand);
+        Check(!vm.HasError && vm.Result == "456, 456" && vm.FreeCode.Contains(", 2);"), vm.LastAction);
+        vm.DataType = "String"; vm.InputLength = "4"; vm.ReadEncoding = "Unicode-big";
+        Execute(vm.ReadCommand);
+        Check(!vm.HasError && vm.FreeCode.Contains("ReadString(") && vm.FreeCode.Contains(", 4, System.Text.Encoding.BigEndianUnicode)"), vm.FreeCode);
+        vm.DataType = "UInt16"; vm.Length = "2";
+        Execute(vm.ReadCommand);
         Capture("freedom-code");
         var copy = window.OpenDevice(vm.Page.Key, vm.Snapshot("free", "自由协议示例"));
         Check(!copy.IsConnected && copy.WriteAddress == vm.WriteAddress && copy.FormatIndex == 0 && copy.Address == vm.Address, "Restored freedom parameters");

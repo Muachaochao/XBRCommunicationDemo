@@ -327,6 +327,7 @@ public partial class MainViewModel
                 await StartDemoServer();
                 UseSimulatorAsClient();
                 DataType = IsRkc || IsDlt ? "Double" : "Int16";
+                if (HasClientTrace) await SetTrace(true);
                 await ConnectCore();
                 var expressions = SimulationRows.Select(row => row.Definition()).ToArray();
                 await simulationServer.RunSimulationOnceAsync(expressions, snapshot =>

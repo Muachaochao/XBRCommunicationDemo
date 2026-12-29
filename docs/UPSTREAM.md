@@ -40,6 +40,7 @@
 | 三菱 R 与 LS Cnet | PLC/Melsec/FormMelsecRBinary、PLC/Lsis/FormLsisCnet、FormLsisCnetOverTcp |
 | KV 与 CIP | PLC/Keyence/FormKeyenceKvOld、PLC/AllenBrandly/FormAllenBrandlyMicroCip、PLC/kossi/FormkossiCip |
 | 图尔克载码体 | PLC/Turck 下的 FormTurckReaderNet、FormTurckReaderServer 与 TurckReaderControl |
+| 客户端收发 | HSL LogNetSingle.BeforeSaveToFile、DeviceCommunication.LogNet。调试助手轮发对应 HslDebug/DebugControl.Sendtimer_Tick |
 | 已支持的入口、窗口类型和本机验收 | [按设备逐项查阅](baseline/device-matrix.tsv) |
 
 ## 组件和本地文件

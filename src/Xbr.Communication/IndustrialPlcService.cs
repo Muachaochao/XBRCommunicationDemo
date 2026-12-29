@@ -11,7 +11,7 @@ using HslCommunication.Profinet.Siemens;
 namespace Xbr.Communication;
 
 // The same HSL client/server classes used by FormMelsecBinary, FormSiemens and FormOmron.
-public sealed partial class IndustrialPlcService : MonitoredDevice
+public sealed partial class IndustrialPlcService : TraceableDevice
 {
     public static readonly string[] Protocols = PlcDrivers.All.Select(x => x.Label).ToArray();
     protected override IReadWriteNet? ActiveClient => client;
@@ -44,6 +44,12 @@ public sealed partial class IndustrialPlcService : MonitoredDevice
                 if (!string.IsNullOrEmpty(meterPassword)) meter.Password = meterPassword;
                 if (!string.IsNullOrEmpty(meterOperator)) meter.OpCode = meterOperator;
             }
+            if (driver.IsDlt)
+            {
+                Traffic.Change(false, null);
+                Traffic.Clear();
+            }
+            else Traffic.Attach(next);
             next.ReceiveTimeOut = options.ReceiveTimeout;
             if (next is DeviceSerialPort serial)
                 SerialSettings.Open(serial, options, host, port);
@@ -62,7 +68,7 @@ public sealed partial class IndustrialPlcService : MonitoredDevice
             else throw new NotSupportedException(driver.Label);
             client = next;
         }
-        catch { next.Dispose(); throw; }
+        catch { Traffic.Detach(); next.Dispose(); throw; }
         Negotiated = next switch
         {
             SiemensS7Net s => $"PDU {s.PDULength} B",
@@ -71,7 +77,7 @@ public sealed partial class IndustrialPlcService : MonitoredDevice
         };
         connectionMessage?.Invoke($"已连接 {Protocols[protocol]} {host}:{port}");
     });
-    public Task DisconnectAsync() => Run(() => { CloseClient(); });
+    public Task DisconnectAsync() => Run(() => { CloseClient(); Traffic.Change(false, null); });
     public Task StartServerAsync(int protocol, int port, PlcOptions? options = null)
     {
         Validate(protocol, port);
@@ -111,7 +117,7 @@ public sealed partial class IndustrialPlcService : MonitoredDevice
             if (previous is DeviceTcpNet tcp) tcp.ConnectClose();
             if (previous is DeviceSerialPort serial) serial.CommunicationPipe.CloseCommunication();
         }
-        finally { previous?.Dispose(); }
+        finally { Traffic.Detach(); previous?.Dispose(); }
     }
     private DeviceCommunication Client => client ?? throw new InvalidOperationException("请先连接设备。");
     private static void Validate(int protocol, int port)

@@ -62,6 +62,7 @@ public sealed partial class TerminalViewModel(MainViewModel session) : Observabl
     private long displayRevision = -1;
     private string? priorError;
     private DispatcherTimer? timer;
+    private int nextPacket;
     private Task? stopTask;
     private bool stopping;
     private TerminalSnapshot? lastFrame;
@@ -336,6 +337,7 @@ public sealed partial class TerminalViewModel(MainViewModel session) : Observabl
                 .Select(p => new PacketPreset((string?)p.Attribute("Name") ?? "", (string?)p.Attribute("Message") ?? "", (string?)p.Attribute("Description") ?? "")).ToArray();
         });
         if (list.Length is 0 or > 100 || list.Any(p => p.Message.Length is 0 or > 131072)) throw new InvalidDataException("文件应包含 1 至 100 个非空 PacketMessageItem。");
+        nextPacket = 0;
         Packets.Clear();
         foreach (var item in list) Packets.Add(item);
         SelectedPacket = list[0];
@@ -348,7 +350,12 @@ public sealed partial class TerminalViewModel(MainViewModel session) : Observabl
         var root = new XElement("Packets", Packets.Select(p => new XElement("PacketMessageItem", new XAttribute("Name", p.Name),
             new XAttribute("Description", p.Description), new XAttribute("Message", p.Message))));
         if (root.ToString().Length >= 1_999_000) throw new InvalidOperationException("文件过大，请分批导出。");
-        await Task.Run(() => root.Save(file));
+        await Task.Run(() =>
+        {
+            if (File.Exists(file) && new FileInfo(file).Length > 0)
+                File.Copy(file, file + "." + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".bak");
+            root.Save(file);
+        });
         Session.ToolMessage($"已导出 {Packets.Count} 项报文。");
     });
 
@@ -371,12 +378,14 @@ public sealed partial class TerminalViewModel(MainViewModel session) : Observabl
             bool repeat = Cycle, all = Server && Broadcast;
             string? target = Server ? Peer : null;
             if (Server && target == null && !all) throw new InvalidOperationException("请先选择要发送的会话。");
-            string[] items = UseList ? Packets.Select(p => p.Message).ToArray() : [TxText];
+            bool rotate = repeat && UseList;
+            string[] items = rotate ? Packets.Select(p => p.Message).ToArray() : [TxText];
             if (items.Length == 0) throw new ArgumentException("请先加入数据包。");
             var plans = items.Select(text => FrameCodec.Plan(text, SendEncoding, Ending)).ToArray();
-            int index = 0, count = 0;
+            int index = rotate ? nextPacket % plans.Length : 0, count = 0;
             do
             {
+                if (rotate) TxText = items[index];
                 foreach (var step in plans[index])
                 {
                     if (step.DelayBefore > 0) await Task.Delay(step.DelayBefore, token);
@@ -385,6 +394,7 @@ public sealed partial class TerminalViewModel(MainViewModel session) : Observabl
                 }
                 if (!repeat) break;
                 index = (index + 1) % plans.Length;
+                if (rotate) nextPacket = index;
                 await Task.Delay(interval, token);
             } while (!token.IsCancellationRequested);
             Session.ToolMessage($"发送完成 · {count} 段");

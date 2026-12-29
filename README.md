@@ -38,6 +38,7 @@
 | [CJ/T 188 水气表](docs/baseline/screenshots/cjt188-list.png) | 网络和串口、表地址、累计流量、历史用量、价格与金额，本机模拟表 |
 | [三菱 iQ-R](docs/baseline/screenshots/melsec-r.png) 与 [LS Cnet](docs/baseline/screenshots/lsis-cnet.png) | R 系列扩展地址、Cnet 透传与串口，支持本机模拟、数组和监控 |
 | [图尔克 RFID](docs/baseline/screenshots/turck-rfid.png) | 载码体 UID、块明细、ASCII、跨块读写与虚拟读写器 |
+| [客户端收发](docs/baseline/screenshots/client-frames.png) | TX/RX、时间与内容筛选，Modbus 功能码、异常和地址解读，选中发送帧可填入编辑器 |
 
 [逐项设备清单](docs/baseline/device-matrix.tsv) · [原版与新界面报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
 

@@ -24,6 +24,7 @@
 | 调试助手 | 单播、广播、串口参数、超时、握手、会话隔离、分段、记录上限与端口释放 | [15/15](baseline/terminal.json) |
 | 自由协议 | 三种传输、偏移、整帧写入、类型转换、数组、点表和异常 | [24/24](baseline/freedom.json) |
 | 水气表 | 网络与串口管道、前导码、错站、地址改写、抄表、累计流量与点表 | [21/21](baseline/cjt188.json) |
+| 客户端报文 | TCP 与 UDP 和独立接收端对照，异常响应、中文含义、文本协议、容量与口令隔离 | [20/20](baseline/client-traffic.json) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
 | 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |
@@ -43,6 +44,7 @@ dotnet run --project probes/DesktopSmoke -- --meters
 dotnet run --project probes/DesktopSmoke -- --iec
 dotnet run --project probes/DesktopSmoke -- --utilities
 dotnet run --project probes/DesktopSmoke -- --terminal
+dotnet run --project probes/DesktopSmoke -- --trace
 dotnet run --project probes/DesktopSmoke -- --freedom
 dotnet run --project probes/DesktopSmoke -- --cjt
 dotnet run --project probes/DesktopSmoke -- --plc-options

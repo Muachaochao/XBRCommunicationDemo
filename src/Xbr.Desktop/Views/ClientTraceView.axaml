@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ClientTraceView" x:DataType="vm:MainViewModel">
+  <StackPanel Classes="traceBody">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Ellipse Fill="{DynamicResource StudioGood}" Width="7" Height="7" IsVisible="{Binding TraceRecording}"/>
+        <TextBlock Text="{Binding TraceSummary}" Classes="code" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding TraceCount}" Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <arc:Button Variant="Primary" Command="{Binding ToggleTraceCommand}" x:Name="StartTrace" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding !TraceRecording}" ToolTip.Tip="仅保留在本页内存中，断开后停止记录。请勿记录含口令的指令。"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/><TextBlock Text="开启记录" VerticalAlignment="Center"/></StackPanel></arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding ToggleTraceCommand}" x:Name="StopTrace" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding TraceRecording}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/><TextBlock Text="停止记录" VerticalAlignment="Center"/></StackPanel></arc:Button>
+        <CheckBox IsChecked="{Binding TracePaused}" Content="暂停刷新" x:Name="TracePause" VerticalAlignment="Center"/>
+        <arc:Button Variant="Ghost" Command="{Binding ClearTraceCommand}" x:Name="ClearTrace">清空</arc:Button>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="124,*,Auto,Auto" ColumnSpacing="9">
+      <ComboBox ItemsSource="{Binding TraceDirections}" SelectedIndex="{Binding TraceDirection,Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="TraceDirection"/>
+      <TextBox Grid.Column="1" Text="{Binding TraceFilter}" PlaceholderText="搜索时间、内容或功能码" MaxLength="150" x:Name="TraceFilter"/>
+      <arc:CopyButton Grid.Column="2" Value="{Binding TraceContent}" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" IsEnabled="{Binding !!TraceContent.Length}"/>
+      <arc:Button Variant="Secondary" Command="{Binding FillTraceCommand}" x:Name="FillTrace" Grid.Column="3" IsEnabled="{Binding CanFillTrace}" ToolTip.Tip="仅可填入完整发送帧，不会自动发送。"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/><TextBlock Text="填入发送框" VerticalAlignment="Center"/></StackPanel></arc:Button>
+    </Grid>
+    <Panel>
+      <DataGrid x:Name="ClientFrameList" ItemsSource="{Binding TraceRows}" SelectedItem="{Binding SelectedTrace,Mode=TwoWay}"
+                IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" Classes="traceTable" RowHeight="30">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="序号" Binding="{Binding No}" Width="66"/>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="时间" Binding="{Binding Time}" Width="129"/>
+          <DataGridTemplateColumn Header="方向" Width="76">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:ClientFrame">
+                <Panel Margin="8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <Border CornerRadius="4" Padding="7,2" Background="{DynamicResource StudioTint}" IsVisible="{Binding IsTx}">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Text="TX"/>
+                  </Border>
+                  <Border CornerRadius="4" Padding="7,2" Background="{DynamicResource StudioGoodTint}" IsVisible="{Binding !IsTx}">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StudioGood}" Text="RX"/>
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn x:DataType="com:ClientFrame" Header="长度" Binding="{Binding Size}" Width="95"/>
+          <DataGridTemplateColumn Header="报文内容" Width="*" MinWidth="170">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="com:ClientFrame">
+                <TextBlock Text="{Binding Preview}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" Margin="12,0" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding !TraceRows.Length}" Spacing="8" Margin="14,30,14,0">
+        <i:LucideIcon Kind="Activity" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center" Size="24"/>
+        <TextBlock Text="{Binding TraceEmpty}" Classes="caption" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Panel>
+    <TextBlock Text="{Binding TraceTitle}" TextWrapping="Wrap" FontWeight="Medium" Foreground="{DynamicResource StudioAccent}"/>
+    <TextBox Classes="mono traceData" Text="{Binding TraceContent,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"/>
+  </StackPanel>
+</UserControl>

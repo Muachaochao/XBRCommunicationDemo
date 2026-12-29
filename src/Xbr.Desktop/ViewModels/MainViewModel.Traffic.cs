@@ -28,7 +28,7 @@ public partial class MainViewModel
     public string SelectedFrameHex => SelectedFrame?.Hex ?? "";
     public string SelectedFrameHint => SelectedFrame == null ? "选中报文查看十六进制数据" :
         $"#{SelectedFrame.Sequence}   {SelectedFrame.Time}   {SelectedFrame.Direction}   {SelectedFrame.Length:N0} B" +
-        (SelectedFrame.Truncated ? $"   仅记录前 {ServerTraffic.MaxBytes:N0} B" : "");
+        (SelectedFrame.Truncated ? $"   仅记录前 {ServerTraffic.MaxBytes:N0} B" : IsModbus && !ServerRtuOverTcp ? "    " + ModbusFrameInfo.Describe(SelectedFrame.Hex, SelectedFrame.IsReceive) : "");
     private ServerTraffic? activeTraffic;
     private long displayedRevision = -1;
 
