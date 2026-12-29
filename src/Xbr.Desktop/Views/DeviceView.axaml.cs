@@ -19,7 +19,7 @@ public partial class DeviceView : UserControl
         BodyScroll.SizeChanged += (_, e) =>
         {
             if (boundViewModel is { } vm) vm.PlotViewport = e.NewSize.Height;
-            PageBody.Width = Math.Max(654, e.NewSize.Width - 32);
+            FitDocument();
             Classes.Set("compact", e.NewSize.Width < 870);
             Classes.Set("short", e.NewSize.Height < 615);
             HeaderTitle.MaxWidth = e.NewSize.Width < 870 ? 218 : 258;
@@ -48,10 +48,23 @@ public partial class DeviceView : UserControl
     }
     private void SaveDevice(object? sender, RoutedEventArgs e) => SaveRequested?.Invoke();
     private void OpenOriginal(object? sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+    private void FitDocument()
+    {
+        var available = Math.Max(654, BodyScroll.Bounds.Width - 32);
+        PageBody.Width = boundViewModel is { FixedPanel: true, ExpandCurve: false } ? Math.Min(960, available) : available;
+    }
+
+    private void PageOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(MainViewModel.FixedPanel) or nameof(MainViewModel.ExpandCurve)) FitDocument();
+    }
     private void AttachViewModel(MainViewModel? viewModel)
     {
         if (ReferenceEquals(boundViewModel, viewModel)) return;
+        if (boundViewModel != null) boundViewModel.PropertyChanged -= PageOptionChanged;
         boundViewModel = viewModel;
+        if (viewModel != null) viewModel.PropertyChanged += PageOptionChanged;
+        FitDocument();
         if (boundViewModel != null) boundViewModel.PlotViewport = BodyScroll.Bounds.Height;
         ProtocolHost.Child = viewModel switch
         {

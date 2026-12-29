@@ -6,9 +6,10 @@ sealed class Fixture : IAsyncDisposable
     public int Port { get; }
     public List<string> Frames { get; } = new(); public List<string> Responses { get; } = new();
     private readonly bool capture;
+    private readonly int frameOffset;
     private long requestCount;
     public long RequestCount => Interlocked.Read(ref requestCount);
-    public Fixture(string mode, bool capture = true) { this.capture = capture; listener.Start(); Port = ((IPEndPoint)listener.LocalEndpoint).Port; server = Serve(mode); }
+    public Fixture(string mode, bool capture = true, bool includeTransaction = false) { this.capture = capture; frameOffset = includeTransaction ? 0 : 2; listener.Start(); Port = ((IPEndPoint)listener.LocalEndpoint).Port; server = Serve(mode); }
     async Task Serve(string mode)
     {
         try
@@ -21,7 +22,7 @@ sealed class Fixture : IAsyncDisposable
             {
                 var h = new byte[7]; await stream.ReadExactlyAsync(h, stop.Token); var b = new byte[(h[4] << 8 | h[5]) - 1]; await stream.ReadExactlyAsync(b, stop.Token);
                 Interlocked.Increment(ref requestCount);
-                if (capture) Frames.Add(Convert.ToHexString(h.Concat(b).ToArray()[2..]));
+                if (capture) Frames.Add(Convert.ToHexString(h.Concat(b).ToArray()[frameOffset..]));
                 if (mode == "timeout") { await Task.Delay(1000, stop.Token); continue; }
                 byte[] response;
                 if (mode == "exception" || mode == "table" && (b[1] << 8 | b[2]) == 900 || mode == "search" && h[6] != 2) response = [(byte)(b[0] | 128), 2];
@@ -36,7 +37,7 @@ sealed class Fixture : IAsyncDisposable
                     else if (b[0] == 23) { int wa = b[5] << 8 | b[6]; int wq = b[7] << 8 | b[8]; for (int i = 0; i < wq; i++) registers[wa + i] = (ushort)(b[10 + i * 2] << 8 | b[11 + i * 2]); response = new byte[2 + quantity * 2]; response[0] = 23; response[1] = (byte)(quantity * 2); for (int i = 0; i < quantity; i++) { var v = registers[address + i]; response[2 + i * 2] = (byte)(v >> 8); response[3 + i * 2] = (byte)v; } }
                     else response = [(byte)(b[0] | 128), 1];
                 }
-                var reply = h.Concat(response).ToArray(); reply[4] = 0; reply[5] = (byte)(response.Length + 1); if (capture) Responses.Add(Convert.ToHexString(reply[2..])); await stream.WriteAsync(reply, stop.Token);
+                var reply = h.Concat(response).ToArray(); reply[4] = 0; reply[5] = (byte)(response.Length + 1); if (capture) Responses.Add(Convert.ToHexString(reply[frameOffset..])); await stream.WriteAsync(reply, stop.Token);
             }
         }
         catch (Exception ex) when (ex is EndOfStreamException or OperationCanceledException or IOException) { }

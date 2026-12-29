@@ -125,7 +125,7 @@ internal static class PublishedFormRunner
         } while (!button.Enabled && name != "button1" && name != "button2");
     }
 
-    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
+    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
         if (target is not ("FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
@@ -171,7 +171,7 @@ internal static class PublishedFormRunner
         Exception failure = null;
         form.Shown += (_, _) => form.BeginInvoke(new Action(() =>
         {
-            try { Drive(form, port, format, target, display, timed, electrical); }
+            try { Drive(form, port, format, target, display, timed, electrical, preferences); }
             catch (Exception error) { failure = error; }
             finally { form.Close(); }
         }));
@@ -642,7 +642,7 @@ internal static class PublishedFormRunner
         }
     }
 
-    private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
+    private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical, bool preferences)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         if (target is "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient") { DriveField(form, target, port); return; }
@@ -731,6 +731,12 @@ internal static class PublishedFormRunner
             Press(form, "button2");
             return;
         }
+        if (preferences)
+        {
+            ReadPreferences(form, operations);
+            Press(form, "button2");
+            return;
+        }
         if (timed)
         {
             TimedWrites(operations);
@@ -811,6 +817,45 @@ internal static class PublishedFormRunner
             Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
         }
         Press(form, "button2");
+    }
+
+    private static void ReadPreferences(Form form, Control operations)
+    {
+        var assembly = form.GetType().Assembly;
+        var settings = assembly.GetType("HslCommunicationDemo.Program", true).GetProperty("Settings").GetValue(null);
+        var fields = new[] { "TopMost", "ConfirmCloseWindow", "PenelSizeFixed", "ShowTimeOfMilliseconds", "WriteSuccessNotShowWindow", "TimerReadWriteFailedContinue", "BoolResultRender01" };
+        Console.WriteLine("PRESET " + string.Join("\t", fields.Select(k => settings.GetType().GetProperty(k).GetValue(settings).ToString())));
+        var main = assembly.GetType("HslCommunicationDemo.FormMain", true);
+        var render = assembly.GetType("HslCommunicationDemo.DemoUtils", true).GetMethod("GetRenderTimeText");
+        void Value(string text) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(text)));
+        foreach (var enabled in new[] { false, true })
+        {
+            main.GetProperty("ShowMs").SetValue(null, enabled);
+            string pattern = enabled ? "[HH:mm:ss.fff] " : "[HH:mm:ss] ";
+            var clock = (string)render.Invoke(null, null);
+            if (!DateTime.TryParseExact(clock, pattern, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                throw new InvalidOperationException("Timestamp mismatch " + clock);
+            Value(pattern);
+            settings.GetType().GetProperty("BoolResultRender01").SetValue(settings, enabled);
+            foreach (int length in new[] { 1, 5, 9 })
+            {
+                var output = Child<TextBox>(operations, "textBox4");
+                output.Clear();
+                Set(operations, "textBox5", length.ToString());
+                Set(operations, "comboBox_read_address", "10");
+                Press(operations, "button_read_bool");
+                var until = Stopwatch.StartNew();
+                while (output.Text.Length == 0 && until.ElapsedMilliseconds < 3000)
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(2);
+                }
+                const string prefix = "[10] ";
+                var index = output.Text.IndexOf(prefix, StringComparison.Ordinal);
+                if (index < 0) throw new InvalidOperationException("Bool output " + output.Text);
+                Value(output.Text.Substring(index + prefix.Length).Trim());
+            }
+        }
     }
 
     private static void TimedWrites(Control operations)

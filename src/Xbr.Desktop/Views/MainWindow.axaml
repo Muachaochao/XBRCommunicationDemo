@@ -7,7 +7,7 @@
              xmlns:vm="using:Xbr.Desktop.ViewModels"
         x:Class="Xbr.Desktop.Views.MainWindow" x:DataType="vm:WorkspaceViewModel"
         Title="XBR Communication Studio  ·  工业通信工作台" Width="1420" Height="908"
-        Icon="avares://Xbr.Desktop/Assets/xbr.ico" MinWidth="1000" MinHeight="680" WindowStartupLocation="CenterScreen"
+        Icon="avares://Xbr.Desktop/Assets/xbr.ico" MinWidth="1000" MinHeight="680" WindowStartupLocation="CenterScreen" Topmost="{Binding Options.PinWindow}"
         Background="{DynamicResource StudioCanvas}" Foreground="{DynamicResource StudioInk}">
   <Window.Styles>
     <Style Selector="Button.bar">
@@ -101,9 +101,14 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <Button Classes="bar" Content="设置">
+        <Button Classes="bar" Content="设置" x:Name="OptionsMenu">
           <Button.Flyout>
             <MenuFlyout>
+              <MenuItem Header="工作台设置…" x:Name="WorkspaceOptionsItem" Click="PreferencesClicked" InputGesture="Ctrl+OemComma"/>
+              <MenuItem Header="窗体置顶" ToggleType="CheckBox" IsChecked="{Binding Options.PinWindow,Mode=TwoWay}"/>
+              <MenuItem Header="记住窗体位置及大小" ToggleType="CheckBox" IsChecked="{Binding Options.RememberWindow,Mode=TwoWay}"/>
+              <MenuItem Header="退出软件显示确认" ToggleType="CheckBox" IsChecked="{Binding Options.ConfirmExit,Mode=TwoWay}"/>
+              <Separator/>
               <MenuItem Header="深色主题" ToggleType="CheckBox" IsChecked="{Binding Dark, Mode=TwoWay}"/>
               <MenuItem Header="减少动效" ToggleType="CheckBox" IsChecked="{Binding ReduceMotion, Mode=TwoWay}"/>
               <MenuItem Header="只看原生设备" ToggleType="CheckBox" IsChecked="{Binding OnlyNative, Mode=TwoWay}"/>
@@ -178,6 +183,19 @@
         </StackPanel>
       </Grid>
     </Border>
+    <arc:Drawer x:Name="OptionsDrawer" Grid.RowSpan="3" Side="Right" PanelSize="448" Title="工作台设置"
+                ShowCloseButton="True" CloseButtonName="关闭设置" IsScrollable="True" IsModal="True" CloseOnEscape="True" CloseOnOutsidePress="True">
+      <views:SettingsView/>
+    </arc:Drawer>
+    <arc:Dialog x:Name="QuitDialog" Grid.RowSpan="3" Title="退出工作台" IsModal="True" CloseButtonName="取消退出" CloseOnOutsidePress="False">
+      <StackPanel Spacing="18">
+        <TextBlock x:Name="ExitSummary" TextWrapping="Wrap" FontSize="14" LineHeight="23"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <arc:Button x:Name="StayOpen" Click="CancelExit" Variant="Secondary" MinWidth="88">取消</arc:Button>
+          <arc:Button x:Name="ExitNow" Click="ConfirmExit" Variant="Primary" MinWidth="88">退出</arc:Button>
+        </StackPanel>
+      </StackPanel>
+    </arc:Dialog>
     <arc:CommandPaletteDialog x:Name="QuickOpen" Grid.RowSpan="3" IsShortcutEnabled="False" IsFilteringEnabled="False"
                               Label="设备与命令" PlaceholderText="搜索设备、已保存连接或工作台命令"
                               PanelWidth="590" PanelTopRatio="0.12" CloseOnSelect="True"

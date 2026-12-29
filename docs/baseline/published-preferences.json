@@ -1,0 +1,87 @@
+{
+  "source": "Installed HSL 13.0.4 settings, time formatter and FormModbus Bool handlers. XBR uses the settings drawer and read buttons.",
+  "scope": "Compared the timestamp format using real samples, excluding wall clock. Socket fixture returns 0x55. All bytes including transaction IDs compared. Repeated display changes make no request.",
+  "fields": [
+    "TopMost",
+    "ConfirmCloseWindow",
+    "PenelSizeFixed",
+    "ShowTimeOfMilliseconds",
+    "WriteSuccessNotShowWindow",
+    "TimerReadWriteFailedContinue",
+    "BoolResultRender01"
+  ],
+  "original": {
+    "Values": [
+      "[HH:mm:ss] ",
+      "True",
+      "[True,False,True,False,True]",
+      "[True,False,True,False,True,False,True,False,True]",
+      "[HH:mm:ss.fff] ",
+      "1",
+      "10101",
+      "101010101"
+    ],
+    "Requests": [
+      "0000000000060101000A0001",
+      "0001000000060101000A0005",
+      "0002000000060101000A0009",
+      "0003000000060101000A0001",
+      "0004000000060101000A0005",
+      "0005000000060101000A0009"
+    ],
+    "Responses": [
+      "00000000000401010155",
+      "00010000000401010155",
+      "0002000000050101025555",
+      "00030000000401010155",
+      "00040000000401010155",
+      "0005000000050101025555"
+    ],
+    "Presets": [
+      "False",
+      "False",
+      "False",
+      "False",
+      "False",
+      "False",
+      "False"
+    ]
+  },
+  "actual": {
+    "defaults": [
+      "False",
+      "False",
+      "False",
+      "False",
+      "False",
+      "False",
+      "False"
+    ],
+    "current": [
+      "[HH:mm:ss] ",
+      "True",
+      "[True,False,True,False,True]",
+      "[True,False,True,False,True,False,True,False,True]",
+      "[HH:mm:ss.fff] ",
+      "1",
+      "10101",
+      "101010101"
+    ],
+    "requests": [
+      "0000000000060101000A0001",
+      "0001000000060101000A0005",
+      "0002000000060101000A0009",
+      "0003000000060101000A0001",
+      "0004000000060101000A0005",
+      "0005000000060101000A0009"
+    ],
+    "responses": [
+      "00000000000401010155",
+      "00010000000401010155",
+      "0002000000050101025555",
+      "00030000000401010155",
+      "00040000000401010155",
+      "0005000000050101025555"
+    ]
+  }
+}

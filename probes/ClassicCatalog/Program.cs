@@ -17,6 +17,8 @@ internal static class Program
             var release = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Classic", "HslCommunicationDemo.exe");
             if (args.Length == 3 && args[0] == "--electrical")
                 return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), 0, "FormDTSU6606", electrical: true);
+            if (args.Length == 3 && args[0] == "--preferences")
+                return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]), preferences: true);
             if (args.Length == 3 && args[0] == "--timer")
                 return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]), timed: true);
             if (args.Length == 3 && args[0] == "--radix")

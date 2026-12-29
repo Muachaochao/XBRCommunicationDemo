@@ -778,6 +778,7 @@ internal static partial class Program
             if (args.Contains("--dam")) { CheckDam(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+        if (args.Contains("--preferences")) { CheckPreferences(shell, store, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--register")) { CheckRegisterUi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--initial")) { CheckInitialWrites(shell, args.Contains("--classic-points"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--point-io")) { VerifyPointExchange(shell, store, args.Contains("--classic-points"), args.Contains("--baseline")); return 0; }

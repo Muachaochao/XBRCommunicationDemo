@@ -127,6 +127,7 @@ public partial class MainViewModel
         var encoding = IsStringType ? WriteEncoding : null;
         if (string.IsNullOrWhiteSpace(address)) throw new ArgumentException("请输入写入地址。");
         await WriteValueCore(address, type, WriteValue, encoding);
+        if (HasTypeButtons) WriteAccepted?.Invoke(this, address);
     });
 
     private async Task WriteValueCore(string address, string type, string text, string? encoding)

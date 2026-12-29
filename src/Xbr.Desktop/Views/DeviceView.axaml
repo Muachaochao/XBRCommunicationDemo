@@ -57,7 +57,7 @@
   <Panel>
   <Grid RowDefinitions="*,Auto,Auto" IsVisible="{Binding !TableOverlay}">
     <ScrollViewer x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-      <StackPanel x:Name="PageBody" MinWidth="654" Spacing="12" Margin="16,14,16,12">
+      <StackPanel x:Name="PageBody" HorizontalAlignment="Left" MinWidth="654" Spacing="12" Margin="16,14,16,12">
         <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">

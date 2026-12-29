@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         DataContext = model;
         InitializeComponent();
         ApplyTheme();
+        InitializeWindowOptions();
         explorer = new ExplorerView { DataContext = model };
         explorer.ServerRequested += key =>
         {
@@ -200,6 +201,7 @@ public partial class MainWindow : Window
         view.SaveRequested += () => SaveDocument(pane, vm, false);
         view.OriginalRequested += () => LaunchClassic(page);
         vm.InspectSnapshot += OpenSignalDocument;
+        vm.WriteAccepted += OnWriteAccepted;
         documents.Add(pane, vm);
         Model.Track(vm);
         var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
@@ -289,6 +291,7 @@ public partial class MainWindow : Window
         }
         if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
         vm.InspectSnapshot -= OpenSignalDocument;
+        vm.WriteAccepted -= OnWriteAccepted;
         Model.Release(vm);
         if (activeDocument == e.Pane) ActivateDocument(Workbench.ActivePane);
         var task = vm.CloseAsync();
@@ -325,7 +328,8 @@ public partial class MainWindow : Window
     {
         if (canClose) return;
         e.Cancel = true;
-        if (closing) return;
+        if (closing || AskBeforeClosing(e)) return;
+        RememberWindow();
         closing = true;
         IsEnabled = false;
         try
@@ -375,6 +379,7 @@ public partial class MainWindow : Window
         Add("servers", "虚拟服务器", "工作台", "管理本机服务、端口与配套客户端", OpenServerCenter, "F6", "模拟器");
         Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
         Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
+        Add("options", "工作台设置", "工作台", "窗口、时间、Bool 显示和读写行为", OpenSettings, "Ctrl ,", "置顶 失败继续 毫秒 记住窗口 退出");
         Add("theme", Model.ThemeHint, "工作台", "更改工作台外观", () => Model.ToggleThemeCommand.Execute(null));
         Add("saved", "保存列表", "工作台", "管理已保存的连接", () => Workbench.Activate(bookmarkPane));
         Add("hsl-start", "HSL 起始页", "视图", "设备图谱和版本记录", () => SelectHome(true), "", "经典布局");
@@ -442,12 +447,13 @@ public partial class MainWindow : Window
     }
     private void KeyShortcut(object? sender, KeyEventArgs e)
     {
-        if (QuickOpen.IsOpen) return;
+        if (QuickOpen.IsOpen || OptionsDrawer.IsOpen || QuitDialog.IsOpen) return;
         if (Model.ActiveSession?.SheetOpen == true && e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) return;
         if (e.KeyModifiers == KeyModifiers.Control)
         {
             switch (e.Key)
             {
+                case Key.OemComma: OpenSettings(); break;
                 case Key.P: QuickOpenClicked(sender, e); break;
                 case Key.K: case Key.F: FindDevice(sender, e); break;
                 case Key.B: BookmarksClicked(sender, e); break;

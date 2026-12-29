@@ -46,6 +46,7 @@
 | HSL 布局 | 26 处图谱热区、版本筛选、联调与管理、采集中切换并保留两项布局。1000、1180、1420、1864 宽度及 100/125/150/200% 离屏抽测，核对统计收起和首屏按钮位置 | [大窗](baseline/screenshots/hsl-wide.png)、[深色小窗](baseline/screenshots/hsl-small-dark.png)、[经典设备栏](baseline/screenshots/explorer-classic.png)、[宽松设备栏](baseline/screenshots/explorer-modern.png) |
 | 设备树与起始页 | 右键定位、原版分组排序、正则平铺、恢复展开状态、常用设备跨工作台恢复、配套服务选中但保持停止 | [小窗筛选](baseline/screenshots/catalog-search-small.png)，[品牌图](baseline/screenshots/device-map-small.png) 26 个入口逐一点击，核对 14 项更新摘要 |
 | 曲线交互 | 双通道保持采集，两条曲线分别设置颜色、虚线、平滑、3.5 像素线宽、分钟窗、恢复设置，切离曲线自动还原 | [样式编辑](baseline/screenshots/curve-styles.png)，[1000×700 放大](baseline/screenshots/curve-focus-small.png) 可见横轴和失败计数 |
+| 工作台设置 | [7 个原版默认项、2 种时间格式、6 次 Bool 读数和报文](baseline/published-preferences.json) | [8 个开关、定时失败、跨页生效、退出与窗口恢复](WORKBENCH-SETTINGS.md) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
 | 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |

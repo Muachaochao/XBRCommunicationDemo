@@ -53,12 +53,19 @@ public sealed record RecentDevice(string Form, DateTimeOffset Opened)
     [JsonIgnore] public string Time => Opened.LocalDateTime.ToString("MM-dd  HH:mm");
 }
 
+// Screen coordinates are physical pixels, client size uses Avalonia device-independent units.
+public sealed record WindowPlacement(int Left, int Top, double Width, double Height, bool Maximized);
+public sealed record WorkspacePreferences(bool PinWindow = false, bool RememberWindow = false, bool ConfirmExit = false,
+    bool FixedPanel = false, bool ShowMilliseconds = false, bool QuietWrite = false,
+    bool ContinueTimers = false, bool BoolAsBits = false, WindowPlacement? Placement = null);
+
 public sealed record WorkspaceSettings
 {
     public List<ConnectionBookmark> Saved { get; init; } = [];
     public List<RecentDevice> History { get; init; } = [];
     public List<string> Favorites { get; init; } = [];
     public bool Dark { get; init; }
+    public WorkspacePreferences Preferences { get; init; } = new();
     public bool ClassicTree { get; init; } = true;
     public bool HslStart { get; init; } = true;
     public bool ReduceMotion { get; init; }

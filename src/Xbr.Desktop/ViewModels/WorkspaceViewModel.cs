@@ -112,9 +112,11 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     {
         store = workspace ?? new();
         requests = new(Path.ChangeExtension(store.PathName, "http-history.json"));
+        InitializeOptions();
         try
         {
             var state = store.Load();
+            Options.Load(state.Preferences ?? new());
             foreach (var item in state.Saved)
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.Form) || item.Table?.Tags == null ||
@@ -170,6 +172,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
                 History = Recent.ToList(),
                 Favorites = favorites.Order(StringComparer.Ordinal).ToList(),
                 Dark = Dark,
+                Preferences = Options.Save(),
                 HslStart = HslStart,
                 ClassicTree = ClassicTree,
                 ReduceMotion = ReduceMotion,
@@ -186,6 +189,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     {
         if (!documents.Add(document)) return;
         if (document.Web != null) document.Web.Recent = requests;
+        document.ApplyOptions(Options);
         Servers.Observe(document);
         document.PropertyChanged += DocumentChanged;
         if (document.BookmarkId != null) RefreshSaved();

@@ -32,6 +32,7 @@ public sealed record KeyGuide(string Scope, string Description, string Keys)
         new("全局", "打开保存列表并搜索", "Ctrl + B"),
         new("全局", "返回起始页", "Ctrl + Home"),
         new("全局", "查看版本说明", "F1"),
+        new("全局", "打开工作台设置", "Ctrl + ,"),
         new("全局", "查看快捷键", "Ctrl + Shift + K"),
         new("调试", "在独立文档中启动本机示例", "F5"),
         new("调试", "打开虚拟服务器", "F6"),

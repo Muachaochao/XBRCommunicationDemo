@@ -12,10 +12,17 @@ internal sealed record RegisterEntry(DateTime At, string Address, string Type, u
         ? RegisterExamples.Write(Address, Type, Written!, Encoding)
         : RegisterExamples.Read(Address, Type, Count, Encoding);
 
-    public string Display(int radix, bool logged = false)
+    public string Display(int radix, bool logged = false, bool bits = false)
     {
         if (Writing) return logged ? $"写 {Written} → {Result}" : Result;
         if (Failed || Type is "Hex" or "String" or "S7 STRING") return Result;
+        if (Type == "Bool")
+        {
+            var parts = Result.Trim('[', ']').Split(',', StringSplitOptions.TrimEntries);
+            if (parts.Any(p => !bool.TryParse(p, out _))) return Result;
+            if (bits) return string.Concat(parts.Select(p => bool.Parse(p) ? "1" : "0"));
+            return parts.Length == 1 ? parts[0] : "[" + string.Join(",", parts) + "]";
+        }
         if (!logged && radix == 0) return Result;
         var array = Count > 1 && Result.Contains(',');
         if (!array) return RenderNumber(Result, radix);
@@ -83,7 +90,7 @@ internal sealed class RegisterLog
 
     private static int Size(RegisterEntry entry) => entry.Address.Length + (entry.Written?.Length ?? 0) + entry.Result.Length;
 
-    public string Render(int radix, bool fold, string filter)
+    public string Render(int radix, bool fold, string filter, bool bits, string clockPattern)
     {
         var builder = new StringBuilder();
         var query = filter.Trim();
@@ -92,10 +99,10 @@ internal sealed class RegisterLog
         void Flush()
         {
             if (previous == null) return;
-            var line = $"[{previous.Address}] {previous.Display(radix, true)}  ·  {previous.Type}";
+            var line = $"[{previous.Address}] {previous.Display(radix, true, bits)}  ·  {previous.Type}";
             if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) return;
             if (matches++ > 0) builder.AppendLine();
-            builder.Append(previous.At.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)).Append("  ");
+            builder.Append(previous.At.ToString(clockPattern, CultureInfo.InvariantCulture));
             if (repeats > 1) builder.Append('[').Append(repeats).Append("] ");
             if (previous.Failed) builder.Append("失败  ");
             builder.Append(line);

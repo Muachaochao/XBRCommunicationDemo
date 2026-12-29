@@ -25,8 +25,8 @@ public partial class MainViewModel
     public string HistoryCount => $"保留 {registerLog.Stored} 条";
     private string? cachedReply;
     public bool CanCopyReply => ReplyText.Length != 0;
-    public string ReplyText => cachedReply ??= ShowReplyHistory ? registerLog.Render(ReplyRadix, FoldReplies, ReplyFilter) :
-        HasTypeButtons && registerLog.Last is { } last && last.Result == Result ? last.Display(ReplyRadix) : Result;
+    public string ReplyText => cachedReply ??= ShowReplyHistory ? registerLog.Render(ReplyRadix, FoldReplies, ReplyFilter, boolAsBits, ClockPattern) :
+        HasTypeButtons && registerLog.Last is { } last && last.Result == Result ? last.Display(ReplyRadix, bits: boolAsBits) : Result;
 
     public string ReplyCode
     {

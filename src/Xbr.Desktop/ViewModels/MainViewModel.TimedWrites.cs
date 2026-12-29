@@ -8,7 +8,7 @@ namespace Xbr.Desktop.ViewModels;
 public partial class MainViewModel
 {
     private sealed record WritePreview(int Generation, string Address, string Type, string? Encoding,
-        string Value, RepeatedValue Sequence);
+        string Value, RepeatedValue Sequence, bool ContinueErrors);
 
     private WritePreview? writePreview;
     [ObservableProperty] private string writeInterval = "1000";
@@ -41,10 +41,11 @@ public partial class MainViewModel
             if (DataType == "Byte" && !Monitor.SupportsByteWrite)
                 throw new NotSupportedException("此协议没有单字节写入方法，请先核对类型。");
             var sequence = new RepeatedValue(DataType, WriteValue);
-            writePreview = new(connectionGeneration, WriteTarget, DataType, IsStringType ? WriteEncoding : null, WriteValue, sequence);
+            writePreview = new(connectionGeneration, WriteTarget, DataType, IsStringType ? WriteEncoding : null, WriteValue, sequence, continueWriteErrors);
             var station = HasStation ? $"  ·  站号 {Station}" : "";
             var encoding = writePreview.Encoding is { } name ? $"  ·  {name}" : "";
             WritePreviewText = $"{DeviceTitle}  ·  {Status}{station}\n地址 {WriteTarget}  ·  {DataType}{encoding}  ·  值 {WriteValue}";
+            if (continueWriteErrors) WritePreviewText += "\n已开启失败继续。失败也计入次数，下一次按序列发送。";
             WriteProgress = "";
             HasError = false;
             WriteReview = true;
@@ -101,17 +102,31 @@ public partial class MainViewModel
         try
         {
             WriteProgress = $"定时写入 {job.Address}  ·  每 {interval} ms  ·  0 / {target}";
+            long attempts = 0;
             while (!token.IsCancellationRequested && !closing && IsConnected && job.Generation == connectionGeneration &&
-                   (times == 0 || completed < times))
+                   (times == 0 || attempts < times))
             {
                 long start = Stopwatch.GetTimestamp();
-                var value = job.Sequence.At(completed);
-                await WriteValueCore(job.Address, job.Type, value, job.Encoding);
-                completed++;
+                var value = job.Sequence.At(attempts);
+                attempts++;
+                try
+                {
+                    await WriteValueCore(job.Address, job.Type, value, job.Encoding);
+                    completed++;
+                    HasError = false;
+                }
+                catch (Exception ex) when (job.ContinueErrors && continueWriteErrors && IsConnected &&
+                    job.Generation == connectionGeneration && !token.IsCancellationRequested && !closing)
+                {
+                    Result = ex.Message;
+                    HasError = true;
+                    Log($"定时写入第 {attempts} 次失败 · {ex.Message}");
+                }
                 var elapsedTime = Stopwatch.GetElapsedTime(start);
                 Elapsed = $"{elapsedTime.TotalMilliseconds:F1} ms";
-                WriteProgress = $"定时写入 {job.Address}  ·  每 {interval} ms  ·  {completed} / {target}  ·  上次值 {value}";
-                if (times > 0 && completed == times) break;
+                var failures = WriteFailureCount == 0 ? "" : $"  ·  失败 {WriteFailureCount} 次";
+                WriteProgress = $"定时写入 {job.Address}  ·  每 {interval} ms  ·  {attempts} / {target}  ·  上次值 {value}{failures}";
+                if (times > 0 && attempts == times) break;
                 // Never overlap requests or queue missed ticks behind a slow response.
                 await Task.Delay(Math.Max(1, interval - (int)elapsedTime.TotalMilliseconds), token);
             }
@@ -121,7 +136,7 @@ public partial class MainViewModel
         {
             failed = true;
             Result = ex.Message;
-            RepeatError($"第 {completed + 1} 次写入失败，已停止  ·  {ex.Message}");
+            RepeatError($"第 {completed + WriteFailureCount} 次写入失败，已停止  ·  {ex.Message}");
             return;
         }
         finally
@@ -129,6 +144,11 @@ public partial class MainViewModel
             if (!failed)
             {
                 WriteProgress = times > 0 && completed == times ? $"定时写入完成，共 {completed} 次" : $"已停止定时写入，共成功 {completed} 次";
+                if (WriteFailureCount > 0)
+                {
+                    HasError = true;
+                    WriteProgress = $"定时写入结束 · 成功 {completed} 次 · 失败 {WriteFailureCount} 次";
+                }
                 Log(WriteProgress);
             }
             WritingPeriodically = false;

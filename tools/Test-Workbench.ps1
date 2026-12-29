@@ -41,6 +41,7 @@ try {
     if ($SkipPublished) {
         Invoke-WorkbenchDotnet ($smoke + '--point-io')
         Invoke-WorkbenchDotnet ($smoke + '--initial')
+        Invoke-WorkbenchDotnet ($smoke + '--preferences')
         Invoke-WorkbenchDotnet ($smoke + '--register')
         Invoke-WorkbenchDotnet ($smoke + '--repeat')
         Invoke-WorkbenchDotnet ($smoke + '--power')
@@ -57,6 +58,7 @@ try {
     if (-not $SkipPublished) {
         Invoke-WorkbenchDotnet ($smoke + '--point-io' + '--classic-points')
         Invoke-WorkbenchDotnet ($smoke + '--initial' + '--classic-points')
+        Invoke-WorkbenchDotnet ($smoke + '--preferences' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--register' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--repeat' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--power' + '--classic-io')
