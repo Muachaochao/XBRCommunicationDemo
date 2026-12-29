@@ -18,6 +18,7 @@ public static partial class HslDeviceList
         public bool Water { get; } = CjtMeterService.Title(form) != null;
         public bool Raw { get; } = FreedomService.Title(form) != null;
         public bool Iec { get; } = form is "FormIEC104" or "FormIEC104Server";
+        public bool Open { get; } = OpenProtocolService.Supports(form);
         public bool Reader { get; } = ReaderService.Title(form) != null;
         public bool Cnc { get; } = form == "FormCncFanuc";
         public bool Server => Page.IsServer;
@@ -27,11 +28,11 @@ public static partial class HslDeviceList
         {
             if (Page.Key is "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
                 throw new NotSupportedException("该原版窗体未实现 XML 保存。");
-            if (Driver == null && Map == null && (Robot == null || Robot.Protocol == RobotProtocol.AbbWeb) && !Water && !Raw && !Iec && !Cnc && !Reader && Page.Key != "FormToledoTcpServer")
+            if (Driver == null && Map == null && (Robot == null || Robot.Protocol == RobotProtocol.AbbWeb) && !Water && !Raw && !Iec && !Cnc && !Open && !Reader && Page.Key != "FormToledoTcpServer")
                 throw new NotSupportedException("尚未实现此设备的原版 XML 交换。");
         }
 
-        public int Port => Driver?.Port ?? Robot?.Port ?? (Map != null ? 502 : Iec ? 2404 : Cnc ? 8193 : Reader ? 7000 : 6000);
+        public int Port => Driver?.Port ?? Robot?.Port ?? (Map != null ? 502 : Iec ? 2404 : Cnc ? 8193 : Open ? 4545 : Reader ? 7000 : 6000);
         public string DefaultAddress(string? map)
         {
             if (Driver is { } plc) return Server ? plc.Address : plc.ReadAddress;
@@ -145,7 +146,8 @@ public static partial class HslDeviceList
             table, styles, serverPort.ToString(), f.Flag("XbrServerTab", server), modbusServer, listener,
             (string?)row.Attribute("XbrRobotUnit"), connect, receive,
             (string?)row.Attribute("XbrWriteAddress"), f.Value("XbrReadEncoding", "ASCII"), f.Value("XbrWriteEncoding", "ASCII"),
-            f.Value("XbrLength", driver?.IsDlt698 == true ? "3" : "1"), f.Value("XbrStringLength", "10"), iec, Cjt: cjt, Trend: trend, Batch: batch);
+            f.Value("XbrLength", driver?.IsDlt698 == true ? "3" : "1"), f.Value("XbrStringLength", "10"), iec, Cjt: cjt, Trend: trend, Batch: batch,
+            Open: profile.Open ? ReadOpen(row, server) : null);
     }
 
     internal static XElement WriteItem(ConnectionBookmark entry)
@@ -188,6 +190,7 @@ public static partial class HslDeviceList
             set("Station", station.Station); set("XbrServerStation", station.ServerStation);
             set("XbrPointCount", station.PointCount); set("XbrIecKind", station.Kind);
         }
+        else if (profile.Open && entry.Open is { } open) WriteOpen(e, open);
         else if (profile.Cnc) set("Timeout", entry.ResponseTimeout ?? 10000);
 
         set("XbrServerTab", entry.IsServer);

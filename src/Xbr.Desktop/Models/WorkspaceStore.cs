@@ -16,6 +16,9 @@ public sealed record TrendSettings(string Title, bool Smooth, double Width, stri
 public sealed record BatchSettings(string Address, string Count, string Display, string LineCount, bool Reverse, bool Parse,
     BatchParseDefinition[] Layout);
 
+public sealed record OpenBookmark(string ConnectRevision, bool AutomaticAck, bool KeepAlive, string Extra,
+    OpenRequest Read, OpenRequest Publish, int Tab, bool Pause, bool Formatted, OpenRule[] Rules);
+
 public sealed record ConnectionBookmark(
     string Id, string Form, string Name, string Host, int Port,
     ConnectionOptions? Modbus, PlcOptions? Plc, string Address, string DataType,
@@ -24,7 +27,7 @@ public sealed record ConnectionBookmark(
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
     string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null,
-    ReceiverBookmark? Receiver = null)
+    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null)
 {
     public static string ValidateName(string name)
     {

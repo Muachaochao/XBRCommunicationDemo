@@ -70,8 +70,8 @@ public static partial class HslDeviceList
     internal static bool IsInvalidEntry(Exception ex) =>
         ex is NotSupportedException or ArgumentException or FormatException or OverflowException or InvalidDataException or XmlException;
 
-    // Never instantiate classes based on XML type names. Retain only the two
-    // levels of known settings and leave all other payloads out of the model.
+    // Never instantiate classes based on XML type names. Retain only known settings
+    // and the field rows of Open Protocol rules and leave all other payloads out of the model.
     public static async Task<DeviceListImport> ReadAsync(Stream stream)
     {
         using var reader = XmlReader.Create(stream, new XmlReaderSettings
@@ -88,7 +88,8 @@ public static partial class HslDeviceList
         int tagCount = 0, parseCount = 0;
         int encrypted = 0, unsupported = 0, invalid = 0, duplicate = 0, ignored = 0, count = 0;
         bool validRoot = false, tooMany = false;
-        XElement? device = null;
+        XElement? device = null, openRule = null;
+        int ruleCount = 0, ruleFields = 0;
         void Complete()
         {
             if (device == null) return;
@@ -110,6 +111,7 @@ public static partial class HslDeviceList
         {
             if (reader.Depth > 24) throw new InvalidDataException("XML 层级过深。");
             if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == 1) { Complete(); continue; }
+            if (reader.Depth <= 2) openRule = null;
             if (reader.NodeType != XmlNodeType.Element) continue;
             if (reader.Depth == 0)
             {
@@ -122,8 +124,23 @@ public static partial class HslDeviceList
                 if (++count > MaxDevices) throw new InvalidDataException($"每个文件最多支持 {MaxDevices} 条设备记录。");
                 device = Attributes(reader);
                 tooMany = false;
-                tagCount = parseCount = 0;
+                tagCount = parseCount = ruleCount = 0;
                 if (reader.IsEmptyElement) Complete();
+            }
+            else if (reader.Depth == 2 && device != null && reader.Name == "OpenParseRules" && reader.NamespaceURI.Length == 0)
+            {
+                if (++ruleCount > 100) tooMany = true;
+                else if (!tooMany)
+                {
+                    openRule = Attributes(reader);
+                    device.Add(openRule);
+                    ruleFields = 0;
+                }
+            }
+            else if (reader.Depth == 3 && openRule != null && reader.Name == "OpenParseRuleItem" && reader.NamespaceURI.Length == 0)
+            {
+                if (++ruleFields > 128) tooMany = true;
+                else if (!tooMany) openRule.Add(Attributes(reader));
             }
             else if (reader.Depth == 2 && device != null && reader.Name is ("DataTableItem" or "XbrParse") && reader.NamespaceURI.Length == 0)
             {

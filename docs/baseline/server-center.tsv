@@ -47,6 +47,7 @@ FormDLT645With1997Server	FormDLT645With1997OverTcp	TCP	PASS	B6-11 Double write/r
 FormDLT698Server	FormDLT698OverTcp	TCP	PASS	20-04-02-00 Double write/read 123	PASS
 FormIEC104Server	FormIEC104	TCP	PASS	IEC104 interrogation, 600 values	PASS
 FormToledoTcpServer	FormTcpDebug	TCP	PASS	13.89 kg	PASS
+FormOpenProtocolServer	FormOpenProtocol	TCP	PASS	MID 0010 -> 0011 (001, 002)	PASS
 FormMelsecCipNet	FormMelsecCipNet	TCP	PASS	A1 Int16 write/read 123	PASS
 FormMelsec1EAscii	FormMelsec1EAscii	TCP	PASS	D100 Int16 write/read 123	PASS
 FormMelsecUdp	FormMelsecUdp	UDP	PASS	D100 Int16 write/read 123	PASS

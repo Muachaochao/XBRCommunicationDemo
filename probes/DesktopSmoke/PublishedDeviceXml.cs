@@ -22,6 +22,15 @@ internal static partial class Program
                 vm.ServerPort = "12401";
                 vm.Port = "12402";
                 vm.ConnectTimeout = "3500"; vm.ReceiveTimeout = "4500";
+                if (vm.Tightening is { } op && !page.IsServer)
+                {
+                    op.ConnectRevision = "2";
+                    op.AutomaticAck = true;
+                    op.KeepAlive = false;
+                    op.Extra = "900-901";
+                    op.Mid = "19"; op.Fields = "002\n03"; op.Station = "1"; op.Spindle = "8"; op.Tab = 3;
+                    op.Rules.Add(new OpenRule(11, 1, false, [new("数量", "21-23", "参数集"), new("标识", "24-N")]));
+                }
                 if (vm.IsSerial) { vm.SerialKindIndex = 0; vm.SerialName = "COM27"; vm.BaudRate = "19200"; }
                 if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
                 if (vm.IsModbus) { vm.BatchLength = "64"; vm.Broadcast = "249"; vm.Disable06 = true; vm.StationCheck = false; }
@@ -114,6 +123,9 @@ internal static partial class Program
                 if (a.Equals(b, StringComparison.OrdinalIgnoreCase)) continue;
                 errors.Add(key + "=" + a + " vs " + b);
             }
+            if (form == "FormOpenProtocol" && (row?.Open is not { Tab: 3, Read.Fields: "002\n03" } op ||
+                op.Rules is not [{ Fields: [{ Name: "数量", Range: "21-23", Description: "参数集" }, { Range: "24-N" }] }]))
+                errors.Add("Open Protocol custom rules");
             bool points = actual.Elements("DataTableItem").Any();
             if (form is "FormModbus" or "FormMelsecBinary" or "FormSiemensS1200" or "FormOmron" && !points) errors.Add("expected point table");
             if (points)

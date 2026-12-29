@@ -65,6 +65,7 @@ public partial class MainViewModel
         if (IsFreedom) { InitializeFreedom(); return; }
         if (IsTerminal) { InitializeTerminal(); return; }
         if (IsUtility) { InitializeUtility(directory); return; }
+        if (IsOpenProtocol) { InitializeTightening(); return; }
         if (IsReceiver) { InitializeReceiver(); return; }
         if (IsReader) { InitializeReader(); return; }
         if (IsIec) { InitializeIec(); return; }
@@ -169,7 +170,8 @@ public partial class MainViewModel
         {
             if (Terminal != null) { await Terminal.StartAsync(); return; }
             var port = int.Parse(ServerPort);
-            if (IsReceiver) await Incoming.StartAsync(port, IsUdp, LoopbackOnly);
+            if (Tightening != null) { LoopbackOnly = true; await Tightening.Service.StartAsync(port); }
+            else if (IsReceiver) await Incoming.StartAsync(port, IsUdp, LoopbackOnly);
             else if (IsReader) await StartReaderServer(port);
             else if (IsCjt) StartCjtServer(port);
             else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
@@ -219,6 +221,7 @@ public partial class MainViewModel
             Log($"已填入本机 Modbus {Host}:{Port}，按 ABCD 解码。");
             return;
         }
+        if (Tightening != null) { Tightening.Tab = 0; return; }
         if (IsReader) { ReaderTab = 0; return; }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
@@ -280,6 +283,7 @@ public partial class MainViewModel
             if (Terminal != null) { await Terminal.StartAsync(true); return; }
             if (IsUtility) { await Utility!.DemoAsync(); return; }
             if (IsRobot) { await StartRobotDemo(); return; }
+            if (IsOpenProtocol) { await StartTighteningDemo(); return; }
             if (IsReceiver) { await StartReceiverDemo(); return; }
             if (IsReader) { await StartReaderDemo(); return; }
             if (IsIec) { await StartIecDemo(); return; }
@@ -485,7 +489,8 @@ public partial class MainViewModel
         await DisconnectLocalClientsAsync();
         if (Terminal != null) { await Terminal.StopAsync(); return; }
         if (IsUtility) return;
-        if (IsReceiver) { if (incoming != null) await incoming.StopAsync(); RefreshInput(true); }
+        if (Tightening != null) { await Tightening.Service.StopAsync(); Tightening.Refresh(true); }
+        else if (IsReceiver) { if (incoming != null) await incoming.StopAsync(); RefreshInput(true); }
         else if (IsReader) { if (scanner != null) await scanner.Simulator.StopAsync(); }
         else if (IsCjt) await StopCjtServerAsync();
         else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }

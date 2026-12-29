@@ -232,8 +232,8 @@ Algorithms [算法]	FourierFilter	Fourier [傅立叶滤波]	Classic	See ClassicC
 Algorithms [算法]	FormPid	PID [Pid模拟]	Classic	See ClassicCatalog
 Algorithms [算法]	FormRSADebug	RSA [加密解密]	Classic	See ClassicCatalog
 Algorithms [算法]	FormHslCertificate	Cert [Hsl证书]	Classic	See ClassicCatalog
-Special [特殊协议]	FormOpenProtocol	Open Protocol	Classic	See ClassicCatalog
-Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Classic	See ClassicCatalog
+Special [特殊协议]	FormOpenProtocol	Open Protocol	Avalonia	PASS MID 0001, 0060, 0010 -> 0011 IDs 001,002
+Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Avalonia	PASS MID 0001, 0060, 0010 -> 0011 IDs 001,002
 Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
 Special [特殊协议]	FormKnx	Knx	Classic	See ClassicCatalog
 Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Classic	See ClassicCatalog

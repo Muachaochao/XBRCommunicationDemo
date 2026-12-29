@@ -9,6 +9,7 @@
     <Project Path="probes/ModbusMatrix/ModbusMatrix.csproj" />
     <Project Path="probes/MonitoringIntegration/MonitoringIntegration.csproj" />
     <Project Path="probes/MonitoringSoak/MonitoringSoak.csproj" />
+    <Project Path="probes/OpenProtocolIntegration/OpenProtocolIntegration.csproj" />
     <Project Path="probes/RobotIntegration/RobotIntegration.csproj" />
     <Project Path="probes/ServerSimulationIntegration/ServerSimulationIntegration.csproj" />
     <Project Path="probes/UtilityIntegration/UtilityIntegration.csproj" />

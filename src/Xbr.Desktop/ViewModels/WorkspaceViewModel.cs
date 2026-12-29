@@ -41,6 +41,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         ("FormKuka", "KUKA 变量代理"), ("FormKukaTcp", "KUKA TCP"), ("FormABBWebApi", "ABB Web"),
         ("FormYRC1000", "安川 YRC1000"), ("FormYRCHighEthernet", "安川高速以太网"), ("FormYamahaRCX", "雅马哈 RCX"), ("FormEstunTcp", "埃斯顿 Estun"),
         ("FormEfort", "EFORT 新版"), ("FormEfortPrevious", "EFORT 旧版"), ("FormHyundaiUdp", "现代机器人 UDP"),
+        ("FormOpenProtocol", "Open Protocol 拧紧控制器"),
         ("FormIEC104", "IEC 104 模拟站"),
         ("FormKeyenceSR2000", "基恩士 SR2000"), ("FormKeyenceDLEN1", "基恩士 DL-EN1"),
         ("FormSickBarCode", "SICK 条码接收"), ("FormToledoTcpServer", "托利多称重"),

@@ -168,6 +168,12 @@ internal static partial class Program
             }, "Missing input event " + server.InputDisplay);
             return server.IsScale ? "13.89 kg" : "A23X";
         }
+        if (client.Tightening is { } op)
+        {
+            Execute(op.SendCommand);
+            Check(op.Reads == 1 && op.Cells.Last().Value == "001002", client.LastAction);
+            return "MID 0010 -> 0011 (001, 002)";
+        }
         if (client.IsReader)
         {
             Await(client.ExecuteReaderCommand.ExecuteAsync(client.IsDlSensor ? "Custom" : "Scan"));

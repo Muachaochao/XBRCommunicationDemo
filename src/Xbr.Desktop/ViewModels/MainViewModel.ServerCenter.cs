@@ -68,10 +68,15 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsOpenProtocol || IsReceiver || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (Tightening != null)
+        {
+            var op = Tightening.Service.Inbox.Counts;
+            return (Tightening.Service.Peers.ToString(), op.Received.ToString("N0"), op.Sent.ToString("N0"));
+        }
         if (IsReceiver)
         {
             var snapshotInput = Incoming.Snapshot();
@@ -117,6 +122,7 @@ public partial class MainViewModel
                 "FormWebsocketServer" => "FormWebsocketClient",
                 "FormAbbServer" => "FormABBWebApi",
                 "FormFanucCncServer" => "FormCncFanuc",
+                "FormOpenProtocolServer" => "FormOpenProtocol",
                 "FormIEC104Server" => "FormIEC104",
                 _ => null
             };
@@ -170,7 +176,8 @@ public partial class MainViewModel
 
     public void ShowListenerSettings()
     {
-        if (IsReceiver) ReceiverTab = 0;
+        if (Tightening != null) Tightening.Tab = 4;
+        else if (IsReceiver) ReceiverTab = 0;
         else if (IsReader) ReaderTab = 1;
         else if (IsIec) IecTab = 1;
         else if (IsCnc) CncTab = 1;

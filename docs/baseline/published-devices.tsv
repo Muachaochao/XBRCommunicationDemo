@@ -165,4 +165,6 @@ FormCJT188	PASS	PASS	-	14	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,Pi
 FormCJT188OverTcp	PASS	PASS	-	9	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,InstrumentType,StationMatch,FeHead
 FormYuDianAIBus	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
 FormToledoTcpServer	PASS	PASS	-	1	Port
+FormOpenProtocol	PASS	PASS	-	17	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,RevisonConnect,AutoAckControllerMessage,MID9999,SubMID,ReadMID,ReadRevision,ReadStationID,ReadSpindleID,ReadDataField,SubStop,SubFormat,SelectedTab
+FormOpenProtocolServer	PASS	PASS	-	1	Port
 FormDcsNanJingAuto	PASS	PASS	PASS	6	IP,Port,Station,AddressStartWithZero,DataFormat,StringReverse

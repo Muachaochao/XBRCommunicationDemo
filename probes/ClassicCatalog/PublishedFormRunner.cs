@@ -126,7 +126,7 @@ internal static class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false)
     {
-        if (target is not ("FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -305,9 +305,73 @@ internal static class PublishedFormRunner
         Press(form, "button2");
     }
 
+    private static void DriveOpenProtocol(Form form, bool server, int port)
+    {
+        string TextOf(string name) => Child<TextBox>(form, "textBox_" + name).Text;
+        void Output(string value) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+        string Fields() => string.Join("\n", Child<TextBox>(form, "textBox_dataField").Lines);
+        string Parameters()
+        {
+            string mid = TextOf("mid");
+            string data = Fields();
+            if (mid == "82" && DateTime.TryParseExact(data, "yyyy-MM-dd:HH:mm:ss", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out _)) data = "{clock}";
+            return string.Join(":", mid, TextOf("revision"), TextOf("stationID"), TextOf("spindleID"), data);
+        }
+        var tree = Child<TreeView>(form, "treeView1");
+        var items = tree.Nodes.Cast<TreeNode>().SelectMany(group => group.Nodes.Cast<TreeNode>()).ToArray();
+        void Templates()
+        {
+            foreach (var item in items)
+            {
+                tree.SelectedNode = item;
+                Output(Parameters());
+            }
+        }
+        if (server)
+        {
+            Console.WriteLine("PRESET " + TextOf("port") + "\t" + Parameters());
+            Templates();
+            return; // Do not start a reference server on all network interfaces.
+        }
+        var pipe = Child<Control>(form, "pipeSelectControl1");
+        Child<ComboBox>(pipe, "comboBox_pipe_select").SelectedIndex = 0;
+        Console.WriteLine("PRESET " + string.Join("\t", Child<TextBox>(pipe, "textBox_tcp_port").Text, Parameters(),
+            TextOf("revison_connect"), Child<CheckBox>(form, "checkBox1").Checked.ToString(), Child<CheckBox>(form, "checkBox2").Checked.ToString()));
+        Set(pipe, "textBox_tcp_ip", "127.0.0.1");
+        Set(pipe, "textBox_tcp_port", port.ToString());
+        if (pipe.GetType().GetProperty("SettingPipe").GetValue(pipe).ToString() != "TcpPipe" ||
+            Child<TextBox>(pipe, "textBox_tcp_ip").Text != "127.0.0.1") throw new InvalidOperationException("Loopback required");
+        Press(form, "button1");
+        if (!Child<Control>(form, "panel2").Enabled) throw new InvalidOperationException("Open Protocol connect failed");
+        Templates();
+        foreach (var key in new[] { "0010", "0030" })
+        {
+            tree.SelectedNode = items.Single(n => n.Text.Contains("MID " + key));
+            if (int.Parse(TextOf("mid")) != int.Parse(key)) throw new InvalidOperationException("Wrong template " + key);
+            Press(form, "button_read_string");
+            string text = TextOf("read_content");
+            string expected = key == "0010" ? "001002" : "0102";
+            if (!text.Contains(expected)) throw new InvalidOperationException("Parameter list not rendered: " + text);
+            Output(expected);
+        }
+        Child<TabControl>(form, "tabControl2").SelectedIndex = 2;
+        void Alarm(string button)
+        {
+            var item = Child<Button>(form, button);
+            if (!item.CanSelect) throw new InvalidOperationException("Alarm action disabled: " + button);
+            item.PerformClick();
+            Application.DoEvents();
+        }
+        Alarm("button_alarm_subscribe");
+        Alarm("button_alarm_unsubscribe");
+        Press(form, "button2");
+    }
+
     private static void Drive(Form form, int port, int format, string target, bool display, bool timed, bool electrical)
     {
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormOpenProtocol" or "FormOpenProtocolServer") { DriveOpenProtocol(form, target.EndsWith("Server"), port); return; }
         if (target is "FormSickBarCode" or "FormToledoTcpServer") { DriveReceiver(form, target, port); return; }
         if (target is "FormKeyenceSR2000" or "FormKeyenceDLEN1") { DriveReader(form, target, port); return; }
         if (target == "FormMelsecCipNet" || target == "FormFanucRobot" || target == "FormDcsNanJingAuto")

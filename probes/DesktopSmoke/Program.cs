@@ -594,6 +594,11 @@ internal static partial class Program
                 else if (vm.IsTerminal) operation = CheckTerminal(vm);
                 else if (vm.IsFreedom) operation = CheckFreedom(vm);
                 else if (vm.IsCjt) operation = CheckCjt(vm);
+                else if (vm.Tightening is { } open)
+                {
+                    Check(open.Reads == 1 && open.Cells.Last().Value == "001002", vm.LastAction);
+                    operation = "MID 0001, 0060, 0010 -> 0011 IDs 001,002";
+                }
                 else if (vm.IsReceiver)
                 {
                     Check(vm.IsScale ? Math.Abs(vm.ScaleValue - 12.34) < 0.001 && vm.ScaleTimes.Length == 8 :
@@ -742,6 +747,7 @@ internal static partial class Program
             Pump(300);
             if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
             if (args.Contains("--input-devices")) { CheckInputDevices(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--open-protocol")) { CheckOpenProtocol(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--readers")) { CheckReaders(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--power")) { CheckElectrical(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
@@ -791,7 +797,16 @@ internal static partial class Program
         catch (Exception ex)
         {
             Console.Error.WriteLine(ex);
-            try { if (window != null) Capture("failure"); } catch { }
+            try
+            {
+                if (window != null)
+                {
+                    output = "artifacts/preview";
+                    Directory.CreateDirectory(output);
+                    Capture("failure");
+                }
+            }
+            catch { }
             return 1;
         }
         finally

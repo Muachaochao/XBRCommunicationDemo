@@ -57,6 +57,7 @@ public partial class DeviceView : UserControl
             null => null,
             { Terminal: { } terminal } => new TerminalView { DataContext = terminal },
             { Utility: { } utility } => new UtilityView { DataContext = utility },
+            { Tightening: { } open } => new OpenProtocolView { DataContext = open },
             { IsReceiver: true } => new ReceiverView(),
             { IsReader: true } => new ReaderView(),
             { IsIec: true } => new Iec104View(),
