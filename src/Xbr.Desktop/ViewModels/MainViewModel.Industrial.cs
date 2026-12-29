@@ -22,7 +22,10 @@ public partial class MainViewModel
     public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
     public bool IsKossi => Page.Key == "FormkossiCip";
     public bool IsRfid => Driver?.Form == "FormTurckReaderNet";
-    public bool HasStation => Page.Key == "FormLsisCnetOverTcp" || IsIec || IsModbus || IsRtu || IsEstun || (HasSerialStation && !IsDlt);
+    public bool HasStation => IsIec || IsModbus || Driver?.HasStation == true;
+    public bool HasServerStation => HasStation && !IsKeyenceSerial && Driver?.Form != "FormCimonHmiProtocol";
+    public string StationCaption => Driver?.Form == "FormCimonHmiProtocol" ? "帧序号" :
+        Driver?.Form.StartsWith("FormOmronHostLink", StringComparison.Ordinal) == true ? "单元号" : "站号";
     public bool UsesCrc => IsRtu && !Page.Key.Contains("Ascii", StringComparison.Ordinal);
     public bool IsEstun => Driver?.IsEstun == true;
     public bool HasRobotData => IsFanuc || IsEstun;
@@ -69,7 +72,9 @@ public partial class MainViewModel
     public string[] FinsTypes { get; } = ["CS / CJ", "CV"];
     public string[] S7Types { get; } = ["默认", "PG", "OP", "S7 Basic"];
     [ObservableProperty] private string sourceNode = "1";
-    [ObservableProperty] private string destinationNode = "1";
+    [ObservableProperty] private string destinationNode = "";
+    [ObservableProperty] private string gatewayCount = "2";
+    [ObservableProperty] private string serviceId = "0";
     [ObservableProperty] private bool createTagWithWrite = true;
     [ObservableProperty] private bool contextCheck;
     [ObservableProperty] private bool checkCrc = true;
@@ -117,7 +122,9 @@ public partial class MainViewModel
             LocalTsap = Hex(LocalTsap),
             DestinationTsap = Hex(DestinationTsap),
             Source = byte.Parse(SourceNode),
-            Destination = byte.Parse(DestinationNode),
+            Destination = string.IsNullOrWhiteSpace(DestinationNode) ? null : byte.Parse(DestinationNode),
+            GatewayCount = byte.Parse(GatewayCount),
+            ServiceId = byte.Parse(ServiceId),
             Meter = IsDlt ? MeterOptions(server) : null,
             Station = IsDlt ? (byte)1 : byte.Parse(server ? ServerStation : Station),
             CheckCrc = CheckCrc,

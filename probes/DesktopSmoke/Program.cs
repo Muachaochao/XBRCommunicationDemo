@@ -508,6 +508,7 @@ internal static partial class Program
         VerifyUtilities(shell);
         VerifyClientTraffic(shell);
         VerifyPlcOptions(shell);
+        VerifyServerCenter(shell);
         VerifyCjt(shell);
         VerifyFreedom(shell);
         VerifyTerminal(shell);
@@ -727,9 +728,14 @@ internal static partial class Program
             window = new MainWindow(shell);
             window.Show();
             Pump(300);
+            if (args.Length == 3 && args[0] == "--desktop-soak") { ExerciseLongSession(shell, int.Parse(args[1]), args[2]); return 0; }
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
             if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
             if (args.Contains("--cjt")) { VerifyCjt(shell); return 0; }
+            if (args.Contains("--device-xml")) { CheckDeviceXml(args.Contains("--baseline"),args.Contains("--classic-xml")); return 0; }
+            if (args.Contains("--bookmarks")) { CheckBookmarks(shell, store); return 0; }
+            if (args.Contains("--servers")) { VerifyServerCenter(shell); return 0; }
+            if (args.Contains("--server-matrix")) { CheckListenerMatrix(shell, args.Contains("--baseline")); return 0; }
             if (args.Contains("--plc-options")) { VerifyPlcOptions(shell); return 0; }
             if (args.Contains("--trace")) { VerifyClientTraffic(shell); return 0; }
             if (args.Contains("--utilities")) { VerifyUtilities(shell); return 0; }
@@ -740,6 +746,8 @@ internal static partial class Program
                 CheckTimings(shell, args.Contains("--baseline"));
                 return 0;
             }
+            if (args.Contains("--defaults")) { CheckPublishedDefaults(args.Contains("--baseline")); return 0; }
+            if (args.Contains("--plc")) { CheckPlcButtons(args); return 0; }
             if (args.Contains("--published"))
             {
                 CheckPublished(args.Contains("--baseline"));

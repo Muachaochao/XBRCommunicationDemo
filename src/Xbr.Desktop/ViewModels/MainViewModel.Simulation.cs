@@ -102,7 +102,11 @@ public partial class MainViewModel
         InitializeExamples();
         if (IsUdp) ServerTransportIndex = 1;
         Address = SearchAddress = BatchAddress = LocalAddress = InitialAddress;
-        if (Page.Key == "FormLsisCnet") BatchAddress = "MW100";
+        if (Driver is { } preset && !Page.IsServer)
+        {
+            Address = preset.ReadAddress;
+            BatchAddress = preset.BatchAddress;
+        }
         if (IsDlt)
         {
             Types = ["Double", "String", "Hex"];
@@ -450,6 +454,7 @@ public partial class MainViewModel
     }
     private async Task StopSimulatorAsync()
     {
+        await DisconnectLocalClientsAsync();
         if (Terminal != null) { await Terminal.StopAsync(); return; }
         if (IsUtility) return;
         if (IsCjt) await StopCjtServerAsync();

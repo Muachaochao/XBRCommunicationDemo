@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ServerCenterView" x:DataType="vm:ServerCenterViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox.serverKinds">
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ListBox.serverKinds ListBoxItem">
+      <Setter Property="Padding" Value="7,8"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="{DynamicResource StudioDanger}"/>
+    </Style>
+    <Style Selector="TextBlock.active">
+      <Setter Property="Foreground" Value="{DynamicResource StudioGood}"/>
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer x:Name="Viewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Grid x:Name="Body" MinWidth="640" MinHeight="507" Margin="15" RowDefinitions="Auto,*" RowSpacing="15">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" Margin="2,1,1,0">
+        <Border CornerRadius="8" Background="{DynamicResource StudioTint}" Width="37" Height="37">
+          <i:LucideIcon Kind="Server" Size="21" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Grid.Column="1" Text="虚拟服务器" Classes="title" FontSize="20" VerticalAlignment="Center"/>
+        <arc:Badge Grid.Column="2" Tone="Info" Content="{Binding RunningLabel}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="ShieldCheck" Size="15" Foreground="{DynamicResource StudioGood}" VerticalAlignment="Center"/>
+          <TextBlock Text="新建服务仅限本机访问" Classes="caption"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="245,*" ColumnSpacing="12">
+        <Border Classes="panel" Padding="12,14,12,12">
+          <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+            <TextBlock Text="{Binding CatalogTitle}" Classes="title" Margin="2,0"/>
+            <TextBox Grid.Row="1" Text="{Binding Search}" x:Name="SearchServers" PlaceholderText="搜索协议、品牌或型号" MaxLength="90"/>
+            <ListBox Classes="serverKinds" Grid.Row="2" x:Name="ServerKinds" ItemsSource="{Binding Matches}" SelectedItem="{Binding Choice,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ServerChoice">
+                  <Grid ColumnDefinitions="19,*" ColumnSpacing="9" ToolTip.Tip="{Binding Page.Description}">
+                    <Image Width="18" Height="18" Source="{Binding Page.Icon}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="2" IsVisible="{Binding NoMatches}" Text="未找到匹配的服务端" Classes="caption" HorizontalAlignment="Center"/>
+            <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="0,10,0,0">
+              <StackPanel Spacing="9" IsEnabled="{Binding !IsBusy}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <TextBlock Text="端口" Classes="caption" Margin="2,0,0,0"/>
+                  <TextBox Grid.Column="1" Text="{Binding Port}" x:Name="NewServerPort" PlaceholderText="留空自动分配" MaxLength="5"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7" IsEnabled="{Binding HasChoice}">
+                  <arc:Button Variant="Primary" Command="{Binding CreateCommand}" x:Name="CreateListener" HorizontalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+                      <TextBlock Text="启动服务" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </arc:Button>
+                  <arc:Button Variant="Secondary" Command="{Binding OpenSettingsCommand}" Grid.Column="1" x:Name="ConfigureListener" ToolTip.Tip="打开完整的服务端配置">设置</arc:Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+        <Border Grid.Column="1" Classes="panel" Padding="14">
+          <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+              <TextBlock Text="服务实例" Classes="title" Margin="2,0" VerticalAlignment="Center"/>
+              <arc:SegmentedControl Grid.Column="1" SelectedIndex="{Binding Filter,Mode=TwoWay}" IsVisible="{Binding !Empty}" HorizontalAlignment="Right">
+                <arc:SegmentedItem x:Name="AllListeners" Content="全部"/>
+                <arc:SegmentedItem x:Name="LiveListeners" Content="运行中"/>
+                <arc:SegmentedItem x:Name="IdleListeners" Content="已停止"/>
+              </arc:SegmentedControl>
+            </Grid>
+            <DataGrid Grid.Row="1" x:Name="RunningServers" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" RowHeight="51" SelectionMode="Single" IsVisible="{Binding !NoRows}" DoubleTapped="ShowSelected">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="协议与监听地址" Width="*" MinWidth="190">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ServerInstance">
+                      <Grid ColumnDefinitions="18,*" ColumnSpacing="9" Margin="10,0" VerticalAlignment="Center">
+                        <Image Width="17" Height="17" Source="{Binding Session.Page.Icon}"/>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Session.DeviceTitle}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip.Tip="{Binding Session.Page.Description}"/>
+                          <TextBlock Text="{Binding Endpoint}" Foreground="{DynamicResource StudioSubtle}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Endpoint}"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="状态" Width="83">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ServerInstance">
+                      <StackPanel Orientation="Horizontal" Margin="11,0" Spacing="6" VerticalAlignment="Center">
+                        <Panel VerticalAlignment="Center">
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource StudioDim}"/>
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource StudioGood}" IsVisible="{Binding Session.IsServerRunning}"/>
+                        </Panel>
+                        <TextBlock Text="{Binding State}" FontSize="12" Classes.active="{Binding Session.IsServerRunning}"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn x:DataType="vm:ServerInstance" Header="在线" Binding="{Binding Online}" Width="65"/>
+                <DataGridTextColumn x:DataType="vm:ServerInstance" Header="接收帧" Binding="{Binding Received}" Width="85"/>
+                <DataGridTextColumn x:DataType="vm:ServerInstance" Header="发送帧" Binding="{Binding Sent}" Width="85"/>
+                <DataGridTextColumn x:DataType="vm:ServerInstance" Header="运行时长" Binding="{Binding Duration}" Width="90"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NoRows}" Spacing="11" MaxWidth="295">
+              <Border Width="58" Height="58" Background="{DynamicResource StudioTint}" CornerRadius="15">
+                <i:LucideIcon Kind="Network" Size="28" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+              </Border>
+              <TextBlock Text="{Binding EmptyTitle}" Classes="title" HorizontalAlignment="Center"/>
+              <TextBlock IsVisible="{Binding Empty}" Text="同一协议可以使用不同端口。启动后可连接客户端，读写数据并检查收发报文。" TextAlignment="Center" Classes="caption"/>
+            </StackPanel>
+            <StackPanel Grid.Row="2" IsVisible="{Binding HasSelection}" IsEnabled="{Binding !IsBusy}" Spacing="10">
+              <ContentControl Content="{Binding Selected}" HorizontalContentAlignment="Stretch">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate x:DataType="vm:ServerInstance">
+                    <Border Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="12,10">
+                      <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                          <TextBlock Text="{Binding Session.DeviceTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="174"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Endpoint}" FontSize="12" Foreground="{DynamicResource StudioSubtle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                        <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource StudioSubtle}"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+              <WrapPanel ItemSpacing="7" LineSpacing="7">
+                <arc:Button Variant="Primary" Command="{Binding PairCommand}" x:Name="PairListener" IsEnabled="{Binding Selected.CanPair, FallbackValue=False}" ToolTip.Tip="在独立文档中连接该本机实例">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="Cable" Size="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="连接客户端" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding ShowCommand}" x:Name="ShowListener">查看服务</arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding InspectCommand}" CommandParameter="frames" x:Name="InspectListener" IsVisible="{Binding Selected.SupportsTraffic,FallbackValue=False}">报文</arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding InspectCommand}" CommandParameter="log" x:Name="ListenerHistory" IsVisible="{Binding Selected.SupportsTraffic,FallbackValue=False}">日志</arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding StopCommand}" x:Name="StopListener" IsVisible="{Binding Selected.Session.IsServerRunning,FallbackValue=False}" IsEnabled="{Binding Selected.CanStop,FallbackValue=False}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="停止" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </arc:Button>
+                <arc:Button Variant="Secondary" Command="{Binding RestartCommand}" x:Name="RestartListener" IsVisible="{Binding Selected.CanRestart,FallbackValue=False}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="重新启动" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </arc:Button>
+              </WrapPanel>
+            </StackPanel>
+            <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioRule}" Padding="1,10,1,0">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                  <TextBlock Text="最近操作" Classes="caption" Foreground="{DynamicResource StudioDim}"/>
+                  <TextBlock Grid.Column="1" Classes="caption" Classes.problem="{Binding HasError}" Text="{Binding Notice}" TextTrimming="CharacterEllipsis" MaxLines="3" ToolTip.Tip="{Binding Notice}"/>
+                </Grid>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

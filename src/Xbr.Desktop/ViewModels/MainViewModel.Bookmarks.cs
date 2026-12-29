@@ -20,10 +20,14 @@ public partial class MainViewModel
         server?.Validate();
         return new(id, Page.Key, name.Trim(), Host, port, modbus, IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
-            ServerPort, SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
+            ServerPort, IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
+                IsCnc ? CncTab == 1 : IsRobot ? RobotTab == 1 : SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
-            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot(), IsCjt ? WaterOptions() : null);
+            IsIec ? new IecBookmark(Station, ServerStation, IecCount, IecKind) : null, Terminal?.Snapshot(), IsCjt ? WaterOptions() : null,
+            ShowRegisterTabs ? new(CurveCaption, CurveSmooth, CurveStrokeWidth, CurveWindowMinutes) : null,
+            ShowRegisterTabs ? new(BatchAddress, BatchCount, BatchDisplay, BatchLineCount, BatchReverse, BatchParseEnabled,
+                BatchParseRows.Select(row => row.Definition()).ToArray()) : null);
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -41,6 +45,7 @@ public partial class MainViewModel
         DisplayName = saved.Name;
         Host = saved.Host;
         Port = saved.Port.ToString();
+        if (saved.Plc is { } preset && SeriesNames.Contains(preset.Series)) PlcSeries = preset.Series;
         Address = BatchAddress = saved.Address;
         DataType = Types.Contains(saved.DataType) ? saved.DataType : Types[0];
         SeparateWriteAddress = saved.SeparateTarget != null;
@@ -107,19 +112,17 @@ public partial class MainViewModel
         if (saved.Plc is { } plc)
         {
             if (IsFreedom) SeparateWriteAddress = true;
-            if (SeriesNames.Contains(plc.Series)) PlcSeries = plc.Series;
             if (IsSerial)
             {
                 SerialKindIndex = plc.Serial == null ? 1 : 0;
                 if (plc.Serial != null) ApplySerial(plc.Serial);
-                FrameFormat = plc.FrameFormat.ToString();
-                LinkWait = plc.WaitTime.ToString();
-                SumCheck = plc.SumCheck;
-                UseKeyenceStation = plc.UseStation;
             }
+            FrameFormat = plc.FrameFormat.ToString();
+            LinkWait = plc.WaitTime.ToString();
+            SumCheck = plc.SumCheck;
+            UseKeyenceStation = plc.UseStation;
             StationCheck = plc.StationCheck;
             AddressZero = plc.AddressStartWithZero;
-            Address = BatchAddress = saved.Address;
             ConnectTimeout = plc.ConnectTimeout.ToString();
             ReceiveTimeout = plc.ReceiveTimeout.ToString();
             NetworkNumber = plc.NetworkNumber.ToString();
@@ -134,7 +137,9 @@ public partial class MainViewModel
             S7Type = plc.ConnectionType ?? 0;
             FinsUnit = plc.Unit.ToString();
             SourceNode = plc.Source.ToString();
-            DestinationNode = plc.Destination.ToString();
+            DestinationNode = plc.Destination?.ToString() ?? "";
+            GatewayCount = plc.GatewayCount.ToString();
+            ServiceId = plc.ServiceId.ToString();
             Station = plc.Station.ToString();
             ContextCheck = plc.ContextCheck;
             ContextAutoIncrement = plc.ContextAutoIncrement;
@@ -181,6 +186,26 @@ public partial class MainViewModel
         }
         if (IsDlt && saved.Plc is { } meterClient) RestoreMeter(meterClient, saved.PlcServer);
         else LocalAddress = InitialAddress;
+        if (saved.Trend is { } trend)
+        {
+            CurveCaption = trend.Title;
+            CurveSmooth = trend.Smooth;
+            CurveStrokeWidth = Math.Clamp(trend.Width, 1, 8);
+            CurveWindowMinutes = trend.Minutes;
+        }
+        if (saved.Batch is { } batch)
+        {
+            BatchAddress = batch.Address;
+            BatchCount = batch.Count;
+            BatchDisplay = BatchDisplays.Contains(batch.Display) ? batch.Display : "Hex";
+            BatchLineCount = batch.LineCount;
+            BatchReverse = batch.Reverse;
+            BatchParseEnabled = batch.Parse;
+            BatchParseRows.Clear();
+            foreach (var field in batch.Layout)
+                BatchParseRows.Add(new() { Name = field.Name, Type = field.Type, Length = field.Length, ByteIndex = field.ByteIndex.ToString() });
+            SelectedBatchParseRow = BatchParseRows.FirstOrDefault();
+        }
         ApplyTable(saved.Table);
         for (int index = 0; index < Math.Min(Tags.Count, saved.Series.Length); index++)
         {

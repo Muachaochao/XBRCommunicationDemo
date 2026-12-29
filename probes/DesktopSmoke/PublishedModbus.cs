@@ -7,57 +7,70 @@ using Xbr.Desktop.ViewModels;
 
 internal static partial class Program
 {
-    private sealed record UiTrace(string[] Values, string[] Requests, string[] Responses);
+    private sealed record UiTrace(string[] Values, string[] Requests, string[] Responses, string[]? Presets = null);
 
-    private static UiTrace CaptureOriginal(int format)
+    private static ProcessStartInfo ClassicStart()
     {
-        var fixture = new Fixture("normal");
+        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var helper = Path.GetFullPath($"probes/ClassicCatalog/bin/{configuration}/net481/ClassicCatalog.exe");
+        return new ProcessStartInfo(helper)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden,
+            WorkingDirectory = Path.GetDirectoryName(helper)!,
+            RedirectStandardError = true,
+            RedirectStandardOutput = true,
+        };
+    }
+
+    private static UiTrace CaptureOriginal(int format, string target = "FormModbus", int port = 0)
+    {
+        var fixture = port == 0 ? new Fixture("normal") : null;
         try
         {
-            var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
-            var helper = Path.GetFullPath($"probes/ClassicCatalog/bin/{configuration}/net481/ClassicCatalog.exe");
-            var start = new ProcessStartInfo(helper)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-                WorkingDirectory = Path.GetDirectoryName(helper)!,
-                RedirectStandardError = true,
-                RedirectStandardOutput = true,
-                ArgumentList = { "--modbus", fixture.Port.ToString(), format.ToString() }
-            };
-            using var process = Process.Start(start) ?? throw new InvalidOperationException(helper);
+            var start = ClassicStart();
+            start.ArgumentList.Add(target == "FormModbus" ? "--modbus" : "--plc");
+            start.ArgumentList.Add((fixture?.Port ?? port).ToString());
+            start.ArgumentList.Add(target == "FormModbus" ? format.ToString() : target);
+            using var process = Process.Start(start) ?? throw new InvalidOperationException(start.FileName);
             var output = process.StandardOutput.ReadToEndAsync();
             var errors = process.StandardError.ReadToEndAsync();
             var timer = Stopwatch.StartNew();
-            while (!process.HasExited && timer.Elapsed < TimeSpan.FromSeconds(60)) Pump(10);
+            while (!process.WaitForExit(60) && timer.Elapsed < TimeSpan.FromSeconds(target == "FormModbus" ? 90 : 45)) Pump();
             if (!process.HasExited)
             {
                 process.Kill();
                 process.WaitForExit();
-                throw new TimeoutException("Original form timed out at " + errors.GetAwaiter().GetResult());
+                var detail = errors.GetAwaiter().GetResult().Trim();
+                throw new TimeoutException(detail.Length == 0 ? "Original process did not reach its first button" : "Original UI timed out at " + detail);
             }
             Check(process.ExitCode == 0, "Published form: " + errors.GetAwaiter().GetResult());
-            var values = output.GetAwaiter().GetResult().Split('\n').Where(line => line.StartsWith("VALUE "))
+            var transcript = output.GetAwaiter().GetResult().Split('\n');
+            var preset = transcript.SingleOrDefault(line => line.StartsWith("PRESET "))?.TrimEnd('\r')[7..].Split('\t');
+            var values = transcript.Where(line => line.StartsWith("VALUE "))
                 .Select(line => Encoding.UTF8.GetString(Convert.FromBase64String(line[6..].Trim()))).ToArray();
-            return new(values, fixture.Frames.ToArray(), fixture.Responses.ToArray());
+            return new(values, fixture?.Frames.ToArray() ?? [], fixture?.Responses.ToArray() ?? [], preset);
         }
-        finally { Await(fixture.DisposeAsync().AsTask()); }
+        finally { if (fixture != null) Await(fixture.DisposeAsync().AsTask()); }
     }
 
-    private static UiTrace CaptureAvalonia(int format)
+    private static UiTrace CaptureAvalonia(int format, string target = "FormModbus", int port = 0)
     {
-        var fixture = new Fixture("normal");
-        var vm = window.OpenDevice("FormModbus");
+        var fixture = port == 0 ? new Fixture("normal") : null;
+        var vm = window.OpenDevice(target);
         List<string> values = [];
         try
         {
+            if (vm.IsSerial) vm.SerialKindIndex = 1;
+            Check(!vm.UsingCom, "Expected network transport");
             vm.Host = "127.0.0.1";
-            vm.Port = fixture.Port.ToString();
-            vm.FormatIndex = format;
+            vm.Port = (fixture?.Port ?? port).ToString();
+            if (target == "FormModbus") vm.FormatIndex = format;
             Press("ConnectButton");
             Check(vm.IsConnected, vm.LastAction);
-            foreach (var step in ModbusUiStep.ForFormat(format))
+            string[] presets = [vm.Address, vm.WriteTarget, vm.IsFanuc || target == "FormMelsecCipNet" ? "-" : vm.BatchAddress];
+            foreach (var step in target == "FormModbus" ? DeviceUiStep.ForFormat(format) : DeviceUiStep.ForPlc(target))
             {
                 if (step.Type == "FC23")
                 {
@@ -87,9 +100,10 @@ internal static partial class Program
                     values.Add(step.Write ? "OK" : vm.Result);
                 }
             }
+            vm.SelectedTab = 0;
             Press("DisconnectButton");
             Check(!vm.IsConnected, "Disconnect did not complete");
-            return new(values.ToArray(), fixture.Frames.ToArray(), fixture.Responses.ToArray());
+            return new(values.ToArray(), fixture?.Frames.ToArray() ?? [], fixture?.Responses.ToArray() ?? [], presets);
 
             void Press(string name, bool reject = false)
             {
@@ -105,7 +119,7 @@ internal static partial class Program
         finally
         {
             Await(window.CloseDocumentsAsync());
-            Await(fixture.DisposeAsync().AsTask());
+            if (fixture != null) Await(fixture.DisposeAsync().AsTask());
         }
     }
 
@@ -114,11 +128,11 @@ internal static partial class Program
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         List<object> results = [];
         int failures = 0, frames = 0;
-        static string Canonical(ModbusUiStep step, string value) =>
+        static string Canonical(DeviceUiStep step, string value) =>
             step.Type == "String" ? value : value.Trim().Trim('[', ']').Replace(" ", "");
         foreach (var format in new[] { 2, 0, 1, 3 })
         {
-            var expected = ModbusUiStep.ForFormat(format).ToArray();
+            var expected = DeviceUiStep.ForFormat(format).ToArray();
             var original = CaptureOriginal(format);
             Console.WriteLine($"HslCommunicationDemo.exe · {format} · {original.Values.Length} clicks · {original.Requests.Length} requests");
             var current = CaptureAvalonia(format);

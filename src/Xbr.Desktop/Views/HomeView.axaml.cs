@@ -9,6 +9,8 @@ public partial class HomeView : UserControl
 {
     private WorkspaceViewModel Model => (WorkspaceViewModel)DataContext!;
     public event Action<string>? BrowseRequested;
+    public event Action? ServerCenterRequested;
+    private void ManageServers(object? sender, RoutedEventArgs e) => ServerCenterRequested?.Invoke();
     public HomeView()
     {
         InitializeComponent();

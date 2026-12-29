@@ -60,8 +60,8 @@
           <TextBlock Text="表地址" Classes="caption"/>
           <TextBox Text="{Binding ServerStation}" MaxLength="12"/>
         </StackPanel>
-        <StackPanel Spacing="4" Width="76" IsVisible="{Binding HasStation}">
-          <TextBlock Text="站号" Classes="caption"/>
+        <StackPanel Spacing="4" Width="76" IsVisible="{Binding HasServerStation}">
+          <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
           <TextBox Text="{Binding ServerStation}"/>
         </StackPanel>
         <StackPanel Spacing="4" Width="112" IsVisible="{Binding HasFormat}">

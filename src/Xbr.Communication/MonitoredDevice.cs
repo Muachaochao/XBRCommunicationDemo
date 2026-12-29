@@ -141,7 +141,7 @@ public abstract class MonitoredDevice
                 foreach (var tag in tags)
                 {
                     token.ThrowIfCancellationRequested();
-                    try { tag.Validate(); results.Add(ReadTagCore(tag)); }
+                    try { tag.Validate(); results.Add(await ReadTagCoreAsync(tag).ConfigureAwait(false)); }
                     catch (Exception ex) when (ex is not OperationCanceledException) { results.Add(new(tag, DateTimeOffset.Now, "", null, ex is HslOperationException h ? h.ErrorCode : -1, ex.Message)); }
                     if (sleep > 0) await Task.Delay(sleep, token);
                 }
@@ -152,31 +152,48 @@ public abstract class MonitoredDevice
         }
         finally { gate.Release(); }
     }
-    private TagSample ReadTagCore(TagDefinition tag)
+    private async ValueTask<TagSample> ReadTagCoreAsync(TagDefinition tag)
     {
         var address = PrepareRead(tag.Address);
-        var c = ActiveClient!; var len = tag.Length; object result;
-        object Read<T>(Func<string, OperateResult<T>> one, Func<string, ushort, OperateResult<T[]>> many)
+        var c = ActiveClient!;
+        var len = tag.Length;
+        // For simultaneous Modbus sessions avoid blocking the same ThreadPool
+        // that completes network I/O. Other drivers may implement only sync reads.
+        bool useAsync = c is HslCommunication.ModBus.ModbusTcpNet;
+        var expression = string.IsNullOrWhiteSpace(tag.Expression) ? null : new Interpreter();
+
+        async ValueTask<object> Read<T>(Func<string, OperateResult<T>> one,
+            Func<string, ushort, OperateResult<T[]>> many,
+            Func<string, Task<OperateResult<T>>> oneAsync,
+            Func<string, ushort, Task<OperateResult<T[]>>> manyAsync)
         {
-            var interpreter = new Interpreter();
-            object Eval(T x) => string.IsNullOrWhiteSpace(tag.Expression) ? x! : interpreter.Eval(tag.Expression, new Parameter("x", x!));
-            return len <= 0 ? Eval(Value(one(address))) : Value(many(address, (ushort)len)).Select(Eval).ToArray();
+            object Eval(T x) => expression == null ? x! : expression.Eval(tag.Expression, new Parameter("x", x!));
+            if (len <= 0)
+                return Eval(Value(useAsync ? await oneAsync(address).ConfigureAwait(false) : one(address)));
+            var values = Value(useAsync ? await manyAsync(address, (ushort)len).ConfigureAwait(false) : many(address, (ushort)len));
+            return values.Select(Eval).ToArray();
         }
-        result = tag.DataTypeCode switch
+
+        object result = tag.DataTypeCode switch
         {
-            "bool" => Read(c.ReadBool, c.ReadBool),
-            "short" => Read(c.ReadInt16, c.ReadInt16),
-            "ushort" => Read(c.ReadUInt16, c.ReadUInt16),
-            "int" => Read(c.ReadInt32, c.ReadInt32),
-            "uint" => Read(c.ReadUInt32, c.ReadUInt32),
-            "long" => Read(c.ReadInt64, c.ReadInt64),
-            "ulong" => Read(c.ReadUInt64, c.ReadUInt64),
-            "float" => Read(c.ReadFloat, c.ReadFloat),
-            "double" => Read(c.ReadDouble, c.ReadDouble),
-            "string" => Value(c.ReadString(address, (ushort)Math.Max(0, len), GetEncoding(tag.StringEncoding))),
-            "byte" => len <= 0 ? Value(c.Read(address, 1))[0] : Value(c.Read(address, (ushort)len)).ToHexString(' '),
+            "bool" => await Read(c.ReadBool, c.ReadBool, c.ReadBoolAsync, c.ReadBoolAsync),
+            "short" => await Read(c.ReadInt16, c.ReadInt16, c.ReadInt16Async, c.ReadInt16Async),
+            "ushort" => await Read(c.ReadUInt16, c.ReadUInt16, c.ReadUInt16Async, c.ReadUInt16Async),
+            "int" => await Read(c.ReadInt32, c.ReadInt32, c.ReadInt32Async, c.ReadInt32Async),
+            "uint" => await Read(c.ReadUInt32, c.ReadUInt32, c.ReadUInt32Async, c.ReadUInt32Async),
+            "long" => await Read(c.ReadInt64, c.ReadInt64, c.ReadInt64Async, c.ReadInt64Async),
+            "ulong" => await Read(c.ReadUInt64, c.ReadUInt64, c.ReadUInt64Async, c.ReadUInt64Async),
+            "float" => await Read(c.ReadFloat, c.ReadFloat, c.ReadFloatAsync, c.ReadFloatAsync),
+            "double" => await Read(c.ReadDouble, c.ReadDouble, c.ReadDoubleAsync, c.ReadDoubleAsync),
+            "string" => Value(useAsync
+                ? await c.ReadStringAsync(address, (ushort)Math.Max(0, len), GetEncoding(tag.StringEncoding)).ConfigureAwait(false)
+                : c.ReadString(address, (ushort)Math.Max(0, len), GetEncoding(tag.StringEncoding))),
+            "byte" => FormatBytes(Value(useAsync
+                ? await c.ReadAsync(address, (ushort)Math.Max(1, len)).ConfigureAwait(false)
+                : c.Read(address, (ushort)Math.Max(1, len)))),
             _ => throw new ArgumentException("类型不受支持。")
         };
+        object FormatBytes(byte[] data) => len <= 0 ? data[0] : data.ToHexString(' ');
         double? numeric = null;
         if (result is bool b) numeric = b ? 1 : 0;
         else if (result is IConvertible && result is not string && result is not Array) { var n = Convert.ToDouble(result, CultureInfo.InvariantCulture); if (double.IsFinite(n)) numeric = n; }

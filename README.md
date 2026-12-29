@@ -13,6 +13,16 @@
 
 ![本机联调的两路曲线](docs/baseline/screenshots/arc-live-curve.png)
 
+## 分开运行服务器和客户端
+
+1. 按 `F6` 打开[虚拟服务器](docs/baseline/screenshots/server-center.png)，搜索 Modbus。端口留空会分配本机端口，也可手动指定。点“启动服务”，再点“连接客户端”。
+2. 在客户端地址 `100` 写入 `173`，点击读取。回到 F6，在同协议下启第二台服务器，打开配套客户端读取相同地址，初始值为 `0`。从实例列表可定位到数据池、报文和日志。
+3. 关闭管理面板会保留服务。停止指定服务时，该实例的配套客户端会一起断开。重新启动后可再次配对。[46 组服务端的实测操作](docs/baseline/server-center.tsv)
+
+## 保存与导入设备
+
+`Ctrl+S` 输入 `装配车间:一号线:主站` 可建立多级分组。在[保存列表](docs/baseline/screenshots/saved-groups.png)按名称、协议或地址查找。双击定位文档，`Ctrl+Enter` 打开独立副本。原版明文 devices.xml 可从列表右上角导入和导出。导入不自动连接，重复 GUID 跳过，特殊字段兼容范围见[设备列表说明](docs/DEVICE-LIST.md)。
+
 ## 查看模拟器通信
 
 打开“模拟服务端”，通过分段控件切换本地数据池、模拟写入、收发报文、在线客户端和服务日志。收发报文显示 HSL 服务端回调记录。暂停刷新可以固定当前表格，关闭记录仅保留收发计数。每个监听器在内存中保留最近 200 帧，单帧最多 4096 字节。详情见 [PLC 与服务端](docs/PLC-MIGRATION.md)。
@@ -40,7 +50,7 @@
 | [图尔克 RFID](docs/baseline/screenshots/turck-rfid.png) | 载码体 UID、块明细、ASCII、跨块读写与虚拟读写器 |
 | [客户端收发](docs/baseline/screenshots/client-frames.png) | TX/RX、时间与内容筛选，Modbus 功能码、异常和地址解读，选中发送帧可填入编辑器 |
 
-[逐项设备清单](docs/baseline/device-matrix.tsv) · [原版与新界面报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
+[逐项设备清单](docs/baseline/device-matrix.tsv) · [PLC 报文对照](docs/baseline/published-plc.json) · [Modbus 报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
 
 本机模拟通过的范围以记录为准。未进行实物 PLC、物理串口、现场机器人或整套原版全部操作的验收。界面上的经典窗口标志可用于打开原版示例中保留的功能。
 

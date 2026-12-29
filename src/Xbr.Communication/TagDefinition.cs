@@ -63,11 +63,94 @@ public sealed record BatchParseResult(string Name, string Type, string Value, st
     public bool Success => string.IsNullOrEmpty(Error);
 }
 
+public sealed record TrendPlot(DateTime[] Times, double[][] Columns, int RetainedRounds, int ValidPoints,int Failures);
+
 public sealed class TrendBuffer(int capacity = 4000)
 {
+    // One scan has one timestamp. Index it as it arrives rather than rebuilding
+    // and sorting all of the per-tag dictionaries on every chart refresh.
+    private sealed class Round(DateTimeOffset time)
+    {
+        public DateTimeOffset Time { get; }=time;
+        public Dictionary<string,(int Count,double? Value)> Cells {get;}=new();
+    }
+
     private readonly Dictionary<string, Queue<TagSample>> samples = new();
+    private readonly SortedDictionary<DateTimeOffset,Round> timeline = new();
+    private readonly Dictionary<string,(int Valid,int Failed)> totals=new();
     public int Capacity { get; } = capacity > 0 ? capacity : throw new ArgumentOutOfRangeException(nameof(capacity));
-    public void Add(string id, TagSample sample) { if (!samples.TryGetValue(id, out var q)) samples[id] = q = new(); q.Enqueue(sample); while (q.Count > Capacity) q.Dequeue(); }
+
+    public void Add(string id,TagSample sample)
+    {
+        if(!samples.TryGetValue(id,out var queue))samples[id]=queue=new();
+        queue.Enqueue(sample);
+        if(!timeline.TryGetValue(sample.Timestamp,out var row))timeline.Add(sample.Timestamp,row=new(sample.Timestamp));
+        var cell=row.Cells.GetValueOrDefault(id);
+        row.Cells[id]=(cell.Count+1,sample.Success?sample.NumericValue:null);
+        var count=totals.GetValueOrDefault(id);
+        if (!sample.Success)count.Failed++;
+        else if(sample.NumericValue.HasValue)count.Valid++;
+        if(queue.Count>Capacity)
+        {
+            var old=queue.Dequeue();
+            var discarded=timeline[old.Timestamp];
+            var prior=discarded.Cells[id];
+            // Multiple samples can have the same system-clock timestamp.
+            // Keep the latest reading until its last duplicate is evicted.
+            if(prior.Count>1)discarded.Cells[id]=(prior.Count-1,prior.Value);
+            else discarded.Cells.Remove(id);
+            if(discarded.Cells.Count==0)timeline.Remove(old.Timestamp);
+            if(!old.Success)count.Failed--;
+            else if(old.NumericValue.HasValue)count.Valid--;
+        }
+        totals[id]=count;
+    }
+
+    public TrendPlot Project(IEnumerable<string> ids,TimeSpan? window=null)
+    {
+        var selected=ids.Distinct().ToArray();
+        if(selected.Length==0)return new([],[],0,0,0);
+        int retained=0,valid=0,errors=0;
+        foreach(var id in selected)
+        {
+            var totalsForTag=totals.GetValueOrDefault(id);
+            valid+=totalsForTag.Valid;
+            errors+=totalsForTag.Failed;
+        }
+
+        List<Round> complete=new(Math.Min(Capacity,timeline.Count));
+        foreach (var round in timeline.Values)
+        {
+            bool any=false,all=true;
+            foreach (string id in selected)
+            {
+                bool found=round.Cells.TryGetValue(id,out var cell);
+                any|=found;
+                all&=found && cell.Value.HasValue;
+                if(any && !all)break;
+            }
+            if(any)retained++;
+            if(all)complete.Add(round);
+        }
+        int first=0;
+        if(window.HasValue && complete.Count>0)
+        {
+            var cutoff=complete[^1].Time-window.Value;
+            while(first<complete.Count && complete[first].Time<cutoff)first++;
+        }
+        int length=complete.Count-first;
+        var times=new DateTime[length];
+        var values=new double[selected.Length][];
+        for(int col=0;col<selected.Length;col++)values[col]=new double[length];
+        for(int n=0;n<length;n++)
+        {
+            var round=complete[first+n];
+            times[n]=round.Time.LocalDateTime;
+            for(int col=0;col<selected.Length;col++)
+                values[col][n]=round.Cells[selected[col]].Value!.Value;
+        }
+        return new(times,values,retained,valid,errors);
+    }
     public IReadOnlyList<TagSample> Get(string id) => samples.TryGetValue(id, out var q) ? q.ToArray() : [];
     public IReadOnlyList<TrendFrame> GetFrames(IEnumerable<string> ids)
     {
@@ -93,7 +176,7 @@ public sealed class TrendBuffer(int capacity = 4000)
         var cutoff = frames[^1].Timestamp - window.Value;
         return frames.Where(frame => frame.Timestamp >= cutoff).ToArray();
     }
-    public void Clear() => samples.Clear();
+    public void Clear() { samples.Clear(); timeline.Clear(); totals.Clear(); }
     public string ToCsv()
     {
         static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";

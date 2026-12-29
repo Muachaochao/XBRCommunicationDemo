@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\Shared\ModbusUiStep.cs" Link="ModbusUiStep.cs" />
+    <Compile Include="..\Shared\DeviceUiStep.cs" Link="DeviceUiStep.cs" />
     <ProjectReference Include="..\..\src\Xbr.Classic\Xbr.Classic.csproj" />
     <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
     <Reference Include="WeifenLuo.WinFormsUI.Docking" HintPath="$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.dll" />

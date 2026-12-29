@@ -24,7 +24,7 @@ internal static class StudioDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Icon = owner.Icon
         };
-        var field = new TextBox { Text = initial ?? "", MaxLength = 80, IsVisible = initial != null, PlaceholderText = "连接名称" };
+        var field = new TextBox { Text = initial ?? "", MaxLength = 160, IsVisible = initial != null, PlaceholderText = "连接名称" };
         var ok = new ArcButton { Content = primary, Variant = ButtonVariant.Primary, IsDefault = true, MinWidth = 78 };
         var cancel = new ArcButton { Content = "取消", Variant = ButtonVariant.Secondary, IsCancel = true, MinWidth = 78 };
         var invalid = new TextBlock { Foreground = Brushes.IndianRed, IsVisible = false, Text = "请填写连接名称。" };

@@ -115,7 +115,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         try
         {
             if (previous is DeviceTcpNet tcp) tcp.ConnectClose();
-            if (previous is DeviceSerialPort serial) serial.CommunicationPipe.CloseCommunication();
+            if (previous is DeviceSerialPort serial) serial.Close();
         }
         finally { Traffic.Detach(); previous?.Dispose(); }
     }

@@ -10,6 +10,10 @@ public sealed record TerminalBookmark(int Transport, string BindPort, string Buf
 public sealed record IecBookmark(string Station, string ServerStation, string PointCount, int Kind);
 public sealed record SeriesStyle(bool Plot, string Color, bool Dashed);
 
+public sealed record TrendSettings(string Title, bool Smooth, double Width, string Minutes);
+public sealed record BatchSettings(string Address, string Count, string Display, string LineCount, bool Reverse, bool Parse,
+    BatchParseDefinition[] Layout);
+
 public sealed record ConnectionBookmark(
     string Id, string Form, string Name, string Host, int Port,
     ConnectionOptions? Modbus, PlcOptions? Plc, string Address, string DataType,
@@ -17,8 +21,15 @@ public sealed record ConnectionBookmark(
     ModbusServerOptions? Server = null, PlcOptions? PlcServer = null, string? RobotUnit = null,
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
-    string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null)
+    string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null)
 {
+    public static string ValidateName(string name)
+    {
+        var parts = name.Split(':', StringSplitOptions.TrimEntries);
+        if (name.Length > 160 || parts.Length > 16 || parts.Any(string.IsNullOrWhiteSpace) || name.Any(char.IsControl))
+            throw new ArgumentException("名称最多 160 字，分组之间使用英文冒号，组名和设备名不能为空。");
+        return string.Join(':', parts);
+    }
     [JsonIgnore]
     public string Detail => IsServer ? $"本机 · {ServerPort}" :
         (Plc?.Serial ?? Terminal?.Com) is { } com ? $"{com.Name} · {com.BaudRate}" : $"{Host}:{Port}";

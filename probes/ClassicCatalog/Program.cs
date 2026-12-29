@@ -16,7 +16,13 @@ internal static class Program
             Application.EnableVisualStyles();
             var release = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Classic", "HslCommunicationDemo.exe");
             if (args.Length == 3 && args[0] == "--modbus")
-                return PublishedModbus.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]));
+                return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), int.Parse(args[2]));
+            if (args.Length == 3 && args[0] == "--plc")
+                return PublishedFormRunner.Run(Assembly.LoadFrom(release), int.Parse(args[1]), 0, args[2]);
+            if (args.Length == 1 && args[0] == "--device-xml")
+                return Verify(Assembly.LoadFrom(release), true, checkXml: true);
+            if (args.Length > 1 && args[0] == "--defaults")
+                return Verify(Assembly.LoadFrom(release), true, args.Skip(1).ToArray());
             if (Verify(typeof(FormPanelLeft).Assembly, false) != 0) return 1;
             return File.Exists(release) ? Verify(Assembly.LoadFrom(release), true) : 0;
         }
@@ -28,7 +34,7 @@ internal static class Program
         }
     }
 
-    private static int Verify(Assembly assembly, bool published)
+    private static int Verify(Assembly assembly, bool published, string[] requests = null, bool checkXml = false)
     {
         // In-memory defaults for the tree sort mode. Never load the user's profile.
         var settings = assembly.GetType("HslCommunicationDemo.Program").GetProperty("Settings");
@@ -63,6 +69,17 @@ internal static class Program
             return 1;
         }
         Console.WriteLine($"{assembly.GetName().Name}: matched {catalog.Count} groups, {constructors.Count} pages in order.");
+        if (checkXml) return PublishedDeviceXml.Verify(constructors);
+        if (requests != null)
+        {
+            foreach (var request in requests)
+            {
+                var parts = request.Split(':');
+                var target = constructors.Single(t => t.Name == parts[0]);
+                try { PublishedFormRunner.Defaults(target, parts[1]); }
+                catch (Exception error) { Console.Error.WriteLine(target.Name); Console.Error.WriteLine(error); return 1; }
+            }
+        }
         if (published) return 0;
         var failures = 0;
         foreach (var target in constructors)

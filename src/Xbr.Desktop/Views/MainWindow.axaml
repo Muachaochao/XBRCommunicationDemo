@@ -70,6 +70,7 @@
           <Button.Flyout>
             <MenuFlyout>
               <MenuItem Header="本机联调" Click="DemoClicked" InputGesture="F5"/>
+              <MenuItem Header="虚拟服务器" Click="ServerCenterClicked" InputGesture="F6"/>
               <MenuItem Header="Modbus TCP" Command="{Binding OpenCommand}" CommandParameter="FormModbus"/>
               <MenuItem Header="Modbus 服务端" Command="{Binding OpenCommand}" CommandParameter="FormModbusServer"/>
               <Separator/>
@@ -91,7 +92,7 @@
               <MenuItem Header="保存列表" Click="BookmarksClicked"/>
               <Separator/>
               <MenuItem Header="锁定布局" ToggleType="CheckBox" IsChecked="{Binding LockLayout, Mode=TwoWay}"/>
-              <MenuItem Header="恢复默认布局" Click="ResetLayout"/>
+              <MenuItem x:Name="ResetWorkspaceLayout" Header="恢复默认布局" Click="ResetLayout"/>
               <MenuItem Header="在经典窗口打开" Click="OriginalClicked"/>
             </MenuFlyout>
           </Button.Flyout>
@@ -153,11 +154,13 @@
           <TextBlock Classes="connection" Text="连接"/>
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding ConnectedCount}"/>
         </StackPanel>
-        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+        <Button Classes="surface" Grid.Column="4" x:Name="ServerCountButton" Padding="4,2" Click="ServerCenterClicked" ToolTip.Tip="打开虚拟服务器  F6">
+          <StackPanel Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="Server" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
           <TextBlock Classes="connection" Text="服务端"/>
           <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding ServerCount}"/>
         </StackPanel>
+        </Button>
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
           <i:LucideIcon Kind="ChartLine" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
           <TextBlock Classes="connection" Text="采集"/>

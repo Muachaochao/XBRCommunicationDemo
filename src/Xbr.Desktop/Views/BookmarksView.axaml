@@ -1,36 +1,99 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
-             xmlns:i="using:TKCode.Arc.Icons.Lucide"
-             xmlns:views="using:Xbr.Desktop.Views"
-             xmlns:models="using:Xbr.Desktop.Models"
-             xmlns:vm="using:Xbr.Desktop.ViewModels"
-             x:Class="Xbr.Desktop.Views.BookmarksView" x:DataType="vm:WorkspaceViewModel"
-             Background="{DynamicResource StudioSurface}" Foreground="{DynamicResource StudioInk}">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="10">
-    <TextBlock Text="已保存的连接" FontWeight="SemiBold" Margin="5,5,5,14"/>
-    <ListBox Grid.Row="1" Background="Transparent" ItemsSource="{Binding Saved}" SelectedItem="{Binding SelectedBookmark}"
-             DoubleTapped="OpenSelected" KeyDown="BookmarkKeyDown" BorderThickness="0">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="models:ConnectionBookmark">
-          <Grid ColumnDefinitions="25,*" ColumnSpacing="8" Margin="0,6">
-            <Image Source="{Binding Icon}" Width="22" Height="22"/>
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
-              <TextBlock Text="{Binding Detail}" Classes="caption code"/>
-            </StackPanel>
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-    <StackPanel Grid.Row="1" IsVisible="{Binding !HasSaved}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-      <i:LucideIcon Kind="Bookmark" Size="28" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center"/>
-      <TextBlock Text="暂无保存的连接" HorizontalAlignment="Center" Classes="title"/>
-      <TextBlock Classes="caption" Text="在设备页按 Ctrl+S，保存参数和点表。" MaxWidth="170" TextAlignment="Center"/>
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+Background="{DynamicResource StudioSurface}" Foreground="{DynamicResource StudioInk}" x:Class="Xbr.Desktop.Views.BookmarksView" x:DataType="vm:WorkspaceViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="4,0"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="MinHeight" Value="26"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Spacing="8" Margin="12,9,12,10">
+      <TextBox x:Name="SearchBookmarks" Text="{Binding SavedQuery}" PlaceholderText="搜索名称、协议或地址" MaxLength="160">
+        <TextBox.InnerLeftContent>
+          <i:LucideIcon Kind="Search" Size="14" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource StudioDim}"/>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2">
+        <TextBlock Text="{Binding SavedCount}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <arc:Button Grid.Column="1" x:Name="ImportBookmarks" Variant="Ghost" Padding="6,4" Click="ImportList" ToolTip.Tip="导入 HSL 设备列表 XML" AutomationProperties.Name="导入设备列表">
+          <i:LucideIcon Kind="Import" Size="15"/>
+        </arc:Button>
+        <arc:Button Grid.Column="2" x:Name="ExportBookmarks" Variant="Ghost" Padding="6,4" IsEnabled="{Binding HasSaved}" Click="ExportList" ToolTip.Tip="导出 HSL 设备列表 XML" AutomationProperties.Name="导出设备列表">
+          <i:LucideIcon Kind="Download" Size="15"/>
+        </arc:Button>
+        <arc:Button Grid.Column="3" Variant="Ghost" Padding="6,4" Command="{Binding CollapseSavedCommand}" ToolTip.Tip="展开或折叠所有分组" IsEnabled="{Binding HasSaved}">
+          <i:LucideIcon Kind="ChevronsDownUp" Size="15"/>
+        </arc:Button>
+      </Grid>
     </StackPanel>
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasSaved}" IsEnabled="{Binding !!SelectedBookmark}">
-      <arc:Button Variant="Primary" HorizontalAlignment="Stretch" Click="OpenSelected">打开连接</arc:Button>
-      <arc:Button Grid.Column="1" Variant="Secondary" Click="DeleteSelected">移除</arc:Button>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="0,1,0,1" Padding="4,6,3,4">
+      <Grid>
+        <ListBox x:Name="SavedTree" ItemsSource="{Binding SavedRows}" SelectedItem="{Binding SelectedSavedRow,Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="保存的设备" KeyDown="BookmarkKeyDown" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="打开" Click="OpenSelected"/>
+              <MenuItem Header="在新文档打开" Click="OpenCopy" IsEnabled="{Binding HasSavedRecord}"/>
+              <Separator/>
+              <MenuItem Header="重命名" InputGesture="F2" Click="RenameSelected"/>
+              <MenuItem Header="移除" InputGesture="Delete" Click="DeleteSelected"/>
+            </ContextMenu>
+          </ListBox.ContextMenu>
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel/>
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SavedRow">
+              <Grid Background="Transparent" Margin="{Binding Indent}" ToolTip.Tip="{Binding Description}" Tapped="RowTapped" DoubleTapped="RowDoubleTapped" PointerPressed="SelectRightClick">
+                <Grid ColumnDefinitions="13,17,*,Auto" ColumnSpacing="5" IsVisible="{Binding Group}" Height="32">
+                  <i:LucideIcon Kind="ChevronDown" IsVisible="{Binding Expanded}" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
+                  <i:LucideIcon Kind="ChevronRight" IsVisible="{Binding !Expanded}" Size="13" VerticalAlignment="Center" Foreground="{DynamicResource StudioSubtle}"/>
+                  <i:LucideIcon Grid.Column="1" Kind="Folder" Size="16" VerticalAlignment="Center" Foreground="{DynamicResource StudioAccent}"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="3" Text="{Binding Total}" Foreground="{DynamicResource StudioDim}" Margin="0,0,5,0" FontSize="11" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="19,*,Auto" ColumnSpacing="8" Height="49" IsVisible="{Binding !Group}" Margin="6,0,4,0">
+                  <Image Source="{Binding Icon}" Width="18" Height="18"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <i:LucideIcon Grid.Column="2" Kind="PanelsTopLeft" Size="14" IsVisible="{Binding Open}" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" ToolTip.Tip="已打开"/>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel IsVisible="{Binding !HasSaved}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="208">
+          <i:LucideIcon Kind="Bookmark" Size="27" Foreground="{DynamicResource StudioDim}" HorizontalAlignment="Center"/>
+          <TextBlock Text="暂无保存的连接" HorizontalAlignment="Center" Classes="title"/>
+          <TextBlock Classes="caption" Text="在设备页按 Ctrl+S 保存连接和点表。名称中用英文冒号分组。" TextAlignment="Center"/>
+          <TextBlock Text="车间一:产线二:西门子" FontSize="12" Foreground="{DynamicResource StudioAccent}" HorizontalAlignment="Center"/>
+          <arc:Button Variant="Secondary" Content="导入 devices.xml" Click="ImportList" HorizontalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock Text="没有匹配的记录" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NoSavedMatch}"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="10,9" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5" IsVisible="{Binding HasSaved}">
+      <arc:Button x:Name="OpenSaved" Variant="Primary" HorizontalAlignment="Stretch" Click="OpenSelected" IsEnabled="{Binding HasSavedSelection}">打开</arc:Button>
+      <arc:Button x:Name="NewSaved" Grid.Column="1" Variant="Secondary" Click="OpenCopy" ToolTip.Tip="在新文档打开  Ctrl+Enter" IsEnabled="{Binding HasSavedRecord}" Padding="8,4">
+        <i:LucideIcon Kind="PanelsTopLeft" Size="15"/>
+      </arc:Button>
+      <arc:Button Grid.Column="2" Variant="Secondary" Click="RenameSelected" ToolTip.Tip="重命名  F2" IsEnabled="{Binding HasSavedSelection}" Padding="8,4">
+        <i:LucideIcon Kind="Pencil" Size="15"/>
+      </arc:Button>
+      <arc:Button Grid.Column="3" Variant="Secondary" Click="DeleteSelected" ToolTip.Tip="移除  Delete" IsEnabled="{Binding HasSavedSelection}" Padding="8,4">
+        <i:LucideIcon Kind="Trash2" Size="15"/>
+      </arc:Button>
     </Grid>
   </Grid>
 </UserControl>

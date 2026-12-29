@@ -60,6 +60,14 @@
     {
       "name": "multi-curve-aligned-failure-gap",
       "passed": true
+    },
+    {
+      "name": "indexed-curve-matches-history-with-overruns-gaps-and-duplicates",
+      "passed": true
+    },
+    {
+      "name": "curve-refresh-allocation-4000-rounds",
+      "passed": true
     }
   ],
   "requests": [

@@ -8,11 +8,10 @@ public partial class MainViewModel
 {
     public bool IsSerial => Driver?.IsSerial == true || Page.Key is "FormSerialDebug" or "FormFreedomSerial" or "FormCJT188";
     public bool UsingCom => IsSerial && SerialKindIndex == 0;
-    public bool HasSerialStation => IsSerial && !IsTerminal && !IsFreedom && !IsCjt && Page.Key != "FormMelsecSerial";
-    public bool IsFxLinks => Page.Key is "FormMelsecLinks" or "FormInovanceLinks";
-    public bool HasLinkFormat => IsFxLinks || Page.Key is "FormMelsec3C" or "FormMelsec4C";
-    public bool IsKeyenceSerial => Page.Key == "FormKeyenceNanoSerial";
-    public string[] FrameFormats => IsFxLinks ? ["1", "4"] : Page.Key == "FormMelsec4C" ? ["1", "2", "3", "4", "5"] : ["1", "2", "3", "4"];
+    public bool IsFxLinks => Driver?.Form is "FormMelsecLinks" or "FormMelsecLinksOverTcp" or "FormInovanceLinks";
+    public bool HasLinkFormat => IsFxLinks || Driver?.Form is "FormMelsec3C" or "FormMelsec4C" or "FormMelsec3COverTcp" or "FormMelsec4COverTcp";
+    public bool IsKeyenceSerial => Driver?.Form is "FormKeyenceNanoSerial" or "FormKeyenceNanoSerialOverTcp";
+    public string[] FrameFormats => IsFxLinks ? ["1", "4"] : Driver?.Form is "FormMelsec4C" or "FormMelsec4COverTcp" ? ["1", "2", "3", "4", "5"] : ["1", "2", "3", "4"];
     public string[] SerialKinds { get; } = ["串口 COM", "TCP 透传"];
     public string[] DataBitsOptions { get; } = ["5", "6", "7", "8"];
     public string[] StopBitsOptions { get; } = ["1", "1.5", "2"];

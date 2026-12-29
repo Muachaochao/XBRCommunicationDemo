@@ -211,10 +211,10 @@
           <TabItem Header="快速工具">
             <Grid Margin="0,12,0,0" ColumnDefinitions="*,*" ColumnSpacing="20">
               <StackPanel Spacing="7">
-                <Button Classes="surface" Command="{Binding OpenCommand}" CommandParameter="FormModbusServer">
+                <Button Classes="surface" x:Name="ManageServersButton" Click="ManageServers" ToolTip.Tip="管理本机服务  F6">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                     <Border Background="{DynamicResource StudioTint}" CornerRadius="7" Padding="9"><i:LucideIcon Kind="Server" Size="18" Foreground="{DynamicResource StudioAccent}"/></Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock FontWeight="SemiBold" Text="Modbus 虚拟服务端"/><TextBlock Classes="caption" Text="本地读写、数据池与表达式"/></StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock FontWeight="SemiBold" Text="虚拟服务器"/><TextBlock Classes="caption" Text="多实例、端口与配套客户端  ·  F6"/></StackPanel>
                     <i:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="14" Foreground="{DynamicResource StudioDim}" VerticalAlignment="Center"/>
                   </Grid>
                 </Button>

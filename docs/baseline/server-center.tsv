@@ -1,0 +1,47 @@
+Server	Client	Transport	Loopback connection	Exchange	Release
+FormMcA1EServer	FormMelsec1EBinary	TCP	PASS	D100 Int16 write/read 123	PASS
+FormFxSerialServer	FormMelsecSerialOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormFxLinksServer	FormMelsecLinksOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMcA3CServer	FormMelsec3COverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMcA4CServer	FormMelsec4COverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMcServer	FormMelsecBinary	TCP	PASS	D100 Int16 write/read 123	PASS
+FormS7Server	FormSiemensS1200	TCP	PASS	M100 Int16 write/read 123	PASS
+FormSiemensPPIServer	FormSiemensPPIOverTcp	TCP	PASS	V100 Int16 write/read 123	PASS
+FormFetchWriteServer	FormSiemensFW	TCP	PASS	M100 Int16 write/read 123	PASS
+FormModbusServer	FormModbus	TCP	PASS	100 UInt16 write/read 123	PASS
+FormInovanceEasyNetServer	FormInovanceEasyNet	TCP	PASS	W100 Int16 write/read 123	PASS
+FormOmronCipServer	FormOmronCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormOmronServer	FormOmron	TCP	PASS	D100 Int16 write/read 123	PASS
+FormOmronUdpServer	FormOmronUdp	UDP	PASS	D100 Int16 write/read 123	PASS
+FormOmronHostLinkServer	FormOmronHostLinkOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormOmronHostLinkCModeServer	FormOmronHostLinkCModeOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormLSisServer	FormLsisFEnet	TCP	PASS	MB100 Int16 write/read 123	PASS
+FormCimonServer	FormCimonHmiProtocol	TCP	PASS	D100 Int16 write/read 123	PASS
+FormKeyenceNanoServer	FormKeyenceNanoSerialOverTcp	TCP	PASS	DM100 Int16 write/read 123	PASS
+FormPanasonicMewtocolServer	FormPanasonicMewOverTcp	TCP	PASS	DT100 Int16 write/read 123	PASS
+FormCipServer	FormAllenBrandly	TCP	PASS	A1 Int16 write/read 123	PASS
+FormPcccServer	FormAllenBrandlyPCCC	TCP	PASS	N7:0 Int16 write/read 123	PASS
+FormBeckhoffAdsServer	FormBeckhoffAdsNet	TCP	PASS	M100 Int16 write/read 123	PASS
+FormGeSRTPServer	FormGeSRTP	TCP	PASS	R1 Int16 write/read 123	PASS
+FormMemobusTcpServer	FormYASKAWAMemobusTcpNet	TCP	PASS	100 Int16 write/read 123	PASS
+FormDigitronCPLServer	FormDigitronCPLOverTcp	TCP	PASS	100 Int16 write/read 123	PASS
+FormRkcTemperatureControllerServer	FormRkcTemperatureControllerOverTcp	TCP	PASS	S1 Double write/read 123	PASS
+FormFatekProgrameServer	FormFatekProgrameOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormVigorServer	FormVigorSerialOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormFujiSPBServer	FormFujiSPBOverTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormFujiSPHServer	FormFujiSPHNet	TCP	PASS	M1.1000 Int16 write/read 123	PASS
+FormFujiCSTServer	FormFujiCSTNet	TCP	PASS	BD100 Int16 write/read 123	PASS
+FormXinJEInternalServer	FormXinJEInternalTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormYokogawaLinkServer	FormYokogawaLinkTcp	TCP	PASS	D100 Int16 write/read 123	PASS
+FormToyoPucServer	FormToyoPuc	TCP	PASS	D100 Int16 write/read 123	PASS
+FormMqttServer	FormMqttClient	TCP	PASS	MQTT publish, broker, subscriber	PASS
+FormWebsocketServer	FormWebsocketClient	TCP	PASS	WebSocket echo	PASS
+FormAbbServer	FormABBWebApi	TCP	PASS	ABB controller state	PASS
+FormFanucRobotServer	FormFanucRobot	TCP	PASS	D1 Int16 write/read 123	PASS
+FormFanucCncServer	FormCncFanuc	TCP	PASS	CNC program 6002	PASS
+FormTcpServer	FormTcpDebug	TCP	PASS	TCP RX 41424344	PASS
+FormTurckReaderServer	FormTurckReaderNet	TCP	PASS	100 Int16 write/read 123	PASS
+FormDLT645Server	FormDLT645OverTcp	TCP	PASS	02-01-01-00 Double write/read 123	PASS
+FormDLT645With1997Server	FormDLT645With1997OverTcp	TCP	PASS	B6-11 Double write/read 123	PASS
+FormDLT698Server	FormDLT698OverTcp	TCP	PASS	20-04-02-00 Double write/read 123	PASS
+FormIEC104Server	FormIEC104	TCP	PASS	IEC104 interrogation, 600 values	PASS

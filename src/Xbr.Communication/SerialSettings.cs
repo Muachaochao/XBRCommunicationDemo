@@ -63,6 +63,9 @@ public sealed record SerialSettings(string Name, int BaudRate = 9600, int DataBi
             IsPersistentConnection = true
         };
         client.CommunicationPipe = tcp;
-        DeviceValues.Check(tcp.OpenCommunication());
+        // Keep protocol-level handshakes (e.g. Keyence CR/CC). The physical
+        // FX programming port explicitly requires PipeSerialPort in Open().
+        DeviceValues.Check(client is HslCommunication.Profinet.Melsec.MelsecFxSerial
+            ? tcp.OpenCommunication() : client.Open());
     }
 }

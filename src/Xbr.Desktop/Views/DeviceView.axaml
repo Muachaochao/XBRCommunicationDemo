@@ -114,8 +114,8 @@
               <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
             </StackPanel>
             <StackPanel Spacing="4" Width="74" Grid.Column="2" IsVisible="{Binding HasStation}">
-                <TextBlock Text="站号" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}"/>
+                <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
+                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="ClientStation"/>
               </StackPanel>
               <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="10">
                 <arc:Button Variant="Primary" Command="{Binding ConnectCommand}" x:Name="ConnectButton" Size="Medium" IsVisible="{Binding !IsConnected}" IsEnabled="{Binding CanEditConnection}">
@@ -278,12 +278,14 @@
                     <WrapPanel Classes="fields" IsVisible="{Binding IsRtu}">
                       <StackPanel Spacing="4" Width="110" IsVisible="{Binding HasSeries}" IsEnabled="{Binding !IsServerRunning}"><TextBlock Text="PLC 型号" Classes="caption"/><ComboBox ItemsSource="{Binding SeriesNames}" SelectedItem="{Binding PlcSeries, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
                       <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
-                      <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}" IsVisible="{Binding HasSerialStation}"/>
+                      <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}"/>
                       <CheckBox Content="校验 CRC16" IsChecked="{Binding CheckCrc}" IsVisible="{Binding UsesCrc}"/>
                     </WrapPanel>
                     <WrapPanel Classes="fields" IsVisible="{Binding IsFins}">
                       <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="本地节点 SA1" Classes="caption"/><TextBox Text="{Binding SourceNode}" /></StackPanel>
-                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="目标节点 DA1" Classes="caption"/><TextBox Text="{Binding DestinationNode}" /></StackPanel>
+                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="目标节点 DA1" Classes="caption"/><TextBox Text="{Binding DestinationNode}" PlaceholderText="自动" /></StackPanel>
+                      <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="网关数 GCT" Classes="caption"/><TextBox Text="{Binding GatewayCount}" /></StackPanel>
+                      <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="服务号 SID" Classes="caption"/><TextBox Text="{Binding ServiceId}" /></StackPanel>
                       <StackPanel Spacing="4" Width="138">
                         <TextBlock Text="PLC 系列" Classes="caption"/>
                         <ComboBox ItemsSource="{Binding FinsTypes}" SelectedIndex="{Binding FinsType, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
@@ -292,7 +294,7 @@
                         <TextBlock Text="目标单元 DA2" Classes="caption"/>
                         <TextBox Text="{Binding FinsUnit}"/>
                       </StackPanel>
-                      <CheckBox Content="接收至空" IsChecked="{Binding ReceiveUntilEmpty}"/>
+                      <CheckBox Content="接收至空" IsVisible="{Binding !IsOmronUdp}" IsChecked="{Binding ReceiveUntilEmpty}"/>
                     </WrapPanel>
                     <StackPanel Spacing="4" Width="180" IsVisible="{Binding IsFanuc}" HorizontalAlignment="Left">
                       <TextBlock Text="字符串编码" Classes="caption"/>

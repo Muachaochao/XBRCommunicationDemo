@@ -1,0 +1,250 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Xbr.Communication;
+using Xbr.Desktop.Models;
+
+namespace Xbr.Desktop.ViewModels;
+
+public sealed record ServerChoice(DeviceNode Page)
+{
+    private readonly int driverIndex = PlcDrivers.Find(Page.Key);
+    public string Title => driverIndex >= 0 ? PlcDrivers.All[driverIndex].Label : Page.Key switch
+    {
+        "FormModbusServer" => "Modbus TCP",
+        "FormMqttServer" => "MQTT",
+        "FormWebsocketServer" => "WebSocket",
+        "FormAbbServer" => "ABB Web API",
+        "FormIEC104Server" => "IEC 60870-5-104",
+        "FormFanucCncServer" => "FANUC 0i CNC",
+        "FormTcpServer" => "TCP / UDP 调试",
+        _ => Page.Label
+    };
+
+    public bool Matches(string normalized) => DeviceCatalog.NormalizeQuery(
+        $"{Title} {Page.Key} {Page.Label} {Page.Group}").Contains(normalized, StringComparison.OrdinalIgnoreCase);
+}
+
+public sealed partial class ServerInstance(MainViewModel session) : ObservableObject
+{
+    private readonly Stopwatch uptime = new();
+    public MainViewModel Session { get; } = session;
+    [ObservableProperty] private string duration = "—";
+    [ObservableProperty] private string endpoint = "";
+    [ObservableProperty] private string summary = "";
+    [ObservableProperty] private string online = "";
+    [ObservableProperty] private string received = "";
+    [ObservableProperty] private string sent = "";
+    public bool SupportsTraffic => Session.HasServerCounters;
+    [ObservableProperty] private string state = "";
+    [ObservableProperty] private bool canStop;
+    [ObservableProperty] private bool canRestart;
+    [ObservableProperty] private bool canPair;
+
+    internal void Refresh()
+    {
+        if (Session.IsServerRunning && !uptime.IsRunning) uptime.Restart();
+        if (!Session.IsServerRunning && uptime.IsRunning) uptime.Reset();
+        var elapsed = uptime.Elapsed;
+        Duration = uptime.IsRunning ? $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}" : "—";
+        Endpoint = Session.ListenerEndpoint;
+        (Online, Received, Sent) = Session.ListenerStats();
+        Summary = !Session.IsServerRunning ? "已停止" : !SupportsTraffic ? Session.ServerStatus :
+            $"在线  {Online}     RX  {Received} 帧     TX  {Sent} 帧";
+        State = Session.IsServerRunning ? "运行中" : Session.HasError ? "异常" : "已停止";
+        CanStop = Session.IsServerRunning && !Session.IsBusy;
+        CanRestart = Session.Page.IsServer && Session.LoopbackOnly && Session.CanQuickStart;
+        CanPair = CanStop && Session.LocalClientForm != null;
+    }
+}
+
+public sealed partial class ServerCenterViewModel : ObservableObject
+{
+    private readonly ServerChoice[] choices = DeviceCatalog.Pages.Values
+        .Where(page => page.IsServer && page.IsNative).Select(page => new ServerChoice(page)).ToArray();
+    public ObservableCollection<ServerInstance> Instances { get; } = [];
+    [ObservableProperty] private ServerInstance? selected;
+    [ObservableProperty] private ServerChoice? choice;
+    [ObservableProperty] private ServerChoice[] matches = [];
+    [ObservableProperty] private string search = "";
+    [ObservableProperty] private string port = "";
+    [ObservableProperty] private bool hasError;
+    [ObservableProperty] private string notice = "新服务仅监听本机，可同时运行多个相同协议的实例。";
+    [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private int filter;
+    [ObservableProperty] private ServerInstance[] rows = [];
+    public bool Empty => Instances.Count == 0;
+    public bool NoRows => Rows.Length == 0;
+    public string EmptyTitle => Empty ? "选择协议，启动第一台模拟器" : Filter == 1 ? "暂无运行中的服务" : "暂无已停止的服务";
+
+    partial void OnFilterChanged(int value) => FilterInstances();
+    private void FilterInstances()
+    {
+        var rows = Instances.Where(item => Filter == 0 || item.Session.IsServerRunning == (Filter == 1)).ToArray();
+        if (!rows.SequenceEqual(Rows))
+        {
+            var selected = Selected;
+            Rows = rows;
+            Selected = selected != null && rows.Contains(selected) ? selected : rows.FirstOrDefault();
+        }
+        OnPropertyChanged(nameof(NoRows));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(Empty));
+        OnPropertyChanged(nameof(RunningLabel));
+    }
+    public string CatalogTitle => $"协议  ·  {Matches.Length} / {choices.Length}";
+    public string RunningLabel => $"{Instances.Count(row => row.Session.IsServerRunning)} 个运行中";
+    public bool HasChoice => Choice != null;
+    public bool HasSelection => Selected != null;
+    public bool NoMatches => Matches.Length == 0;
+    public event Action<MainViewModel, bool>? AddDocument;
+    public event Action<MainViewModel>? ShowDocument;
+    private bool closing;
+
+    public ServerCenterViewModel()
+    {
+        Matches = choices;
+        Choice = choices.FirstOrDefault(x => x.Page.Key == "FormModbusServer") ?? choices.FirstOrDefault();
+    }
+
+    partial void OnSelectedChanged(ServerInstance? value) => OnPropertyChanged(nameof(HasSelection));
+    partial void OnChoiceChanged(ServerChoice? value) => OnPropertyChanged(nameof(HasChoice));
+    partial void OnSearchChanged(string value)
+    {
+        var previous = Choice;
+        var input = DeviceCatalog.NormalizeQuery(value ?? "");
+        Matches = input.Length == 0 ? choices : choices.Where(choice => choice.Matches(input)).ToArray();
+        Choice = previous != null && Matches.Contains(previous) ? previous : Matches.FirstOrDefault();
+        OnPropertyChanged(nameof(CatalogTitle));
+        OnPropertyChanged(nameof(NoMatches));
+    }
+
+    internal void Observe(MainViewModel vm)
+    {
+        var row = Instances.FirstOrDefault(item => item.Session == vm);
+        var added = false;
+        if (row == null)
+        {
+            if (!vm.Page.IsServer && !vm.IsServerRunning) return;
+            row = new ServerInstance(vm);
+            Instances.Add(row);
+            added = true;
+        }
+        var previous = row.State;
+        row.Refresh();
+        if (added || previous != row.State) FilterInstances();
+    }
+
+    internal void Release(MainViewModel vm)
+    {
+        var row = Instances.FirstOrDefault(item => item.Session == vm);
+        if (row != null && Instances.Remove(row)) FilterInstances();
+    }
+
+    public void Refresh()
+    {
+        foreach (var item in Instances) item.Refresh();
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        if (closing || IsBusy) return;
+        IsBusy = true;
+        HasError = false;
+        try { await action(); }
+        catch (Exception error) { HasError = true; Notice = error.GetBaseException().Message; }
+        finally { IsBusy = false; Refresh(); }
+    }
+
+    [RelayCommand]
+    private Task Create() => Run(async () =>
+    {
+        if (Choice is not { } choice) throw new InvalidOperationException("请先选择协议。");
+        int? requested = null;
+        if (!string.IsNullOrWhiteSpace(Port))
+        {
+            if (!int.TryParse(Port, out var port) || port is < 1 or > 65535)
+                throw new ArgumentException("端口范围为 1 至 65535，留空时自动分配。");
+            requested = port;
+        }
+        var server = new MainViewModel(choice.Page);
+        bool added = false;
+        try
+        {
+            if (requested.HasValue && Instances.Any(item => item.Session.IsServerRunning &&
+                item.Session.ServerPort == requested.Value.ToString() && item.Session.IsUdp == server.IsUdp))
+                throw new InvalidOperationException($"端口 {requested} 已有服务在运行。请更换端口或留空。");
+            await server.CreateLocalListenerAsync(requested);
+            if (closing || AddDocument == null) return;
+            AddDocument(server, false);
+            added = true;
+            if (Filter == 2) Filter = 0;
+            Selected = Instances.Single(row => row.Session == server);
+            Notice = $"{choice.Title}  ·  已启动  {server.ServerStatus}";
+        }
+        finally { if (!added) await server.CloseAsync(); }
+    });
+
+    [RelayCommand]
+    private void OpenSettings()
+    {
+        if (!closing && Choice != null && AddDocument != null)
+            AddDocument(new MainViewModel(Choice.Page), true);
+    }
+
+    [RelayCommand]
+    private void Show()
+    {
+        if (Selected == null) return;
+        Selected.Session.ShowListenerSettings();
+        ShowDocument?.Invoke(Selected.Session);
+    }
+
+    [RelayCommand]
+    private void Inspect(string section)
+    {
+        if (Selected is not { SupportsTraffic: true } row) return;
+        row.Session.ServerPane = section == "log" ? 4 : 2;
+        Show();
+    }
+
+    [RelayCommand]
+    private Task Pair() => Run(async () =>
+    {
+        if (Selected is not { CanPair: true } row || AddDocument == null) return;
+        var client = row.Session.CreateLocalClient();
+        AddDocument(client, true);
+        await client.ConnectCommand.ExecuteAsync(null);
+        if (!client.IsConnected) throw new InvalidOperationException(client.LastAction);
+        await row.Session.RegisterLocalClientAsync(client);
+        Notice = $"已连接 {client.DeviceTitle}  ·  {client.Host}:{client.Port}";
+    });
+
+    [RelayCommand]
+    private Task Stop() => Run(async () =>
+    {
+        if (Selected is not { CanStop: true } row) return;
+        if (Filter == 1) Filter = 0;
+        await row.Session.StopServerCommand.ExecuteAsync(null);
+        if (row.Session.HasError) throw new InvalidOperationException(row.Session.LastAction);
+        Notice = $"已停止 {row.Session.DeviceTitle}  ·  {row.Session.ServerPort}";
+    });
+
+    [RelayCommand]
+    private Task Restart() => Run(async () =>
+    {
+        if (Selected is not { CanRestart: true } row) return;
+        if (Filter == 2) Filter = 0;
+        await row.Session.StartServerCommand.ExecuteAsync(null);
+        if (!row.Session.IsServerRunning) throw new InvalidOperationException(row.Session.LastAction);
+        Notice = $"已启动 {row.Session.DeviceTitle}  ·  {row.Session.ServerStatus}";
+    });
+
+    internal async Task ShutdownAsync()
+    {
+        closing = true;
+        await Task.WhenAll(new[]{CreateCommand.ExecutionTask,PairCommand.ExecutionTask,
+            StopCommand.ExecutionTask,RestartCommand.ExecutionTask}.OfType<Task>());
+    }
+}

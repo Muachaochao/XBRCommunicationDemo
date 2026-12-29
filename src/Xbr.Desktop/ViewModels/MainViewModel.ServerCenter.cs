@@ -1,0 +1,154 @@
+using Xbr.Desktop.Models;
+
+namespace Xbr.Desktop.ViewModels;
+
+public partial class MainViewModel
+{
+    private readonly HashSet<MainViewModel> localClients = [];
+    private MainViewModel? pairedServer;
+
+    internal async Task RegisterLocalClientAsync(MainViewModel client)
+    {
+        // The user can close a server while an asynchronous handshake is active.
+        if (closing || !IsServerRunning || IsBusy || client.closing || !client.IsConnected)
+        {
+            if (!client.closing && client.IsConnected) await client.Disconnect();
+            throw new InvalidOperationException("本机服务或客户端已关闭。");
+        }
+        client.pairedServer = this;
+        localClients.Add(client);
+    }
+
+    private void ReleasePair()
+    {
+        pairedServer?.localClients.Remove(this);
+        pairedServer = null;
+    }
+
+    private async Task DisconnectLocalClientsAsync()
+    {
+        foreach (var client in localClients.ToArray())
+        {
+            if (client.closing) continue;
+            await client.StopSearch();
+            if (client.pending != null) await client.pending.Task;
+            // Disconnecting and manually reusing the client breaks its link to
+            // this server. Never stop the user's subsequent connection.
+            if (client.pairedServer != this || client.closing || !client.IsConnected) continue;
+            await client.Disconnect();
+            if (!client.IsConnected) client.Log("配套虚拟服务器已停止。");
+        }
+    }
+
+    // The center can only start fresh loopback listeners. It never replays a
+    // bookmark, accesses a physical serial device, or starts a saved expression.
+    internal async Task CreateLocalListenerAsync(int? port)
+    {
+        if (!Page.IsServer || !CanQuickStart || port is < 1 or > 65535)
+            throw new InvalidOperationException("服务端启动条件不满足。");
+        LoopbackOnly = true;
+        ServerIpv6 = false;
+        if (port is int number)
+        {
+            ServerPort = number.ToString();
+            await Run(StartServerCore);
+        }
+        else await Run(StartDemoServer);
+        if (!IsServerRunning) throw new InvalidOperationException(LastAction);
+    }
+
+    internal bool HasServerCounters => ShowRegisterTabs && !IsCjt;
+    internal (string Peers, string Received, string Sent) ListenerStats()
+    {
+        if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        var snapshot = simulationServer.Traffic.Counters;
+        var peers = ServerTransportIndex == 1 ? "—" : simulationServer.Traffic.Peers().Length.ToString();
+        return (peers, snapshot.Received.ToString("N0"), snapshot.Sent.ToString("N0"));
+    }
+
+    internal string ListenerEndpoint
+    {
+        get
+        {
+            if (IsServerRunning) return ServerStatus;
+            string mode = IsTerminal ? (IsUdp ? "UDP" : "TCP") : ServerTransports[ServerTransportIndex];
+            return $"{mode}  ·  {ServerPort}" + (HasSecondPort ? $" / {ServerSecondaryPort}" : "");
+        }
+    }
+
+    internal string? LocalClientForm
+    {
+        get
+        {
+            if (!LoopbackOnly || IsHyundai) return null;
+            if (IsTerminal) return "FormTcpDebug";
+            if (IsModbus)
+            {
+                if (ServerRtuOverTcp) return ServerMappingIndex == 0 ? "FormModbusRtuOverTcp" : null;
+                return ServerTransportIndex == 1 || (HasSecondPort && IsModbusUdp) ? "FormModbusUdp" : "FormModbus";
+            }
+            if (Driver != null) return Driver.Form;
+            if (!Page.IsServer) return Page.Key;
+            return Page.Key switch
+            {
+                "FormMqttServer" => "FormMqttClient",
+                "FormWebsocketServer" => "FormWebsocketClient",
+                "FormAbbServer" => "FormABBWebApi",
+                "FormFanucCncServer" => "FormCncFanuc",
+                "FormIEC104Server" => "FormIEC104",
+                _ => null
+            };
+        }
+    }
+
+    internal MainViewModel CreateLocalClient()
+    {
+        if (!IsServerRunning || IsBusy || LocalClientForm is not { } key)
+            throw new InvalidOperationException("请选择正在运行的本机服务。");
+        var vm = new MainViewModel(DeviceCatalog.Page(key));
+        if (vm.HasSeries) vm.PlcSeries = PlcSeries;
+        if (vm.IsSerial) vm.SerialKindIndex = 1;
+        if (vm.Terminal != null) vm.Terminal.Transport = IsUdp ? 1 : 0;
+        vm.Host = ServerIpv6 ? "::1" : "127.0.0.1";
+        vm.Port = vm.IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
+        vm.Station = ServerStation;
+        vm.FormatIndex = ServerFormatIndex;
+        vm.StringReverse = ServerStringReverse;
+        vm.SumCheck = SumCheck;
+        vm.FrameFormat = FrameFormat;
+        vm.LinkWait = LinkWait;
+        vm.UseKeyenceStation = UseKeyenceStation;
+        vm.FxNewVersion = FxNewVersion;
+        vm.ReaderBlockSize = ReaderBlockSize;
+        if (vm.IsModbus) vm.ServerMappingIndex = vm.AddressMappingIndex = ServerMappingIndex;
+        if (vm.IsDlt) vm.MeterFe = ServerMeterFe;
+        if (vm.IsIec) vm.IecCount = IecCount;
+        if (vm.IsAbb)
+        {
+            // Credentials generated for this local simulator stay in memory.
+            vm.RobotUser = RobotUser;
+            vm.RobotPassword = RobotPassword;
+        }
+        if (vm.IsMessaging)
+        {
+            vm.MessageUser = MessageUser;
+            vm.MessagePassword = MessagePassword;
+            vm.MessagePath = MessagePath;
+        }
+        if (vm.IsIndustrial || vm.IsModbus)
+        {
+            vm.Address = vm.BatchAddress = vm.SearchAddress = vm.InitialAddress;
+            if (vm.IsDlt) vm.MeterIdentifiers = vm.Address;
+        }
+        return vm;
+    }
+
+    public void ShowListenerSettings()
+    {
+        if (IsIec) IecTab = 1;
+        else if (IsCnc) CncTab = 1;
+        else if (IsRobot) RobotTab = 1;
+        else if (IsMessaging) MessageTab = 1;
+        else if (ShowRegisterTabs) SelectedTab = ServerTab;
+    }
+}

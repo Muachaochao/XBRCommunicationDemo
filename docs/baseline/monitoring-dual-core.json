@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "startedAt": "2026-12-29T18:18:04.1900638+08:00",
+  "endedAt": "2026-12-29T18:18:27.0347541+08:00",
+  "durationSeconds": 20,
+  "connectionCount": 10,
+  "tagCount": 20,
+  "intervalMs": 500,
+  "rounds": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+  ],
+  "totalRounds": 400,
+  "totalRequests": 8000,
+  "failureCount": 0,
+  "failures": [],
+  "latencyMs": {
+    "min": 0.9058,
+    "p50": 2.74,
+    "p95": 4.56,
+    "max": 190.6377,
+    "precision": 0.01
+  },
+  "hardware": {
+    "processor": "Intel(R) Core(TM) i7-14650HX",
+    "logicalProcessors": 2,
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "runtime": "10.0.16",
+    "library": "13.0.4",
+    "log": "counters only"
+  },
+  "process": {
+    "seconds": 22.84,
+    "totalRequests": 8000,
+    "failures": 0,
+    "privateMemoryMb": 32.84,
+    "workingSetMb": 62.98,
+    "lastGcHeapMb": 4.78,
+    "handles": 391,
+    "threads": 20,
+    "cpuMs": 1625
+  },
+  "samples": [
+    {
+      "seconds": 2.29,
+      "totalRequests": 0,
+      "failures": 0,
+      "privateMemoryMb": 13.66,
+      "workingSetMb": 37,
+      "lastGcHeapMb": 0,
+      "handles": 351,
+      "threads": 12,
+      "cpuMs": 234
+    },
+    {
+      "seconds": 22.83,
+      "totalRequests": 8000,
+      "failures": 0,
+      "privateMemoryMb": 33.03,
+      "workingSetMb": 62.99,
+      "lastGcHeapMb": 4.78,
+      "handles": 391,
+      "threads": 20,
+      "cpuMs": 1625
+    }
+  ]
+}

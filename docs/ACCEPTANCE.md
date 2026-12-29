@@ -11,9 +11,13 @@
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
 | 原生入口 | 174 项通信示例核对本机交互，4 项本地工具核对转换结果。关闭后无连接或采集 | [178/178，另有 60 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [46/46 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png) |
+| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [98 个客户端、258 项](baseline/published-defaults.tsv) |
+| PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [89 个窗体、595 次按钮操作、683 个请求和 683 个应答](baseline/published-plc.json) |
+| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [159 个窗体、1,197 个共同字段、96 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 协议分支 | .NET Framework 4.8.1 的 HSL 调用与新服务结果和报文可比 | [23/23](baseline/modbus-matrix.json)，含异常响应、超时、站号恢复与取消 |
-| 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [15/15](baseline/monitoring-integration.json) |
+| 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [17/17](baseline/monitoring-integration.json) |
 | PLC 模拟器 | 协议握手、远端和本地读写、禁写、重连、收发报文、数组、载码体及范围校验 | [198/198](baseline/server-simulation.json) |
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
 | IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
@@ -28,17 +32,24 @@
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
 | 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |
+| 限制线程池并发 | 设置 `DOTNET_PROCESSOR_COUNT=2`，10 条连接各 20 点，20 秒内各至少 32 轮，0 失败 | [每条 40 轮、8,000 个请求](baseline/monitoring-dual-core.json)，验证 Modbus 异步采集。限制的是 .NET 可见处理器数量 |
 | 30 分钟压力 | 10 条连接，每条 20 个点，目标间隔 500 ms，0 失败 | [35,521 轮、710,420 个请求](baseline/monitoring-soak.json)，单连接一轮扫描 P50 2.72 ms、P95 5.37 ms |
 
 各套用例存在交集，不能将总数相加作为协议覆盖率。验收在独立回环端口执行。EFORT、ABB、KUKA 等场景使用协议应答样本，串口协议通过网络管道联调，未使用实体串口或现场设备。
 
 ## 复测
 
-在仓库根目录执行下列命令。完整复测需要本地原版 EXE 和完整依赖，准备步骤见 [README](../README.md)。测试脚本会更新服务测试 JSON，加 `-Baseline` 时还会更新界面截图、入口表和成功的发布版对照记录。使用 `-SkipPublished` 可明确跳过 EXE 按钮对照。
+在仓库根目录执行下列命令。完整复测需要本地原版 EXE 和完整依赖，准备步骤见 [README](../README.md)。测试脚本会更新服务测试 JSON，加 `-Baseline` 时还会更新界面截图、入口表和成功的发布版对照记录。使用 `-SkipPublished` 可跳过 EXE 的默认值、XML 和按钮对照。
 
 ```powershell
 .\tools\Test-Workbench.ps1
+dotnet run --project probes/DesktopSmoke -- --servers
+dotnet run --project probes/DesktopSmoke -- --server-matrix
+dotnet run --project probes/DesktopSmoke -- --bookmarks
+dotnet run --project probes/DesktopSmoke -- --device-xml --classic-xml
+dotnet run --project probes/DesktopSmoke -- --defaults
 dotnet run --project probes/DesktopSmoke -- --published
+dotnet run --project probes/DesktopSmoke -- --plc
 dotnet run --project probes/DesktopSmoke -- --matrix
 dotnet run --project probes/DesktopSmoke -- --meters
 dotnet run --project probes/DesktopSmoke -- --iec
@@ -49,6 +60,7 @@ dotnet run --project probes/DesktopSmoke -- --freedom
 dotnet run --project probes/DesktopSmoke -- --cjt
 dotnet run --project probes/DesktopSmoke -- --plc-options
 dotnet run -c Release --project probes/DesktopSmoke -- --timings
+dotnet run -c Release --project probes/DesktopSmoke -- --desktop-soak 28800 artifacts/ui-simulation-soak8h.json
 dotnet run --project probes/MonitoringSoak -- 28800 10 20 500 artifacts/monitoring-soak-8h.json
 ```
 
@@ -78,7 +90,7 @@ dotnet run --project probes/MonitoringSoak -- 28800 10 20 500 artifacts/monitori
 7. 成功结果、错误码、关键提示及按钮可用状态一致。UI 文案或流程改善必须记录为显式差异。
 
 报文对比只允许归一化事先列明的事务 ID、时间戳等动态字段。地址、站号、功能码、数据载荷不能忽略。
-写入对比必须在模拟器或明确的测试设备执行，新旧程序各自恢复相同初始状态后测试。
+[PLC 对照规则](PLC-MIGRATION.md#原版-exe-对照)记录了 EtherNet/IP 仅允许归一化的两个字段。写入对比必须在模拟器或明确的测试设备执行，新旧程序各自恢复相同初始状态后测试。
 
 ## 未完成的整体验收
 

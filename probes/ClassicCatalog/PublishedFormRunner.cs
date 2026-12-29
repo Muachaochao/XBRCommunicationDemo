@@ -9,13 +9,71 @@ using System.Windows.Forms;
 
 // Only the original form in the installed executable supplies the controls and click handlers.
 // Run on an isolated STA with no saved devices and a loopback address supplied by DesktopSmoke.
-internal static class PublishedModbus
+internal static class PublishedFormRunner
 {
     private static int dialogCount;
-    private static T Child<T>(Control root, string name) where T : Control =>
-        root.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(root) as T
-            ?? root.Controls.Find(name, true).OfType<T>().FirstOrDefault()
-            ?? throw new InvalidOperationException(root.Name + " lacks " + name);
+    private static T Child<T>(Control root, string name) where T : Control
+    {
+        // Siemens type-specific forms inherit the connection controls as private
+        // fields. Nested tabs also contain unrelated buttons named button1.
+        for (var type = root.GetType(); type != null && typeof(Control).IsAssignableFrom(type); type = type.BaseType)
+        {
+            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.NonPublic | BindingFlags.Public);
+            if (field?.GetValue(root) is T item) return item;
+        }
+        var matches = root.Controls.Find(name, true).OfType<T>().ToArray();
+        return matches.Length == 1 ? matches[0] : throw new InvalidOperationException($"{root.Name}: found {matches.Length} controls named {name}");
+    }
+
+
+    // Only read numeric protocol settings from fresh form constructors. Never
+    // call LoadXmlParameter or copy IPs, machine COM names or credentials.
+    public static void Defaults(Type type, string flags)
+    {
+        using var form = (Form)Activator.CreateInstance(type);
+        string key = type.Name;
+        string port, station = "-", baud = "-", data = "-", stop = "-", parity = "-";
+        if (key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
+            port = Child<TextBox>(form, "textBox2").Text;
+        else
+        {
+            var pipe = Child<Control>(form, "pipeSelectControl1");
+            string Option(string name) => pipe.GetType().GetProperty(name).GetValue(pipe).ToString();
+            port = Option(flags.Contains("U") ? "UdpPortText" : "TcpPortText");
+            if (flags.Contains("C"))
+            {
+                baud = Option("SerialBaudRate");
+                data = Option("SerialDataBits");
+                stop = Option("SerialStopBits");
+                parity = Option("SerialParity");
+            }
+        }
+        if (flags.Contains("S"))
+        {
+            string field;
+            switch (key)
+            {
+                case "FormRkcTemperatureController":
+                case "FormOmronHostLinkCMode":
+                case "FormOmronHostLinkCModeOverTcp":
+                case "FormOmronHostLinkOverTcp": field = "textBox1"; break;
+                case "FormKeyenceNanoSerial":
+                case "FormKeyenceNanoSerialOverTcp": field = "textBox3"; break;
+                case "FormDigitronCPL":
+                case "FormEstunTcp":
+                case "FormXinJEInternalTcp":
+                case "FormOmronHostLink": field = "textBox_station"; break;
+                default: field = "textBox15"; break;
+            }
+            station = Child<TextBox>(form, field).Text;
+        }
+        if (!ushort.TryParse(port, out _) || (station != "-" && !byte.TryParse(station, out _)) ||
+            (baud != "-" && (!int.TryParse(baud, out _) || !byte.TryParse(data, out _) ||
+                (stop != "1" && stop != "1.5" && stop != "2"))))
+            throw new InvalidOperationException($"Invalid published defaults for {key}");
+        Console.WriteLine($"DEFAULT {key}\t{port}\t{station}\t{baud}\t{data}\t{stop}\t{parity}");
+    }
+
     private static void Set(Control root, string name, string value)
     {
         var field = Child<Control>(root, name);
@@ -65,14 +123,25 @@ internal static class PublishedModbus
         } while (!button.Enabled && name != "button1" && name != "button2");
     }
 
-    public static int Run(Assembly assembly, int port, int format)
+    public static int Run(Assembly assembly, int port, int format, string target = "FormModbus")
     {
+        if (target != "FormModbus" && !DeviceUiStep.Devices.ContainsKey(target))
+            throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         var settings = assembly.GetType("HslCommunicationDemo.Program", true).GetProperty("Settings");
         settings.SetValue(null, Activator.CreateInstance(settings.PropertyType));
         assembly.GetType("HslCommunicationDemo.FormMain", true).GetField("WriteSuccessNotShowWindow").SetValue(null, true);
-        using var form = (Form)Activator.CreateInstance(assembly.GetType("HslCommunicationDemo.FormModbus", true));
+        var ns = target switch
+        {
+            "FormFanucRobot" => "HslCommunicationDemo.Robot",
+            "FormOmronHostLink" or "FormOmronHostLinkOverTcp" => "HslCommunicationDemo.PLC.Omron",
+            "FormCimonHmiProtocol" => "HslCommunicationDemo.PLC.Cimon",
+            "FormWeConModbusRtu" => "HslCommunicationDemo.PLC.WeCon",
+            "FormInvtModbusRtu" => "HslCommunicationDemo.PLC.Invt",
+            _ => "HslCommunicationDemo"
+        };
+        using var form = (Form)Activator.CreateInstance(assembly.GetType(ns + "." + target, true));
         form.ShowInTaskbar = false;
         form.Opacity = 0;
         form.StartPosition = FormStartPosition.Manual;
@@ -85,7 +154,8 @@ internal static class PublishedModbus
                 dialogCount++;
                 dialog.ShowInTaskbar = false;
                 dialog.Opacity = 0;
-                Console.Error.WriteLine(dialog.Text + " " + string.Join(" ", dialog.Controls.Cast<Control>().Select(c => c.Text)));
+                var message = dialog.Controls.Find("label1", true).FirstOrDefault()?.Text ?? dialog.Text;
+                Console.Error.WriteLine(message);
                 dialog.Close();
             }
         };
@@ -93,7 +163,7 @@ internal static class PublishedModbus
         Exception failure = null;
         form.Shown += (_, _) => form.BeginInvoke(new Action(() =>
         {
-            try { Drive(form, port, format); }
+            try { Drive(form, port, format, target); }
             catch (Exception error) { failure = error; }
             finally { form.Close(); }
         }));
@@ -102,19 +172,55 @@ internal static class PublishedModbus
         return 0;
     }
 
-    private static void Drive(Form form, int port, int format)
+    private static void Drive(Form form, int port, int format, string target)
     {
-        var pipe = Child<Control>(form, "pipeSelectControl1");
-        Set(pipe, "textBox_tcp_ip", "127.0.0.1");
-        Set(pipe, "textBox_tcp_port", port.ToString());
-        Set(form, "textBox15", "1");
-        Child<ComboBox>(form, "comboBox1").SelectedIndex = format;
+        if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target == "FormMelsecCipNet" || target == "FormFanucRobot")
+        {
+            Set(form, target == "FormFanucRobot" ? "textBox1" : "textBox_ip", "127.0.0.1");
+            Set(form, "textBox2", port.ToString());
+        }
+        else
+        {
+            var pipe = Child<Control>(form, "pipeSelectControl1");
+            bool udp = target == "FormMelsecUdp" || target == "FormMelsecAsciiUdp" || target == "FormOmronUdp" || target == "FormYASKAWAMemobusUdpNet";
+            // Serial protocols are run through the original TCP pipe. Never
+            // open, probe, or send data to the physical COM device.
+            var transport = udp ? "udp" : "tcp";
+            Child<ComboBox>(pipe, "comboBox_pipe_select").SelectedIndex = udp ? 1 : 0;
+            Set(pipe, $"textBox_{transport}_ip", "127.0.0.1");
+            Set(pipe, $"textBox_{transport}_port", port.ToString());
+            if (Child<Control>(pipe, $"textBox_{transport}_ip").Text != "127.0.0.1" ||
+                Child<ComboBox>(pipe, "comboBox_pipe_select").SelectedIndex != (udp ? 1 : 0) ||
+                pipe.GetType().GetProperty("SettingPipe").GetValue(pipe).ToString() != (udp ? "UdpPipe" : "TcpPipe"))
+                throw new InvalidOperationException("Loopback host was not retained");
+        }
+        if (target == "FormModbus")
+        {
+            Set(form, "textBox15", "1");
+            Child<ComboBox>(form, "comboBox1").SelectedIndex = format;
+        }
         Press(form, "button1");
         if (!(SynchronizationContext.Current is WindowsFormsSynchronizationContext))
             throw new InvalidOperationException("No STA message loop");
         var operations = Child<Control>(form, "userControlReadWriteOp1");
+        var wait = Stopwatch.StartNew();
+        while (!operations.Enabled && wait.ElapsedMilliseconds < 2000) { Application.DoEvents(); Thread.Sleep(2); }
         if (!operations.Enabled) throw new InvalidOperationException("Connect failed");
-        foreach (var step in ModbusUiStep.ForFormat(format))
+        if (target == "FormFanucRobot")
+        {
+            var readTab = Child<TabPage>(form, "tabPage2");
+            ((TabControl)readTab.Parent).SelectedTab = readTab;
+            Application.DoEvents();
+        }
+        if (target != "FormModbus")
+        {
+            string read = Child<ComboBox>(operations, "comboBox_read_address").Text;
+            string write = Child<ComboBox>(operations, "comboBox_write_address").Text;
+            string batch = target is "FormFanucRobot" or "FormMelsecCipNet" ? "-" : Child<Control>(Child<Control>(form, "batchReadControl1"), "textBox_address").Text;
+            Console.WriteLine($"PRESET {read}\t{write}\t{batch}");
+        }
+        foreach (var step in target == "FormModbus" ? DeviceUiStep.ForFormat(format) : DeviceUiStep.ForPlc(target))
         {
             string value;
             if (step.Type == "String")

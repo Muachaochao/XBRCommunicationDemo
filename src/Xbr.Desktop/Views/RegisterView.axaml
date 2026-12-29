@@ -286,12 +286,13 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <WrapPanel Classes="fields">
+                <TextBox Width="155" Text="{Binding CurveCaption}" MaxLength="64" PlaceholderText="图表标题" AutomationProperties.Name="图表标题"/>
                 <CheckBox Content="平滑曲线" IsChecked="{Binding CurveSmooth}"/>
                 <TextBlock Text="线宽" Classes="caption"/>
                 <NumericUpDown Width="90" Value="{Binding CurveStrokeWidth, Mode=TwoWay}" Minimum="1" Maximum="8" Increment="0.5"/>
                 <TextBlock Text="时间窗 / 分钟" Classes="caption"/>
                 <TextBox Width="86" Text="{Binding CurveWindowMinutes}"/>
-                <TextBlock Text="0 显示全部，颜色和虚线在数据表中设置" Classes="caption"/>
+                <TextBlock Text="0 显示全部，点表可调线型" Classes="caption"/>
               </WrapPanel>
               <arc:LineChart x:Name="CurveChart" Loaded="CurveReady" Label="{Binding CurveTitle}" ItemsSource="{Binding CurveCategories}" Height="300" ShowLegend="True" Curve="Linear"/>
               <TextBlock Text="{Binding CurveSummary}" TextWrapping="Wrap" Classes="caption"/>

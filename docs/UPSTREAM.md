@@ -16,6 +16,8 @@
 
 | 新实现 | 官方参考源码 |
 |---|---|
+| 设备分组、XML 导入与导出 | DemoDeviceList.cs、HslFormContent.cs、FormSaveList.cs、PipeSelectControl.cs 及各窗体的 LoadXmlParameter / SaveXmlParameter |
+| 虚拟服务器管理 | 各协议 Server 页面和 DemoControl/ServerSettingControl.cs，参考 13.0.4 的同协议多端口实例行为 |
 | 连接参数及保存/恢复 | HslCommunicationDemo/Modbus/FormModbus.cs、FormModbus.Designer.cs |
 | FC23 特殊功能 | HslCommunicationDemo/Modbus/ModbusControl.cs |
 | 站号搜索 | HslCommunicationDemo/Modbus/StationSearchControl.cs |

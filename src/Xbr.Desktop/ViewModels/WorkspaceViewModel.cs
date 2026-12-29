@@ -56,6 +56,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     public int FamilyCount => DeviceCatalog.Groups.Count;
     public int DocumentCount => documents.Count;
     public int ConnectedCount => documents.Count(doc => doc.IsConnected);
+    public ServerCenterViewModel Servers { get; } = new();
     public int ServerCount => documents.Count(doc => doc.IsServerRunning);
     public int MonitoringCount => documents.Count(doc => doc.IsMonitoring || doc.IsPolling);
     public bool HasRecent => Recent.Count != 0;
@@ -117,6 +118,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
             settingsRecovered = true;
             Notify($"工作台配置无法读取，已使用默认值 · {ex.Message}", true);
         }
+        RefreshSaved();
         initialized = true;
         Filter();
     }
@@ -149,18 +151,26 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     public void Track(MainViewModel document)
     {
         if (!documents.Add(document)) return;
+        Servers.Observe(document);
         document.PropertyChanged += DocumentChanged;
+        if (document.BookmarkId != null) RefreshSaved();
         RefreshTotals();
     }
     public void Release(MainViewModel document)
     {
+        Servers.Release(document);
         document.PropertyChanged -= DocumentChanged;
         documents.Remove(document);
+        if (document.BookmarkId != null) RefreshSaved();
         if (ActiveSession == document) ActiveSession = null;
         RefreshTotals();
     }
     private void DocumentChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (sender is MainViewModel vm && args.PropertyName is nameof(MainViewModel.IsServerRunning)
+            or nameof(MainViewModel.ServerStatus) or nameof(MainViewModel.IsBusy) or nameof(MainViewModel.ServerPort)
+            or nameof(MainViewModel.ServerTransportIndex) or nameof(MainViewModel.LoopbackOnly) or nameof(MainViewModel.IsConnected))
+            Servers.Observe(vm);
         if (args.PropertyName is nameof(MainViewModel.IsConnected) or nameof(MainViewModel.IsServerRunning)
             or nameof(MainViewModel.IsMonitoring) or nameof(MainViewModel.IsPolling)) RefreshTotals();
     }
@@ -184,15 +194,16 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
 
     public void Save(MainViewModel document, string name, bool copy = false)
     {
+        name = ValidateSavedName(name);
         var id = copy ? Guid.NewGuid().ToString("N") : document.BookmarkId ?? Guid.NewGuid().ToString("N");
         var bookmark = document.Snapshot(id, name);
         var existing = Saved.FirstOrDefault(item => item.Id == id);
         if (existing != null) Saved.Remove(existing);
         Saved.Insert(0, bookmark);
-        SelectedBookmark = bookmark;
         document.BookmarkId = id;
         document.DisplayName = bookmark.Name;
-        OnPropertyChanged(nameof(HasSaved));
+        SavedQuery = "";
+        RefreshSaved("item:" + id);
         Notify("已保存 · " + bookmark.Name);
         Persist();
     }
@@ -201,7 +212,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     {
         Saved.Remove(bookmark);
         foreach (var document in documents.Where(document => document.BookmarkId == bookmark.Id)) document.BookmarkId = null;
-        OnPropertyChanged(nameof(HasSaved));
+        RefreshSaved();
         Notify("已从保存列表移除 · " + bookmark.Name);
         Persist();
     }
@@ -253,7 +264,6 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     {
         if (DeviceCatalog.Pages.TryGetValue(key, out var page) && page.IsNative) OpenRequested?.Invoke(page, null, true);
     }
-    public void OpenBookmark(ConnectionBookmark bookmark) => OpenRequested?.Invoke(DeviceCatalog.Page(bookmark.Form), bookmark, false);
     public void OpenNode(DeviceNode? node)
     {
         if (node == null) return;

@@ -19,7 +19,7 @@ public static class ConfigurationStore
     }
     public static ConnectionOptions Load(XElement e) {
         string Get(string key,string fallback)=>e.Attribute(key)?.Value ?? fallback;
-        if(e.Attribute("Encrypt")!=null || e.Attribute("Encrypt2")!=null) throw new NotSupportedException("加密配置尚未迁移，请保留原文件并使用原版打开。");
+        if(e.Attributes().Any(a=>a.Name.LocalName is "Encrypt" or "Encrypt2" or "EncryptXml" or "EncryptKeyXml")) throw new NotSupportedException("加密配置尚未迁移，请保留原文件并使用原版打开。");
         if(Get("PipeSetting","TcpPipe")!="TcpPipe") throw new NotSupportedException("当前页面仅支持 TcpPipe。");
         if(Get("Type","FormModbus")!="FormModbus") throw new NotSupportedException("请选择 FormModbus 的设备配置元素。");
         int Optional(string key,int fallback)=>string.IsNullOrWhiteSpace(Get(key,""))?fallback:int.Parse(Get(key,""));

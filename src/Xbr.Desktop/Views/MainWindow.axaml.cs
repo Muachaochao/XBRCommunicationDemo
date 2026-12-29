@@ -22,9 +22,9 @@ public partial class MainWindow : Window
     private readonly DockPane devicePane;
     private readonly DockPane bookmarkPane;
     private readonly DockPane home;
+    private DockPane? serverCenter;
     private readonly Dictionary<DockPane, MainViewModel> documents = [];
     private readonly HashSet<Task> pendingClosures = [];
-    private int nextDocument;
     private bool closing;
     private bool canClose;
     private string initialLayout = "";
@@ -42,6 +42,9 @@ public partial class MainWindow : Window
         explorer = new ExplorerView { DataContext = model };
         launchpad = new HomeView { DataContext = model };
         launchpad.BrowseRequested += Search;
+        launchpad.ServerCenterRequested += OpenServerCenter;
+        model.Servers.AddDocument += AttachServerDocument;
+        model.Servers.ShowDocument += ActivateSession;
         devicePane = Tool("devices", "设备列表", explorer, LucideIconKind.Network);
         bookmarkPane = Tool("saved", "保存列表", new BookmarksView { DataContext = model }, LucideIconKind.Bookmark);
         home = new DockPane("home", "起始页", launchpad)
@@ -76,6 +79,8 @@ public partial class MainWindow : Window
             quickItems.Clear();
         };
         model.OpenRequested += OpenPage;
+        model.SavedSessionRequested += ActivateSession;
+        model.SavedNameChanged += RenameSavedPane;
         model.ThemeRequested += ApplyTheme;
         Workbench.PaneClosed += PaneClosed;
         Workbench.ActivePaneChanged += (_, args) => ActivateDocument(args.Pane);
@@ -105,7 +110,7 @@ public partial class MainWindow : Window
 
     private void ActivateDocument(DockPane? pane)
     {
-        if (pane == null || pane == home) { activeDocument = null; Model.ActiveSession = null; }
+        if (pane == null || pane == home || pane == serverCenter) { activeDocument = null; Model.ActiveSession = null; }
         else if (documents.TryGetValue(pane, out var session))
         {
             activeDocument = pane;
@@ -119,10 +124,43 @@ public partial class MainWindow : Window
         var page = DeviceCatalog.Page(key);
         var vm = new MainViewModel(page);
         if (bookmark != null) vm.Restore(bookmark);
-        var number = ++nextDocument;
+        AttachDocument(vm, true);
+        return vm;
+    }
+
+    private void RenameSavedPane(MainViewModel session)
+    {
+        var pane = documents.FirstOrDefault(pair => pair.Value == session).Key;
+        if (pane != null) pane.Title = UniqueTitle(session.DisplayName, pane);
+    }
+
+    private string UniqueTitle(string title, DockPane? except = null)
+    {
+        string candidate = title;
+        for (int suffix = 2; documents.Keys.Any(other => other != except && other.Title == candidate); suffix++)
+            candidate = $"{title}  ·  {suffix}";
+        return candidate;
+    }
+
+    private void ActivateSession(MainViewModel session)
+    {
+        var pane = documents.FirstOrDefault(pair => pair.Value == session).Key;
+        if (pane != null) { Workbench.Activate(pane); ActivateDocument(pane); }
+    }
+
+    private void AttachServerDocument(MainViewModel session, bool activate)
+    {
+        if (closing) throw new InvalidOperationException("工作台正在关闭。");
+        AttachDocument(session, activate, session.IsServerRunning || !session.Page.IsServer);
+    }
+
+    private void AttachDocument(MainViewModel vm, bool activate, bool showPort = false)
+    {
+        var page = vm.Page;
+        var previous = Workbench.ActivePane;
         var view = new DeviceView { DataContext = vm };
-        var title = vm.DisplayName;
-        if (documents.Values.Any(other => other.DisplayName == title)) title += $"  ·  {number}";
+        var title = showPort ? $"{vm.DeviceTitle}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
+        title = UniqueTitle(title);
         var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
         {
             Icon = Lucide.Geometry(page.IsServer ? LucideIconKind.Server : vm.HasRobotData || vm.IsRobot ? LucideIconKind.Bot : LucideIconKind.Cpu),
@@ -138,11 +176,11 @@ public partial class MainWindow : Window
         Model.Track(vm);
         var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
         Workbench.Open(pane, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
-        Workbench.Activate(pane);
-        ActivateDocument(pane);
+        var selected = activate || previous == null ? pane : previous;
+        Workbench.Activate(selected);
+        ActivateDocument(selected);
         Model.Remember(page);
         Model.Notify($"已打开 {title}  ·  {page.Group}");
-        return vm;
     }
     private async void OpenPage(DeviceNode page, ConnectionBookmark? saved, bool simulate)
     {
@@ -202,17 +240,24 @@ public partial class MainWindow : Window
             var name = session.DisplayName;
             if (copy || session.BookmarkId == null)
             {
-                name = await StudioDialog.Prompt(this, "保存连接", "为连接参数、点表和曲线样式取一个名称。", "保存", name);
+                name = await StudioDialog.Prompt(this, "保存连接", "保存连接、点表和曲线。用英文冒号分组，例如 车间一:一号线:主控。", "保存", name);
                 if (name == null || !documents.ContainsKey(pane)) return;
             }
             Model.Save(session, name, copy);
-            pane.Title = session.DisplayName;
+            pane.Title = UniqueTitle(session.DisplayName, pane);
         }
         catch (Exception ex) { Model.Notify("保存失败 · " + ex.Message, true); }
     }
 
     private async void PaneClosed(object? sender, DockPaneEventArgs e)
     {
+        if (e.Pane != null && e.Pane == serverCenter)
+        {
+            serverCenter.Content = null;
+            serverCenter = null;
+            ActivateDocument(Workbench.ActivePane);
+            return;
+        }
         if (e.Pane == null || !documents.Remove(e.Pane, out var vm)) return;
         Model.Release(vm);
         if (activeDocument == e.Pane) ActivateDocument(Workbench.ActivePane);
@@ -241,6 +286,7 @@ public partial class MainWindow : Window
     }
     public async Task CloseDocumentsAsync()
     {
+        if (serverCenter != null) CloseDocument(serverCenter);
         foreach (var pane in documents.Keys.ToArray()) CloseDocument(pane);
         await Task.WhenAll(pendingClosures.ToArray());
     }
@@ -254,6 +300,7 @@ public partial class MainWindow : Window
         IsEnabled = false;
         try
         {
+            await Model.Servers.ShutdownAsync();
             Model.Layout = Workbench.SaveLayout();
             Model.Persist();
             await CloseDocumentsAsync();
@@ -266,7 +313,11 @@ public partial class MainWindow : Window
                 try { await vm.CloseAsync(); }
                 catch (Exception ex) { Debug.WriteLine(ex); }
             }
+            Model.Servers.AddDocument -= AttachServerDocument;
+            Model.Servers.ShowDocument -= ActivateSession;
             Model.OpenRequested -= OpenPage;
+            Model.SavedSessionRequested -= ActivateSession;
+            Model.SavedNameChanged -= RenameSavedPane;
             Model.ThemeRequested -= ApplyTheme;
             canClose = true;
             Dispatcher.UIThread.Post(Close);
@@ -290,6 +341,7 @@ public partial class MainWindow : Window
         void Add(string id, string label, string group, string detail, Action run, string hint = "", string keys = "") =>
             quickItems.Add(new(id, label, group, detail, NormalizeQuery($"{label} {detail} {keys}"), hint, run));
         Add("find", "查找设备", "工作台", "在左侧设备列表中筛选", () => Search(""), "Ctrl K");
+        Add("servers", "虚拟服务器", "工作台", "管理本机服务、端口与配套客户端", OpenServerCenter, "F6", "模拟器");
         Add("start", "启动本机联调", "工作台", "在新文档中启动模拟器并回读", () => DemoClicked(this, e), "F5");
         Add("home", "起始页", "工作台", "查看常用设备和打开记录", () => HomeClicked(this, e), "Ctrl Home");
         Add("theme", Model.ThemeHint, "工作台", "更改工作台外观", () => Model.ToggleThemeCommand.Execute(null));
@@ -332,6 +384,7 @@ public partial class MainWindow : Window
                     {
                         "find" => LucideIconKind.Search,
                         "start" => LucideIconKind.Play,
+                        "servers" => LucideIconKind.Server,
                         "home" => LucideIconKind.House,
                         "theme" => Model.Dark ? LucideIconKind.Sun : LucideIconKind.Moon,
                         _ when item.Id.StartsWith("tab-") => LucideIconKind.PanelsTopLeft,
@@ -366,6 +419,7 @@ public partial class MainWindow : Window
         }
         else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) SaveCopyClicked(sender, e);
         else if (e.Key == Key.F1) InfoClicked(sender, e);
+        else if (e.Key == Key.F6 && e.KeyModifiers == KeyModifiers.None) OpenServerCenter();
         else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None) DemoClicked(sender, e);
         else return;
         e.Handled = true;
@@ -400,7 +454,34 @@ public partial class MainWindow : Window
         }
         Model.SimulateCommand.Execute(page.Key);
     }
-    private void CloseClicked(object? sender, RoutedEventArgs e) { if (activeDocument != null) CloseDocument(activeDocument); }
+    private void ServerCenterClicked(object? sender, RoutedEventArgs e) => OpenServerCenter();
+    public void OpenServerCenter()
+    {
+        if (closing) return;
+        if (serverCenter == null)
+        {
+            var center = new ServerCenterView { DataContext = Model.Servers };
+            serverCenter = new DockPane("server-center", "虚拟服务器", center)
+            {
+                Icon = Lucide.Geometry(LucideIconKind.Server),
+                CanAutoHide = false,
+                CanMove = true,
+                CanFloat = true,
+                CanClose = true
+            };
+            var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
+            Workbench.Open(serverCenter, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
+        }
+        Workbench.Activate(serverCenter);
+        ActivateDocument(serverCenter);
+        if (serverCenter.Content is ServerCenterView view) view.Reveal();
+        Model.Notify("虚拟服务器");
+    }
+    private void CloseClicked(object? sender, RoutedEventArgs e)
+    {
+        if (activeDocument != null) CloseDocument(activeDocument);
+        else if (serverCenter != null && Workbench.ActivePane == serverCenter) CloseDocument(serverCenter);
+    }
     private async void CloseAllClicked(object? sender, RoutedEventArgs e)
     {
         try { await CloseDocumentsAsync(); }
@@ -409,15 +490,17 @@ public partial class MainWindow : Window
     private void ExitClicked(object? sender, RoutedEventArgs e) => Close();
     private void ResetLayout(object? sender, RoutedEventArgs e)
     {
+        var active = Workbench.ActivePane == serverCenter ? serverCenter : activeDocument;
         Model.LockLayout = false;
         Workbench.LoadLayout(initialLayout);
-        Workbench.Activate(devicePane);
+        Workbench.Activate(active ?? home);
+        ActivateDocument(Workbench.ActivePane);
         Model.Layout = null;
         Model.Persist();
         Model.Notify("已恢复默认布局");
     }
     private void KeysClicked(object? sender, RoutedEventArgs e) =>
-        Model.Notify("Ctrl+P 设备与命令    ·    Ctrl+K 查找设备    ·    Ctrl+S 保存    ·    Ctrl+Shift+S 另存    ·    Ctrl+W 关闭    ·    Ctrl+Home 起始页    ·    F1 版本说明");
+        Model.Notify("F5 本机联调    ·    F6 虚拟服务器    ·    Ctrl+P 设备与命令    ·    Ctrl+K 查找设备    ·    Ctrl+S 保存    ·    Ctrl+Shift+S 另存    ·    Ctrl+W 关闭    ·    Ctrl+Home 起始页    ·    F1 版本说明");
     private void AboutClicked(object? sender, RoutedEventArgs e)
     {
         InfoClicked(sender, e);

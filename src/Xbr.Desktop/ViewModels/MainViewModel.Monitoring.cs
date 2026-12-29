@@ -44,6 +44,8 @@ public partial class MainViewModel
     [ObservableProperty] private string tableStatus = "0 个点位";
     [ObservableProperty] private IReadOnlyList<DateTime> curveCategories = [];
     [ObservableProperty] private string curveTitle = "实时曲线";
+    [ObservableProperty] private string curveCaption = "";
+    partial void OnCurveCaptionChanged(string value) => RefreshCurve();
     [ObservableProperty] private string curveSummary = "在数据表中勾选“曲线”列；最多保留 4000 轮采样。";
     [ObservableProperty] private bool curveSmooth = true;
     [ObservableProperty] private double curveStrokeWidth = 2;
@@ -165,20 +167,17 @@ public partial class MainViewModel
         }
         if (plottable.Length == 0)
         {
-            CurveSeries = []; CurveCategories = []; CurveTitle = "实时曲线";
+            CurveSeries = []; CurveCategories = []; CurveTitle = string.IsNullOrWhiteSpace(CurveCaption) ? "实时曲线" : CurveCaption.Trim();
             CurveSummary = plotted.Length == 0 ? "在数据表中勾选“曲线”列；最多保留 4000 轮采样。" :
                 $"{plotted.Length} 个点位不可绘制；仅标量数值或 Bool 点位可进入曲线。"; return;
         }
-        var allFrames = trends.GetFrames(plotted.Select(row => row.Id));
-        // Arc maps NaN to zero. Drop any round where a selected scalar failed so the
-        // chart never fabricates zero; the table and CSV retain that failed sample.
-        var window = ParseCurveWindow();
-        IReadOnlyList<TrendFrame> frames = trends.GetCompleteFrames(plottable.Select(row => row.Id), window);
-        CurveCategories = frames.Select(frame => frame.Timestamp.LocalDateTime).ToArray();
-        var failures = 0; var plottedSamples = 0;
-        foreach (var row in plottable)
+        // Arc maps NaN to zero. Show only completed rounds and keep errors in CSV.
+        var plot=trends.Project(plottable.Select(row=>row.Id),ParseCurveWindow());
+        CurveCategories=plot.Times;
+        for(int i=0;i<plottable.Length;i++)
         {
-            var values = frames.Select(frame => frame.Values[row.Id]!.Value).ToArray();
+            var row=plottable[i];
+            var values=plot.Columns[i];
             if (curveSeriesByTag.TryGetValue(row.Id, out var series))
             {
                 series.Name = CurveLabel(row); series.Values = values;
@@ -190,11 +189,9 @@ public partial class MainViewModel
             }
             series.IsDashed = row.CurveDashed;
             series.Color = Avalonia.Media.Color.TryParse(row.CurveColor, out var color) ? color : null;
-            var samples = trends.Get(row.Id); failures += samples.Count(sample => !sample.Success);
-            plottedSamples += samples.Count(sample => sample.Success && sample.NumericValue.HasValue);
         }
-        CurveTitle = $"实时曲线 · {plottable.Length} 个点位";
-        CurveSummary = $"显示 {frames.Count} 轮  ·  已保留 {allFrames.Count}/4000 轮  ·  有效数据 {plottedSamples} 条  ·  失败 {failures} 条"
+        CurveTitle = string.IsNullOrWhiteSpace(CurveCaption) ? $"实时曲线 · {plottable.Length} 个点位" : CurveCaption.Trim();
+        CurveSummary = $"显示 {plot.Times.Length} 轮  ·  已保留 {plot.RetainedRounds}/4000 轮  ·  有效数据 {plot.ValidPoints} 条  ·  失败 {plot.Failures} 条"
             + (plotted.Length == plottable.Length ? "" : $"  ·  {plotted.Length - plottable.Length} 个点位无法绘制");
         CurveSeries = curveSeriesByTag.Values.ToArray();
     }

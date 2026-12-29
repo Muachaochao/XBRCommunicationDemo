@@ -126,6 +126,55 @@ await Check("multi-curve-aligned-failure-gap",()=>{
  Assert(aligned.GetCompleteFrames(["left","right"],TimeSpan.FromSeconds(5)).Single().Timestamp==first.AddSeconds(10),"Curve time window mismatch");
  return Task.CompletedTask;
 });
+await Check("indexed-curve-matches-history-with-overruns-gaps-and-duplicates",()=>{
+ var model=new TrendBuffer(140);
+ var random=new Random(422);var start=DateTimeOffset.UnixEpoch;
+ string[] names=["speed","flow","temp","pressure"];
+ foreach(int round in Enumerable.Range(0,600))
+ {
+   foreach(string name in names)
+   {
+      if(random.Next(7)==0)continue;
+      bool fail=random.Next(13)==0;
+      var time=start.AddSeconds(round-random.Next(3));
+      model.Add(name,new(new(name,"0","short"),time,round.ToString(),fail?null:round,fail?1:0,fail?"invalid":""));
+   }
+   if(round%25!=0)continue;
+   string[] selection=[names[round%4],names[(round+1)%4]];
+   var window=TimeSpan.FromSeconds(22);
+   var plot=model.Project(selection,window);
+   var expected=model.GetCompleteFrames(selection,window);
+   Assert(plot.Times.SequenceEqual(expected.Select(row=>row.Timestamp.LocalDateTime)),"Filtered timestamps differ");
+   Assert(plot.RetainedRounds==model.GetFrames(selection).Count,"Retention count is wrong");
+   var all=selection.SelectMany(model.Get).ToArray();
+   Assert(all.Count(s=>!s.Success)==plot.Failures && all.Count(s=>s.Success && s.NumericValue.HasValue)==plot.ValidPoints,"Failure counters changed");
+   for(int i=0;i<selection.Length;i++)Assert(plot.Columns[i].SequenceEqual(expected.Select(f=>f.Values[selection[i]]!.Value)),"An aligned value differs");
+ }
+ model.Clear();
+ Assert(model.Project(names) is {RetainedRounds:0, ValidPoints:0,Failures:0,Times.Length:0},"Index survived Clear");
+ return Task.CompletedTask;
+});
+await Check("curve-refresh-allocation-4000-rounds",()=>{
+ var model=new TrendBuffer();var start=DateTimeOffset.UnixEpoch;
+ string[] ids=["X","Y","Z"];
+ var tag=new TagDefinition("line","100","int");
+ for(int i=0;i<4500;i++)
+ {
+    var sample=new TagSample(tag,start.AddMilliseconds(i*250),i.ToString(),i);
+    foreach(string id in ids)model.Add(id,sample);
+ }
+ _=model.Project(ids,TimeSpan.FromMinutes(5));
+ var before=GC.GetAllocatedBytesForCurrentThread();
+ var actual=model.Project(ids,TimeSpan.FromMinutes(5));
+ var projected=GC.GetAllocatedBytesForCurrentThread()-before;
+ before=GC.GetAllocatedBytesForCurrentThread();
+ var all=model.GetFrames(ids);var visible=model.GetCompleteFrames(ids,TimeSpan.FromMinutes(5));
+ var expanded=GC.GetAllocatedBytesForCurrentThread()-before;
+ Assert(actual.Times.Length==1201 && actual.Times.Length==visible.Count && all.Count==4000 && actual.RetainedRounds==4000 && actual.ValidPoints==12000,"Wrong retention/window");
+ Assert(projected*4<expanded,"Rendering still expands the entire history");
+ Console.WriteLine($"Curve projection / 4000 rounds, 3 plots: {projected:N0} B vs {expanded:N0} B expanded");
+ return Task.CompletedTask;
+});
 await service.DisconnectAsync();
 Directory.CreateDirectory("docs/baseline");File.WriteAllText("docs/baseline/monitoring-integration.json",JsonSerializer.Serialize(new{passed,results,requests=fixture.Frames,responses=fixture.Responses},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Monitoring integration: {results.Count} scenarios, passed={passed}");Environment.ExitCode=passed?0:1;

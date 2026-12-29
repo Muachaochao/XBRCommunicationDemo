@@ -57,7 +57,9 @@ public sealed record PlcOptions
     public bool ContextCheck { get; init; }
     public byte Station { get; init; } = 1;
     public byte Source { get; init; } = 1;
-    public byte Destination { get; init; } = 1;
+    public byte? Destination { get; init; }
+    public byte GatewayCount { get; init; } = 2;
+    public byte ServiceId { get; init; }
     public string Series { get; init; } = "";
     public bool AddressStartWithZero { get; init; } = true;
     public bool CheckCrc { get; init; } = true;
@@ -89,13 +91,31 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsEstun => Form == "FormEstunTcp";
     public string[] SeriesNames { get; } = form switch
     {
-        "FormInovanceSerialOverTcp" or "FormInovanceSerial" => ["H3U", "AM", "H5U", "Easy", "EVO"],
+        "FormInovanceSerialOverTcp" or "FormInovanceSerial" => ["AM", "H3U", "H5U", "Easy", "EVO"],
         "FormXinJESerialOverTcp" or "FormXinJEXCSerial" => ["XC", "XD", "XL"],
         "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii" => ["Dvp", "AS"],
         _ => []
     };
+    // Original forms often open on bit devices. Keep a separate word address
+    // for typed local writes and the F5 two-point monitor.
+    public string ReadAddress => Form switch
+    {
+        "FormPanasonicMewOverTcp" or "FormPanasonicMew" => "R0",
+        "FormFujiSPBOverTcp" or "FormFujiSPB" or "FormInovanceSerialOverTcp" or "FormInovanceSerial" or "FormDeltaSerialOverTcp" => "M100",
+        "FormAllenBrandlyPCCC" => "A9:0",
+        _ => Address
+    };
+    public string BatchAddress => Form == "FormLsisCnet" ? "MW100" : ReadAddress;
     public string ExampleAddress(string series) =>
-        (Form is "FormInovanceSerialOverTcp" or "FormInovanceSerial") && series is "AM" or "EVO" ? "MW100" : Address;
+        Form is "FormInovanceSerialOverTcp" or "FormInovanceSerial"
+        ? series is "AM" or "EVO" ? "MW100" : "D100"
+        : Address;
+    public bool HasStation => !IsDlt && (IsRtu || IsEstun || IsRkc ||
+        (IsSerial && Form != "FormMelsecSerial") || Form is
+        "FormLsisCnetOverTcp" or "FormMelsecLinksOverTcp" or "FormMelsec3COverTcp" or "FormMelsec4COverTcp" or
+        "FormSiemensPPIOverTcp" or "FormOmronHostLinkOverTcp" or "FormOmronHostLinkCModeOverTcp" or
+        "FormPanasonicMewOverTcp" or "FormFujiSPBOverTcp" or "FormXinJEInternalTcp" or "FormCimonHmiProtocol" or
+        "FormKeyenceNanoSerialOverTcp" or "FormDigitronCPLOverTcp" or "FormFatekProgrameOverTcp" or "FormVigorSerialOverTcp");
     private string Series(PlcOptions options)
     {
         if (SeriesNames.Length == 0) return "";
@@ -128,7 +148,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsFanuc => Form == "FormFanucRobot";
     public PlcOptions Defaults() => new()
     {
-        ConnectTimeout = Form == "FormMelsecRBinary" ? 3000 : 2000,
+        ConnectTimeout = Form switch { "FormMelsecRBinary" => 3000, "FormOmronConnectedCip" or "FormInovanceConnectedCip" => 5000, _ => 2000 },
         BitToWord = Form != "FormMelsecRBinary",
         Meter = IsDlt ? new() : null,
         Slot = Form switch { "FormSiemensS300" => 2, "FormSiemensS400" => 3, _ => 0 },
@@ -136,7 +156,17 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         DestinationTsap = Form == "FormSiemensS200" ? 0x4d57 : null,
         Series = SeriesNames.FirstOrDefault() ?? "",
         FrameFormat = Form == "FormInovanceLinks" ? 4 : 1,
-        Station = Form switch { "FormSiemensPPI" => 2, "FormPanasonicMew" => 238, "FormFujiSPB" or "FormVigorSerial" or "FormKeyenceNanoSerial" => 0, "FormOmronHostLink" or "FormOmronHostLinkCMode" or "FormMelsecLinks" or "FormMelsec3C" or "FormMelsec4C" or "FormInovanceLinks" => 0, _ => 1 },
+        Station = Form switch
+        {
+            "FormSiemensPPI" or "FormSiemensPPIOverTcp" => 2,
+            "FormPanasonicMew" or "FormPanasonicMewOverTcp" => 238,
+            "FormFujiSPB" or "FormFujiSPBOverTcp" or "FormVigorSerial" or "FormVigorSerialOverTcp" or
+            "FormKeyenceNanoSerial" or "FormKeyenceNanoSerialOverTcp" or "FormOmronHostLink" or "FormOmronHostLinkOverTcp" or
+            "FormOmronHostLinkCMode" or "FormOmronHostLinkCModeOverTcp" or "FormMelsecLinks" or "FormMelsecLinksOverTcp" or
+            "FormMelsec3C" or "FormMelsec3COverTcp" or "FormMelsec4C" or "FormMelsec4COverTcp" or "FormInovanceLinks" or
+            "FormXinJEInternalTcp" => 0,
+            _ => 1
+        },
         DataFormat = Form is "FormXinJESerialOverTcp" or "FormXinJEXCSerial" ? 0 : 2,
         StringReverse = IsFins
     };
@@ -181,7 +211,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         }
     }
 
-    private static void ConfigureSerialServer(DeviceServer server, PlcOptions options)
+    private static void ConfigureStationServer(DeviceServer server, PlcOptions options)
     {
         var station = options.Station;
         switch (server)
@@ -219,6 +249,23 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             case DeviceSerialPort endpoint:
                 ConfigureSerial(endpoint, options);
                 break;
+            case MelsecFxLinksOverTcp link:
+                link.Station = options.Station; link.Format = options.FrameFormat;
+                link.SumCheck = options.SumCheck; link.WaittingTime = options.WaitTime; break;
+            case MelsecA3CNetOverTcp mcLink:
+                mcLink.Station = options.Station; mcLink.Format = options.FrameFormat; mcLink.SumCheck = options.SumCheck; break;
+            case KeyenceNanoSerialOverTcp nano: nano.Station = options.Station; nano.UseStation = options.UseStation; break;
+            case SiemensPPIOverTcp endpoint: endpoint.Station = options.Station; break;
+            case PanasonicMewtocolOverTcp endpoint: endpoint.Station = options.Station; break;
+            case TemperatureControllerOverTcp endpoint: endpoint.Station = options.Station; break;
+            case DigitronCPLOverTcp endpoint: endpoint.Station = options.Station; break;
+            case FatekProgramOverTcp endpoint: endpoint.Station = options.Station; break;
+            case VigorSerialOverTcp endpoint: endpoint.Station = options.Station; break;
+            case FujiSPBOverTcp endpoint: endpoint.Station = options.Station; break;
+            case XinJEInternalNet endpoint: endpoint.Station = options.Station; break;
+            case CimonHmiProtocol endpoint: endpoint.FrameNo = options.Station; break;
+            case OmronHostLinkOverTcp endpoint: endpoint.UnitNumber = options.Station; break;
+            case OmronHostLinkCModeOverTcp endpoint: endpoint.UnitNumber = options.Station; break;
             case LSCnetOverTcp ls: ls.Station = options.Station; break;
             case OmronCipNet cip when Form == "FormkossiCip":
                 cip.Slot = options.Slot;
@@ -233,7 +280,9 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
                 fx.IsNewVersion = options.FxNewVersion;
                 break;
             case OmronFinsUdp udp:
-                udp.DA1 = options.Destination;
+                if (options.Destination is byte da1) udp.DA1 = da1;
+                udp.GCT = options.GatewayCount;
+                udp.SID = options.ServiceId;
                 udp.SA1 = options.Source;
                 udp.DA2 = options.Unit;
                 udp.PlcType = options.CvSeries ? OmronPlcType.CV : OmronPlcType.CSCJ;
@@ -251,6 +300,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
                 if (rtu is DeltaSerialAsciiOverTcp ascii) ascii.Series = Enum.Parse<DeltaSeries>(series);
                 rtu.AddressStartWithZero = options.AddressStartWithZero;
                 rtu.Station = options.Station;
+                rtu.StationCheckMatch = options.StationCheck;
                 rtu.Crc16CheckEnable = options.CheckCrc;
                 rtu.DataFormat = (DataFormat)options.DataFormat;
                 rtu.IsStringReverse = options.StringReverse;
@@ -308,7 +358,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             DltMeter.Configure(server, options.Meter ?? new());
             return server;
         }
-        if (IsSerial) ConfigureSerialServer(server, options);
+        ConfigureStationServer(server, options);
         if (server is OmronFinsServer fins && IsFins)
         {
             fins.DataFormat = (DataFormat)options.DataFormat;
@@ -358,7 +408,7 @@ public static class PlcDrivers
         new("FormGeSRTP", "FormGeSRTPServer", "GE SRTP", "R1", 18245, () => new GeSRTPNet(), () => new GeSRTPServer()),
         new("FormCimonHmiProtocol", "FormCimonServer", "CIMON HMI", "D100", 10260, () => new CimonHmiProtocol(), () => new CimonServer()),
         new("FormKeyenceNanoSerialOverTcp", "FormKeyenceNanoServer", "基恩士 Nano", "DM100", 8501, () => new KeyenceNanoSerialOverTcp(), () => new KeyenceNanoServer()),
-        new("FormPanasonicMewOverTcp", "FormPanasonicMewtocolServer", "松下 Mewtocol", "DT100", 2000, () => new PanasonicMewtocolOverTcp(1), () => new PanasonicMewtocolServer { Station = 1 }),
+        new("FormPanasonicMewOverTcp", "FormPanasonicMewtocolServer", "松下 Mewtocol", "DT100", 2000, () => new PanasonicMewtocolOverTcp(238), () => new PanasonicMewtocolServer()),
         new("FormFatekProgrameOverTcp", "FormFatekProgrameServer", "永宏 FATEK", "D100", 2000, () => new FatekProgramOverTcp(), () => new FatekProgramServer()),
         new("FormVigorSerialOverTcp", "FormVigorServer", "丰炜 Vigor", "D100", 5000, () => new VigorSerialOverTcp(), () => new VigorServer()),
         new("FormFujiSPHNet", "FormFujiSPHServer", "富士 SPH", "M1.1000", 507, () => new FujiSPHNet(), () => new FujiSPHServer()),
@@ -368,19 +418,19 @@ public static class PlcDrivers
         new("FormInovanceEasyNet", "FormInovanceEasyNetServer", "汇川 EasyNet", "W100", 12939, () => new InovanceEasyNet(), () => new InovanceEasyNetServer()),
         new("FormXinJEInternalTcp", "FormXinJEInternalServer", "信捷内部协议", "D100", 502, () => new XinJEInternalNet(), () => new XinJEServer()),
         new("FormBeckhoffAdsNet", "FormBeckhoffAdsServer", "倍福 ADS", "M100", 48898, () => new BeckhoffAdsNet(), () => new BeckhoffAdsServer()),
-        new("FormMelsecSerialOverTcp", "FormFxSerialServer", "三菱 FX 编程口", "D100", 6000, () => new MelsecFxSerialOverTcp(), () => new MelsecFxSerialServer()),
-        new("FormMelsecLinksOverTcp", "FormFxLinksServer", "三菱 FX Links", "D100", 6000, () => new MelsecFxLinksOverTcp(), () => new MelsecFxLinksServer()),
+        new("FormMelsecSerialOverTcp", "FormFxSerialServer", "三菱 FX 编程口", "D100", 5014, () => new MelsecFxSerialOverTcp(), () => new MelsecFxSerialServer()),
+        new("FormMelsecLinksOverTcp", "FormFxLinksServer", "三菱 FX Links", "D100", 2000, () => new MelsecFxLinksOverTcp(), () => new MelsecFxLinksServer()),
         new("FormKeyenceBinary", null, "基恩士 MC 3E Binary", "D100", 6000, () => new KeyenceMcNet(), () => new MelsecMcServer(true)),
         new("FormKeyenceAscii", null, "基恩士 MC 3E ASCII", "D100", 6000, () => new KeyenceMcAsciiNet(), () => new MelsecMcServer(false)),
         new("FormPanasonicBinary", null, "松下 MC 3E Binary", "D100", 5000, () => new PanasonicMcNet(), () => new MelsecMcServer(true)),
         new("FormMelsec3COverTcp", "FormMcA3CServer", "三菱 MC 3C", "D100", 6000, () => new MelsecA3CNetOverTcp(), () => new MelsecA3CServer()),
         new("FormMelsec4COverTcp", "FormMcA4CServer", "三菱 MC 4C", "D100", 6000, () => new MelsecA4CNetOverTcp(), () => new MelsecA4CServer()),
-        new("FormSiemensPPIOverTcp", "FormSiemensPPIServer", "西门子 S7 PPI", "V100", 2000, () => new SiemensPPIOverTcp { Station = 2 }, () => new SiemensPPIServer { Station = 2 }),
+        new("FormSiemensPPIOverTcp", "FormSiemensPPIServer", "西门子 S7 PPI", "V100", 2000, () => new SiemensPPIOverTcp(), () => new SiemensPPIServer()),
         new("FormLsisFEnet", "FormLSisServer", "LSIS FEnet", "MB100", 2004, () => new LSFastEnet(), () => new LSisServer()),
-        new("FormFujiSPBOverTcp", "FormFujiSPBServer", "富士 SPB", "D100", 2000, () => new FujiSPBOverTcp { Station = 1 }, () => new FujiSPBServer { Station = 1 }),
-        new("FormFujiCSTNet", "FormFujiCSTServer", "富士 CST", "BD100", 507, () => new FujiCommandSettingType(), () => new FujiCommandSettingTypeServer()),
-        new("FormDigitronCPLOverTcp", "FormDigitronCPLServer", "山武 Digitron CPL", "100", 2000, () => new DigitronCPLOverTcp { Station = 1 }, () => new DigitronCPLServer { Station = 1 }),
-        new("FormRkcTemperatureControllerOverTcp", "FormRkcTemperatureControllerServer", "理化 RKC", "M1", 2000, () => new TemperatureControllerOverTcp { Station = 1 }, () => new TemperatureControllerServer { Station = 1 }),
+        new("FormFujiSPBOverTcp", "FormFujiSPBServer", "富士 SPB", "D100", 9600, () => new FujiSPBOverTcp(), () => new FujiSPBServer()),
+        new("FormFujiCSTNet", "FormFujiCSTServer", "富士 CST", "BD100", 7000, () => new FujiCommandSettingType(), () => new FujiCommandSettingTypeServer()),
+        new("FormDigitronCPLOverTcp", "FormDigitronCPLServer", "山武 Digitron CPL", "100", 2000, () => new DigitronCPLOverTcp(), () => new DigitronCPLServer()),
+        new("FormRkcTemperatureControllerOverTcp", "FormRkcTemperatureControllerServer", "理化 RKC", "M1", 2000, () => new TemperatureControllerOverTcp(), () => new TemperatureControllerServer()),
         new("FormAllenBrandlyPCCC", "FormPcccServer", "罗克韦尔 PCCC", "N7:0", 44818, () => new AllenBradleyPcccNet(), () => new AllenBradleyPcccServer()),
         new("FormAllenBrandly", "FormCipServer", "罗克韦尔 EtherNet/IP", "A1", 44818, () => new AllenBradleyNet(), () => new AllenBradleyServer()),
         new("FormOmronCip", "FormOmronCipServer", "欧姆龙 CIP", "A1", 44818, () => new OmronCipNet(), () => new OmronCipServer()),
@@ -392,7 +442,7 @@ public static class PlcDrivers
         new("FormMelsecAsciiUdp", null, "三菱 MC ASCII UDP", "D100", 6000, () => new MelsecMcAsciiUdp(), () => new MelsecMcServer(false)),
         new("FormOmronUdp", "FormOmronUdpServer", "欧姆龙 FINS UDP", "D100", 9600, () => new OmronFinsUdp(), () => new OmronFinsUdpServer()),
         new("FormYASKAWAMemobusUdpNet", null, "安川 Memobus UDP", "100", 9999, () => new MemobusUdpNet(), () => new MemobusTcpServer()),
-        new("FormInovanceSerialOverTcp", null, "汇川 Modbus RTU 透传", "D100", 502, () => new InovanceSerialOverTcp(), () => new ModbusTcpServer()),
+        new("FormInovanceSerialOverTcp", null, "汇川 Modbus RTU 透传", "MW100", 502, () => new InovanceSerialOverTcp(), () => new ModbusTcpServer()),
         new("FormXinJESerialOverTcp", null, "信捷 Modbus RTU 透传", "D100", 502, () => new XinJESerialOverTcp(), () => new ModbusTcpServer()),
         new("FormDeltaSerialOverTcp", null, "台达 Modbus RTU 透传", "D100", 502, () => new DeltaSerialOverTcp(), () => new ModbusTcpServer()),
         new("FormDeltaSerialAsciiOverTcp", null, "台达 Modbus ASCII 透传", "D100", 502, () => new DeltaSerialAsciiOverTcp(), () => new ModbusTcpServer()),
@@ -402,22 +452,22 @@ public static class PlcDrivers
         new("FormModbusAsciiOverTcp", null, "Modbus ASCII over TCP", "100", 502, () => new ModbusAsciiOverTcp(), () => new ModbusTcpServer()),
         new("FormModbusRtu", null, "Modbus RTU · 串口", "100", 502, () => new ModbusRtu(), () => new ModbusTcpServer(), serial: true),
         new("FormModbusAscii", null, "Modbus ASCII · 串口", "100", 502, () => new ModbusAscii(), () => new ModbusTcpServer(), serial: true),
-        new("FormMelsecSerial", null, "三菱 FX 编程口 · 串口", "D100", 2000, () => new MelsecFxSerial(), () => new MelsecFxSerialServer(), serial: true),
+        new("FormMelsecSerial", null, "三菱 FX 编程口 · 串口", "D100", 6000, () => new MelsecFxSerial(), () => new MelsecFxSerialServer(), serial: true),
         new("FormMelsecLinks", null, "三菱 FX Links · 串口", "D100", 2000, () => new MelsecFxLinks(), () => new MelsecFxLinksServer(), serial: true),
         new("FormMelsec3C", null, "三菱 MC 3C · 串口", "D100", 2000, () => new MelsecA3CNet(), () => new MelsecA3CServer(), serial: true),
         new("FormMelsec4C", null, "三菱 MC 4C · 串口", "D100", 2000, () => new MelsecA4CNet(), () => new MelsecA4CServer(), serial: true),
         new("FormSiemensPPI", null, "西门子 PPI · 串口", "V100", 2000, () => new SiemensPPI(), () => new SiemensPPIServer(), serial: true),
-        new("FormInovanceSerial", null, "汇川 Modbus RTU · 串口", "D100", 502, () => new InovanceSerial(), () => new ModbusTcpServer(), serial: true),
+        new("FormInovanceSerial", null, "汇川 Modbus RTU · 串口", "MW100", 502, () => new InovanceSerial(), () => new ModbusTcpServer(), serial: true),
         new("FormInovanceLinks", null, "汇川 Computer Link · 串口", "D100", 2000, () => new InovanceComputerLink(), () => new MelsecFxLinksServer(), serial: true),
         new("FormOmronHostLink", null, "欧姆龙 HostLink · 串口", "D100", 2000, () => new OmronHostLink(), () => new OmronHostLinkServer(), serial: true),
         new("FormOmronHostLinkCMode", null, "欧姆龙 HostLink C-Mode · 串口", "D100", 2000, () => new OmronHostLinkCMode(), () => new OmronHostLinkCModeServer(), serial: true),
-        new("FormKeyenceNanoSerial", null, "基恩士 Nano · 串口", "DM100", 2000, () => new KeyenceNanoSerial(), () => new KeyenceNanoServer(), serial: true),
-        new("FormPanasonicMew", null, "松下 Mewtocol · 串口", "DT100", 2000, () => new PanasonicMewtocol(1), () => new PanasonicMewtocolServer(), serial: true),
+        new("FormKeyenceNanoSerial", null, "基恩士 Nano · 串口", "DM100", 8051, () => new KeyenceNanoSerial(), () => new KeyenceNanoServer(), serial: true),
+        new("FormPanasonicMew", null, "松下 Mewtocol · 串口", "DT100", 2000, () => new PanasonicMewtocol(238), () => new PanasonicMewtocolServer(), serial: true),
         new("FormDigitronCPL", null, "山武 Digitron CPL · 串口", "100", 2000, () => new DigitronCPL(), () => new DigitronCPLServer(), serial: true),
         new("FormRkcTemperatureController", null, "理化 RKC · 串口", "M1", 2000, () => new TemperatureController(), () => new TemperatureControllerServer(), serial: true),
         new("FormFatekPrograme", null, "永宏 FATEK · 串口", "D100", 2000, () => new FatekProgram(), () => new FatekProgramServer(), serial: true),
-        new("FormVigorSerial", null, "丰炜 Vigor · 串口", "D100", 2000, () => new VigorSerial(), () => new VigorServer(), serial: true),
-        new("FormFujiSPB", null, "富士 SPB · 串口", "D100", 2000, () => new FujiSPB(), () => new FujiSPBServer(), serial: true),
+        new("FormVigorSerial", null, "丰炜 Vigor · 串口", "D100", 5000, () => new VigorSerial(), () => new VigorServer(), serial: true),
+        new("FormFujiSPB", null, "富士 SPB · 串口", "D100", 9600, () => new FujiSPB(), () => new FujiSPBServer(), serial: true),
         new("FormXinJEXCSerial", null, "信捷 Modbus RTU · 串口", "D100", 502, () => new XinJESerial(), () => new ModbusTcpServer(), serial: true),
         new("FormWeConModbusRtu", null, "维控 Modbus RTU · 串口", "D100", 502, () => new ModbusRtu(), () => new ModbusTcpServer(), serial: true),
         new("FormMegMeetSerial", null, "麦格米特 Modbus RTU · 串口", "D100", 502, () => new MegMeetSerial(), () => new ModbusTcpServer(), serial: true),

@@ -12,6 +12,6 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Compile Include="../Shared/ModbusFixture.cs" Link="ModbusFixture.cs" />
-    <Compile Include="../Shared/ModbusUiStep.cs" Link="ModbusUiStep.cs" />
+    <Compile Include="../Shared/DeviceUiStep.cs" Link="DeviceUiStep.cs" />
   </ItemGroup>
 </Project>

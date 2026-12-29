@@ -45,7 +45,11 @@ public partial class MainViewModel : ViewModelBase
     public bool CanEditConnection => !IsConnected && !IsBusy && !closing;
     public bool CanOperate => !closing && IsConnected && !IsBusy && !IsPolling && !IsSearching && !IsMonitoring;
     public bool CanDisconnect => IsConnected && !IsBusy;
-    partial void OnIsConnectedChanged(bool value) => Refresh();
+    partial void OnIsConnectedChanged(bool value)
+    {
+        if (!value) ReleasePair();
+        Refresh();
+    }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) => Refresh();
     private void Refresh() { Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
@@ -149,6 +153,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task ShutdownCore()
     {
         closing = true;
+        ReleasePair();
         cncTesting?.Cancel();
         cjtScan?.Cancel();
         Utility?.Cancel();
