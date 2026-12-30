@@ -1,0 +1,310 @@
+{
+  "build": "r29",
+  "runtime": "10.0.16",
+  "scope": "Avalonia Headless Skia 1420x908, next frame, warm P95 limit, no device I/O",
+  "unit": "ms",
+  "limitMs": 200,
+  "method": "Same six-page smoke test. Before tuned-* assembly, the runtime variants use DOTNET_* process overrides. present-normal and natural-a-* use workstation defaults. natural-b-* uses only DOTNET_TieredPGO=0. Timings exclude launch and the first open of each form. No CPU isolation.",
+  "trials": [
+    {
+      "run": "present-one",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 362.94,
+      "openP50": 79.22,
+      "p95": {
+        "search": 101.83,
+        "open": 215.31,
+        "close": 143.54,
+        "tab": 115.89,
+        "document": 58.8
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": false
+    },
+    {
+      "run": "present-two",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 483.67,
+      "openP50": 75.45,
+      "p95": {
+        "search": 115.24,
+        "open": 215.14,
+        "close": 128.78,
+        "tab": 112.23,
+        "document": 30.3
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": false
+    },
+    {
+      "run": "present-normal",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 643.21,
+      "openP50": 83.28,
+      "p95": {
+        "search": 110.71,
+        "open": 171.81,
+        "close": 150.14,
+        "tab": 121.75,
+        "document": 52.56
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "present-nodefault",
+      "logicalProcessors": 4,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 506.41,
+      "openP50": 79.24,
+      "p95": {
+        "search": 101.38,
+        "open": 171.75,
+        "close": 130.97,
+        "tab": 120.72,
+        "document": 43.71
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "present-notier",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": false,
+      "tieredPgo": "inactive",
+      "quickJitForLoops": "default",
+      "firstModbus": 949.58,
+      "openP50": 80.3,
+      "p95": {
+        "search": 63.32,
+        "open": 118.79,
+        "close": 109.01,
+        "tab": 98.14,
+        "document": 41.6
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "present-nopgo",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 369.79,
+      "openP50": 71.5,
+      "p95": {
+        "search": 67.42,
+        "open": 117.11,
+        "close": 115.39,
+        "tab": 99.13,
+        "document": 59.99
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "present-fasttier",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": false,
+      "firstModbus": 439.87,
+      "openP50": 71.44,
+      "p95": {
+        "search": 107,
+        "open": 138.37,
+        "close": 128.8,
+        "tab": 112.46,
+        "document": 42.67
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "natural-b-1",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 454.44,
+      "openP50": 73.79,
+      "p95": {
+        "search": 66.84,
+        "open": 118.16,
+        "close": 123.34,
+        "tab": 103.65,
+        "document": 53.88
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "natural-a-2",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 508.03,
+      "openP50": 92.93,
+      "p95": {
+        "search": 120.34,
+        "open": 226.55,
+        "close": 236.99,
+        "tab": 151.4,
+        "document": 52.09
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": false
+    },
+    {
+      "run": "natural-b-2",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 507.77,
+      "openP50": 82.44,
+      "p95": {
+        "search": 82.09,
+        "open": 125.66,
+        "close": 119.97,
+        "tab": 111.87,
+        "document": 55.51
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "natural-a-3",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": "default",
+      "quickJitForLoops": "default",
+      "firstModbus": 449.44,
+      "openP50": 88.02,
+      "p95": {
+        "search": 88.9,
+        "open": 130.69,
+        "close": 159.87,
+        "tab": 136.26,
+        "document": 59.43
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "natural-b-3",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 795.66,
+      "openP50": 82.22,
+      "p95": {
+        "search": 71.72,
+        "open": 130.81,
+        "close": 123.52,
+        "tab": 109.42,
+        "document": 63.5
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "tuned-normal-1",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 405.56,
+      "openP50": 77.47,
+      "p95": {
+        "search": 81.96,
+        "open": 114.97,
+        "close": 119.31,
+        "tab": 117.12,
+        "document": 48.76
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "tuned-lowmem",
+      "logicalProcessors": 4,
+      "conserveMemory": "5",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 357.95,
+      "openP50": 78.69,
+      "p95": {
+        "search": 69.24,
+        "open": 121.83,
+        "close": 107.75,
+        "tab": 99.14,
+        "document": 54.07
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    },
+    {
+      "run": "tuned-normal-2",
+      "logicalProcessors": 24,
+      "conserveMemory": "runtime default",
+      "tieredCompilation": true,
+      "tieredPgo": false,
+      "quickJitForLoops": "default",
+      "firstModbus": 417.28,
+      "openP50": 76.34,
+      "p95": {
+        "search": 79.61,
+        "open": 117.49,
+        "close": 103.06,
+        "tab": 106.52,
+        "document": 74.63
+      },
+      "releasedSessions": 36,
+      "trackedSessions": 36,
+      "passed": true
+    }
+  ]
+}

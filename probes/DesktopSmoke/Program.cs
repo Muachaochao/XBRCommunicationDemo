@@ -797,6 +797,7 @@ internal static partial class Program
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--bytes")) { VerifyByteInspector(shell); return 0; }
             if (args.Contains("--documents")) { CheckDocumentLayout(shell); return 0; }
+            if (args.Contains("--recent")) { CheckRecentWrites(shell, store); return 0; }
             if (args.Contains("--render-profile")) { CheckRenderProfile(shell, args.Contains("--baseline")); return 0; }
             if (args.Contains("--ls-cpu")) { CheckLsCpu(shell); return 0; }
             if (args.Contains("--mpi")) { CheckMpi(shell); return 0; }

@@ -13,7 +13,9 @@ try {
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
         'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','LogIntegration','MotorIntegration','SerialPlcIntegration','SiemensApiIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
-        Invoke-WorkbenchDotnet @('run','--no-build','--project',("probes/" + $name))
+        $run = @('run','--no-build','--project',("probes/" + $name))
+        if ($Baseline -and $name -in @('MotorIntegration','SerialPlcIntegration','SiemensApiIntegration')) { $run += @('--','--baseline') }
+        Invoke-WorkbenchDotnet $run
     }
     Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     # Emulate a dual-core host so blocking all worker threads cannot go unnoticed.
@@ -41,6 +43,7 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--sheet')
     Invoke-WorkbenchDotnet ($smoke + '--mpi')
     Invoke-WorkbenchDotnet ($smoke + '--ls-cpu')
+    Invoke-WorkbenchDotnet ($smoke + '--recent')
     Invoke-WorkbenchDotnet ($smoke + '--documents')
     Invoke-WorkbenchDotnet ($smoke + '--bytes')
     if ($SkipPublished) {

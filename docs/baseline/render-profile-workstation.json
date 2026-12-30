@@ -1,0 +1,948 @@
+{
+  "environment": "Avalonia Headless Skia, 1200x800 DIP, local TCP, 3 active documents with 2 tags per document",
+  "runtime": "10.0.16",
+  "cpu": 24,
+  "ReduceMotion": false,
+  "keys": [
+    "FormModbus",
+    "FormSiemensS1200",
+    "FormMelsecRBinary"
+  ],
+  "note": "All times in ms. Action, tick and frame are cumulative. Scale and capture helpers drain additional jobs. No hardware.",
+  "profile": [
+    {
+      "Name": "document",
+      "Scale": 1,
+      "action": {
+        "count": 24,
+        "p50": 6.66,
+        "p95": 44.59,
+        "max": 51.75
+      },
+      "nextTick": {
+        "count": 24,
+        "p50": 52.89,
+        "p95": 102.01,
+        "max": 118.19
+      },
+      "frame": {
+        "count": 24,
+        "p50": 54.48,
+        "p95": 103.4,
+        "max": 119.36
+      }
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "action": {
+        "count": 24,
+        "p50": 6.99,
+        "p95": 48.56,
+        "max": 71.94
+      },
+      "nextTick": {
+        "count": 24,
+        "p50": 37.44,
+        "p95": 99.25,
+        "max": 112.95
+      },
+      "frame": {
+        "count": 24,
+        "p50": 39.41,
+        "p95": 100.34,
+        "max": 114.46
+      }
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "action": {
+        "count": 24,
+        "p50": 12.17,
+        "p95": 48,
+        "max": 64.11
+      },
+      "nextTick": {
+        "count": 24,
+        "p50": 83.1,
+        "p95": 150.11,
+        "max": 189.36
+      },
+      "frame": {
+        "count": 24,
+        "p50": 88.46,
+        "p95": 159.77,
+        "max": 194.03
+      }
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "action": {
+        "count": 24,
+        "p50": 5.79,
+        "p95": 49.42,
+        "max": 51.26
+      },
+      "nextTick": {
+        "count": 24,
+        "p50": 68.19,
+        "p95": 138.06,
+        "max": 174.04
+      },
+      "frame": {
+        "count": 24,
+        "p50": 74.75,
+        "p95": 143.14,
+        "max": 180.1
+      }
+    }
+  ],
+  "overhead": {
+    "scaleChange": {
+      "count": 16,
+      "p50": 207.08,
+      "p95": 574.72,
+      "max": 574.72
+    },
+    "sameScale": {
+      "count": 16,
+      "p50": 254.29,
+      "p95": 445.25,
+      "max": 445.25
+    },
+    "copyLastFrame": {
+      "count": 16,
+      "p50": 2.3,
+      "p95": 6.65,
+      "max": 6.65
+    },
+    "captureRenderedFrame": {
+      "count": 16,
+      "p50": 32.67,
+      "p95": 290.91,
+      "max": 290.91
+    }
+  },
+  "stages": [
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 8.9,
+      "TickMs": 62.28,
+      "FrameMs": 63.26
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 4.72,
+      "TickMs": 18.11,
+      "FrameMs": 19.24
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 8.28,
+      "TickMs": 94.35,
+      "FrameMs": 96.61
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 3.7,
+      "TickMs": 18.22,
+      "FrameMs": 19.36
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 32.84,
+      "TickMs": 118.19,
+      "FrameMs": 119.36
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 5.79,
+      "TickMs": 21.32,
+      "FrameMs": 22.43
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 32.24,
+      "TickMs": 52.89,
+      "FrameMs": 54.48
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 16.47,
+      "TickMs": 46.77,
+      "FrameMs": 47.97
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 5.45,
+      "TickMs": 23.02,
+      "FrameMs": 24.23
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 25.39,
+      "TickMs": 50.5,
+      "FrameMs": 51.43
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 4.52,
+      "TickMs": 23.72,
+      "FrameMs": 24.84
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 48.56,
+      "TickMs": 69.25,
+      "FrameMs": 70.11
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 23.14,
+      "TickMs": 45.34,
+      "FrameMs": 46.63
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 8.46,
+      "TickMs": 57.69,
+      "FrameMs": 58.68
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 51.75,
+      "TickMs": 72.59,
+      "FrameMs": 73.7
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 6.99,
+      "TickMs": 56.04,
+      "FrameMs": 57.16
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 20.32,
+      "TickMs": 54.22,
+      "FrameMs": 55.99
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 19.26,
+      "TickMs": 99.25,
+      "FrameMs": 100.34
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 6.66,
+      "TickMs": 92.27,
+      "FrameMs": 93.39
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 2.42,
+      "TickMs": 9.23,
+      "FrameMs": 10.56
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 5.48,
+      "TickMs": 76.07,
+      "FrameMs": 77.31
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 3.27,
+      "TickMs": 24.5,
+      "FrameMs": 25.59
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 5.07,
+      "TickMs": 102.01,
+      "FrameMs": 103.4
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 2.3,
+      "TickMs": 13.39,
+      "FrameMs": 14.43
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 2.42,
+      "TickMs": 20.26,
+      "FrameMs": 21.26
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 11.78,
+      "TickMs": 27.78,
+      "FrameMs": 28.84
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 2.79,
+      "TickMs": 21.58,
+      "FrameMs": 22.61
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 18.84,
+      "TickMs": 37.44,
+      "FrameMs": 39.41
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 31.13,
+      "TickMs": 47.36,
+      "FrameMs": 48.4
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 14.15,
+      "TickMs": 29.41,
+      "FrameMs": 30.66
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 14.77,
+      "TickMs": 34.59,
+      "FrameMs": 36.71
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 16.03,
+      "TickMs": 112.95,
+      "FrameMs": 114.46
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 12.25,
+      "TickMs": 29.07,
+      "FrameMs": 30.18
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 4.63,
+      "TickMs": 41.37,
+      "FrameMs": 42.34
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 44.59,
+      "TickMs": 64.71,
+      "FrameMs": 65.62
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 3.8,
+      "TickMs": 39.3,
+      "FrameMs": 40.37
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 5.01,
+      "TickMs": 89.77,
+      "FrameMs": 90.85
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 2.25,
+      "TickMs": 14.88,
+      "FrameMs": 16.13
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 4.26,
+      "TickMs": 41.77,
+      "FrameMs": 43.01
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 2.3,
+      "TickMs": 14.44,
+      "FrameMs": 15.57
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 4.87,
+      "TickMs": 53.97,
+      "FrameMs": 55.09
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 2.31,
+      "TickMs": 8.44,
+      "FrameMs": 9.96
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 2.45,
+      "TickMs": 20.31,
+      "FrameMs": 21.43
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 13.7,
+      "TickMs": 45.62,
+      "FrameMs": 60.79
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 4.43,
+      "TickMs": 28.06,
+      "FrameMs": 29.49
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 29.76,
+      "TickMs": 51.86,
+      "FrameMs": 53.53
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 11.02,
+      "TickMs": 56.69,
+      "FrameMs": 57.8
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 71.94,
+      "TickMs": 85.57,
+      "FrameMs": 86.62
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 2.71,
+      "TickMs": 61.91,
+      "FrameMs": 68.31
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 38.96,
+      "TickMs": 97.56,
+      "FrameMs": 102.82
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 5.31,
+      "TickMs": 68.26,
+      "FrameMs": 73.28
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 9.28,
+      "TickMs": 79.16,
+      "FrameMs": 85.84
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 15.02,
+      "TickMs": 119,
+      "FrameMs": 127.44
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 11.93,
+      "TickMs": 89.58,
+      "FrameMs": 94.62
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 39.08,
+      "TickMs": 101.76,
+      "FrameMs": 109.62
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 18.26,
+      "TickMs": 138.06,
+      "FrameMs": 143.14
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 36.38,
+      "TickMs": 99.73,
+      "FrameMs": 105.18
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 4.48,
+      "TickMs": 68.19,
+      "FrameMs": 74.75
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 12.42,
+      "TickMs": 78.99,
+      "FrameMs": 87.22
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 51.26,
+      "TickMs": 174.04,
+      "FrameMs": 180.1
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 7.88,
+      "TickMs": 135.26,
+      "FrameMs": 144.33
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 3.41,
+      "TickMs": 49.99,
+      "FrameMs": 55.59
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 37.1,
+      "TickMs": 150.11,
+      "FrameMs": 159.77
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 3.29,
+      "TickMs": 48.11,
+      "FrameMs": 55.9
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 6.32,
+      "TickMs": 144.3,
+      "FrameMs": 152.6
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 2.89,
+      "TickMs": 34.67,
+      "FrameMs": 40.75
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 2.61,
+      "TickMs": 55.47,
+      "FrameMs": 62.98
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 10.95,
+      "TickMs": 66.85,
+      "FrameMs": 73.73
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 8.18,
+      "TickMs": 98.7,
+      "FrameMs": 107.65
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 18.73,
+      "TickMs": 105.5,
+      "FrameMs": 112.08
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 4.4,
+      "TickMs": 47.65,
+      "FrameMs": 55.31
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 49.42,
+      "TickMs": 127.15,
+      "FrameMs": 133.85
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 12.56,
+      "TickMs": 72.37,
+      "FrameMs": 77.82
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 3.58,
+      "TickMs": 97.41,
+      "FrameMs": 105.95
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 64.11,
+      "TickMs": 132.62,
+      "FrameMs": 140.9
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 5.79,
+      "TickMs": 113.28,
+      "FrameMs": 118.25
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 12.17,
+      "TickMs": 60.85,
+      "FrameMs": 65.65
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 4.11,
+      "TickMs": 65.61,
+      "FrameMs": 71.02
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 22.12,
+      "TickMs": 189.36,
+      "FrameMs": 194.03
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 2.16,
+      "TickMs": 34.68,
+      "FrameMs": 40.76
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 4.51,
+      "TickMs": 91.37,
+      "FrameMs": 96.1
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 2.04,
+      "TickMs": 39.8,
+      "FrameMs": 45.63
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 38.25,
+      "TickMs": 127.06,
+      "FrameMs": 131.98
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 1.91,
+      "TickMs": 29.2,
+      "FrameMs": 33.44
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 2.43,
+      "TickMs": 35.76,
+      "FrameMs": 39.72
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 8.31,
+      "TickMs": 41.99,
+      "FrameMs": 46.58
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 26.95,
+      "TickMs": 76.48,
+      "FrameMs": 81.09
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 11.46,
+      "TickMs": 59.81,
+      "FrameMs": 64.88
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 2.9,
+      "TickMs": 36.32,
+      "FrameMs": 41.58
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 44.79,
+      "TickMs": 94.11,
+      "FrameMs": 98.85
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 34.1,
+      "TickMs": 83.1,
+      "FrameMs": 88.46
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 3.71,
+      "TickMs": 65.54,
+      "FrameMs": 71.64
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 48,
+      "TickMs": 100,
+      "FrameMs": 104.7
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 31.49,
+      "TickMs": 95.83,
+      "FrameMs": 100.51
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 10.75,
+      "TickMs": 73.26,
+      "FrameMs": 79.57
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 5.75,
+      "TickMs": 108.35,
+      "FrameMs": 115.08
+    }
+  ],
+  "control": [
+    {
+      "Cycle": 0,
+      "Before": 2,
+      "Scale": 1,
+      "ChangedMs": 331.63,
+      "UnchangedMs": 79.69,
+      "CopyMs": 1.13,
+      "CaptureMs": 85.02
+    },
+    {
+      "Cycle": 0,
+      "Before": 1,
+      "Scale": 1.25,
+      "ChangedMs": 136.15,
+      "UnchangedMs": 254.29,
+      "CopyMs": 2.3,
+      "CaptureMs": 209.2
+    },
+    {
+      "Cycle": 0,
+      "Before": 1.25,
+      "Scale": 1.5,
+      "ChangedMs": 248.9,
+      "UnchangedMs": 271.87,
+      "CopyMs": 2.2,
+      "CaptureMs": 32.67
+    },
+    {
+      "Cycle": 0,
+      "Before": 1.5,
+      "Scale": 2,
+      "ChangedMs": 356.71,
+      "UnchangedMs": 445.25,
+      "CopyMs": 5.49,
+      "CaptureMs": 4.76
+    },
+    {
+      "Cycle": 1,
+      "Before": 2,
+      "Scale": 1,
+      "ChangedMs": 83.72,
+      "UnchangedMs": 82.26,
+      "CopyMs": 1.24,
+      "CaptureMs": 82.47
+    },
+    {
+      "Cycle": 1,
+      "Before": 1,
+      "Scale": 1.25,
+      "ChangedMs": 154.27,
+      "UnchangedMs": 202.55,
+      "CopyMs": 1.7,
+      "CaptureMs": 267.23
+    },
+    {
+      "Cycle": 1,
+      "Before": 1.25,
+      "Scale": 1.5,
+      "ChangedMs": 286,
+      "UnchangedMs": 242.09,
+      "CopyMs": 3.87,
+      "CaptureMs": 24.98
+    },
+    {
+      "Cycle": 1,
+      "Before": 1.5,
+      "Scale": 2,
+      "ChangedMs": 494.56,
+      "UnchangedMs": 274.38,
+      "CopyMs": 5.72,
+      "CaptureMs": 7.48
+    },
+    {
+      "Cycle": 2,
+      "Before": 2,
+      "Scale": 1,
+      "ChangedMs": 116.5,
+      "UnchangedMs": 93.18,
+      "CopyMs": 1.02,
+      "CaptureMs": 69.09
+    },
+    {
+      "Cycle": 2,
+      "Before": 1,
+      "Scale": 1.25,
+      "ChangedMs": 135.71,
+      "UnchangedMs": 283.79,
+      "CopyMs": 1.75,
+      "CaptureMs": 279.56
+    },
+    {
+      "Cycle": 2,
+      "Before": 1.25,
+      "Scale": 1.5,
+      "ChangedMs": 248.28,
+      "UnchangedMs": 294.23,
+      "CopyMs": 2.76,
+      "CaptureMs": 20.63
+    },
+    {
+      "Cycle": 2,
+      "Before": 1.5,
+      "Scale": 2,
+      "ChangedMs": 471.38,
+      "UnchangedMs": 294.82,
+      "CopyMs": 6.65,
+      "CaptureMs": 5.48
+    },
+    {
+      "Cycle": 3,
+      "Before": 2,
+      "Scale": 1,
+      "ChangedMs": 71.61,
+      "UnchangedMs": 82.99,
+      "CopyMs": 1.52,
+      "CaptureMs": 120.61
+    },
+    {
+      "Cycle": 3,
+      "Before": 1,
+      "Scale": 1.25,
+      "ChangedMs": 204.37,
+      "UnchangedMs": 340.89,
+      "CopyMs": 2.63,
+      "CaptureMs": 290.91
+    },
+    {
+      "Cycle": 3,
+      "Before": 1.25,
+      "Scale": 1.5,
+      "ChangedMs": 207.08,
+      "UnchangedMs": 288.88,
+      "CopyMs": 3.29,
+      "CaptureMs": 2.61
+    },
+    {
+      "Cycle": 3,
+      "Before": 1.5,
+      "Scale": 2,
+      "ChangedMs": 574.72,
+      "UnchangedMs": 227.37,
+      "CopyMs": 5.56,
+      "CaptureMs": 5.96
+    }
+  ]
+}

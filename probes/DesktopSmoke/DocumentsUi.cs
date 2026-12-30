@@ -31,9 +31,62 @@ internal static partial class Program
                     $"cropped {panes[i].Title} {p.X} + {tabs[i].Bounds.Width} / {bar.Bounds.Width}");
             }
         }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        Dictionary<string, WeakReference> EditAndRelease()
+        {
+            var edit = window.OpenDevice("FormModbus");
+            var source = window.Dock.ActivePane!;
+            Pump(280);
+            var address = (AutoCompleteBox)Named("ReadAddress");
+            var input = address.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible);
+            Click(input);
+            Shortcut(PhysicalKey.A);
+            window.KeyTextInput("1654");
+            Pump(130);
+            Test(edit.Address == "1654" && input.IsKeyboardFocusWithin, "keyboard address before switch " + edit.Address);
+            var alternate = window.OpenDevice("FormSiemensS1200");
+            Pump(200);
+            Test(!input.IsAttachedToVisualTree() && !input.IsKeyboardFocusWithin, "inactive document detached from input");
+            shell.Dark = true;
+            window.Dock.Activate(source);
+            Pump(280);
+            Test(Named("ReadAddress") == address && address.Text == edit.Address && input.Text == "1654", "retained editor");
+            Test(input.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark, "inactive document received new theme");
+            Click(input);
+            Shortcut(PhysicalKey.A);
+            window.KeyTextInput("307");
+            Pump(130);
+            Test(edit.Address == "307" && alternate.Address == "M100", "editing after reactivation");
+            var view = input.GetVisualAncestors().OfType<Xbr.Desktop.Views.DeviceView>().Single();
+            var choices = view.GetVisualDescendants().OfType<ComboBox>().First(c => c.IsEffectivelyVisible && c.ItemsSource == edit.Types);
+            choices.IsDropDownOpen = true;
+            Pump(140);
+            Test(choices.IsDropDownOpen, "type popup opens");
+            choices.IsDropDownOpen = false;
+            window.Dock.Float(source);
+            Pump(300);
+            Test(source.State.ToString() == "Floating" && input.IsAttachedToVisualTree(), "float editor " + source.State);
+            shell.Dark = false;
+            window.Dock.Dock(source);
+            window.Dock.Activate(source);
+            Pump(260);
+            Test(source.State == DockPaneState.Docked && input.Text == "307" && input.IsAttachedToVisualTree()
+                && input.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light, "redock and restore light editor");
+            Await(window.CloseDocumentsAsync());
+            Test(edit != shell.ActiveSession && view.DataContext == null && !input.IsAttachedToVisualTree()
+                && !input.IsKeyboardFocusWithin, $"editor detached on close (active {edit == shell.ActiveSession}, dc {view.DataContext?.GetType().Name}, focused {input.IsKeyboardFocusWithin})");
+            return new() { ["pane"] = new(source), ["view"] = new(view), ["input"] = new(input), ["session"] = new(edit) };
+        }
         try
         {
             window.Width = 1700; window.Height = 970;
+            var weak = EditAndRelease();
+            Pump(1000);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Test(weak.All(k => !k.Value.IsAlive), "still live after float and close · " +
+                string.Join(", ", weak.Where(k => k.Value.IsAlive).Select(k => k.Key)));
             var sessions = Enumerable.Range(0, 4).Select(_ => window.OpenDevice("FormSiemensMPI")).ToArray();
             Pump(360);
             CheckStrip();
@@ -47,8 +100,12 @@ internal static partial class Program
             for (int i = 0; i < sessions.Length; i++)
             {
                 Shortcut(PhysicalKey.Tab);
-                Test(Active() == sessions[i] && window.Title!.Contains(full[i + 1]!), "cycle " + i);
+                Test(Active() == sessions[i] && window.Title!.Contains(full[i + 1]!), $"cycle {i}, got {Array.IndexOf(sessions, Active())} · {window.Title}");
             }
+            CtrlShift(PhysicalKey.Tab);
+            Test(Active() == sessions[^2], "previous tab after recycled slots");
+            Shortcut(PhysicalKey.Tab);
+            Test(Active() == sessions[^1], "next tab after recycled slots");
             window.Width = 1700; window.Height = 970; Pump(300);
             CheckStrip();
             Test(Group().Panes.Select(p => p.Title).SequenceEqual(full), "restored");

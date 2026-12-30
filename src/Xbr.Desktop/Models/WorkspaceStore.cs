@@ -77,12 +77,13 @@ public sealed record WorkspaceSettings
 // Settings never contain passwords, captured traffic, or the current contents of the data pool.
 public sealed class WorkspaceStore(string? file = null)
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     public string PathName { get; } = file ?? Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "XbrCommunicationDemo", "workbench.json");
     public WorkspaceSettings Load()
     {
         if (!File.Exists(PathName)) return new();
-        var settings = JsonSerializer.Deserialize<WorkspaceSettings>(File.ReadAllText(PathName));
+        var settings = JsonSerializer.Deserialize<WorkspaceSettings>(File.ReadAllText(PathName), JsonOptions);
         if (settings == null || settings.Saved == null || settings.History == null)
             throw new InvalidDataException("无法解析本地工作台配置。");
         return settings;
@@ -94,7 +95,7 @@ public sealed class WorkspaceStore(string? file = null)
         var temporary = PathName + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.WriteAllText(temporary, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(temporary, JsonSerializer.Serialize(settings, JsonOptions));
             File.Move(temporary, PathName, true);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }

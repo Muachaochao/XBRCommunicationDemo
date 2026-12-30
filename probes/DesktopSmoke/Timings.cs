@@ -6,11 +6,33 @@ using Xbr.Desktop.ViewModels;
 
 internal static partial class Program
 {
+    private static void CheckRecentWrites(WorkspaceViewModel shell, Xbr.Desktop.Models.WorkspaceStore store)
+    {
+        shell.Persist();
+        var original = File.ReadAllText(store.PathName);
+        string[] devices = ["FormModbus", "FormSiemensS1200", "FormMcServer", "FormABBWebApi", "FormCncFanuc",
+            "FormMqttServer", "FormLsisCpu", "FormKuka", "FormSiemensWebApi", "FormModbus"];
+        foreach (var form in devices) shell.Remember(Xbr.Desktop.Models.DeviceCatalog.Page(form));
+        var expected = devices.Reverse().Distinct().Take(8).ToArray();
+        Check(shell.Recent.Select(x => x.Form).SequenceEqual(expected), "Recent ordering and limit");
+        Check(File.ReadAllText(store.PathName) == original, "Repeated opens rewrote settings synchronously");
+        WaitUntil(() => store.Load().History.Select(x => x.Form).SequenceEqual(expected), "Recent list not saved");
+        shell.Remember(Xbr.Desktop.Models.DeviceCatalog.Page("FormSiemensMPI"));
+        shell.Persist();
+        Check(store.Load().History[0].Form == "FormSiemensMPI", "Explicit save did not flush history");
+        var writeTime = File.GetLastWriteTimeUtc(store.PathName);
+        Pump(600);
+        Check(File.GetLastWriteTimeUtc(store.PathName) == writeTime, "Timer rewrote an explicit save");
+        Console.WriteLine("Recent devices · order, duplicate handling, coalescing, timer, explicit save and no delayed overwrite passed.");
+    }
+
     private static void CheckTimings(WorkspaceViewModel shell, bool baseline)
     {
         // Count through Skia's next rendered frame. No sleep, PNG encoding, or network I/O in a sample.
         static double MeasureFrame(Action action)
         {
+            int gen0 = GC.CollectionCount(0), gen1 = GC.CollectionCount(1), gen2 = GC.CollectionCount(2);
+            long allocated = GC.GetAllocatedBytesForCurrentThread();
             long start = Stopwatch.GetTimestamp();
             action();
             var actionMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -19,7 +41,7 @@ internal static partial class Program
             using var frame = window.GetLastRenderedFrame() ?? throw new Exception("No rendered frame");
             var totalMs = Math.Round(Stopwatch.GetElapsedTime(start).TotalMilliseconds, 2);
             if (Environment.GetEnvironmentVariable("XBR_TRACE_UI") == "1")
-                Console.WriteLine($"Frame {action.Method.Name} {actionMs:F1} -> {totalMs:F1}");
+                Console.WriteLine($"Frame {action.Method.Name} {actionMs:F1} -> {totalMs:F1} gc {GC.CollectionCount(0) - gen0}/{GC.CollectionCount(1) - gen1}/{GC.CollectionCount(2) - gen2} ui {(GC.GetAllocatedBytesForCurrentThread() - allocated) / 1024} KiB");
             return totalMs;
         }
         static object Stats(List<double> values)
@@ -109,6 +131,9 @@ internal static partial class Program
         {
             runtime = Environment.Version.ToString(),
             logicalProcessors = Environment.ProcessorCount,
+            gcServer = System.Runtime.GCSettings.IsServerGC,
+            tieredPgo = AppContext.GetData("System.Runtime.TieredPGO")?.ToString() ?? "runtime default",
+            conserveMemory = Environment.GetEnvironmentVariable("DOTNET_GCConserveMemory") ?? "runtime default",
             surface = "Avalonia Headless Skia 1420x908, next frame, warm P95 limit, no device I/O",
             unit = "ms",
             limitMs,

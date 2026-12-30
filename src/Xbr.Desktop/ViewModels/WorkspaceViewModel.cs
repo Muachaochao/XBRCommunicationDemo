@@ -156,8 +156,23 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         Filter();
     }
 
+    // Only recent-device updates are coalesced. An explicit save, preference
+    // change or normal window close immediately persists the latest snapshot.
+    private long recentRevision;
+
+    private async Task SaveRecentLaterAsync()
+    {
+        var revision = ++recentRevision;
+        await Task.Delay(400).ConfigureAwait(false);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (revision == recentRevision) Persist();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
     public void Persist()
     {
+        recentRevision++;
         if (!initialized) return;
         try
         {
@@ -267,7 +282,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         Recent.Insert(0, new(page.Key, DateTimeOffset.Now));
         while (Recent.Count > 8) Recent.RemoveAt(Recent.Count - 1);
         OnPropertyChanged(nameof(HasRecent));
-        Persist();
+        _ = SaveRecentLaterAsync();
     }
 
     public void Save(MainViewModel document, string name, bool copy = false)

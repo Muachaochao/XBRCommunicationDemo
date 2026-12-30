@@ -200,7 +200,8 @@ public partial class MainWindow : Window
             DataContext = vm
         };
         var title = showPort ? $"{(vm.CenterListener ? vm.DisplayName : vm.DeviceTitle)}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
-        var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
+        LogicalChildren.Add(view);
+        var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, new DocumentSurface(view))
         {
             Icon = Lucide.Geometry(page.IsServer ? LucideIconKind.Server : vm.HasRobotData || vm.IsRobot ? LucideIconKind.Bot : LucideIconKind.Cpu),
             CanAutoHide = false,
@@ -327,7 +328,12 @@ public partial class MainWindow : Window
         finally
         {
             pendingClosures.Remove(task);
-            if (e.Pane.Content is DeviceView view) view.DataContext = null;
+            if (e.Pane.Content is DocumentSurface surface)
+            {
+                surface.Disconnect();
+                LogicalChildren.Remove(surface.View);
+                surface.View.DataContext = null;
+            }
             e.Pane.Content = null;
         }
     }

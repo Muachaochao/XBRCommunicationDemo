@@ -100,7 +100,10 @@ public partial class MainWindow
     }
     private void CycleDocument(int direction)
     {
-        var panes = documents.Keys.ToArray();
+        // A dictionary reuses removed entries. Follow the dock's actual tab
+        // order after a close, reopen or drag, including any detached panes.
+        var panes = Workbench.Workspace.AllPanes().Where(documents.ContainsKey)
+            .Concat(documents.Keys).Distinct().ToArray();
         if (panes.Length == 0) return;
         var current = Array.IndexOf(panes, activeDocument);
         var next = current < 0 ? (direction > 0 ? 0 : panes.Length - 1) : (current + direction + panes.Length) % panes.Length;

@@ -15,21 +15,21 @@
       "Scale": 1,
       "action": {
         "count": 24,
-        "p50": 109.81,
-        "p95": 246.2,
-        "max": 312.83
+        "p50": 6.36,
+        "p95": 39.72,
+        "max": 53.71
       },
       "nextTick": {
         "count": 24,
-        "p50": 177.26,
-        "p95": 366.06,
-        "max": 450.82
+        "p50": 44.63,
+        "p95": 92.39,
+        "max": 147.77
       },
       "frame": {
         "count": 24,
-        "p50": 178.58,
-        "p95": 367.67,
-        "max": 452.39
+        "p50": 45.87,
+        "p95": 94.28,
+        "max": 149.06
       }
     },
     {
@@ -37,21 +37,21 @@
       "Scale": 1,
       "action": {
         "count": 24,
-        "p50": 7.76,
-        "p95": 50.58,
-        "max": 67.28
+        "p50": 5.22,
+        "p95": 42.44,
+        "max": 43.52
       },
       "nextTick": {
         "count": 24,
-        "p50": 56.48,
-        "p95": 100.34,
-        "max": 110.6
+        "p50": 43.16,
+        "p95": 81.91,
+        "max": 140.42
       },
       "frame": {
         "count": 24,
-        "p50": 57.73,
-        "p95": 101.3,
-        "max": 111.88
+        "p50": 44.54,
+        "p95": 83.12,
+        "max": 142.16
       }
     },
     {
@@ -59,21 +59,21 @@
       "Scale": 2,
       "action": {
         "count": 24,
-        "p50": 87.87,
-        "p95": 133.28,
-        "max": 136.55
+        "p50": 14.47,
+        "p95": 49.49,
+        "max": 61.48
       },
       "nextTick": {
         "count": 24,
-        "p50": 179.44,
-        "p95": 249.52,
-        "max": 249.72
+        "p50": 104.91,
+        "p95": 172.26,
+        "max": 184.62
       },
       "frame": {
         "count": 24,
-        "p50": 185.88,
-        "p95": 258.85,
-        "max": 259.5
+        "p50": 111.51,
+        "p95": 178.74,
+        "max": 191.43
       }
     },
     {
@@ -81,722 +81,722 @@
       "Scale": 2,
       "action": {
         "count": 24,
-        "p50": 7.1,
-        "p95": 60.91,
-        "max": 94.86
+        "p50": 11.35,
+        "p95": 55.94,
+        "max": 76.83
       },
       "nextTick": {
         "count": 24,
-        "p50": 87.4,
-        "p95": 165.02,
-        "max": 166.8
+        "p50": 96.42,
+        "p95": 152.86,
+        "max": 175.21
       },
       "frame": {
         "count": 24,
-        "p50": 95.03,
-        "p95": 172.17,
-        "max": 173.25
+        "p50": 107.53,
+        "p95": 160.13,
+        "max": 184.48
       }
     }
   ],
   "overhead": {
     "scaleChange": {
       "count": 16,
-      "p50": 260.14,
-      "p95": 710.27,
-      "max": 710.27
+      "p50": 254.23,
+      "p95": 597.61,
+      "max": 597.61
     },
     "sameScale": {
       "count": 16,
-      "p50": 171.78,
-      "p95": 433.96,
-      "max": 433.96
+      "p50": 234.27,
+      "p95": 489.49,
+      "max": 489.49
     },
     "copyLastFrame": {
       "count": 16,
-      "p50": 2.87,
-      "p95": 9.94,
-      "max": 9.94
+      "p50": 1.97,
+      "p95": 9.7,
+      "max": 9.7
     },
     "captureRenderedFrame": {
       "count": 16,
-      "p50": 84.89,
-      "p95": 194.01,
-      "max": 194.01
+      "p50": 49.2,
+      "p95": 254.67,
+      "max": 254.67
     }
   },
   "stages": [
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 246.2,
-      "TickMs": 366.06,
-      "FrameMs": 367.67
+      "ActionMs": 8.82,
+      "TickMs": 57.45,
+      "FrameMs": 58.6
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 7.59,
-      "TickMs": 52.42,
-      "FrameMs": 53.32
+      "ActionMs": 2.88,
+      "TickMs": 53.12,
+      "FrameMs": 55.35
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 312.83,
-      "TickMs": 450.82,
-      "FrameMs": 452.39
+      "ActionMs": 8.06,
+      "TickMs": 63.18,
+      "FrameMs": 64.78
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 5.77,
-      "TickMs": 55.84,
-      "FrameMs": 57.61
+      "ActionMs": 5.28,
+      "TickMs": 23.77,
+      "FrameMs": 25.63
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 239.71,
-      "TickMs": 344.38,
-      "FrameMs": 345.8
+      "ActionMs": 16.63,
+      "TickMs": 147.77,
+      "FrameMs": 149.06
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 6.2,
-      "TickMs": 53.98,
-      "FrameMs": 55.5
+      "ActionMs": 2.59,
+      "TickMs": 23.58,
+      "FrameMs": 25.09
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 169.71,
-      "TickMs": 219.93,
-      "FrameMs": 220.98
+      "ActionMs": 3.95,
+      "TickMs": 28.25,
+      "FrameMs": 29.56
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 27.32,
-      "TickMs": 73.98,
-      "FrameMs": 75.56
+      "ActionMs": 27.17,
+      "TickMs": 46.02,
+      "FrameMs": 47.27
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 142.62,
-      "TickMs": 208.42,
-      "FrameMs": 209.75
+      "ActionMs": 4,
+      "TickMs": 20.08,
+      "FrameMs": 21.33
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 26.3,
-      "TickMs": 71.78,
-      "FrameMs": 73.16
+      "ActionMs": 19.14,
+      "TickMs": 64.86,
+      "FrameMs": 65.98
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 87.74,
-      "TickMs": 132.16,
-      "FrameMs": 133.95
+      "ActionMs": 4.84,
+      "TickMs": 23.53,
+      "FrameMs": 24.84
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 50.58,
-      "TickMs": 85.68,
-      "FrameMs": 86.96
+      "ActionMs": 24.27,
+      "TickMs": 43.16,
+      "FrameMs": 44.54
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 125.58,
-      "TickMs": 168.34,
-      "FrameMs": 169.7
+      "ActionMs": 32.73,
+      "TickMs": 54.1,
+      "FrameMs": 55.75
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 7.76,
-      "TickMs": 94.08,
-      "FrameMs": 95.77
+      "ActionMs": 12.03,
+      "TickMs": 140.42,
+      "FrameMs": 142.16
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 113.51,
-      "TickMs": 156.37,
-      "FrameMs": 157.47
+      "ActionMs": 20.25,
+      "TickMs": 42.41,
+      "FrameMs": 43.7
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 13.19,
-      "TickMs": 77.11,
-      "FrameMs": 78.34
+      "ActionMs": 5.22,
+      "TickMs": 81.91,
+      "FrameMs": 83.12
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 122.21,
-      "TickMs": 165.7,
-      "FrameMs": 167.07
+      "ActionMs": 17.63,
+      "TickMs": 37.45,
+      "FrameMs": 38.68
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 8.42,
-      "TickMs": 92.47,
-      "FrameMs": 94.67
+      "ActionMs": 4.76,
+      "TickMs": 41.72,
+      "FrameMs": 42.98
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 75.93,
-      "TickMs": 190.51,
-      "FrameMs": 191.56
+      "ActionMs": 39.72,
+      "TickMs": 88.95,
+      "FrameMs": 90.3
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 2.34,
-      "TickMs": 29.12,
-      "FrameMs": 30.42
+      "ActionMs": 2.18,
+      "TickMs": 15.75,
+      "FrameMs": 16.99
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 71.89,
-      "TickMs": 199.64,
-      "FrameMs": 201.06
+      "ActionMs": 5.22,
+      "TickMs": 41.98,
+      "FrameMs": 44.01
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 2.24,
-      "TickMs": 33.44,
-      "FrameMs": 34.86
+      "ActionMs": 2.94,
+      "TickMs": 48.24,
+      "FrameMs": 49.55
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 83.9,
-      "TickMs": 205.85,
-      "FrameMs": 207.46
+      "ActionMs": 4.96,
+      "TickMs": 50.72,
+      "FrameMs": 52.03
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 3.09,
-      "TickMs": 52.01,
-      "FrameMs": 53.07
+      "ActionMs": 2.3,
+      "TickMs": 16.1,
+      "FrameMs": 17.36
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 77.1,
-      "TickMs": 123.04,
-      "FrameMs": 124.47
+      "ActionMs": 2.57,
+      "TickMs": 18.69,
+      "FrameMs": 20.19
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 20.51,
-      "TickMs": 100.34,
-      "FrameMs": 101.3
+      "ActionMs": 11.4,
+      "TickMs": 26.61,
+      "FrameMs": 28.28
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 75.49,
-      "TickMs": 127.01,
-      "FrameMs": 128.49
+      "ActionMs": 21.66,
+      "TickMs": 40.03,
+      "FrameMs": 43.1
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 14.85,
-      "TickMs": 56.48,
-      "FrameMs": 57.73
+      "ActionMs": 43.52,
+      "TickMs": 58.62,
+      "FrameMs": 60.92
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 118.23,
-      "TickMs": 170.19,
-      "FrameMs": 171.82
+      "ActionMs": 6.36,
+      "TickMs": 25.99,
+      "FrameMs": 27.68
     },
     {
       "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 16.01,
+      "TickMs": 33.49,
+      "FrameMs": 35.27
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 53.71,
+      "TickMs": 82.17,
+      "FrameMs": 83.69
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 4.55,
+      "TickMs": 48.21,
+      "FrameMs": 49.84
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 13.42,
+      "TickMs": 73.32,
+      "FrameMs": 75.32
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 4.53,
+      "TickMs": 45.23,
+      "FrameMs": 46.48
+    },
+    {
+      "Name": "document",
       "Scale": 1,
       "ActionMs": 20.49,
-      "TickMs": 52.76,
-      "FrameMs": 53.81
-    },
-    {
-      "Name": "document",
-      "Scale": 1,
-      "ActionMs": 129.29,
-      "TickMs": 177.26,
-      "FrameMs": 178.58
+      "TickMs": 48.67,
+      "FrameMs": 50.35
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 4.7,
-      "TickMs": 56.78,
-      "FrameMs": 58.12
+      "ActionMs": 8.89,
+      "TickMs": 78.86,
+      "FrameMs": 79.97
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 129.17,
-      "TickMs": 174.72,
-      "FrameMs": 175.92
+      "ActionMs": 6.13,
+      "TickMs": 52.8,
+      "FrameMs": 54.16
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 7.56,
-      "TickMs": 90.32,
-      "FrameMs": 91.39
+      "ActionMs": 2.95,
+      "TickMs": 15.81,
+      "FrameMs": 17.21
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 109.81,
-      "TickMs": 182.54,
-      "FrameMs": 183.92
-    },
-    {
-      "Name": "tab",
-      "Scale": 1,
-      "ActionMs": 9.9,
-      "TickMs": 110.6,
-      "FrameMs": 111.88
-    },
-    {
-      "Name": "document",
-      "Scale": 1,
-      "ActionMs": 123.65,
-      "TickMs": 224.86,
-      "FrameMs": 226.07
-    },
-    {
-      "Name": "tab",
-      "Scale": 1,
-      "ActionMs": 3.25,
-      "TickMs": 26.93,
-      "FrameMs": 28.19
-    },
-    {
-      "Name": "document",
-      "Scale": 1,
-      "ActionMs": 83.45,
-      "TickMs": 196.4,
-      "FrameMs": 198.26
-    },
-    {
-      "Name": "tab",
-      "Scale": 1,
-      "ActionMs": 3.96,
-      "TickMs": 30.89,
-      "FrameMs": 32.19
-    },
-    {
-      "Name": "document",
-      "Scale": 1,
-      "ActionMs": 94.73,
-      "TickMs": 188.7,
-      "FrameMs": 190.63
+      "ActionMs": 4.69,
+      "TickMs": 68.45,
+      "FrameMs": 69.74
     },
     {
       "Name": "tab",
       "Scale": 1,
       "ActionMs": 2.23,
-      "TickMs": 18.84,
-      "FrameMs": 19.77
+      "TickMs": 15.17,
+      "FrameMs": 16.4
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 87.89,
-      "TickMs": 141.75,
-      "FrameMs": 143.47
+      "ActionMs": 4.38,
+      "TickMs": 44.63,
+      "FrameMs": 45.87
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 67.28,
-      "TickMs": 98.74,
-      "FrameMs": 99.89
+      "ActionMs": 2.46,
+      "TickMs": 8.07,
+      "FrameMs": 9.58
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 87.64,
-      "TickMs": 127.48,
-      "FrameMs": 129.23
+      "ActionMs": 8.59,
+      "TickMs": 92.39,
+      "FrameMs": 94.28
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 23.54,
-      "TickMs": 96.99,
-      "FrameMs": 98.46
+      "ActionMs": 21.81,
+      "TickMs": 43.89,
+      "FrameMs": 45.64
     },
     {
       "Name": "document",
       "Scale": 1,
-      "ActionMs": 89.98,
-      "TickMs": 135.75,
-      "FrameMs": 136.93
+      "ActionMs": 5.6,
+      "TickMs": 23.27,
+      "FrameMs": 24.57
     },
     {
       "Name": "tab",
       "Scale": 1,
-      "ActionMs": 14.89,
-      "TickMs": 45.12,
-      "FrameMs": 46.4
+      "ActionMs": 10.83,
+      "TickMs": 28.06,
+      "FrameMs": 29.39
+    },
+    {
+      "Name": "document",
+      "Scale": 1,
+      "ActionMs": 2.56,
+      "TickMs": 19.88,
+      "FrameMs": 22.23
+    },
+    {
+      "Name": "tab",
+      "Scale": 1,
+      "ActionMs": 42.44,
+      "TickMs": 59.57,
+      "FrameMs": 61.36
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 57.27,
-      "TickMs": 150.43,
-      "FrameMs": 156.19
+      "ActionMs": 2.75,
+      "TickMs": 53.65,
+      "FrameMs": 60.87
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 12.54,
-      "TickMs": 72.22,
-      "FrameMs": 79.63
+      "ActionMs": 37.14,
+      "TickMs": 106.26,
+      "FrameMs": 112.37
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 104.67,
-      "TickMs": 179.44,
-      "FrameMs": 185.88
+      "ActionMs": 11.1,
+      "TickMs": 119.23,
+      "FrameMs": 126.49
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 13.13,
-      "TickMs": 77.37,
+      "ActionMs": 12.4,
+      "TickMs": 71.39,
+      "FrameMs": 79.71
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 4.14,
+      "TickMs": 52.8,
+      "FrameMs": 59.42
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 76.83,
+      "TickMs": 147.07,
+      "FrameMs": 153.04
+    },
+    {
+      "Name": "document",
+      "Scale": 2,
+      "ActionMs": 18.2,
+      "TickMs": 92.56,
+      "FrameMs": 98.5
+    },
+    {
+      "Name": "tab",
+      "Scale": 2,
+      "ActionMs": 5.33,
+      "TickMs": 76.78,
       "FrameMs": 83.12
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 101.29,
-      "TickMs": 185.03,
-      "FrameMs": 192.44
+      "ActionMs": 45.26,
+      "TickMs": 120.26,
+      "FrameMs": 130.77
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 60.91,
-      "TickMs": 136.14,
-      "FrameMs": 143.84
+      "ActionMs": 14.68,
+      "TickMs": 127.51,
+      "FrameMs": 134.57
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 136.55,
-      "TickMs": 202.78,
-      "FrameMs": 209.53
+      "ActionMs": 47.27,
+      "TickMs": 101.56,
+      "FrameMs": 107.71
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 5.41,
-      "TickMs": 91.41,
-      "FrameMs": 101.53
+      "ActionMs": 5.21,
+      "TickMs": 95,
+      "FrameMs": 103.2
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 118.87,
-      "TickMs": 193.27,
-      "FrameMs": 203.77
+      "ActionMs": 7.31,
+      "TickMs": 133.22,
+      "FrameMs": 141.21
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 7.1,
-      "TickMs": 165.02,
-      "FrameMs": 173.25
+      "ActionMs": 11.35,
+      "TickMs": 135.08,
+      "FrameMs": 141.2
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 85.5,
-      "TickMs": 156.95,
-      "FrameMs": 161.93
+      "ActionMs": 5.49,
+      "TickMs": 88.91,
+      "FrameMs": 97.07
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 4.09,
-      "TickMs": 109.38,
-      "FrameMs": 116.39
+      "ActionMs": 2.94,
+      "TickMs": 54.69,
+      "FrameMs": 64.79
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 115.79,
-      "TickMs": 249.72,
-      "FrameMs": 259.5
+      "ActionMs": 20.26,
+      "TickMs": 172.26,
+      "FrameMs": 178.74
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 5.76,
-      "TickMs": 74.71,
-      "FrameMs": 81.39
+      "ActionMs": 2.94,
+      "TickMs": 42.89,
+      "FrameMs": 48.41
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 63.97,
-      "TickMs": 189.53,
-      "FrameMs": 196.22
+      "ActionMs": 2.18,
+      "TickMs": 47.56,
+      "FrameMs": 55.82
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 2.33,
-      "TickMs": 109.91,
-      "FrameMs": 116.82
+      "ActionMs": 10.27,
+      "TickMs": 79.42,
+      "FrameMs": 90.33
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 65.27,
-      "TickMs": 212.53,
-      "FrameMs": 219.11
+      "ActionMs": 16.65,
+      "TickMs": 184.62,
+      "FrameMs": 191.43
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 2.97,
-      "TickMs": 65.75,
-      "FrameMs": 73.67
+      "ActionMs": 16.98,
+      "TickMs": 94.8,
+      "FrameMs": 107.53
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 97.35,
-      "TickMs": 221.27,
-      "FrameMs": 225.92
+      "ActionMs": 3.96,
+      "TickMs": 84.76,
+      "FrameMs": 94.93
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 14.65,
-      "TickMs": 87.4,
-      "FrameMs": 95.03
+      "ActionMs": 55.94,
+      "TickMs": 143.16,
+      "FrameMs": 150.29
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 67.41,
-      "TickMs": 139.74,
-      "FrameMs": 146.14
+      "ActionMs": 61.48,
+      "TickMs": 155.51,
+      "FrameMs": 165.26
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 94.86,
-      "TickMs": 152.37,
-      "FrameMs": 159.82
+      "ActionMs": 8.25,
+      "TickMs": 136.68,
+      "FrameMs": 143.73
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 70.94,
-      "TickMs": 162.67,
-      "FrameMs": 169.11
+      "ActionMs": 19.53,
+      "TickMs": 132.49,
+      "FrameMs": 138.62
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 44.36,
-      "TickMs": 117.57,
-      "FrameMs": 128.59
+      "ActionMs": 21.43,
+      "TickMs": 142.34,
+      "FrameMs": 147.06
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 116.89,
-      "TickMs": 194.79,
-      "FrameMs": 201.05
+      "ActionMs": 20.35,
+      "TickMs": 88.86,
+      "FrameMs": 94.07
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 43.59,
-      "TickMs": 151.24,
-      "FrameMs": 157.34
+      "ActionMs": 6.91,
+      "TickMs": 104.33,
+      "FrameMs": 109.96
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 114.7,
-      "TickMs": 194.71,
-      "FrameMs": 204.11
+      "ActionMs": 21.05,
+      "TickMs": 125.59,
+      "FrameMs": 130.76
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 8.64,
-      "TickMs": 166.8,
-      "FrameMs": 172.17
+      "ActionMs": 2.11,
+      "TickMs": 54.05,
+      "FrameMs": 58.93
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 128.72,
-      "TickMs": 197.51,
-      "FrameMs": 205.36
+      "ActionMs": 39.26,
+      "TickMs": 139.72,
+      "FrameMs": 146.72
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 7.1,
-      "TickMs": 119.62,
-      "FrameMs": 128.78
+      "ActionMs": 3.19,
+      "TickMs": 41.72,
+      "FrameMs": 46.93
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 133.28,
-      "TickMs": 249.52,
-      "FrameMs": 258.85
+      "ActionMs": 5.24,
+      "TickMs": 107.43,
+      "FrameMs": 112.67
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 3,
-      "TickMs": 66.01,
-      "FrameMs": 71.94
+      "ActionMs": 2.91,
+      "TickMs": 59.73,
+      "FrameMs": 65.67
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 85.78,
-      "TickMs": 189.24,
-      "FrameMs": 197.06
+      "ActionMs": 4.27,
+      "TickMs": 53.36,
+      "FrameMs": 61.55
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 2.06,
-      "TickMs": 66.1,
-      "FrameMs": 71.92
+      "ActionMs": 53.46,
+      "TickMs": 132.63,
+      "FrameMs": 140.67
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 71.68,
-      "TickMs": 141.99,
-      "FrameMs": 146.8
+      "ActionMs": 6.1,
+      "TickMs": 91,
+      "FrameMs": 97.78
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 1.98,
-      "TickMs": 35.26,
-      "FrameMs": 41.23
+      "ActionMs": 17.92,
+      "TickMs": 116.68,
+      "FrameMs": 124.38
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 63.29,
-      "TickMs": 123.87,
-      "FrameMs": 129.2
+      "ActionMs": 14.47,
+      "TickMs": 151.76,
+      "FrameMs": 160.17
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 37.45,
-      "TickMs": 83.59,
-      "FrameMs": 89.31
+      "ActionMs": 16.31,
+      "TickMs": 95.58,
+      "FrameMs": 103.73
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 68.73,
-      "TickMs": 125.57,
-      "FrameMs": 131.08
+      "ActionMs": 18.34,
+      "TickMs": 104.91,
+      "FrameMs": 111.51
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 9.93,
-      "TickMs": 60.38,
-      "FrameMs": 66.69
+      "ActionMs": 41.11,
+      "TickMs": 152.86,
+      "FrameMs": 160.13
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 94.67,
-      "TickMs": 151.73,
-      "FrameMs": 155.88
+      "ActionMs": 49.49,
+      "TickMs": 132.84,
+      "FrameMs": 137.42
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 8.33,
-      "TickMs": 56.35,
-      "FrameMs": 63.52
+      "ActionMs": 3.92,
+      "TickMs": 96.42,
+      "FrameMs": 100.48
     },
     {
       "Name": "document",
       "Scale": 2,
-      "ActionMs": 87.87,
-      "TickMs": 136.03,
-      "FrameMs": 142.71
+      "ActionMs": 12.12,
+      "TickMs": 67.18,
+      "FrameMs": 73.91
     },
     {
       "Name": "tab",
       "Scale": 2,
-      "ActionMs": 19.33,
-      "TickMs": 127.06,
-      "FrameMs": 131.36
-    },
-    {
-      "Name": "document",
-      "Scale": 2,
-      "ActionMs": 74.78,
-      "TickMs": 134.75,
-      "FrameMs": 142.2
-    },
-    {
-      "Name": "tab",
-      "Scale": 2,
-      "ActionMs": 5.01,
-      "TickMs": 66.59,
-      "FrameMs": 73.29
-    },
-    {
-      "Name": "document",
-      "Scale": 2,
-      "ActionMs": 99.86,
-      "TickMs": 145.94,
-      "FrameMs": 150.69
-    },
-    {
-      "Name": "tab",
-      "Scale": 2,
-      "ActionMs": 3.73,
-      "TickMs": 91.71,
-      "FrameMs": 96.98
+      "ActionMs": 19.57,
+      "TickMs": 175.21,
+      "FrameMs": 184.48
     }
   ],
   "control": [
@@ -804,145 +804,145 @@
       "Cycle": 0,
       "Before": 2,
       "Scale": 1,
-      "ChangedMs": 233.91,
-      "UnchangedMs": 68.43,
-      "CopyMs": 1.41,
-      "CaptureMs": 143.36
+      "ChangedMs": 346.87,
+      "UnchangedMs": 97.65,
+      "CopyMs": 1.34,
+      "CaptureMs": 74.37
     },
     {
       "Cycle": 0,
       "Before": 1,
       "Scale": 1.25,
-      "ChangedMs": 115.85,
-      "UnchangedMs": 184.63,
-      "CopyMs": 1.38,
-      "CaptureMs": 182.15
+      "ChangedMs": 228.92,
+      "UnchangedMs": 248.02,
+      "CopyMs": 1.54,
+      "CaptureMs": 192.31
     },
     {
       "Cycle": 0,
       "Before": 1.25,
       "Scale": 1.5,
-      "ChangedMs": 269.93,
-      "UnchangedMs": 182.24,
-      "CopyMs": 3.2,
-      "CaptureMs": 91.47
+      "ChangedMs": 369.02,
+      "UnchangedMs": 195.25,
+      "CopyMs": 3.37,
+      "CaptureMs": 3.22
     },
     {
       "Cycle": 0,
       "Before": 1.5,
       "Scale": 2,
-      "ChangedMs": 335.95,
-      "UnchangedMs": 433.96,
-      "CopyMs": 6.57,
-      "CaptureMs": 7.07
+      "ChangedMs": 597.61,
+      "UnchangedMs": 190.46,
+      "CopyMs": 9.7,
+      "CaptureMs": 8.71
     },
     {
       "Cycle": 1,
       "Before": 2,
       "Scale": 1,
-      "ChangedMs": 52.68,
-      "UnchangedMs": 90.32,
-      "CopyMs": 1.25,
-      "CaptureMs": 66.96
+      "ChangedMs": 67.6,
+      "UnchangedMs": 66.55,
+      "CopyMs": 0.85,
+      "CaptureMs": 134.14
     },
     {
       "Cycle": 1,
       "Before": 1,
       "Scale": 1.25,
-      "ChangedMs": 122.24,
-      "UnchangedMs": 171.78,
-      "CopyMs": 1.43,
-      "CaptureMs": 194.01
+      "ChangedMs": 158.73,
+      "UnchangedMs": 278.62,
+      "CopyMs": 2.39,
+      "CaptureMs": 244.54
     },
     {
       "Cycle": 1,
       "Before": 1.25,
       "Scale": 1.5,
-      "ChangedMs": 260.14,
-      "UnchangedMs": 193.8,
-      "CopyMs": 2.87,
-      "CaptureMs": 84.89
+      "ChangedMs": 299.08,
+      "UnchangedMs": 246.97,
+      "CopyMs": 4.07,
+      "CaptureMs": 49.2
     },
     {
       "Cycle": 1,
       "Before": 1.5,
       "Scale": 2,
-      "ChangedMs": 482.12,
-      "UnchangedMs": 280.37,
-      "CopyMs": 7.08,
-      "CaptureMs": 6.11
+      "ChangedMs": 318.35,
+      "UnchangedMs": 489.49,
+      "CopyMs": 4.46,
+      "CaptureMs": 5.42
     },
     {
       "Cycle": 2,
       "Before": 2,
       "Scale": 1,
-      "ChangedMs": 91.59,
-      "UnchangedMs": 123.65,
-      "CopyMs": 1.18,
-      "CaptureMs": 138.31
+      "ChangedMs": 58.24,
+      "UnchangedMs": 72.53,
+      "CopyMs": 1.01,
+      "CaptureMs": 83.71
     },
     {
       "Cycle": 2,
       "Before": 1,
       "Scale": 1.25,
-      "ChangedMs": 301.33,
-      "UnchangedMs": 358.93,
-      "CopyMs": 2.85,
-      "CaptureMs": 151
+      "ChangedMs": 161.2,
+      "UnchangedMs": 219.53,
+      "CopyMs": 1.59,
+      "CaptureMs": 200.93
     },
     {
       "Cycle": 2,
       "Before": 1.25,
       "Scale": 1.5,
-      "ChangedMs": 258.91,
-      "UnchangedMs": 244.99,
-      "CopyMs": 4.29,
-      "CaptureMs": 5.91
+      "ChangedMs": 254.23,
+      "UnchangedMs": 255.37,
+      "CopyMs": 1.97,
+      "CaptureMs": 31.73
     },
     {
       "Cycle": 2,
       "Before": 1.5,
       "Scale": 2,
-      "ChangedMs": 710.27,
-      "UnchangedMs": 83.83,
-      "CopyMs": 9.94,
-      "CaptureMs": 7.47
+      "ChangedMs": 380.17,
+      "UnchangedMs": 378.32,
+      "CopyMs": 6.65,
+      "CaptureMs": 8
     },
     {
       "Cycle": 3,
       "Before": 2,
       "Scale": 1,
-      "ChangedMs": 75.19,
-      "UnchangedMs": 149.73,
-      "CopyMs": 1.33,
-      "CaptureMs": 136.59
+      "ChangedMs": 79.88,
+      "UnchangedMs": 105.51,
+      "CopyMs": 1.52,
+      "CaptureMs": 121.23
     },
     {
       "Cycle": 3,
       "Before": 1,
       "Scale": 1.25,
-      "ChangedMs": 281.78,
-      "UnchangedMs": 389.16,
-      "CopyMs": 5.01,
-      "CaptureMs": 132.73
+      "ChangedMs": 162.44,
+      "UnchangedMs": 278.9,
+      "CopyMs": 1.56,
+      "CaptureMs": 254.67
     },
     {
       "Cycle": 3,
       "Before": 1.25,
       "Scale": 1.5,
-      "ChangedMs": 354.86,
-      "UnchangedMs": 133.2,
-      "CopyMs": 6.33,
-      "CaptureMs": 4.38
+      "ChangedMs": 315.58,
+      "UnchangedMs": 234.27,
+      "CopyMs": 3.47,
+      "CaptureMs": 30.58
     },
     {
       "Cycle": 3,
       "Before": 1.5,
       "Scale": 2,
-      "ChangedMs": 688.1,
-      "UnchangedMs": 112.77,
-      "CopyMs": 9.03,
-      "CaptureMs": 11.34
+      "ChangedMs": 460.71,
+      "UnchangedMs": 324.77,
+      "CopyMs": 7.13,
+      "CaptureMs": 5.27
     }
   ]
 }

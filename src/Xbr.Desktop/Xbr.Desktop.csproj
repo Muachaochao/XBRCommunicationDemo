@@ -3,6 +3,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Keep quick JIT but avoid runtime instrumentation of the large first-page visual trees. -->
+    <TieredPGO Condition="'$(TieredPGO)' == ''">false</TieredPGO>
     <Nullable>enable</Nullable>
     <Product>XBR Communication Studio</Product>
     <Title>XBR Communication Studio</Title>
