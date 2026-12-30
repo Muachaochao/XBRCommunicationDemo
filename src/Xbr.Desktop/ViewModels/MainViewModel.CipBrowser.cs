@@ -8,7 +8,7 @@ public partial class MainViewModel
     public const int CipBrowserTab = 19;
     public bool IsCipBrowser => Driver?.IsCipBrowser == true;
     public bool HasCipBrowser => Driver?.HasCipBrowser == true && !Page.IsServer;
-    public double CipGridHeight => Math.Clamp(PlotViewport - (CompactConnection ? 328 : 392), 126, 660);
+    public double CipGridHeight => Math.Clamp(PlotViewport - (CompactConnection ? 328 : 400), 126, 660);
     internal bool CanBrowseCip => IsConnected && !IsBusy && !closing && !IsPolling && !IsSearching;
     public CipBrowser? CipTags { get; private set; }
     [ObservableProperty] private string cipRoute = "";
