@@ -9,6 +9,57 @@ using Xbr.Desktop.ViewModels;
 
 internal static partial class Program
 {
+    private static void CheckCurveVisibility(WorkspaceViewModel shell)
+    {
+        var vm = window.OpenDevice("FormModbus");
+        var pane = window.Dock.ActivePane!;
+        string? failure = null;
+        int scans = 0, drawings = 0;
+        try
+        {
+            Await(vm.StartDemoAsync());
+            WaitUntil(() => vm.IsMonitoring && vm.CurveCategories.Count >= 3, "No initial graph");
+            vm.Tags[0].PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(Xbr.Desktop.Models.TagRow.LastUpdated)) return;
+                scans++;
+                if (vm.Tags[0].Error != "") failure = vm.Tags[0].Error;
+            };
+            vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.CurveCategories)) drawings++; };
+            WaitUntil(() => drawings >= 3, "Visible chart did not refresh");
+            var series = vm.CurveSeries[0];
+            var start = vm.CurveCategories.Count;
+            vm.SelectedTab = 2;
+            Pump(350);
+            int atTable = drawings, first = scans;
+            WaitUntil(() => scans - first >= 7, "Table is not sampling");
+            Check(drawings == atTable, "Chart rebuilt on the table page");
+            var lazy = vm.CurveCategories;
+            Check(lazy.Count >= start + 7 && drawings == atTable + 1, "On-demand projection missing samples");
+            Check(ReferenceEquals(lazy, vm.CurveCategories) && vm.CurveSeries[0] == series, "Reading a clean projection caused a refresh");
+            vm.SelectedTab = 3; Pump(420);
+            var other = window.OpenDevice("FormSiemensS1200");
+            Await(other.StartDemoAsync());
+            WaitUntil(() => shell.ActiveSession == other && other.CurveCategories.Count >= 3, "Second live session");
+            int hidden = drawings, background = scans;
+            WaitUntil(() => scans >= background + 8, "Background polling stopped");
+            Check(drawings == hidden, $"Background graph redrew {drawings - hidden} times");
+            window.Dock.Activate(pane);
+            WaitUntil(() => shell.ActiveSession == vm && drawings > hidden, "Reactivation did not catch up");
+            var chart = (LineChart)Named("CurveChart");
+            Check(vm.CurveCategories.Count >= lazy.Count + 8 && chart.Series[0] == series, "Lost background samples or graph identity");
+            vm.SelectedTab = 5;
+            Pump(820);
+            Execute(vm.StopTableCommand);
+            var last = vm.CurveCategories[^1];
+            Check(last.ToString("HH:mm:ss.fff") == vm.Tags[0].LastUpdated, "Final round differs from displayed timestamp");
+            Check(vm.CurveCategories.Count == vm.CurveCategories.Distinct().Count() && failure == null, "Duplicate or invalid background samples");
+            Check(other.IsMonitoring && other.IsConnected, "Second session was interrupted");
+            Console.WriteLine($"Visibility · {scans} scans, {drawings} graph refreshes, no background refresh and no missing samples");
+        }
+        finally { Await(window.CloseDocumentsAsync()); }
+    }
+
     private static void CheckCurveTools(WorkspaceViewModel shell)
     {
         var vm = window.OpenDevice("FormModbus");

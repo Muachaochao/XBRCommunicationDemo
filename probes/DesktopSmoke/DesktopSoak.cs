@@ -23,8 +23,16 @@ internal static partial class Program
         var errors = new List<string>();
         int switches = 0, rendered = 0;
         var switchTimes = new List<double>();
+        var changes = new List<object>();
+        var setupTimes = new List<double>();
+        var firstTickTimes = new List<double>();
+        var captureTimes = new List<double>();
+        static double P95(List<double> entries) => entries.Count == 0 ? 0 :
+            Math.Round(entries.Order().ElementAt((int)Math.Ceiling(entries.Count * .95) - 1), 2);
         var samples = new List<object>();
         var runs = new long[devices.Length];
+        var chartUpdates = new long[devices.Length];
+        var hiddenUpdates = new long[devices.Length];
         var latest = new double[devices.Length];
         var maximumGap = new double[devices.Length];
         var sampled = new long[devices.Length];
@@ -58,8 +66,14 @@ internal static partial class Program
                 elapsedSeconds = Math.Round(elapsed.Elapsed.TotalSeconds, 2),
                 switches,
                 rendered,
+                applyChangesP95Ms = P95(setupTimes),
+                nextTickP95Ms = P95(firstTickTimes),
+                captureOnlyP95Ms = P95(captureTimes),
+                renderAndSwitchP95Ms = P95(switchTimes),
                 rounds = runs.ToArray(),
                 values = sampled.ToArray(),
+                chartUpdates = chartUpdates.ToArray(),
+                hiddenUpdates = hiddenUpdates.ToArray(),
                 errors = errors.Count,
                 maxIntervalMs = maximumGap.Select(n => Math.Round(n, 2)).ToArray(),
                 privateMb = Mb(process.PrivateMemorySize64),
@@ -83,6 +97,12 @@ internal static partial class Program
         void Attach(int index)
         {
             var session = active[index].Session;
+            session.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(MainViewModel.CurveCategories)) return;
+                chartUpdates[index]++;
+                if (session != shell.ActiveSession || session.SelectedTab != 3) hiddenUpdates[index]++;
+            };
             latest[index] = elapsed.Elapsed.TotalMilliseconds;
             foreach (var tag in session.Tags)
             {
@@ -111,15 +131,36 @@ internal static partial class Program
             int doc = switches % active.Length, tab = tabs[(switches / active.Length) % tabs.Length];
             double scale = scales[switches % scales.Length];
             var (vm, pane) = active[doc];
+            bool themeChange = shell.Dark != ((switches / 8) % 2 == 1);
             window.Dock.Activate(pane);
+            double activated = step.Elapsed.TotalMilliseconds;
             window.SetRenderScaling(scale);
+            double scaled = step.Elapsed.TotalMilliseconds;
             window.Width = (switches / 4) % 2 == 0 ? 1200 : 1000;
             window.Height = (switches / 4) % 2 == 0 ? 800 : 700;
+            double resized = step.Elapsed.TotalMilliseconds;
             shell.Dark = (switches / 8) % 2 == 1;
+            double themed = step.Elapsed.TotalMilliseconds;
             vm.SelectedTab = tab;
+            double setup = step.Elapsed.TotalMilliseconds;
             Pump();
+            double nextTick = step.Elapsed.TotalMilliseconds;
+            // CaptureRenderedFrame can pump additional frames. Keep the historic
+            // end-to-end measurement and report its distinct stages separately.
             using var bitmap = window.CaptureRenderedFrame() ?? throw new Exception("No rendered frame");
-            switchTimes.Add(step.Elapsed.TotalMilliseconds);
+            double total = step.Elapsed.TotalMilliseconds;
+            static double Ms(double interval) => Math.Round(interval, 2);
+            changes.Add(new
+            {
+                index = switches, doc, tab, scale, themeChange,
+                activateMs = Ms(activated), scalingMs = Ms(scaled - activated), resizeMs = Ms(resized - scaled),
+                themeMs = Ms(themed - resized), tabMs = Ms(setup - themed), pumpMs = Ms(nextTick - setup),
+                nextTickMs = Ms(nextTick), captureMs = Ms(total - nextTick), overallMs = Ms(total)
+            });
+            setupTimes.Add(setup);
+            firstTickTimes.Add(nextTick);
+            captureTimes.Add(total - nextTick);
+            switchTimes.Add(total);
             Check(shell.ActiveSession == vm && Math.Abs(window.RenderScaling - scale) < .01, "Dock or scaling changed unexpectedly");
             Check(bitmap.PixelSize.Width > 0 && bitmap.PixelSize.Height > 0, "Empty frame");
             var scroll = (ScrollViewer)Named("BodyScroll");
@@ -176,8 +217,6 @@ internal static partial class Program
             Await(window.CloseDocumentsAsync());
             bool closed = shell.DocumentCount == 0 && shell.ServerCount == 0 && shell.MonitoringCount == 0 &&
                 active.All(pair => !pair.Session.IsConnected && !pair.Session.IsServerRunning && !pair.Session.IsMonitoring && !pair.Session.IsSimulating);
-            switchTimes.Sort();
-            double p95 = switchTimes.Count > 0 ? switchTimes[(int)Math.Ceiling(switchTimes.Count * .95) - 1] : 0;
             var result = new
             {
                 startedAt,
@@ -185,9 +224,13 @@ internal static partial class Program
                 passed = closed && errors.Count == 0 && elapsed.Elapsed.TotalSeconds >= seconds,
                 closed,
                 errors,
+                changes,
                 samples,
                 afterClose = Snapshot(),
-                renderAndSwitchP95Ms = Math.Round(p95, 2)
+                applyChangesP95Ms = P95(setupTimes),
+                nextTickP95Ms = P95(firstTickTimes),
+                captureOnlyP95Ms = P95(captureTimes),
+                renderAndSwitchP95Ms = P95(switchTimes)
             };
             Save(path, result);
             if (File.Exists(path + ".progress")) File.Delete(path + ".progress");

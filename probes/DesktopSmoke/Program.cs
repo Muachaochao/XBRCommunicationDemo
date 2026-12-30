@@ -805,6 +805,7 @@ internal static partial class Program
             if (args.Contains("--sheet")) { VerifyPointSheet(shell); return 0; }
             if (args.Contains("--explorer")) { VerifyExplorer(shell, store); return 0; }
             if (args.Contains("--curve-ui")) { CheckCurveTools(shell); return 0; }
+            if (args.Contains("--curve-visibility")) { CheckCurveVisibility(shell); return 0; }
             if (args.Contains("--hsl-home")) { CheckReferenceHome(shell, store); return 0; }
             if (args.Contains("--help-ui")) { CheckHomeTools(shell); return 0; }
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }

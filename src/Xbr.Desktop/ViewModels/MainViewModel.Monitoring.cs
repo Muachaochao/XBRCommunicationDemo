@@ -19,7 +19,12 @@ public partial class MainViewModel
     public ObservableCollection<TagRow> Tags { get; } = new();
     public ObservableCollection<BatchParseRow> BatchParseRows { get; } = new();
     public string[] BatchDisplays { get; } = ["Hex", "ASCII", "Byte", "Int16", "UInt16", "Int32", "UInt32", "Float", "Double", "Int64", "UInt64", "Bits"];
-    [ObservableProperty] private IReadOnlyList<ChartSeries> curveSeries = [];
+    private IReadOnlyList<ChartSeries> curveSeries = [];
+    public IReadOnlyList<ChartSeries> CurveSeries
+    {
+        get { EnsureProjection(); return curveSeries; }
+        private set => SetProperty(ref curveSeries, value);
+    }
     [ObservableProperty] private string batchAddress = "100";
     [ObservableProperty] private string batchCount = "10";
     [ObservableProperty] private string batchDisplay = "Hex";
@@ -42,11 +47,21 @@ public partial class MainViewModel
     [ObservableProperty] private TagRow? selectedTag;
     [ObservableProperty] private bool isMonitoring;
     [ObservableProperty] private string tableStatus = "0 个点位";
-    [ObservableProperty] private IReadOnlyList<DateTime> curveCategories = [];
+    private IReadOnlyList<DateTime> curveCategories = [];
+    public IReadOnlyList<DateTime> CurveCategories
+    {
+        get { EnsureProjection(); return curveCategories; }
+        private set => SetProperty(ref curveCategories, value);
+    }
     [ObservableProperty] private string curveTitle = "实时曲线";
     [ObservableProperty] private string curveCaption = "";
     partial void OnCurveCaptionChanged(string value) => RefreshCurve();
-    [ObservableProperty] private string curveSummary = "在数据表中勾选“曲线”列；最多保留 4000 轮采样。";
+    private string curveSummary = "在数据表中勾选“曲线”列；最多保留 4000 轮采样。";
+    public string CurveSummary
+    {
+        get { EnsureProjection(); return curveSummary; }
+        private set => SetProperty(ref curveSummary, value);
+    }
     [ObservableProperty] private bool curveSmooth = true;
     [ObservableProperty] private double curveStrokeWidth = 2;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInvalidCurveWindow))] private string curveWindowMinutes = "5";
@@ -61,6 +76,7 @@ public partial class MainViewModel
     partial void OnSelectedTabChanged(int value)
     {
         ExpandCurve = false;
+        if (value == 3) EnsureProjection();
     }
     [RelayCommand]
     private void TogglePlot()
@@ -159,7 +175,11 @@ public partial class MainViewModel
             var row = rows[i]; var sample = readings[i]; row.Value = sample.Success ? sample.Value : ""; row.Error = sample.Error; row.LastUpdated = sample.Timestamp.ToLocalTime().ToString("HH:mm:ss.fff");
             trends.Add(row.Id, sample);
         }
-        TableStatus = $"{readings.Count} 项 · {readings.Count(s => s.Success)} 成功 · {readings.Count(s => !s.Success)} 失败"; RefreshCurve();
+        TableStatus = $"{readings.Count} 项 · {readings.Count(s => s.Success)} 成功 · {readings.Count(s => !s.Success)} 失败";
+        // Keep all readings in the ring buffer. Rebuild the chart arrays only
+        // for a visible chart or on explicit demand (including offscreen exports).
+        projectionPending = true;
+        if (!IsMonitoring || SelectedTab == 3 && curveViews.Any(visible => visible())) EnsureProjection();
     }
     [RelayCommand] private Task ReadTable() => Run(async () => await SampleTableAsync(CancellationToken.None));
     [RelayCommand]
@@ -179,7 +199,7 @@ public partial class MainViewModel
         try { while (!token.IsCancellationRequested) { await SampleTableAsync(token); await Task.Delay(interval, token); } }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Log("点表采集停止：" + ex.Message); }
-        finally { IsMonitoring = false; }
+        finally { IsMonitoring = false; if (!closing) EnsureProjection(); }
     }
     [RelayCommand] private async Task StopTable() => await StopTableAsync();
     private async Task StopTableAsync() { monitorCancellation?.Cancel(); if (monitorTask != null) await monitorTask; monitorCancellation?.Dispose(); monitorCancellation = null; monitorTask = null; IsMonitoring = false; }
@@ -198,8 +218,23 @@ public partial class MainViewModel
         catch (Exception ex) { HasError = true; Log(ex.Message); }
     }
 
+    private bool projectionPending;
+    private readonly HashSet<Func<bool>> curveViews = [];
+
+    internal void TrackCurveView(Func<bool> visible, bool attach)
+    {
+        if (attach) curveViews.Add(visible);
+        else curveViews.Remove(visible);
+    }
+
+    internal void EnsureProjection()
+    {
+        if (projectionPending) RefreshCurve();
+    }
+
     private void RefreshCurve()
     {
+        projectionPending = false;
         var plotted = Tags.Where(row => row.IsPlotted).ToArray();
         var plottable = plotted.Where(IsPlottable).ToArray();
         var selectedIds = plottable.Select(row => row.Id).ToHashSet();

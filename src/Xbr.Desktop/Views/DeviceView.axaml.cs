@@ -33,6 +33,8 @@ public partial class DeviceView : UserControl
                 boundViewModel.ShowLog = e.NewSize.Height >= 665;
         };
         DataContextChanged += (_, _) => AttachViewModel(DataContext as MainViewModel);
+        Loaded += (_, _) => AttachPlot();
+        Unloaded += (_, _) => boundViewModel?.TrackCurveView(IsChartVisible, false);
     }
 
     private bool logSizeChosen;
@@ -105,12 +107,27 @@ public partial class DeviceView : UserControl
         if (args.PropertyName is nameof(MainViewModel.SelectedTab) or nameof(MainViewModel.ExpandCurve) or nameof(MainViewModel.TableOverlay) or nameof(MainViewModel.WritingPeriodically)) UpdateTile();
         if (args.PropertyName is nameof(MainViewModel.FixedPanel) or nameof(MainViewModel.ExpandCurve)) FitDocument();
     }
+    private bool IsChartVisible() => IsLoaded && IsEffectivelyVisible && boundViewModel is
+        { SelectedTab: 3, ShowRegisterTabs: true, TableOverlay: false };
+
+    private void AttachPlot()
+    {
+        if (boundViewModel is not { ShowRegisterTabs: true } vm || !IsLoaded) return;
+        vm.TrackCurveView(IsChartVisible, true);
+        if (IsChartVisible()) vm.EnsureProjection();
+    }
+
     private void AttachViewModel(MainViewModel? viewModel)
     {
         if (ReferenceEquals(boundViewModel, viewModel)) return;
-        if (boundViewModel != null) boundViewModel.PropertyChanged -= PageOptionChanged;
+        if (boundViewModel != null)
+        {
+            boundViewModel.TrackCurveView(IsChartVisible, false);
+            boundViewModel.PropertyChanged -= PageOptionChanged;
+        }
         boundViewModel = viewModel;
         if (viewModel != null) viewModel.PropertyChanged += PageOptionChanged;
+        AttachPlot();
         UpdateTile();
         FitDocument();
         if (boundViewModel != null) boundViewModel.PlotViewport = BodyScroll.Bounds.Height;

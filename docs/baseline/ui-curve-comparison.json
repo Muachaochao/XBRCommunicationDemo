@@ -1,0 +1,739 @@
+{
+  "scenario": "150s on three independent native loopback PLC sessions. One run per build, identical scenario, no database or hardware.",
+  "before": {
+    "startedAt": "2026-12-30T14:25:10.0984923+08:00",
+    "system": {
+      "runtime": "10.0.16",
+      "logicalCpus": 4,
+      "library": "13.0.4",
+      "rendering": "Avalonia Headless with Skia",
+      "transport": "HSL over loopback TCP",
+      "screens": "curve, tag table, client trace",
+      "scales": [
+        1,
+        1.25,
+        1.5,
+        2
+      ],
+      "devices": [
+        "FormModbus",
+        "FormSiemensS1200",
+        "FormMelsecRBinary"
+      ],
+      "seconds": 150
+    },
+    "passed": true,
+    "closed": true,
+    "errors": [],
+    "samples": [
+      {
+        "elapsedSeconds": 0.54,
+        "switches": 1,
+        "rendered": 1,
+        "applyChangesP95Ms": 362.47,
+        "nextTickP95Ms": 391.39,
+        "captureOnlyP95Ms": 129.13,
+        "renderAndSwitchP95Ms": 520.51,
+        "rounds": [
+          2,
+          2,
+          2
+        ],
+        "values": [
+          4,
+          4,
+          4
+        ],
+        "chartUpdates": [
+          2,
+          2,
+          2
+        ],
+        "hiddenUpdates": [
+          0,
+          2,
+          2
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          270.95,
+          268.77,
+          262.62
+        ],
+        "privateMb": 165.46,
+        "workingSetMb": 298.82,
+        "gcHeapMb": 99.21,
+        "allocatedMb": 135.64,
+        "cpuSeconds": 4.02,
+        "handles": 514,
+        "threads": 20
+      },
+      {
+        "elapsedSeconds": 25.03,
+        "switches": 3,
+        "rendered": 109,
+        "applyChangesP95Ms": 362.47,
+        "nextTickP95Ms": 391.39,
+        "captureOnlyP95Ms": 340.14,
+        "renderAndSwitchP95Ms": 687.53,
+        "rounds": [
+          88,
+          88,
+          88
+        ],
+        "values": [
+          176,
+          176,
+          176
+        ],
+        "chartUpdates": [
+          88,
+          88,
+          88
+        ],
+        "hiddenUpdates": [
+          55,
+          55,
+          66
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          330.41,
+          330.56,
+          330.25
+        ],
+        "privateMb": 202.44,
+        "workingSetMb": 350.29,
+        "gcHeapMb": 103.14,
+        "allocatedMb": 261.31,
+        "cpuSeconds": 13.03,
+        "handles": 539,
+        "threads": 26
+      },
+      {
+        "elapsedSeconds": 50.02,
+        "switches": 6,
+        "rendered": 216,
+        "applyChangesP95Ms": 544.6,
+        "nextTickP95Ms": 674.54,
+        "captureOnlyP95Ms": 340.14,
+        "renderAndSwitchP95Ms": 881.06,
+        "rounds": [
+          170,
+          170,
+          170
+        ],
+        "values": [
+          340,
+          340,
+          340
+        ],
+        "chartUpdates": [
+          170,
+          170,
+          170
+        ],
+        "hiddenUpdates": [
+          136,
+          135,
+          137
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          335.12,
+          335.25,
+          335.33
+        ],
+        "privateMb": 209.95,
+        "workingSetMb": 361,
+        "gcHeapMb": 113.61,
+        "allocatedMb": 426.76,
+        "cpuSeconds": 17.59,
+        "handles": 543,
+        "threads": 26
+      },
+      {
+        "elapsedSeconds": 75.47,
+        "switches": 9,
+        "rendered": 327,
+        "applyChangesP95Ms": 544.6,
+        "nextTickP95Ms": 674.54,
+        "captureOnlyP95Ms": 378.1,
+        "renderAndSwitchP95Ms": 881.06,
+        "rounds": [
+          256,
+          256,
+          256
+        ],
+        "values": [
+          512,
+          512,
+          512
+        ],
+        "chartUpdates": [
+          256,
+          256,
+          256
+        ],
+        "hiddenUpdates": [
+          222,
+          221,
+          223
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          335.12,
+          335.56,
+          335.33
+        ],
+        "privateMb": 225.68,
+        "workingSetMb": 379.05,
+        "gcHeapMb": 131.94,
+        "allocatedMb": 707.19,
+        "cpuSeconds": 22.06,
+        "handles": 541,
+        "threads": 21
+      },
+      {
+        "elapsedSeconds": 100.01,
+        "switches": 11,
+        "rendered": 436,
+        "applyChangesP95Ms": 544.6,
+        "nextTickP95Ms": 674.54,
+        "captureOnlyP95Ms": 378.1,
+        "renderAndSwitchP95Ms": 881.06,
+        "rounds": [
+          342,
+          342,
+          342
+        ],
+        "values": [
+          684,
+          684,
+          684
+        ],
+        "chartUpdates": [
+          342,
+          342,
+          342
+        ],
+        "hiddenUpdates": [
+          275,
+          286,
+          309
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          335.12,
+          335.56,
+          335.33
+        ],
+        "privateMb": 249.46,
+        "workingSetMb": 403.07,
+        "gcHeapMb": 142.01,
+        "allocatedMb": 978.27,
+        "cpuSeconds": 26.95,
+        "handles": 539,
+        "threads": 21
+      },
+      {
+        "elapsedSeconds": 125.02,
+        "switches": 14,
+        "rendered": 541,
+        "applyChangesP95Ms": 544.6,
+        "nextTickP95Ms": 674.54,
+        "captureOnlyP95Ms": 533.42,
+        "renderAndSwitchP95Ms": 1087.98,
+        "rounds": [
+          427,
+          427,
+          427
+        ],
+        "values": [
+          854,
+          854,
+          854
+        ],
+        "chartUpdates": [
+          427,
+          427,
+          427
+        ],
+        "hiddenUpdates": [
+          358,
+          359,
+          364
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          335.12,
+          335.56,
+          335.33
+        ],
+        "privateMb": 239.29,
+        "workingSetMb": 394.3,
+        "gcHeapMb": 146.66,
+        "allocatedMb": 1192.07,
+        "cpuSeconds": 32.36,
+        "handles": 537,
+        "threads": 20
+      },
+      {
+        "elapsedSeconds": 150.01,
+        "switches": 16,
+        "rendered": 652,
+        "applyChangesP95Ms": 544.6,
+        "nextTickP95Ms": 674.54,
+        "captureOnlyP95Ms": 533.42,
+        "renderAndSwitchP95Ms": 1087.98,
+        "rounds": [
+          510,
+          510,
+          510
+        ],
+        "values": [
+          1020,
+          1020,
+          1020
+        ],
+        "chartUpdates": [
+          510,
+          510,
+          510
+        ],
+        "hiddenUpdates": [
+          441,
+          442,
+          446
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          338.53,
+          339.07,
+          338.61
+        ],
+        "privateMb": 262.32,
+        "workingSetMb": 416.72,
+        "gcHeapMb": 150.82,
+        "allocatedMb": 1443.9,
+        "cpuSeconds": 35.39,
+        "handles": 538,
+        "threads": 20
+      }
+    ],
+    "afterClose": {
+      "elapsedSeconds": 150.45,
+      "switches": 16,
+      "rendered": 652,
+      "applyChangesP95Ms": 544.6,
+      "nextTickP95Ms": 674.54,
+      "captureOnlyP95Ms": 533.42,
+      "renderAndSwitchP95Ms": 1087.98,
+      "rounds": [
+        510,
+        510,
+        510
+      ],
+      "values": [
+        1020,
+        1020,
+        1020
+      ],
+      "chartUpdates": [
+        510,
+        510,
+        510
+      ],
+      "hiddenUpdates": [
+        441,
+        442,
+        446
+      ],
+      "errors": 0,
+      "maxIntervalMs": [
+        338.53,
+        339.07,
+        338.61
+      ],
+      "privateMb": 259.29,
+      "workingSetMb": 414.06,
+      "gcHeapMb": 111.33,
+      "allocatedMb": 1467.23,
+      "cpuSeconds": 35.94,
+      "handles": 520,
+      "threads": 20
+    },
+    "applyChangesP95Ms": 544.6,
+    "nextTickP95Ms": 674.54,
+    "captureOnlyP95Ms": 533.42,
+    "renderAndSwitchP95Ms": 1087.98
+  },
+  "after": {
+    "startedAt": "2026-12-30T14:28:31.5070388+08:00",
+    "system": {
+      "runtime": "10.0.16",
+      "logicalCpus": 4,
+      "library": "13.0.4",
+      "rendering": "Avalonia Headless with Skia",
+      "transport": "HSL over loopback TCP",
+      "screens": "curve, tag table, client trace",
+      "scales": [
+        1,
+        1.25,
+        1.5,
+        2
+      ],
+      "devices": [
+        "FormModbus",
+        "FormSiemensS1200",
+        "FormMelsecRBinary"
+      ],
+      "seconds": 150
+    },
+    "passed": true,
+    "closed": true,
+    "errors": [],
+    "samples": [
+      {
+        "elapsedSeconds": 0.48,
+        "switches": 1,
+        "rendered": 1,
+        "applyChangesP95Ms": 324.62,
+        "nextTickP95Ms": 352.29,
+        "captureOnlyP95Ms": 114.27,
+        "renderAndSwitchP95Ms": 466.56,
+        "rounds": [
+          2,
+          2,
+          2
+        ],
+        "values": [
+          4,
+          4,
+          4
+        ],
+        "chartUpdates": [
+          2,
+          0,
+          0
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          261.4,
+          269.57,
+          267.45
+        ],
+        "privateMb": 167.09,
+        "workingSetMb": 299.77,
+        "gcHeapMb": 99.04,
+        "allocatedMb": 135.22,
+        "cpuSeconds": 3.66,
+        "handles": 517,
+        "threads": 21
+      },
+      {
+        "elapsedSeconds": 25.02,
+        "switches": 3,
+        "rendered": 108,
+        "applyChangesP95Ms": 377.98,
+        "nextTickP95Ms": 388.75,
+        "captureOnlyP95Ms": 406,
+        "renderAndSwitchP95Ms": 794.75,
+        "rounds": [
+          89,
+          89,
+          88
+        ],
+        "values": [
+          178,
+          178,
+          176
+        ],
+        "chartUpdates": [
+          34,
+          34,
+          22
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          308.45,
+          304.1,
+          319.44
+        ],
+        "privateMb": 199.37,
+        "workingSetMb": 128.25,
+        "gcHeapMb": 98.77,
+        "allocatedMb": 245.99,
+        "cpuSeconds": 12.48,
+        "handles": 540,
+        "threads": 23
+      },
+      {
+        "elapsedSeconds": 50.01,
+        "switches": 6,
+        "rendered": 215,
+        "applyChangesP95Ms": 796.22,
+        "nextTickP95Ms": 940.36,
+        "captureOnlyP95Ms": 406,
+        "renderAndSwitchP95Ms": 1048.13,
+        "rounds": [
+          172,
+          172,
+          171
+        ],
+        "values": [
+          344,
+          344,
+          342
+        ],
+        "chartUpdates": [
+          38,
+          36,
+          35
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          334.91,
+          335.05,
+          335.13
+        ],
+        "privateMb": 203.11,
+        "workingSetMb": 196.62,
+        "gcHeapMb": 115.47,
+        "allocatedMb": 381.56,
+        "cpuSeconds": 17.69,
+        "handles": 538,
+        "threads": 25
+      },
+      {
+        "elapsedSeconds": 75.6,
+        "switches": 9,
+        "rendered": 326,
+        "applyChangesP95Ms": 796.22,
+        "nextTickP95Ms": 940.36,
+        "captureOnlyP95Ms": 406,
+        "renderAndSwitchP95Ms": 1048.13,
+        "rounds": [
+          259,
+          259,
+          258
+        ],
+        "values": [
+          518,
+          518,
+          516
+        ],
+        "chartUpdates": [
+          38,
+          36,
+          35
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          379.68,
+          379.61,
+          379.68
+        ],
+        "privateMb": 223.45,
+        "workingSetMb": 225.56,
+        "gcHeapMb": 129.03,
+        "allocatedMb": 615.81,
+        "cpuSeconds": 22.45,
+        "handles": 540,
+        "threads": 22
+      },
+      {
+        "elapsedSeconds": 100.02,
+        "switches": 11,
+        "rendered": 434,
+        "applyChangesP95Ms": 796.22,
+        "nextTickP95Ms": 940.36,
+        "captureOnlyP95Ms": 406,
+        "renderAndSwitchP95Ms": 1048.13,
+        "rounds": [
+          343,
+          343,
+          342
+        ],
+        "values": [
+          686,
+          686,
+          684
+        ],
+        "chartUpdates": [
+          72,
+          57,
+          35
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          379.68,
+          379.61,
+          379.68
+        ],
+        "privateMb": 248.62,
+        "workingSetMb": 117.75,
+        "gcHeapMb": 140.3,
+        "allocatedMb": 837.99,
+        "cpuSeconds": 27.11,
+        "handles": 540,
+        "threads": 22
+      },
+      {
+        "elapsedSeconds": 125.01,
+        "switches": 14,
+        "rendered": 539,
+        "applyChangesP95Ms": 796.22,
+        "nextTickP95Ms": 940.36,
+        "captureOnlyP95Ms": 869.98,
+        "renderAndSwitchP95Ms": 1601.92,
+        "rounds": [
+          428,
+          428,
+          427
+        ],
+        "values": [
+          856,
+          856,
+          854
+        ],
+        "chartUpdates": [
+          74,
+          69,
+          65
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          379.68,
+          379.61,
+          379.68
+        ],
+        "privateMb": 238.3,
+        "workingSetMb": 186.77,
+        "gcHeapMb": 146.71,
+        "allocatedMb": 986.93,
+        "cpuSeconds": 33.52,
+        "handles": 537,
+        "threads": 21
+      },
+      {
+        "elapsedSeconds": 150.02,
+        "switches": 16,
+        "rendered": 648,
+        "applyChangesP95Ms": 796.22,
+        "nextTickP95Ms": 940.36,
+        "captureOnlyP95Ms": 869.98,
+        "renderAndSwitchP95Ms": 1601.92,
+        "rounds": [
+          510,
+          510,
+          509
+        ],
+        "values": [
+          1020,
+          1020,
+          1018
+        ],
+        "chartUpdates": [
+          74,
+          69,
+          67
+        ],
+        "hiddenUpdates": [
+          0,
+          0,
+          0
+        ],
+        "errors": 0,
+        "maxIntervalMs": [
+          379.68,
+          379.61,
+          379.68
+        ],
+        "privateMb": 263.36,
+        "workingSetMb": 242.94,
+        "gcHeapMb": 152.3,
+        "allocatedMb": 1144.94,
+        "cpuSeconds": 36.61,
+        "handles": 534,
+        "threads": 19
+      }
+    ],
+    "afterClose": {
+      "elapsedSeconds": 150.42,
+      "switches": 16,
+      "rendered": 648,
+      "applyChangesP95Ms": 796.22,
+      "nextTickP95Ms": 940.36,
+      "captureOnlyP95Ms": 869.98,
+      "renderAndSwitchP95Ms": 1601.92,
+      "rounds": [
+        510,
+        510,
+        509
+      ],
+      "values": [
+        1020,
+        1020,
+        1018
+      ],
+      "chartUpdates": [
+        74,
+        69,
+        67
+      ],
+      "hiddenUpdates": [
+        0,
+        0,
+        0
+      ],
+      "errors": 0,
+      "maxIntervalMs": [
+        379.68,
+        379.61,
+        379.68
+      ],
+      "privateMb": 244.73,
+      "workingSetMb": 238.3,
+      "gcHeapMb": 112.01,
+      "allocatedMb": 1168.24,
+      "cpuSeconds": 36.97,
+      "handles": 516,
+      "threads": 19
+    },
+    "applyChangesP95Ms": 796.22,
+    "nextTickP95Ms": 940.36,
+    "captureOnlyP95Ms": 869.98,
+    "renderAndSwitchP95Ms": 1601.92
+  }
+}
