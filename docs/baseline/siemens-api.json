@@ -1,0 +1,137 @@
+{
+  "total": 72,
+  "protocol": "Siemens Web API",
+  "hardware": false,
+  "loopback": true,
+  "observed": [
+    {
+      "Batch": 1,
+      "Method": "Api.Login",
+      "Variable": "",
+      "Mode": "",
+      "Value": "",
+      "Result": ""
+    },
+    {
+      "Batch": 2,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.Static_14",
+      "Mode": "raw",
+      "Value": "",
+      "Result": "[0,123]"
+    },
+    {
+      "Batch": 3,
+      "Method": "PlcProgram.Write",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.Static_14",
+      "Mode": "raw",
+      "Value": "[255,116]",
+      "Result": "true"
+    },
+    {
+      "Batch": 4,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.Static_14",
+      "Mode": "raw",
+      "Value": "",
+      "Result": "[255,116]"
+    },
+    {
+      "Batch": 5,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.Static_14",
+      "Mode": "",
+      "Value": "",
+      "Result": "-140"
+    },
+    {
+      "Batch": 5,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.Static_18",
+      "Mode": "",
+      "Value": "",
+      "Result": "456"
+    },
+    {
+      "Batch": 5,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u4EA7\u54C1\u540D",
+      "Mode": "",
+      "Value": "",
+      "Result": "\u0022\u88C5\u914D\u7EBF A\u0022"
+    },
+    {
+      "Batch": 5,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u6E29\u5EA6",
+      "Mode": "",
+      "Value": "",
+      "Result": "25.5"
+    },
+    {
+      "Batch": 5,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u6807\u5FD7",
+      "Mode": "",
+      "Value": "",
+      "Result": "true"
+    },
+    {
+      "Batch": 6,
+      "Method": "Plc.ReadOperatingMode",
+      "Variable": "",
+      "Mode": "",
+      "Value": "",
+      "Result": "\u0022RUN\u0022"
+    },
+    {
+      "Batch": 7,
+      "Method": "Api.Version",
+      "Variable": "",
+      "Mode": "",
+      "Value": "",
+      "Result": "2.0"
+    },
+    {
+      "Batch": 8,
+      "Method": "Api.Ping",
+      "Variable": "",
+      "Mode": "",
+      "Value": "",
+      "Result": "true"
+    },
+    {
+      "Batch": 9,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u65F6\u949F",
+      "Mode": "raw",
+      "Value": "",
+      "Result": "[38,1,2,16,32,48,0,6]"
+    },
+    {
+      "Batch": 10,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u6E29\u5EA6",
+      "Mode": "raw",
+      "Value": "",
+      "Result": "[65,204,0,0]"
+    },
+    {
+      "Batch": 11,
+      "Method": "PlcProgram.Write",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u65F6\u949F",
+      "Mode": "raw",
+      "Value": "[36,2,41,35,89,88,103,133]",
+      "Result": "true"
+    },
+    {
+      "Batch": 12,
+      "Method": "PlcProgram.Read",
+      "Variable": "\u0022\u5168\u5C40DB\u0022.\u65F6\u949F",
+      "Mode": "raw",
+      "Value": "",
+      "Result": "[36,2,41,35,89,88,103,133]"
+    }
+  ],
+  "count": 65
+}

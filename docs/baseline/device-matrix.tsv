@@ -28,7 +28,7 @@ Siemens Plc [西门子]	FormSiemensS400	S7-S400	Avalonia	PASS TCP M100 Int16 wri
 Siemens Plc [西门子]	FormSiemensS200	S7-S200	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensS200Smart	S7-S200 smart	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensFW	Fetch/Write	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
-Siemens Plc [西门子]	FormSiemensWebApi	WebApi	Classic	See ClassicCatalog
+Siemens Plc [西门子]	FormSiemensWebApi	WebApi	Avalonia	PASS TCP "全局DB".Static_14 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensPPI	PPI	Avalonia	PASS Serial protocol over loopback TCP V100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensPPIOverTcp	PPI OverTcp	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensMPI	MPI	Avalonia	PASS Serial protocol over loopback TCP M100 Int16 write/read 123 and 2 tags

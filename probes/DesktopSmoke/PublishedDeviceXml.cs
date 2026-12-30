@@ -81,12 +81,17 @@ internal static partial class Program
             using var process = Process.Start(start) ?? throw new Exception(start.FileName);
             var output = process.StandardOutput.ReadToEndAsync();
             var errors = process.StandardError.ReadToEndAsync();
-            foreach (var item in batch)
-                process.StandardInput.WriteLine(Convert.ToBase64String(Encoding.UTF8.GetBytes(item.ToString(SaveOptions.DisableFormatting))));
-            process.StandardInput.Close();
+            IOException? pipeError = null;
+            try
+            {
+                foreach (var item in batch)
+                    process.StandardInput.WriteLine(Convert.ToBase64String(Encoding.UTF8.GetBytes(item.ToString(SaveOptions.DisableFormatting))));
+                process.StandardInput.Close();
+            }
+            catch (IOException ex) { pipeError = ex; }
             if (!process.WaitForExit(75000)) { process.Kill(); throw new TimeoutException("Published XML " + batch[0].Attribute("Type")?.Value); }
             var log = string.Join("\n", errors.Result.Split('\n').Where(l => !l.StartsWith("libpng")));
-            Check(process.ExitCode == 0, log);
+            Check(process.ExitCode == 0 && pipeError == null, log + pipeError?.Message);
             if (!string.IsNullOrWhiteSpace(log)) Console.Error.WriteLine(log);
             foreach (var line in output.Result.Split('\n').Where(l => l.StartsWith("XML ")))
             {

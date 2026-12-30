@@ -42,7 +42,7 @@ public partial class MainViewModel
     public string TemperatureButtonTitle => ExpandCurve ? "还原" : "全览";
     public bool IsDam => Page.Key == "FormDAM3601";
     public string ReadPanelTitle => IsDam ? "温度数据" : "读写";
-    public bool SupportsBatchPage => !IsDam && !IsRkc;
+    public bool SupportsBatchPage => !IsDam && !IsRkc && !IsSiemensApi;
 
     private TemperatureCell[]? thermalCells;
     public TemperatureCell[] TemperatureCells => thermalCells ??= Enumerable.Range(1, IndustrialPlcService.TemperatureChannels)

@@ -10,11 +10,11 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 195 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [203/203，另有 35 项走经典窗口](baseline/device-matrix.tsv) |
-| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [142/142 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 90 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
-| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [106 个客户端、290 项](baseline/published-defaults.tsv) |
+| 原生入口 | 196 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [204/204，另有 34 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [143/143 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 92 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
+| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [107 个客户端、291 项](baseline/published-defaults.tsv) |
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [95 个窗体、637 次按钮操作、736 个请求和 729 个应答](baseline/published-plc.json) |
-| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [177 个窗体、1,339 个共同字段、101 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
+| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [178 个窗体、1,341 个共同字段、102 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 按类型读写 | 原版单点操作与新版类型按钮，整数数组与 16 至 64 位进制显示 | [22/22](baseline/published-register-display.json)，另验 S7 单字节相邻值和 [61 个 C# 示例编译](REGISTER-OPS.md) |
 | 定时读写 | 原版按钮和定时事件逐帧比对，核对区间、写入次数、错误和中止 | [14/14](baseline/published-timer.json)，另验跨页停止、断开、读失败继续与零请求取消 |
@@ -35,6 +35,7 @@
 | PLC 模拟器 | 协议握手、远端和本地读写、禁写、重连、收发报文、数组、载码体及范围校验 | [211/211](baseline/server-simulation.json) |
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
 | IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
+| [西门子 Web API](SIEMENS-API.md) | 3 项预设、4 组显示和 13 条 JSON-RPC 调用比较，回环 HTTP、空登录字段。84 项界面检查 | [72 项通信](baseline/siemens-api.json)，[原版对照](baseline/published-siemens-api.json)，[小窗口](baseline/screenshots/siemens-api-small.png) |
 | [西门子 MPI](SIEMENS-MPI.md) | HSL 驱动标为实验性。原版预置回环管道，两端 7 次操作、16 个请求、9 个应答。仅联调，未开物理串口 | [46 项通信](baseline/serial-plc.json)，[双实例界面](baseline/screenshots/mpi-frames.png) |
 | [东方马达 MRC01 / MRCU](ORIENTAL-MOTOR.md) | [77 个地址、3 对完整 UDP 数据与暂停行为](baseline/published-motor.json)、[双实例、越界与断流](baseline/motor.json) | [单字节检查和 F11 全览](baseline/screenshots/motor-focus.png) |
 | 机器人 | 变量读写、状态和坐标解析、UDP 接收、只读限制 | [102/102](baseline/robots.json)，未发送运动指令 |

@@ -7,7 +7,7 @@ namespace Xbr.Desktop.ViewModels;
 public partial class MainViewModel
 {
     private TraceableDevice TraceDevice => IsIndustrial ? industrial : service;
-    public bool HasClientTrace => IsModbus || IsIndustrial && !IsDlt;
+    public bool HasClientTrace => IsModbus || IsIndustrial && !IsDlt && !IsSiemensApi;
     public string[] TraceDirections { get; } = ["全部", "TX 发送", "RX 接收"];
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowRawEditor), nameof(ShowClientFrames))]

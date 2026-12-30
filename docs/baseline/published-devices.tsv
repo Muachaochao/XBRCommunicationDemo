@@ -28,6 +28,7 @@ FormSiemensS400	PASS	PASS	PASS	9	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeO
 FormSiemensS200	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormSiemensS200Smart	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormSiemensFW	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
+FormSiemensWebApi	PASS	PASS	PASS	2	IP,Port
 FormSiemensPPI	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
 FormSiemensPPIOverTcp	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station
 FormS7Server	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp

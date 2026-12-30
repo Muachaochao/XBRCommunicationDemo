@@ -527,7 +527,7 @@
       </views:DeferredPanel>
       </Panel>
     </TabItem>
-    <TabItem Header="报文">
+    <TabItem Header="报文" IsVisible="{Binding !IsSiemensApi}">
       <views:DeferredPanel>
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
@@ -924,6 +924,15 @@
         <views:DeferredPanel.Template>
           <DataTemplate x:DataType="vm:MainViewModel">
             <views:MotorView/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
+    <TabItem x:Name="SiemensApiTab" Header="特殊功能测试" IsVisible="{Binding IsSiemensApi}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:SiemensApiView/>
           </DataTemplate>
         </views:DeferredPanel.Template>
       </views:DeferredPanel>

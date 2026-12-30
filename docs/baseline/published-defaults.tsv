@@ -98,6 +98,7 @@ FormAllenBrandlySLC	44818	-	-	-	-	-	PASS
 FormAllenBradleyDF1Serial	44818	1	9600	8	1	None	PASS
 FormOrientalMotorCip	44818	-	-	-	-	-	PASS
 FormSiemensMPI	-	2	9600	8	1	-	PASS
+FormSiemensWebApi	443	-	-	-	-	-	PASS
 FormDLT645	2000	-	9600	8	1	Even	PASS
 FormDLT645OverTcp	2000	-	-	-	-	-	PASS
 FormDLT645With1997	502	-	9600	8	1	None	PASS

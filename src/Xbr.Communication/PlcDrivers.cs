@@ -92,6 +92,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
+    public bool IsSiemensApi => Form == "FormSiemensWebApi";
     public bool IsMotor => Form == "FormOrientalMotorCip";
     public bool IsEstun => Form == "FormEstunTcp";
     public string[] SeriesNames { get; } = form switch
@@ -519,6 +520,7 @@ public static class PlcDrivers
         new("FormAllenBradleyDF1Serial", null, "罗克韦尔 DF1 · 串口", "N7:0", 44818, () => new AllenBradleyDF1Serial(), () => new Df1PipeServer(), serial: true),
         new("FormOrientalMotorCip", null, "东方马达 MRC01 / MRCU", "input[48]", 44818, () => new MrcBenchClient(), () => new MrcBenchServer()),
         new("FormSiemensMPI", null, "西门子 MPI · 串口", "M100", 2000, () => new SiemensMPI(), () => new MpiBenchServer(), serial: true),
+        new("FormSiemensWebApi", null, "西门子 Web API", SiemensApi.Sample, 443, () => new SiemensWebApi(), () => new SiemensApiBench()),
         .. DltMeter.Drivers
     ];
 

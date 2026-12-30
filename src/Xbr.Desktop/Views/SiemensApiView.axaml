@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.SiemensApiView" x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="8" Margin="0,9">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+        <i:LucideIcon Kind="Layers" Size="17" VerticalAlignment="Center"/>
+        <TextBlock Text="PLC 变量" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <arc:Badge Size="Small" Content="JSON-RPC 2.0"/>
+        <arc:Button Variant="Ghost" Command="{Binding UseApiExamplesCommand}" x:Name="ApiFill" IsEnabled="{Binding !IsBusy}">填入模拟示例</arc:Button>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanUseApi}">
+        <arc:Button Variant="Secondary" Command="{Binding CheckApiCommand}" x:Name="WebVersion" CommandParameter="Version">Version</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding CheckApiCommand}" x:Name="WebPing" CommandParameter="Ping">Ping</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding CheckApiCommand}" x:Name="WebCPU" CommandParameter="CPU">CPU 状态</arc:Button>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <TextBox x:Name="ApiNames" Text="{Binding ApiVariables,Mode=TwoWay}" PlaceholderText="多个变量用英文分号分隔" ToolTip.Tip="用英文分号分隔多个变量。原始读取只接受单个变量。" IsReadOnly="{Binding IsBusy}" AutomationProperties.Name="PLC 变量名"/>
+      <arc:Button Variant="Primary" Command="{Binding ReadApiVariablesCommand}" Grid.Column="1" x:Name="ApiReadMany" IsEnabled="{Binding CanUseApi}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="List" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="批量读取" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding ReadApiRawCommand}" Grid.Column="2" x:Name="ApiReadRaw" IsEnabled="{Binding CanUseApi}">原始读取</arc:Button>
+    </Grid>
+
+    <Grid ColumnDefinitions="*,1.1*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="5">
+      <TextBlock Text="时间变量" Classes="caption"/>
+      <TextBlock Text="日期和时间" Classes="caption" Grid.Column="1"/>
+      <TextBox Grid.Row="1" x:Name="ApiClock" Text="{Binding ApiClockName,Mode=TwoWay}" IsReadOnly="{Binding IsBusy}" AutomationProperties.Name="时间变量"/>
+      <TextBox Grid.Row="1" Grid.Column="1" x:Name="ApiClockValue" Text="{Binding ApiTime,Mode=TwoWay}" PlaceholderText="yyyy-MM-dd HH:mm:ss.fff" IsReadOnly="{Binding IsBusy}" AutomationProperties.Name="日期和时间"/>
+      <arc:Button Variant="Secondary" Command="{Binding ReadApiTimeCommand}" Grid.Row="1" Grid.Column="2" x:Name="ApiTimeRead" IsEnabled="{Binding CanUseApi}">读取时间</arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding WriteApiTimeCommand}" Grid.Row="1" Grid.Column="3" x:Name="ApiTimeWrite" IsEnabled="{Binding CanUseApi}">写入时间</arc:Button>
+    </Grid>
+    <Separator/>
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <arc:SegmentedControl x:Name="ApiPanes" SelectedIndex="{Binding ApiPane,Mode=TwoWay}">
+        <arc:SegmentedItem Content="变量值"/>
+        <arc:SegmentedItem Content="JSON / Hex"/>
+        <arc:SegmentedItem Content="C# 示例"/>
+      </arc:SegmentedControl>
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="caption" Text="{Binding ApiHint}" TextWrapping="Wrap"/>
+      <arc:CopyButton Grid.Column="2" Value="{Binding ApiResult}" Label="复制结果" CopiedLabel="已复制" FailedLabel="复制失败" IsEnabled="{Binding !!ApiResult.Length}" IsVisible="{Binding !ApiCodeVisible}"/>
+    </Grid>
+    <DataGrid x:Name="ApiGrid" ItemsSource="{Binding ApiRows}" IsVisible="{Binding ApiTableVisible}" IsReadOnly="True" AutoGenerateColumns="False" RowHeight="29" ColumnHeaderHeight="30" Height="178" CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="com:SiemensApiValue" Header="变量" Binding="{Binding Variable}" Width="1.25*"/>
+        <DataGridTextColumn x:DataType="com:SiemensApiValue" Header="类型" Binding="{Binding Type}" Width="114"/>
+        <DataGridTextColumn x:DataType="com:SiemensApiValue" Header="返回值" Binding="{Binding Display}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBox x:Name="ApiJson" IsReadOnly="True" IsVisible="{Binding ApiOutputVisible}" Text="{Binding ApiResult,Mode=OneWay}" Classes="code" TextWrapping="Wrap" AcceptsReturn="True" Height="205" VerticalContentAlignment="Top"/>
+    <views:DeferredPanel IsVisible="{Binding ApiCodeVisible}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <arc:CodeBlock Code="{Binding ApiCode}" Language="csharp" FileName="SiemensWebApi.cs" CopyLabel="复制代码" ShowLineNumbers="True" MaxHeight="300"/>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+  </StackPanel>
+</UserControl>

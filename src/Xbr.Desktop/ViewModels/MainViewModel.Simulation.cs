@@ -152,6 +152,7 @@ public partial class MainViewModel
             foreach (var row in SimulationRows) row.Mark = IsRkc ? "Double" : "Int16";
         }
         if (page.IsServer) SelectedTab = ServerTab;
+        else if (IsSiemensApi) SelectedTab = SiemensApiTab;
     }
 
     private string InitialAddress => Driver?.ExampleAddress(PlcSeries) ?? ServerMappings[ServerMappingIndex] switch
@@ -435,6 +436,11 @@ public partial class MainViewModel
                     TagFirstBlock = (100 / int.Parse(ReaderBlockSize)).ToString();
                     await ReadCarrier(true);
                     SelectedTab = 14;
+                }
+                else if (IsSiemensApi)
+                {
+                    UseApiExamples();
+                    SelectedTab = SiemensApiTab;
                 }
                 else if (IsMotor) SelectedTab = MotorTab;
                 else SelectedTab = 3;

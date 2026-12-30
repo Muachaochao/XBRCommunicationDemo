@@ -61,14 +61,32 @@
       <StackPanel x:Name="PageBody" HorizontalAlignment="Left" MinWidth="654" Spacing="12" Margin="16,14,16,12">
         <Border Classes="panel" IsVisible="{Binding !ExpandCurve}">
           <StackPanel Spacing="12">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
               <Image Width="23" Height="23" Source="{Binding Page.Icon}"/>
               <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="{Binding DeviceTitle}" TextTrimming="CharacterEllipsis" MaxWidth="258" ToolTip.Tip="{Binding DeviceTitle}" FontSize="17" Classes="title"/>
-              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" ClipToBounds="True">
-                <arc:Badge IsVisible="{Binding !IsConnected}" Size="Small" Content="{Binding IdleLabel}"/>
-                <arc:Badge IsVisible="{Binding IsConnected}" Size="Small" Content="{Binding ActiveLabel}" Tone="Success"/>
-                <arc:Badge IsVisible="{Binding IsServerRunning}" Size="Small" Content="本机服务" Tone="Info"/>
-                <TextBlock Classes="caption" Text="{Binding Negotiated}" ToolTip.Tip="{Binding Negotiated}" TextTrimming="CharacterEllipsis"/>
+              <Grid Grid.Column="2" ColumnDefinitions="Auto,*" VerticalAlignment="Center" ColumnSpacing="8" ClipToBounds="True">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <arc:Badge IsVisible="{Binding !IsConnected}" Size="Small" Content="{Binding IdleLabel}"/>
+                  <arc:Badge IsVisible="{Binding IsConnected}" Size="Small" Content="{Binding ActiveLabel}" Tone="Success"/>
+                  <Panel IsVisible="{Binding !CompactConnection}">
+                    <arc:Badge IsVisible="{Binding IsServerRunning}" Size="Small" Content="本机服务" Tone="Info"/>
+                  </Panel>
+                </StackPanel>
+                <TextBlock Grid.Column="1" x:Name="ConnectionInfo" Classes="caption" MaxLines="2" TextWrapping="NoWrap" VerticalAlignment="Center" Text="{Binding ConnectionSummary}" ToolTip.Tip="{Binding ConnectionSummary}" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+              <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="5" IsVisible="{Binding CanFoldConnection}">
+                <arc:Button x:Name="CompactDisconnect" Command="{Binding DisconnectCommand}" Variant="Secondary" IsEnabled="{Binding CanDisconnect}" IsVisible="{Binding CompactConnection}" ToolTip.Tip="{Binding DisconnectLabel}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="Unplug" Size="15"/>
+                    <TextBlock Text="{Binding DisconnectLabel}"/>
+                  </StackPanel>
+                </arc:Button>
+                <arc:Button x:Name="FoldConnection" Variant="Ghost" Command="{Binding ToggleConnectionDetailsCommand}" ToolTip.Tip="{Binding ConnectionToggleHint}" AutomationProperties.Name="{Binding ConnectionToggleHint}">
+                  <Panel>
+                    <i:LucideIcon Kind="ChevronUp" Size="16" IsVisible="{Binding !CompactConnection}"/>
+                    <i:LucideIcon Kind="ChevronDown" Size="16" IsVisible="{Binding CompactConnection}"/>
+                  </Panel>
+                </arc:Button>
               </StackPanel>
               <arc:Button Grid.Column="6" x:Name="ReturnToPair" Variant="Secondary" IsVisible="False" Click="ReturnToTiles" Content="恢复分屏" ToolTip.Tip="返回双文档对照  Ctrl+M"/>
               <arc:Button Grid.Column="3" x:Name="LocalDemo" AutomationProperties.Name="{Binding DemoLabel}" Variant="Ghost" Click="RunLocalDemo" IsVisible="{Binding HasLocalDemo}" ToolTip.Tip="{Binding DemoHint}">
@@ -90,266 +108,274 @@
                 </StackPanel>
               </arc:Button>
             </Grid>
-            <WrapPanel Classes="fields" IsVisible="{Binding ShowSerialFields}" IsEnabled="{Binding CanEditConnection}">
-              <StackPanel Spacing="4" Width="136" ><TextBlock Text="连接通道" Classes="caption"/><ComboBox ItemsSource="{Binding SerialKinds}" SelectedIndex="{Binding SerialKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="SerialChannel"/></StackPanel>
-              <StackPanel Spacing="4" Width="84" IsVisible="{Binding UsingCom}"><TextBlock Text="数据位" Classes="caption"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding SerialDataBits, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-              <StackPanel Spacing="4" Width="127" IsVisible="{Binding UsingCom}"><TextBlock Text="校验位" Classes="caption"/><ComboBox ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-              <StackPanel Spacing="4" Width="88" IsVisible="{Binding UsingCom}"><TextBlock Text="停止位" Classes="caption"/><ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-              <arc:Button Variant="Secondary" Command="{Binding RefreshSerialPortsCommand}" VerticalAlignment="Bottom" Size="Medium" IsVisible="{Binding UsingCom}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="刷新串口" VerticalAlignment="Center"/></StackPanel></arc:Button>
-              <TextBlock Text="串口协议通过 TCP 收发，模拟服务仅使用本机端口。" Classes="caption" IsVisible="{Binding !UsingCom}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
-            </WrapPanel>
-            <Grid ColumnDefinitions="2*,*,Auto,Auto,Auto" IsVisible="{Binding HasClientFields}" ColumnSpacing="10">
-              <StackPanel Spacing="4" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}">
-                <TextBlock Text="串口" Classes="caption"/>
-                <AutoCompleteBox x:Name="ComPort" ItemsSource="{Binding SerialPorts}" Text="{Binding SerialName, Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="选择或输入 COM 口"/>
-              </StackPanel>
-              <StackPanel Spacing="4" Grid.Column="1" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}"><TextBlock Text="波特率" Classes="caption"/><TextBox Text="{Binding BaudRate}" /></StackPanel>
-              <StackPanel Spacing="4" IsVisible="{Binding !UsingCom}">
-                <TextBlock Text="{Binding EndpointLabel}" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Host}" x:Name="HostField"/>
-              </StackPanel>
-              <StackPanel Spacing="4" Grid.Column="1" IsVisible="{Binding !UsingCom}">
-                <TextBlock Text="端口" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Port}"/>
-              </StackPanel>
-              <StackPanel Spacing="4" Width="154" Grid.Column="2" IsVisible="{Binding HasMeterId}">
-              <TextBlock Text="表地址" Classes="caption"/>
-              <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
-            </StackPanel>
-            <StackPanel Spacing="4" Width="74" Grid.Column="2" IsVisible="{Binding HasStation}">
-                <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="ClientStation"/>
-              </StackPanel>
-              <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="10">
-                <arc:Button Variant="Primary" Command="{Binding ConnectCommand}" x:Name="ConnectButton" Size="Medium" IsVisible="{Binding !IsConnected}" IsEnabled="{Binding CanEditConnection}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <i:LucideIcon Kind="Plug" Size="15" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding ConnectLabel}" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </arc:Button>
-                <arc:Button Variant="Secondary" Command="{Binding DisconnectCommand}" x:Name="DisconnectButton" Size="Medium" IsVisible="{Binding IsConnected}" IsEnabled="{Binding CanDisconnect}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <i:LucideIcon Kind="Unplug" Size="15" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding DisconnectLabel}" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </arc:Button>
-              </StackPanel>
-              <ToggleButton Grid.Column="4" x:Name="OptionsButton" VerticalAlignment="Bottom" Height="32" ToolTip.Tip="超时、字节序和协议参数">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <i:LucideIcon Kind="SlidersHorizontal" Size="15"/>
-                  <TextBlock Text="参数"/>
+            <StackPanel Spacing="12" IsVisible="{Binding !CompactConnection}">
+              <WrapPanel Classes="fields" IsVisible="{Binding ShowSerialFields}" IsEnabled="{Binding CanEditConnection}">
+                <StackPanel Spacing="4" Width="136" ><TextBlock Text="连接通道" Classes="caption"/><ComboBox ItemsSource="{Binding SerialKinds}" SelectedIndex="{Binding SerialKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="SerialChannel"/></StackPanel>
+                <StackPanel Spacing="4" Width="84" IsVisible="{Binding UsingCom}"><TextBlock Text="数据位" Classes="caption"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding SerialDataBits, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                <StackPanel Spacing="4" Width="127" IsVisible="{Binding UsingCom}"><TextBlock Text="校验位" Classes="caption"/><ComboBox ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                <StackPanel Spacing="4" Width="88" IsVisible="{Binding UsingCom}"><TextBlock Text="停止位" Classes="caption"/><ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                <arc:Button Variant="Secondary" Command="{Binding RefreshSerialPortsCommand}" VerticalAlignment="Bottom" Size="Medium" IsVisible="{Binding UsingCom}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="刷新串口" VerticalAlignment="Center"/></StackPanel></arc:Button>
+                <TextBlock Text="串口协议通过 TCP 收发，模拟服务仅使用本机端口。" Classes="caption" IsVisible="{Binding !UsingCom}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+              </WrapPanel>
+              <Grid ColumnDefinitions="2*,*,Auto,Auto,Auto" IsVisible="{Binding HasClientFields}" ColumnSpacing="10">
+                <StackPanel Spacing="4" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}">
+                  <TextBlock Text="串口" Classes="caption"/>
+                  <AutoCompleteBox x:Name="ComPort" ItemsSource="{Binding SerialPorts}" Text="{Binding SerialName, Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="选择或输入 COM 口"/>
                 </StackPanel>
-              </ToggleButton>
-            </Grid>
-            <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsMpi}" ColumnSpacing="9">
-              <arc:Badge Content="MPI 实验性" Tone="Warning" VerticalAlignment="Center"/>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <arc:Switch VerticalAlignment="Center" x:Name="MpiHandshakeSwitch" IsChecked="{Binding MpiHandshake,Mode=TwoWay}" IsEnabled="{Binding CanQuickStart}" AutomationProperties.Name="握手检查"/>
-                <TextBlock Text="握手检查" VerticalAlignment="Center"/>
+                <StackPanel Spacing="4" Grid.Column="1" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}"><TextBlock Text="波特率" Classes="caption"/><TextBox Text="{Binding BaudRate}" /></StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding !UsingCom}">
+                  <TextBlock Text="{Binding EndpointLabel}" Classes="caption"/>
+                  <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Host}" x:Name="HostField"/>
+                </StackPanel>
+                <StackPanel Spacing="4" Grid.Column="1" IsVisible="{Binding !UsingCom}">
+                  <TextBlock Text="端口" Classes="caption"/>
+                  <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Port}"/>
+                </StackPanel>
+                <StackPanel Spacing="4" Width="154" Grid.Column="2" IsVisible="{Binding HasMeterId}">
+                <TextBlock Text="表地址" Classes="caption"/>
+                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
               </StackPanel>
-              <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" Text="HSL 标注此驱动未通过实机测试。F5 使用本机 TCP 透传，不打开 COM 口。" VerticalAlignment="Center"/>
-            </Grid>
-            <views:DeferredPanel IsVisible="{Binding IsMotor}">
-              <views:DeferredPanel.Template>
-                <DataTemplate x:DataType="vm:MainViewModel">
-                  <StackPanel Spacing="6">
-                    <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="10">
-                      <StackPanel Grid.Column="0" Spacing="4" ToolTip.Tip="0x 或十进制数">
-                        <TextBlock Classes="caption" Text="Run/Idle"/>
-                        <TextBox x:Name="MotorRunIdleBox" Text="{Binding MotorRunIdle,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
-                      </StackPanel>
-                      <StackPanel Grid.Column="1" Spacing="4" ToolTip.Tip="周期通信间隔，默认 100 ms">
-                        <TextBlock Classes="caption" Text="RPI / ms"/>
-                        <TextBox x:Name="MotorRpiBox" Text="{Binding MotorRpi,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
-                      </StackPanel>
-                      <StackPanel Grid.Column="2" Spacing="4" ToolTip.Tip="ActualTimeout 默认 2">
-                        <TextBlock Classes="caption" Text="超时倍数"/>
-                        <TextBox x:Name="MotorTimeoutBox" Text="{Binding MotorTimeout,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
-                      </StackPanel>
-                      <StackPanel Grid.Column="3" Spacing="4" ToolTip.Tip="成功连接后显示">
-                        <TextBlock Classes="caption" Text="UDP 端口"/>
-                        <TextBox x:Name="MotorPortBox" IsReadOnly="True" Text="{Binding MotorPort,Mode=OneWay}"/>
-                      </StackPanel>
-                      <CheckBox Grid.Column="4" x:Name="MotorExternal" Content="外部控制器" IsEnabled="{Binding CanEditConnection}" VerticalAlignment="Bottom" IsChecked="{Binding MotorHardware,Mode=TwoWay}" ToolTip.Tip="默认本机联调，外部控制器连接后将持续回复输出区。"/>
-                    </Grid>
-                    <TextBlock Text="外部连接会按 HSL 驱动行为监听 UDP 并持续发送输出区，初值为零。请核对控制器状态和输出影响。" TextWrapping="Wrap" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding MotorHardware}"/>
-                  </StackPanel>
-                </DataTemplate>
-              </views:DeferredPanel.Template>
-            </views:DeferredPanel>
-            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsAbb}">
-              <StackPanel Spacing="4">
-                <TextBlock Text="RWS 用户名" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotUser}" PlaceholderText="控制器用户"/>
-              </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="4">
-                <TextBlock Text="口令" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotPassword}" PasswordChar="●" PlaceholderText="仅用于本次会话"/>
-              </StackPanel>
-              <TextBlock Grid.Column="2" Text="登录信息不写入保存列表" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
-            </Grid>
-            <views:DeferredPanel IsVisible="{Binding #OptionsButton.IsChecked}">
-              <views:DeferredPanel.Template>
-                <DataTemplate x:DataType="vm:MainViewModel">
-                  <StackPanel Spacing="10" IsEnabled="{Binding CanEditConnection}">
-                    <Separator/>
-                    <WrapPanel Classes="fields">
-                      <StackPanel Spacing="4" Width="124">
-                        <TextBlock Text="连接超时 / ms" Classes="caption"/>
-                        <TextBox Text="{Binding ConnectTimeout}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="124">
-                        <TextBlock Text="接收超时 / ms" Classes="caption"/>
-                        <TextBox Text="{Binding ReceiveTimeout}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="120" IsVisible="{Binding HasFormat}">
-                        <TextBlock Text="字节序" Classes="caption"/>
-                        <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="200" IsVisible="{Binding IsModbus}">
-                        <TextBlock Text="PLC 地址映射" Classes="caption"/>
-                        <ComboBox ItemsSource="{Binding AddressMappings}" SelectedIndex="{Binding AddressMappingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-                      </StackPanel>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsCjt}">
-                      <StackPanel Width="112" Spacing="4">
-                        <TextBlock Classes="caption" Text="表类型 · Hex"/>
-                        <TextBox Text="{Binding CjtType}" MaxLength="2"/>
-                      </StackPanel>
-                      <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}" VerticalAlignment="Bottom"/>
-                      <CheckBox Content="匹配表地址" IsVisible="{Binding SupportsCjtMatch}" IsChecked="{Binding CjtMatch}" VerticalAlignment="Bottom"/>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsDlt}">
-                      <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}"/>
-                      <CheckBox Content="校验数据标识" IsChecked="{Binding MeterIdentifierCheck}" IsVisible="{Binding !IsDlt698}"/>
-                      <CheckBox Content="安全请求" IsChecked="{Binding MeterSecurity}" IsVisible="{Binding IsDlt698}"/>
-                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsDlt698}">
-                        <TextBlock Text="客户机地址 CA" Classes="caption"/>
-                        <TextBox Text="{Binding MeterCa}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="150" IsVisible="{Binding IsDlt2007}">
-                        <TextBlock Text="电表口令" Classes="caption"/>
-                        <TextBox Text="{Binding MeterPassword}" PasswordChar="●" PlaceholderText="仅用于当前会话"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="150" IsVisible="{Binding IsDlt2007}">
-                        <TextBlock Text="操作者代码" Classes="caption"/>
-                        <TextBox Text="{Binding MeterOperator}" PasswordChar="●" PlaceholderText="仅用于当前会话"/>
-                      </StackPanel>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsModbus}">
-                      <StackPanel Spacing="4" Width="130">
-                        <TextBlock Text="广播站号" Classes="caption"/>
-                        <TextBox Text="{Binding Broadcast}" PlaceholderText="禁用"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="130">
-                        <TextBlock Text="字分批长度" Classes="caption"/>
-                        <TextBox Text="{Binding BatchLength}" PlaceholderText="120"/>
-                      </StackPanel>
-                      <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
-                      <CheckBox Content="检查消息号" IsChecked="{Binding MessageCheck}"/>
-                      <CheckBox Content="检查站号" IsChecked="{Binding StationCheck}"/>
-                      <CheckBox Content="禁用 FC06" IsChecked="{Binding Disable06}"/>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsMc}">
-                      <StackPanel Spacing="4" Width="110">
-                        <TextBlock Text="网络号" Classes="caption"/>
-                        <TextBox Text="{Binding NetworkNumber}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="110">
-                        <TextBlock Text="网络站号" Classes="caption"/>
-                        <TextBox Text="{Binding NetworkStation}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="128">
-                        <TextBlock Text="目标 I/O · HEX" Classes="caption"/>
-                        <TextBox Text="{Binding TargetIo}"/>
-                      </StackPanel>
-                      <CheckBox Content="允许按位写字寄存器" IsChecked="{Binding BitToWord}"/>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsS7Classic}">
-                      <StackPanel Spacing="4" Width="80">
-                        <TextBlock Text="机架号" Classes="caption"/>
-                        <TextBox Text="{Binding Rack}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="80">
-                        <TextBlock Text="槽号" Classes="caption"/>
-                        <TextBox Text="{Binding Slot}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="136">
-                        <TextBlock Text="连接类型" Classes="caption"/>
-                        <ComboBox ItemsSource="{Binding S7Types}" SelectedIndex="{Binding S7Type, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="132">
-                        <TextBlock Text="本地 TSAP · HEX" Classes="caption"/>
-                        <TextBox Text="{Binding LocalTsap}" PlaceholderText="自动"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="104">
-                        <TextBlock Text="PDU 长度" Classes="caption"/>
-                        <TextBox Text="{Binding Pdu}"/>
-                      </StackPanel>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsS7Micro}">
-                      <StackPanel Spacing="4" Width="142">
-                        <TextBlock Text="本地 TSAP · HEX" Classes="caption"/>
-                        <TextBox Text="{Binding LocalTsap}"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="142">
-                        <TextBlock Text="目标 TSAP · HEX" Classes="caption"/>
-                        <TextBox Text="{Binding DestinationTsap}"/>
-                      </StackPanel>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding CanChooseSlot}">
-                      <StackPanel Spacing="4" Width="100" ><TextBlock Text="槽号 Slot" Classes="caption"/><TextBox Text="{Binding Slot}" /></StackPanel>
-                      <CheckBox Content="上下文 ID 递增" IsChecked="{Binding ContextAutoIncrement}" IsVisible="{Binding IsKossi}"/>
-                      <CheckBox Content="检查上下文 ID" IsChecked="{Binding ContextCheck}" />
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding UsingCom}">
-                      <StackPanel Spacing="4" Width="120" IsVisible="{Binding !IsTerminal}"><TextBlock Text="收发延时 / ms" Classes="caption"/><TextBox Text="{Binding SerialDelay}" /></StackPanel>
-                      <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}"/>
-                      <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}"/>
-                      <CheckBox Content="读取前清空缓冲区" IsVisible="{Binding !IsTerminal}" IsChecked="{Binding ClearBeforeRead}"/>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding HasLinkFormat}">
-                      <StackPanel Spacing="4" Width="110" ><TextBlock Text="帧格式" Classes="caption"/><ComboBox ItemsSource="{Binding FrameFormats}" SelectedItem="{Binding FrameFormat, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-                      <StackPanel Spacing="4" Width="100" IsVisible="{Binding IsFxLinks}"><TextBlock Text="等待时间" Classes="caption"/><TextBox Text="{Binding LinkWait}" /></StackPanel>
-                      <CheckBox Content="和校验" IsChecked="{Binding SumCheck}"/>
-                    </WrapPanel>
-                    <CheckBox Content="使用站号" IsChecked="{Binding UseKeyenceStation}" IsVisible="{Binding IsKeyenceSerial}"/>
-                    <CheckBox Content="地址从 0 开始" IsVisible="{Binding IsNanjingDcs}" IsChecked="{Binding AddressZero}"/>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsRtu}">
-                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding HasSeries}" IsEnabled="{Binding !IsServerRunning}"><TextBlock Text="PLC 型号" Classes="caption"/><ComboBox ItemsSource="{Binding SeriesNames}" SelectedItem="{Binding PlcSeries, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-                      <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
-                      <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}"/>
-                      <CheckBox Content="校验 CRC16" IsChecked="{Binding CheckCrc}" IsVisible="{Binding UsesCrc}"/>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsDf1}">
-                      <StackPanel Spacing="4" Width="140"><TextBlock Classes="caption" Text="目标节点 DstNode"/><TextBox x:Name="Df1Destination" Text="{Binding DestinationNode}"/></StackPanel>
-                      <StackPanel Spacing="4" Width="140"><TextBlock Classes="caption" Text="源节点 SrcNode"/><TextBox x:Name="Df1Source" Text="{Binding SourceNode}"/></StackPanel>
-                    </WrapPanel>
-                    <WrapPanel Classes="fields" IsVisible="{Binding IsFins}">
-                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="本地节点 SA1" Classes="caption"/><TextBox Text="{Binding SourceNode}" /></StackPanel>
-                      <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="目标节点 DA1" Classes="caption"/><TextBox Text="{Binding DestinationNode}" PlaceholderText="自动" /></StackPanel>
-                      <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="网关数 GCT" Classes="caption"/><TextBox Text="{Binding GatewayCount}" /></StackPanel>
-                      <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="服务号 SID" Classes="caption"/><TextBox Text="{Binding ServiceId}" /></StackPanel>
-                      <StackPanel Spacing="4" Width="138">
-                        <TextBlock Text="PLC 系列" Classes="caption"/>
-                        <ComboBox ItemsSource="{Binding FinsTypes}" SelectedIndex="{Binding FinsType, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-                      </StackPanel>
-                      <StackPanel Spacing="4" Width="128">
-                        <TextBlock Text="目标单元 DA2" Classes="caption"/>
-                        <TextBox Text="{Binding FinsUnit}"/>
-                      </StackPanel>
-                      <CheckBox Content="接收至空" IsVisible="{Binding !IsOmronUdp}" IsChecked="{Binding ReceiveUntilEmpty}"/>
-                    </WrapPanel>
-                    <StackPanel Spacing="4" Width="180" IsVisible="{Binding IsFanuc}" HorizontalAlignment="Left">
-                      <TextBlock Text="字符串编码" Classes="caption"/>
-                      <ComboBox ItemsSource="{Binding RobotEncodings}" SelectedItem="{Binding RobotEncoding, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+              <StackPanel Spacing="4" Width="74" Grid.Column="2" IsVisible="{Binding HasStation}">
+                  <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
+                  <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="ClientStation"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="10">
+                  <arc:Button Variant="Primary" Command="{Binding ConnectCommand}" x:Name="ConnectButton" Size="Medium" IsVisible="{Binding !IsConnected}" IsEnabled="{Binding CanEditConnection}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <i:LucideIcon Kind="Plug" Size="15" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding ConnectLabel}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <CheckBox Content="新版报文" IsChecked="{Binding FxNewVersion}" IsVisible="{Binding IsFx}"/>
-                    <CheckBox Content="字符串按字反转" IsChecked="{Binding StringReverse}" IsVisible="{Binding HasStringReverse}"/>
+                  </arc:Button>
+                  <arc:Button Variant="Secondary" Command="{Binding DisconnectCommand}" x:Name="DisconnectButton" Size="Medium" IsVisible="{Binding IsConnected}" IsEnabled="{Binding CanDisconnect}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <i:LucideIcon Kind="Unplug" Size="15" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding DisconnectLabel}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </arc:Button>
+                </StackPanel>
+                <ToggleButton Grid.Column="4" x:Name="OptionsButton" VerticalAlignment="Bottom" Height="32" ToolTip.Tip="超时、字节序和协议参数">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <i:LucideIcon Kind="SlidersHorizontal" Size="15"/>
+                    <TextBlock Text="参数"/>
                   </StackPanel>
-                </DataTemplate>
-              </views:DeferredPanel.Template>
-            </views:DeferredPanel>
+                </ToggleButton>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,1*,1*,1.4*" ColumnSpacing="9" IsVisible="{Binding ShowApiLogin}">
+                <arc:Badge Content="HTTPS" Tone="Info" VerticalAlignment="Center"/>
+                <TextBox x:Name="SiemensUser" Grid.Column="1" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiUser,Mode=TwoWay}" PlaceholderText="用户名" AutomationProperties.Name="Web API 用户名"/>
+                <TextBox x:Name="SiemensPassword" Grid.Column="2" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiPassword,Mode=TwoWay}" PasswordChar="●" PlaceholderText="密码" AutomationProperties.Name="Web API 密码"/>
+                <TextBlock Grid.Column="3" Text="模拟连接不发送登录信息，密码不保存。" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsMpi}" ColumnSpacing="9">
+                <arc:Badge Content="MPI 实验性" Tone="Warning" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <arc:Switch VerticalAlignment="Center" x:Name="MpiHandshakeSwitch" IsChecked="{Binding MpiHandshake,Mode=TwoWay}" IsEnabled="{Binding CanQuickStart}" AutomationProperties.Name="握手检查"/>
+                  <TextBlock Text="握手检查" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" Text="HSL 标注此驱动未通过实机测试。F5 使用本机 TCP 透传，不打开 COM 口。" VerticalAlignment="Center"/>
+              </Grid>
+              <views:DeferredPanel IsVisible="{Binding IsMotor}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4" ToolTip.Tip="0x 或十进制数">
+                          <TextBlock Classes="caption" Text="Run/Idle"/>
+                          <TextBox x:Name="MotorRunIdleBox" Text="{Binding MotorRunIdle,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" ToolTip.Tip="周期通信间隔，默认 100 ms">
+                          <TextBlock Classes="caption" Text="RPI / ms"/>
+                          <TextBox x:Name="MotorRpiBox" Text="{Binding MotorRpi,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4" ToolTip.Tip="ActualTimeout 默认 2">
+                          <TextBlock Classes="caption" Text="超时倍数"/>
+                          <TextBox x:Name="MotorTimeoutBox" Text="{Binding MotorTimeout,Mode=TwoWay}" IsReadOnly="{Binding !CanEditConnection}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="4" ToolTip.Tip="成功连接后显示">
+                          <TextBlock Classes="caption" Text="UDP 端口"/>
+                          <TextBox x:Name="MotorPortBox" IsReadOnly="True" Text="{Binding MotorPort,Mode=OneWay}"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="4" x:Name="MotorExternal" Content="外部控制器" IsEnabled="{Binding CanEditConnection}" VerticalAlignment="Bottom" IsChecked="{Binding MotorHardware,Mode=TwoWay}" ToolTip.Tip="默认本机联调，外部控制器连接后将持续回复输出区。"/>
+                      </Grid>
+                      <TextBlock Text="外部连接会按 HSL 驱动行为监听 UDP 并持续发送输出区，初值为零。请核对控制器状态和输出影响。" TextWrapping="Wrap" Foreground="{DynamicResource StudioWarm}" IsVisible="{Binding MotorHardware}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
+              <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsAbb}">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="RWS 用户名" Classes="caption"/>
+                  <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotUser}" PlaceholderText="控制器用户"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="口令" Classes="caption"/>
+                  <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotPassword}" PasswordChar="●" PlaceholderText="仅用于本次会话"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="登录信息不写入保存列表" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+              </Grid>
+              <views:DeferredPanel IsVisible="{Binding #OptionsButton.IsChecked}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <StackPanel Spacing="10" IsEnabled="{Binding CanEditConnection}">
+                      <Separator/>
+                      <WrapPanel Classes="fields">
+                        <StackPanel Spacing="4" Width="124" IsVisible="{Binding !IsSiemensApi}">
+                          <TextBlock Text="连接超时 / ms" Classes="caption"/>
+                          <TextBox Text="{Binding ConnectTimeout}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="124">
+                          <TextBlock Text="接收超时 / ms" Classes="caption"/>
+                          <TextBox Text="{Binding ReceiveTimeout}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="120" IsVisible="{Binding HasFormat}">
+                          <TextBlock Text="字节序" Classes="caption"/>
+                          <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="200" IsVisible="{Binding IsModbus}">
+                          <TextBlock Text="PLC 地址映射" Classes="caption"/>
+                          <ComboBox ItemsSource="{Binding AddressMappings}" SelectedIndex="{Binding AddressMappingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsCjt}">
+                        <StackPanel Width="112" Spacing="4">
+                          <TextBlock Classes="caption" Text="表类型 · Hex"/>
+                          <TextBox Text="{Binding CjtType}" MaxLength="2"/>
+                        </StackPanel>
+                        <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}" VerticalAlignment="Bottom"/>
+                        <CheckBox Content="匹配表地址" IsVisible="{Binding SupportsCjtMatch}" IsChecked="{Binding CjtMatch}" VerticalAlignment="Bottom"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsDlt}">
+                        <CheckBox Content="FE 前导码" IsChecked="{Binding MeterFe}"/>
+                        <CheckBox Content="校验数据标识" IsChecked="{Binding MeterIdentifierCheck}" IsVisible="{Binding !IsDlt698}"/>
+                        <CheckBox Content="安全请求" IsChecked="{Binding MeterSecurity}" IsVisible="{Binding IsDlt698}"/>
+                        <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsDlt698}">
+                          <TextBlock Text="客户机地址 CA" Classes="caption"/>
+                          <TextBox Text="{Binding MeterCa}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="150" IsVisible="{Binding IsDlt2007}">
+                          <TextBlock Text="电表口令" Classes="caption"/>
+                          <TextBox Text="{Binding MeterPassword}" PasswordChar="●" PlaceholderText="仅用于当前会话"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="150" IsVisible="{Binding IsDlt2007}">
+                          <TextBlock Text="操作者代码" Classes="caption"/>
+                          <TextBox Text="{Binding MeterOperator}" PasswordChar="●" PlaceholderText="仅用于当前会话"/>
+                        </StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsModbus}">
+                        <StackPanel Spacing="4" Width="130">
+                          <TextBlock Text="广播站号" Classes="caption"/>
+                          <TextBox Text="{Binding Broadcast}" PlaceholderText="禁用"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="130">
+                          <TextBlock Text="字分批长度" Classes="caption"/>
+                          <TextBox Text="{Binding BatchLength}" PlaceholderText="120"/>
+                        </StackPanel>
+                        <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
+                        <CheckBox Content="检查消息号" IsChecked="{Binding MessageCheck}"/>
+                        <CheckBox Content="检查站号" IsChecked="{Binding StationCheck}"/>
+                        <CheckBox Content="禁用 FC06" IsChecked="{Binding Disable06}"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsMc}">
+                        <StackPanel Spacing="4" Width="110">
+                          <TextBlock Text="网络号" Classes="caption"/>
+                          <TextBox Text="{Binding NetworkNumber}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="110">
+                          <TextBlock Text="网络站号" Classes="caption"/>
+                          <TextBox Text="{Binding NetworkStation}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="128">
+                          <TextBlock Text="目标 I/O · HEX" Classes="caption"/>
+                          <TextBox Text="{Binding TargetIo}"/>
+                        </StackPanel>
+                        <CheckBox Content="允许按位写字寄存器" IsChecked="{Binding BitToWord}"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsS7Classic}">
+                        <StackPanel Spacing="4" Width="80">
+                          <TextBlock Text="机架号" Classes="caption"/>
+                          <TextBox Text="{Binding Rack}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="80">
+                          <TextBlock Text="槽号" Classes="caption"/>
+                          <TextBox Text="{Binding Slot}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="136">
+                          <TextBlock Text="连接类型" Classes="caption"/>
+                          <ComboBox ItemsSource="{Binding S7Types}" SelectedIndex="{Binding S7Type, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="132">
+                          <TextBlock Text="本地 TSAP · HEX" Classes="caption"/>
+                          <TextBox Text="{Binding LocalTsap}" PlaceholderText="自动"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="104">
+                          <TextBlock Text="PDU 长度" Classes="caption"/>
+                          <TextBox Text="{Binding Pdu}"/>
+                        </StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsS7Micro}">
+                        <StackPanel Spacing="4" Width="142">
+                          <TextBlock Text="本地 TSAP · HEX" Classes="caption"/>
+                          <TextBox Text="{Binding LocalTsap}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="142">
+                          <TextBlock Text="目标 TSAP · HEX" Classes="caption"/>
+                          <TextBox Text="{Binding DestinationTsap}"/>
+                        </StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding CanChooseSlot}">
+                        <StackPanel Spacing="4" Width="100" ><TextBlock Text="槽号 Slot" Classes="caption"/><TextBox Text="{Binding Slot}" /></StackPanel>
+                        <CheckBox Content="上下文 ID 递增" IsChecked="{Binding ContextAutoIncrement}" IsVisible="{Binding IsKossi}"/>
+                        <CheckBox Content="检查上下文 ID" IsChecked="{Binding ContextCheck}" />
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding UsingCom}">
+                        <StackPanel Spacing="4" Width="120" IsVisible="{Binding !IsTerminal}"><TextBlock Text="收发延时 / ms" Classes="caption"/><TextBox Text="{Binding SerialDelay}" /></StackPanel>
+                        <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}"/>
+                        <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}"/>
+                        <CheckBox Content="读取前清空缓冲区" IsVisible="{Binding !IsTerminal}" IsChecked="{Binding ClearBeforeRead}"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding HasLinkFormat}">
+                        <StackPanel Spacing="4" Width="110" ><TextBlock Text="帧格式" Classes="caption"/><ComboBox ItemsSource="{Binding FrameFormats}" SelectedItem="{Binding FrameFormat, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                        <StackPanel Spacing="4" Width="100" IsVisible="{Binding IsFxLinks}"><TextBlock Text="等待时间" Classes="caption"/><TextBox Text="{Binding LinkWait}" /></StackPanel>
+                        <CheckBox Content="和校验" IsChecked="{Binding SumCheck}"/>
+                      </WrapPanel>
+                      <CheckBox Content="使用站号" IsChecked="{Binding UseKeyenceStation}" IsVisible="{Binding IsKeyenceSerial}"/>
+                      <CheckBox Content="地址从 0 开始" IsVisible="{Binding IsNanjingDcs}" IsChecked="{Binding AddressZero}"/>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsRtu}">
+                        <StackPanel Spacing="4" Width="110" IsVisible="{Binding HasSeries}" IsEnabled="{Binding !IsServerRunning}"><TextBlock Text="PLC 型号" Classes="caption"/><ComboBox ItemsSource="{Binding SeriesNames}" SelectedItem="{Binding PlcSeries, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                        <CheckBox Content="地址从 0 开始" IsChecked="{Binding AddressZero}"/>
+                        <CheckBox Content="校验站号" IsChecked="{Binding StationCheck}"/>
+                        <CheckBox Content="校验 CRC16" IsChecked="{Binding CheckCrc}" IsVisible="{Binding UsesCrc}"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsDf1}">
+                        <StackPanel Spacing="4" Width="140"><TextBlock Classes="caption" Text="目标节点 DstNode"/><TextBox x:Name="Df1Destination" Text="{Binding DestinationNode}"/></StackPanel>
+                        <StackPanel Spacing="4" Width="140"><TextBlock Classes="caption" Text="源节点 SrcNode"/><TextBox x:Name="Df1Source" Text="{Binding SourceNode}"/></StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsFins}">
+                        <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="本地节点 SA1" Classes="caption"/><TextBox Text="{Binding SourceNode}" /></StackPanel>
+                        <StackPanel Spacing="4" Width="110" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="目标节点 DA1" Classes="caption"/><TextBox Text="{Binding DestinationNode}" PlaceholderText="自动" /></StackPanel>
+                        <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="网关数 GCT" Classes="caption"/><TextBox Text="{Binding GatewayCount}" /></StackPanel>
+                        <StackPanel Spacing="4" Width="105" IsVisible="{Binding IsOmronUdp}"><TextBlock Text="服务号 SID" Classes="caption"/><TextBox Text="{Binding ServiceId}" /></StackPanel>
+                        <StackPanel Spacing="4" Width="138">
+                          <TextBlock Text="PLC 系列" Classes="caption"/>
+                          <ComboBox ItemsSource="{Binding FinsTypes}" SelectedIndex="{Binding FinsType, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="128">
+                          <TextBlock Text="目标单元 DA2" Classes="caption"/>
+                          <TextBox Text="{Binding FinsUnit}"/>
+                        </StackPanel>
+                        <CheckBox Content="接收至空" IsVisible="{Binding !IsOmronUdp}" IsChecked="{Binding ReceiveUntilEmpty}"/>
+                      </WrapPanel>
+                      <StackPanel Spacing="4" Width="180" IsVisible="{Binding IsFanuc}" HorizontalAlignment="Left">
+                        <TextBlock Text="字符串编码" Classes="caption"/>
+                        <ComboBox ItemsSource="{Binding RobotEncodings}" SelectedItem="{Binding RobotEncoding, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                      </StackPanel>
+                      <CheckBox Content="新版报文" IsChecked="{Binding FxNewVersion}" IsVisible="{Binding IsFx}"/>
+                      <CheckBox Content="字符串按字反转" IsChecked="{Binding StringReverse}" IsVisible="{Binding HasStringReverse}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
+            </StackPanel>
           </StackPanel>
         </Border>
         <Border Classes="panel" Padding="14,4,14,8" x:Name="ProtocolHost"/>

@@ -49,18 +49,19 @@ public sealed class ServerTraffic
     private readonly object sync = new();
     private readonly Queue<ServerFrame> frames = new(MaxFrames);
     private long received, sent, rxBytes, txBytes, revision, sequence;
-    private bool recording;
+    private bool recording, sensitive;
     private CommunicationServer? source;
 
     public bool Recording
     {
         get { lock (sync) return recording; }
-        set { lock (sync) recording = value; }
+        set { lock (sync) recording = value && !sensitive; }
     }
 
     internal void Attach(DeviceServer server, bool capture, Action<string>? legacySubscriber)
     {
-        recording = capture;
+        sensitive = server is SiemensApiBench;
+        recording = capture && !sensitive;
         source = server.GetCommunicationServer();
         if (server is MpiBenchServer mpi)
             mpi.OnChallenge = bytes => Observe(false, "MPI", bytes);

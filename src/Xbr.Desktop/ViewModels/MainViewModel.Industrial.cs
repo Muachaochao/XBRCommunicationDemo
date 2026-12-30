@@ -15,7 +15,7 @@ public partial class MainViewModel
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
     public bool IsMpi => Page.Key == "FormSiemensMPI";
-    public bool CanChangeBindAddress => !IsMpi && !IsMotor;
+    public bool CanChangeBindAddress => !IsMpi && !IsMotor && !IsSiemensApi;
     [ObservableProperty] private bool mpiHandshake = true;
     public bool ShowRegisterTabs => !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
@@ -64,6 +64,7 @@ public partial class MainViewModel
     {
         "FormAllenBrandlySLC" => "A9:0  ·  N7:0  ·  B3:0/2",
         "FormAllenBradleyDF1Serial" => "N7:0  ·  s=1;dst=2;src=1;N7:0",
+        "FormSiemensWebApi" => "符号地址   ·   保留数据块名称的双引号   ·   原始值按大端读取",
         "FormSiemensMPI" => "M100   ·   M100.0 位读取   ·   DB1.0   ·   V100   ·   数值按大端解析",
         "FormOrientalMotorCip" => "input[48] 输入区只读   ·   output[0] 输出区读写   ·   0 至 171 字节",
         "FormDcsNanJingAuto" => "连接时先查询状态，随后按 Modbus 寄存器地址读写",
@@ -112,6 +113,20 @@ public partial class MainViewModel
     [ObservableProperty] private string robotEncoding = "UTF8";
     [ObservableProperty] private int selectedTab;
     [ObservableProperty] private string negotiated = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionSummary), nameof(ConnectionToggleHint))]
+    private bool compactConnection;
+    public bool CanFoldConnection => IsConnected && HasClientFields && ShowRegisterTabs;
+    public string ConnectionToggleHint => CompactConnection ? "展开连接参数" : "收起连接参数";
+    public string ConnectionSummary => CompactConnection
+        ? (UsingCom ? $"{SerialName} · {BaudRate}" : $"{Host}:{Port}") + (Negotiated.Length == 0 ? "" : Environment.NewLine + Negotiated)
+        : Negotiated;
+    partial void OnNegotiatedChanged(string value) => OnPropertyChanged(nameof(ConnectionSummary));
+
+    [RelayCommand]
+    private void ToggleConnectionDetails()
+    {
+        if (CanFoldConnection) CompactConnection = !CompactConnection;
+    }
     [ObservableProperty] private string memoryPath = "";
     [ObservableProperty] private string fanucKey = "CurrentPose";
     [ObservableProperty] private string fanucData = "";

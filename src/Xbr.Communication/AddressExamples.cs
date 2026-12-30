@@ -82,6 +82,14 @@ namespace Xbr.Communication
                 "FormMegMeetTcpNet" or "FormMegMeetSerialOverTcp" or "FormMegMeetSerial" => Plc.MegMeet.Helper.GetMegMeetAddress(),
                 "FormWeConModbus" or "FormWeConModbusRtu" => Plc.WeCon.Helper.GetWeConLx5vAddress(),
                 "FormInvtModbus" or "FormInvtModbusRtu" => Plc.Invt.Helper.GetInvtAddress(),
+                "FormSiemensWebApi" => [
+                    new(SiemensApi.Sample, "入口温度", false, true, "Int16，同一变量可切换到原始读取", dataType: "short"),
+                    new(SiemensApi.Second, "出口温度", false, true, "与第一个变量用分号分隔后批量读取", dataType: "short"),
+                    new(SiemensApi.Temperature, "温度", false, true, "大端单精度浮点，初值 25.5", dataType: "float"),
+                    new(SiemensApi.Flag, "标志", true, false, "单个位", dataType: "bool"),
+                    new(SiemensApi.Label, "产品名", false, true, "中文变量值", dataType: "string"),
+                    new(SiemensApi.Clock, "时间", false, true, "S7 DATE_AND_TIME，请在特殊功能测试中读写", dataType: "byte")
+                ],
                 "FormSiemensMPI" => [
                     new("M100", "标志存储器", false, true, "按大端读写字或数组", dataType: "short"),
                     new("M100.0", "标志位", true, false, "支持位读取，写入请使用整字节", dataType: "bool"),

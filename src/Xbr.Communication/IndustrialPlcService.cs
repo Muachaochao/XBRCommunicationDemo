@@ -31,7 +31,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
     public static string DefaultAddress(int protocol) => PlcDrivers.All[protocol].Address;
 
     public Task ConnectAsync(int protocol, string host, int port, PlcOptions? options = null,
-        string? meterPassword = null, string? meterOperator = null) => Run(() =>
+        string? meterPassword = null, string? meterOperator = null, string? webUser = null, string? webPassword = null) => Run(() =>
     {
         Validate(protocol, port);
         if (string.IsNullOrWhiteSpace(host)) throw new ArgumentException("主机不能为空。");
@@ -62,14 +62,31 @@ public sealed partial class IndustrialPlcService : TraceableDevice
                 if (!string.IsNullOrEmpty(meterPassword)) meter.Password = meterPassword;
                 if (!string.IsNullOrEmpty(meterOperator)) meter.OpCode = meterOperator;
             }
-            if (driver.IsDlt)
+            if (driver.IsDlt || driver.IsSiemensApi)
             {
                 Traffic.Change(false, null);
                 Traffic.Clear();
             }
             else Traffic.Attach(next);
-            next.ReceiveTimeOut = options.ReceiveTimeout;
-            if (next is DeviceSerialPort serial)
+            if (next is not SiemensWebApi) next.ReceiveTimeOut = options.ReceiveTimeout;
+            if (next is SiemensWebApi web)
+            {
+                bool lab = SiemensApiBench.IsLocal(host, port);
+                web.IpAddress = lab ? "127.0.0.1" : host;
+                web.Port = port;
+                web.UseHttps = !lab;
+                web.Client.Timeout = TimeSpan.FromMilliseconds(options.ReceiveTimeout);
+                web.UserName = lab ? "" : webUser ?? "";
+                web.Password = lab ? "" : webPassword ?? "";
+                try
+                {
+                    var login = web.ConnectServer();
+                    if (!login.IsSuccess)
+                        throw new InvalidOperationException($"Web API 登录失败（{login.ErrorCode}）。请核对地址、HTTPS 证书和登录信息。");
+                }
+                finally { web.Password = ""; }
+            }
+            else if (next is DeviceSerialPort serial)
                 SerialSettings.Open(serial, options, host, port);
             else if (next is DeviceTcpNet endpoint)
             {
@@ -93,6 +110,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         {
             MrcBenchClient local => $"UDP {local.Snapshot.Port} · {local.RPITime} ms",
             HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor => $"UDP {motor.CipIoPort} · {motor.RPITime} ms",
+            SiemensWebApi web => web.UseHttps ? "HTTPS" : "本机模拟 · HTTP",
             SiemensS7Net s => $"PDU {s.PDULength} B",
             OmronFinsNet f => $"SA1 {f.SA1}  ·  DA1 {f.DA1}",
             _ => ""
@@ -137,6 +155,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         controller = null;
         try
         {
+            if (previous is SiemensWebApi web) web.ConnectClose();
             if (previous is DeviceTcpNet tcp) tcp.ConnectClose();
             if (previous is DeviceSerialPort serial) serial.Close();
         }

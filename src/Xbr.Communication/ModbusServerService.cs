@@ -85,6 +85,7 @@ public sealed class ModbusServerService
     {
         if (server is not null) throw new InvalidOperationException("服务端已启动。");
         if (driver.Form == "FormSiemensMPI" && !options.LoopbackOnly) throw new InvalidOperationException("MPI 透传模拟只支持本机回环。");
+        if (driver.IsSiemensApi && !options.LoopbackOnly) throw new InvalidOperationException("Web API 模拟器只支持本机回环。");
         if (driver.IsMotor && !options.LoopbackOnly) throw new InvalidOperationException("MRC 模拟控制器只支持本机回环。");
         var next = driver.CreateServer(options);
         next.LocalAddress = options.LoopbackOnly ? IPAddress.Loopback : IPAddress.Any;
@@ -92,7 +93,11 @@ public sealed class ModbusServerService
         next.EnableWrite = options.RemoteWrite;
         var traffic = new ServerTraffic();
         traffic.Attach(next, options.LoopbackOnly && !driver.IsDlt, Message);
-        try { next.ServerStart(port, !driver.Udp); }
+        try
+        {
+            next.ServerStart(port, !driver.Udp);
+            if (next is SiemensApiBench api) api.Register(port);
+        }
         catch { traffic.Detached(); next.ServerClose(); next.Dispose(); throw; }
         Traffic = traffic;
         server = next;
@@ -101,6 +106,7 @@ public sealed class ModbusServerService
         Message?.Invoke($"{driver.Label} 服务端已启动，端口 {port}");
     }));
 
+    public SiemensApiEvent[] SiemensApiHistory => (server as SiemensApiBench)?.History ?? [];
     private DeviceServer Running => server ?? throw new InvalidOperationException("请先启动服务端。");
     public Task<string> ReadLocalAsync(string address, string type, ushort count) =>
         gate.LockAsync(() => Task.Run(() => DeviceValues.Read(Running, address, type, count)));
@@ -122,6 +128,7 @@ public sealed class ModbusServerService
             await StopSimulationCoreAsync();
             if (server is null) return;
             var instance = server;
+            if (instance is SiemensApiBench api) api.Unregister(Port);
             try { await Task.Run(instance.ServerClose); }
             finally
             {

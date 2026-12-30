@@ -179,6 +179,9 @@ public static partial class HslDeviceList
             set("ReceiveTimeOut", entry.ResponseTimeout ?? entry.Plc?.ReceiveTimeout);
             set("XbrServerPort", entry.ServerPort);
         }
+        // The 13.0.4 form requires these two attributes even when blank.
+        // Never import or persist Web API credentials.
+        if (profile.Driver?.IsSiemensApi == true) { set("UserName", ""); set("Password", ""); }
         if (profile.Map != null) WriteModbus(e, entry, server);
         else if (profile.Driver is { } driver)
             WritePlc(e, driver, (server ? entry.PlcServer : entry.Plc) ?? throw new InvalidDataException(), server);

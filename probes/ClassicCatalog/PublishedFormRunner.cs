@@ -42,7 +42,7 @@ internal static partial class PublishedFormRunner
             data = Child<TextBox>(form, "textBox16").Text;
             stop = Child<TextBox>(form, "textBox17").Text;
         }
-        else if (key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
+        else if (key == "FormSiemensWebApi" || key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
             port = Child<TextBox>(form, "textBox2").Text;
         else
         {
@@ -136,7 +136,7 @@ internal static partial class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormSiemensWebApi" or "FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -191,6 +191,50 @@ internal static partial class PublishedFormRunner
         Application.Run(form);
         if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         return 0;
+    }
+
+    private static void DriveSiemensApi(Form form, int port)
+    {
+        void Output(string value) => Console.WriteLine("VALUE " + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+        var web = Child<Control>(form, "webApiControl");
+        var code = Child<TextBox>(web, "textBox_code");
+        var results = Child<TextBox>(web, "textBox10");
+        void RunButton(string name)
+        {
+            code.Text = "";
+            Press(web, name);
+            var timer = Stopwatch.StartNew();
+            while (code.Text.Length == 0 && timer.ElapsedMilliseconds < 4500) { Application.DoEvents(); Thread.Sleep(2); }
+            if (code.Text.Length == 0) throw new TimeoutException("Missing reply from " + name);
+        }
+        Console.WriteLine($"PRESET {Child<TextBox>(form, "textBox2").Text}\t{Child<TextBox>(web, "textBox6").Text}\t{Child<TextBox>(web, "textBox8").Text}");
+        var device = (HslCommunication.Profinet.Siemens.SiemensWebApi)form.GetType()
+            .GetField("siemensTcpNet", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(form);
+        // No plant connection. Both clients use the same disposable loopback HTTP peer and empty credentials.
+        device.UseHttps = false;
+        Set(form, "textBox1", "127.0.0.1");
+        Set(form, "textBox2", port.ToString());
+        Child<TextBox>(form, "textBox15").Clear();
+        Child<TextBox>(form, "textBox16").Clear();
+        Press(form, "button1");
+        if (!Child<Button>(form, "button2").Enabled) throw new InvalidOperationException("Original API login did not complete.");
+        RunButton("button25");
+        Output(results.Text);
+        Set(web, "textBox6", "\"全局DB\".Static_14;\"全局DB\".Static_18;\"全局DB\".温度;\"全局DB\".标志;\"全局DB\".产品名");
+        RunButton("button3");
+        Output(results.Text);
+        RunButton("button4");
+        RunButton("button5");
+        Set(web, "textBox8", "\"全局DB\".时钟");
+        RunButton("button7");
+        var clock = Child<TextBox>(web, "textBox7");
+        Output(DateTime.Parse(clock.Text).ToString("yyyy-MM-dd HH:mm:ss"));
+        Set(web, "textBox7", "2024-02-29 23:59:58.678");
+        RunButton("button8");
+        clock.Clear();
+        RunButton("button7");
+        Output(DateTime.Parse(clock.Text).ToString("yyyy-MM-dd HH:mm:ss"));
+        Press(form, "button2");
     }
 
     private static void DriveReceiver(Form form, string target, int port)
@@ -696,6 +740,7 @@ internal static partial class PublishedFormRunner
         if (target == "FormLogNet") { DriveJournal(form); return; }
         if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target == "FormSiemensWebApi") { DriveSiemensApi(form, port); return; }
         if (target is "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient") { DriveField(form, target, port); return; }
         if (target is "FourierTransform" or "FourierFilter" or "FormPid") { DriveSignals(form, target); return; }
         if (target is "FormHttpClient" or "FormHttpServer") { DriveHttp(form, target == "FormHttpServer", port); return; }

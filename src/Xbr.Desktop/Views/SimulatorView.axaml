@@ -103,7 +103,7 @@
     <arc:SegmentedControl x:Name="ServerSections" SelectedIndex="{Binding ServerPane, Mode=TwoWay}" HorizontalAlignment="Left">
       <arc:SegmentedItem x:Name="ShowMemory" Content="本地数据池"/>
       <arc:SegmentedItem x:Name="ShowSimulation" Content="模拟写入"/>
-      <arc:SegmentedItem x:Name="ShowTraffic" Content="收发报文"/>
+      <arc:SegmentedItem x:Name="ShowTraffic" Content="{Binding ApiServerTitle}"/>
       <arc:SegmentedItem x:Name="ShowPeers" Content="在线客户端"/>
       <arc:SegmentedItem x:Name="ShowServiceLog" Content="服务日志"/>
     </arc:SegmentedControl>
@@ -192,6 +192,28 @@
               <arc:Button Variant="Secondary" Grid.Column="1" Content="加载模拟表" Command="{Binding LoadSimulationTableCommand}" IsEnabled="{Binding !IsSimulating}" Margin="8,0"/>
               <arc:Button Variant="Secondary" Grid.Column="2" Content="保存模拟表" Command="{Binding SaveSimulationTableCommand}"/>
             </Grid>
+          </StackPanel>
+        </DataTemplate>
+      </views:DeferredPanel.Template>
+    </views:DeferredPanel>
+    <views:DeferredPanel IsVisible="{Binding ShowApiCalls}">
+      <views:DeferredPanel.Template>
+        <DataTemplate x:DataType="vm:MainViewModel">
+          <StackPanel Spacing="9">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock Text="最近 200 条模拟调用，同一批次按发送顺序编号。登录参数、令牌和 HTTP 头不会记录。" Classes="caption" TextWrapping="Wrap"/>
+              <CheckBox Grid.Column="1" IsChecked="{Binding PauseFrames}" Content="暂停刷新"/>
+            </Grid>
+            <DataGrid x:Name="ApiLog" ItemsSource="{Binding ApiCalls}" IsReadOnly="True" AutoGenerateColumns="False" Height="230" CanUserResizeColumns="True">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="批次" Binding="{Binding Batch}" Width="64"/>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="方法" Binding="{Binding Method}" Width="154"/>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="变量" Binding="{Binding Variable}" Width="185"/>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="模式" Binding="{Binding Mode}" Width="62"/>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="写入" Binding="{Binding Value}" Width="96"/>
+                <DataGridTextColumn x:DataType="comm:SiemensApiEvent" Header="响应" Binding="{Binding Result}" Width="186"/>
+              </DataGrid.Columns>
+            </DataGrid>
           </StackPanel>
         </DataTemplate>
       </views:DeferredPanel.Template>

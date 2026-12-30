@@ -7,11 +7,12 @@ namespace Xbr.Desktop.ViewModels;
 public partial class MainViewModel
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowMemory), nameof(ShowSimulations), nameof(ShowFrames), nameof(ShowServerPeers), nameof(ShowServiceLog))]
+    [NotifyPropertyChangedFor(nameof(ShowMemory), nameof(ShowSimulations), nameof(ShowFrames), nameof(ShowApiCalls), nameof(ShowServerPeers), nameof(ShowServiceLog))]
     private int serverPane;
     public bool ShowMemory => ServerPane == 0;
     public bool ShowSimulations => ServerPane == 1;
-    public bool ShowFrames => ServerPane == 2;
+    public bool ShowFrames => ServerPane == 2 && !IsSiemensApi;
+    public bool ShowApiCalls => ServerPane == 2 && IsSiemensApi;
     public bool ShowServerPeers => ServerPane == 3;
     public bool ShowServiceLog => ServerPane == 4;
 
@@ -65,6 +66,11 @@ public partial class MainViewModel
         var peers = source.Peers();
         PeerCount = $"TCP 在线  {peers.Length}";
         if (!peers.SequenceEqual(ServerPeers)) ServerPeers = peers;
+        if (ShowApiCalls && !PauseFrames && displayedRevision != counters.Revision)
+        {
+            ApiCalls = simulationServer.SiemensApiHistory;
+            displayedRevision = counters.Revision;
+        }
         if (!ShowFrames || PauseFrames || displayedRevision == counters.Revision) return;
         var selection = SelectedFrame;
         var rows = source.Frames();

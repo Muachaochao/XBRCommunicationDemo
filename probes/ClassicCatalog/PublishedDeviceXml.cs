@@ -43,7 +43,7 @@ internal static class PublishedDeviceXml
                 element.Elements().Any(item => item.Name != "DataTableItem" && item.Name != "XbrParse" && !ValidSecsGroup(name, item) && !ValidWebGroup(name, item) &&
                         !(item.Name == "OpenParseRules" && name == "FormOpenProtocol" && item.Elements().All(i => i.Name == "OpenParseRuleItem" && !i.HasElements))) ||
                 element.Attributes().Any(a => !Allowed(a.Name.LocalName) &&
-                    !(name == "FormHttpClient" && (a.Name == "UserName" || a.Name == "Password") && a.Value.Length == 0)))
+                    !((name == "FormHttpClient" || name == "FormSiemensWebApi") && (a.Name == "UserName" || a.Name == "Password") && a.Value.Length == 0)))
                 throw new InvalidDataException("Expected a synthetic local test case.");
             var type = constructors.Single(t => t.Name == name);
             try

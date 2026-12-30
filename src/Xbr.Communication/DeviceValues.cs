@@ -29,6 +29,7 @@ internal static class DeviceValues
             "UInt64" => Format(device.ReadUInt64(address, count)),
             "Float" => Format(device.ReadFloat(address, count)),
             "Double" => Format(device.ReadDouble(address, count)),
+            "String" when device is SiemensWebApi or SiemensApiBench => Format(device.ReadString(address, count)),
             "String" => Format(device.ReadString(address, count, StringEncoding(encoding))),
             "Hex" => Convert.ToHexString(Value(device.Read(address, count))),
             _ => throw new NotSupportedException(type)
@@ -47,6 +48,7 @@ internal static class DeviceValues
         // Preserve the default ASCII overload, including HSL's per-protocol string handling.
         OperateResult result = value switch
         {
+            string str when device is SiemensWebApi or SiemensApiBench => device.Write(address, str),
             string str => encoding == "ASCII" ? device.Write(address, str) : device.Write(address, str, StringEncoding(encoding)),
             byte n => WriteSingleByte(device, address, n),
             byte[] bytes => device.Write(address, bytes),

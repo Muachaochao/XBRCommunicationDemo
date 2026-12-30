@@ -52,6 +52,10 @@ public partial class MainViewModel : ViewModelBase
         if (value && IsDelixi) ResetPower();
         if (value && IsDam) ResetTemperatures();
         if (IsMotor) MotorConnection(value);
+        if (IsSiemensApi) ApiSessionChanged(value);
+        CompactConnection = value && IsSiemensApi;
+        OnPropertyChanged(nameof(CanFoldConnection));
+        OnPropertyChanged(nameof(ConnectionSummary));
         OnPropertyChanged(nameof(ReadActions));
         OnPropertyChanged(nameof(WriteActions));
         if (!value) { CancelRepeatedWrite(); ReleasePair(); }
@@ -59,7 +63,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); }
+    private void Refresh() { ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
     private void Log(string value)
     {
         LastAction = value;
@@ -130,8 +134,13 @@ public partial class MainViewModel : ViewModelBase
             var options = IndustrialOptions();
             if (IsMotor && MotorHardware && options.Motor is { } settings)
                 options = options with { Motor = settings with { UseHardware = true } };
-            await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), options,
-                IsDlt2007 ? MeterPassword : null, IsDlt2007 ? MeterOperator : null);
+            try
+            {
+                await industrial.ConnectAsync(driverIndex, Host, int.Parse(Port), options,
+                    IsDlt2007 ? MeterPassword : null, IsDlt2007 ? MeterOperator : null,
+                    IsSiemensApi ? ApiUser : null, IsSiemensApi ? ApiPassword : null);
+            }
+            finally { if (IsSiemensApi) ApiPassword = ""; }
             Negotiated = industrial.Negotiated;
         }
         else await service.ConnectAsync(Options(), IsModbusUdp);
