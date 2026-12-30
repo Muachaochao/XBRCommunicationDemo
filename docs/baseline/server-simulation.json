@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "total": 214,
+  "total": 215,
   "failures": 0,
   "checks": [
     {
@@ -969,6 +969,11 @@
       "error": ""
     },
     {
+      "name": "\u7F57\u514B\u97E6\u5C14 CIP Browser TCP / \u672C\u5730\u5185\u5B58 / \u70B9\u8868 / \u6279\u91CF / \u6A21\u62DF",
+      "passed": true,
+      "error": ""
+    },
+    {
       "name": "\u7F57\u514B\u97E6\u5C14 SLC / SLC \u6587\u4EF6\u9694\u79BB\u3001\u4F4D\u63A9\u7801\u548C\u6D6E\u70B9\u6570",
       "passed": true,
       "error": ""
@@ -1076,7 +1081,7 @@
   ],
   "receivedFrames": 221,
   "messages": [
-    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 52484",
+    "Modbus TCP \u670D\u52A1\u7AEF\u5DF2\u542F\u52A8\uFF0C\u7AEF\u53E3 64389",
     "\u6A21\u62DF\u5199\u5165\u5DF2\u542F\u52A8\uFF0C\u5171 2 \u9879",
     "\u6A21\u62DF\u5199\u5165\u5DF2\u505C\u6B62",
     "RX 000000000006010300640004",

@@ -85,7 +85,7 @@ Panasonic Plc[松下]	FormPanasonicMewtocolServer	Mewtocol Server	Avalonia	PASS 
 AllenBrandly[罗克韦尔]	FormAllenBrandly	EtherNet/IP(CIP)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyConnectedCip	Connected CIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyMicroCip	MicroCip(Micro800)	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
-AllenBrandly[罗克韦尔]	FormAllenBrandlyBrowser	CIP Browser	Classic	See ClassicCatalog
+AllenBrandly[罗克韦尔]	FormAllenBrandlyBrowser	CIP Browser	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormCipServer	CIP Virtual Server	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormAllenBrandlyPCCC	CIP PCCC	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags
 AllenBrandly[罗克韦尔]	FormPcccServer	CIP PCCC Server	Avalonia	PASS TCP N7:0 Int16 write/read 123 and 2 tags

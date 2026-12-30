@@ -1,0 +1,543 @@
+{
+  "count": 120,
+  "checks": [
+    "driver metadata",
+    "slot and route defaults",
+    "driver scope",
+    "disconnected",
+    "loopback only",
+    "route length",
+    "regex syntax",
+    "regex length",
+    "cancelled enumeration",
+    "invalid filters send no request",
+    "20 symbols, 5 templates",
+    "3 enumeration and 10 template messages",
+    "symbol OUT",
+    "symbol Timing_Active",
+    "symbol ZXC",
+    "symbol TEST",
+    "TEST template available",
+    "TEST member read \u00B7 ,,,,,",
+    "TEST one request per structure",
+    "symbol IN",
+    "symbol TIMER1",
+    "TIMER1 template available",
+    "TIMER1 member read \u00B7 ,,,,",
+    "TIMER1 one request per structure",
+    "symbol InRawMax",
+    "symbol Selector_Switch",
+    "symbol INTTEST",
+    "symbol InEuMax",
+    "symbol COUNT",
+    "COUNT template available",
+    "COUNT member read \u00B7 ,,,,,,",
+    "COUNT one request per structure",
+    "symbol peifangs",
+    "peifangs template available",
+    "peifangs member read \u00B7 ,,",
+    "peifangs one request per structure",
+    "symbol RTO_Reset",
+    "symbol InEuMin",
+    "symbol InRawMin",
+    "symbol ABC",
+    "symbol SelectorSwitch",
+    "symbol Program:MainProgram.BA",
+    "symbol Program:MainProgram.SCL_01",
+    "Program:MainProgram.SCL_01 template available",
+    "Program:MainProgram.SCL_01 member read \u00B7 ,,,",
+    "Program:MainProgram.SCL_01 one request per structure",
+    "symbol Program:MainProgram.AB",
+    "OUT 100",
+    "Timing_Active True",
+    "ZXC False",
+    "TEST ",
+    "IN 125",
+    "TIMER1 ",
+    "InRawMax 4095",
+    "Selector_Switch True",
+    "INTTEST [640]",
+    "InEuMax 100",
+    "COUNT ",
+    "peifangs ",
+    "RTO_Reset False",
+    "InEuMin 0",
+    "InRawMin 0",
+    "ABC False",
+    "SelectorSwitch True",
+    "Program:MainProgram.BA True",
+    "Program:MainProgram.SCL_01 ",
+    "Program:MainProgram.AB False",
+    "scalar and program scope",
+    "single-element DINT array",
+    "packed boolean tags",
+    "float and float array",
+    "shared byte flags",
+    "bits 31 and 29",
+    "counter",
+    "program structure",
+    "array page",
+    "indexed member",
+    "nested structure array",
+    "qualified path and offset",
+    "peifangs.Stages[1] member read \u00B7 ,,,,",
+    "peifangs.Stages[1] one request per structure",
+    "second timer",
+    "other structure",
+    "cancelled read",
+    "array write needs index",
+    "no whole structure write",
+    "no array in scalar write",
+    "negative index",
+    "index boundary",
+    "page upper bound",
+    "invalid reads and writes leave wires idle",
+    "write nested preset",
+    "peifangs.Stages[0] member read \u00B7 ,,,,",
+    "peifangs.Stages[0] one request per structure",
+    "peifangs.Stages[1] member read \u00B7 ,,,,",
+    "peifangs.Stages[1] one request per structure",
+    "stage isolation",
+    "indexed word write",
+    "TEST member read \u00B7 ,,,,,",
+    "TEST one request per structure",
+    "array field reflected",
+    "float write",
+    "bit write",
+    "TEST member read \u00B7 ,,,,,",
+    "TEST one request per structure",
+    "updated structure and adjacent bit",
+    "write output",
+    "generic pane reads browser value",
+    "browser reads generic pane value",
+    "regex tree only",
+    "session caches templates by type ID",
+    "cross connection node",
+    "cross connection write",
+    "second client",
+    "standard EtherNet/IP browser",
+    "stale node",
+    "reconnect drops template cache",
+    "read-only service",
+    "restart resets data and read-only value retained",
+    "port released"
+  ],
+  "hardware": false,
+  "protocol": "HSL 13.0.4 AllenBradleyNet, 127.0.0.1, five synthetic local templates",
+  "roots": [
+    {
+      "Name": "OUT",
+      "Path": "OUT",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "100"
+    },
+    {
+      "Name": "Timing_Active",
+      "Path": "Timing_Active",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "True"
+    },
+    {
+      "Name": "ZXC",
+      "Path": "ZXC",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "False"
+    },
+    {
+      "Name": "TEST",
+      "Path": "TEST",
+      "Code": "FCE",
+      "TypeName": "struct",
+      "Offset": 0,
+      "Text": ""
+    },
+    {
+      "Name": "IN",
+      "Path": "IN",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "125"
+    },
+    {
+      "Name": "TIMER1",
+      "Path": "TIMER1",
+      "Code": "F83",
+      "TypeName": "struct",
+      "Offset": 0,
+      "Text": ""
+    },
+    {
+      "Name": "InRawMax",
+      "Path": "InRawMax",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "4095"
+    },
+    {
+      "Name": "Selector_Switch",
+      "Path": "Selector_Switch",
+      "Code": "3C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "True"
+    },
+    {
+      "Name": "INTTEST",
+      "Path": "INTTEST",
+      "Code": "C4",
+      "TypeName": "int[1]",
+      "Offset": 0,
+      "Text": "[640]"
+    },
+    {
+      "Name": "InEuMax",
+      "Path": "InEuMax",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "100"
+    },
+    {
+      "Name": "COUNT",
+      "Path": "COUNT",
+      "Code": "F82",
+      "TypeName": "struct",
+      "Offset": 0,
+      "Text": ""
+    },
+    {
+      "Name": "peifangs",
+      "Path": "peifangs",
+      "Code": "D97",
+      "TypeName": "struct",
+      "Offset": 0,
+      "Text": ""
+    },
+    {
+      "Name": "RTO_Reset",
+      "Path": "RTO_Reset",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "False"
+    },
+    {
+      "Name": "InEuMin",
+      "Path": "InEuMin",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "0"
+    },
+    {
+      "Name": "InRawMin",
+      "Path": "InRawMin",
+      "Code": "C4",
+      "TypeName": "int",
+      "Offset": 0,
+      "Text": "0"
+    },
+    {
+      "Name": "ABC",
+      "Path": "ABC",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "False"
+    },
+    {
+      "Name": "SelectorSwitch",
+      "Path": "SelectorSwitch",
+      "Code": "2C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "True"
+    },
+    {
+      "Name": "Program:MainProgram.BA",
+      "Path": "Program:MainProgram.BA",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "True"
+    },
+    {
+      "Name": "Program:MainProgram.SCL_01",
+      "Path": "Program:MainProgram.SCL_01",
+      "Code": "F8A",
+      "TypeName": "struct",
+      "Offset": 0,
+      "Text": ""
+    },
+    {
+      "Name": "Program:MainProgram.AB",
+      "Path": "Program:MainProgram.AB",
+      "Code": "C1",
+      "TypeName": "bool",
+      "Offset": 0,
+      "Text": "False"
+    }
+  ],
+  "structures": {
+    "TEST": [
+      {
+        "Name": "Temperature",
+        "Path": "TEST.Temperature",
+        "Code": "CA",
+        "TypeName": "float",
+        "Offset": 2,
+        "Text": "23.5"
+      },
+      {
+        "Name": "Batch",
+        "Path": "TEST.Batch",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 6,
+        "Text": "230"
+      },
+      {
+        "Name": "Ready",
+        "Path": "TEST.Ready",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 10,
+        "Text": "True"
+      },
+      {
+        "Name": "Alarm",
+        "Path": "TEST.Alarm",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 10,
+        "Text": "False"
+      },
+      {
+        "Name": "RPM",
+        "Path": "TEST.RPM",
+        "Code": "C3",
+        "TypeName": "short[3]",
+        "Offset": 14,
+        "Text": "[750,820,940]"
+      },
+      {
+        "Name": "Flow",
+        "Path": "TEST.Flow",
+        "Code": "CA",
+        "TypeName": "float[2]",
+        "Offset": 22,
+        "Text": "[1.25,1.75]"
+      }
+    ],
+    "TIMER1": [
+      {
+        "Name": "EN",
+        "Path": "TIMER1.EN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "True"
+      },
+      {
+        "Name": "TT",
+        "Path": "TIMER1.TT",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "True"
+      },
+      {
+        "Name": "DN",
+        "Path": "TIMER1.DN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "PRE",
+        "Path": "TIMER1.PRE",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 6,
+        "Text": "1500"
+      },
+      {
+        "Name": "ACC",
+        "Path": "TIMER1.ACC",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 10,
+        "Text": "725"
+      }
+    ],
+    "COUNT": [
+      {
+        "Name": "CU",
+        "Path": "COUNT.CU",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "True"
+      },
+      {
+        "Name": "CD",
+        "Path": "COUNT.CD",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "DN",
+        "Path": "COUNT.DN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "OV",
+        "Path": "COUNT.OV",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "UN",
+        "Path": "COUNT.UN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "PRE",
+        "Path": "COUNT.PRE",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 6,
+        "Text": "500"
+      },
+      {
+        "Name": "ACC",
+        "Path": "COUNT.ACC",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 10,
+        "Text": "219"
+      }
+    ],
+    "peifangs": [
+      {
+        "Name": "Code",
+        "Path": "peifangs.Code",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 2,
+        "Text": "301"
+      },
+      {
+        "Name": "Target",
+        "Path": "peifangs.Target",
+        "Code": "CA",
+        "TypeName": "float",
+        "Offset": 6,
+        "Text": "42.5"
+      },
+      {
+        "Name": "Stages",
+        "Path": "peifangs.Stages",
+        "Code": "F83",
+        "TypeName": "struct[2]",
+        "Offset": 10,
+        "Text": ""
+      }
+    ],
+    "Program:MainProgram.SCL_01": [
+      {
+        "Name": "Raw",
+        "Path": "Program:MainProgram.SCL_01.Raw",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 2,
+        "Text": "150"
+      },
+      {
+        "Name": "Output",
+        "Path": "Program:MainProgram.SCL_01.Output",
+        "Code": "CA",
+        "TypeName": "float",
+        "Offset": 6,
+        "Text": "30"
+      },
+      {
+        "Name": "Range",
+        "Path": "Program:MainProgram.SCL_01.Range",
+        "Code": "CA",
+        "TypeName": "float[2]",
+        "Offset": 10,
+        "Text": "[0,100]"
+      },
+      {
+        "Name": "Enable",
+        "Path": "Program:MainProgram.SCL_01.Enable",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 18,
+        "Text": "True"
+      }
+    ],
+    "peifangs.Stages[1]": [
+      {
+        "Name": "EN",
+        "Path": "peifangs.Stages[1].EN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "True"
+      },
+      {
+        "Name": "TT",
+        "Path": "peifangs.Stages[1].TT",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "True"
+      },
+      {
+        "Name": "DN",
+        "Path": "peifangs.Stages[1].DN",
+        "Code": "C1",
+        "TypeName": "bool",
+        "Offset": 2,
+        "Text": "False"
+      },
+      {
+        "Name": "PRE",
+        "Path": "peifangs.Stages[1].PRE",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 6,
+        "Text": "1500"
+      },
+      {
+        "Name": "ACC",
+        "Path": "peifangs.Stages[1].ACC",
+        "Code": "C4",
+        "TypeName": "int",
+        "Offset": 10,
+        "Text": "725"
+      }
+    ]
+  }
+}

@@ -84,6 +84,7 @@ FormPanasonicMewtocolServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,Station
 FormAllenBrandly	PASS	PASS	PASS	7	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Slot,Context
 FormAllenBrandlyConnectedCip	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormAllenBrandlyMicroCip	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Slot
+FormAllenBrandlyBrowser	PASS	PASS	-	3	IP,Port,Slot
 FormCipServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,CreateTagWithWrite
 FormAllenBrandlyPCCC	PASS	PASS	PASS	5	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut
 FormPcccServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
