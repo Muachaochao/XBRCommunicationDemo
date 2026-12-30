@@ -32,7 +32,7 @@
 | 原版点表交换 | 11 种类型和追加一行，原版控件载入、保存 XML，核对 8 个 CSV 列和初始值 | [12/12](baseline/published-point-table.json)，CSV 按原版列名和字段重组 |
 | 初始值写入 | 原版逐行写入方法与 Avalonia 在独立回环模拟器上执行，首错停止 | [14 个请求和 14 个应答](baseline/published-initial-write.json) 匹配，额外 6 组拒写比较。初始值写入依赖用户主动确认 |
 | 点表与趋势 | 批量解析、写后回读、错误隔离、历史上限、配置往返 | [17/17](baseline/monitoring-integration.json) |
-| PLC 模拟器 | 协议握手、远端和本地读写、禁写、重连、收发报文、数组、载码体及范围校验 | [211/211](baseline/server-simulation.json) |
+| PLC 模拟器 | 协议握手、远端和本地读写、禁写、重连、收发报文、数组、载码体及范围校验。LS CPU 拒绝负值后无新增收帧，原值不变 | [214/214](baseline/server-simulation.json) |
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
 | IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
 | [西门子 Web API](SIEMENS-API.md) | 3 项预设、4 组显示和 13 条 JSON-RPC 调用比较，回环 HTTP、空登录字段。84 项界面检查 | [72 项通信](baseline/siemens-api.json)，[原版对照](baseline/published-siemens-api.json)，[小窗口](baseline/screenshots/siemens-api-small.png) |

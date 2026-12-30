@@ -242,8 +242,18 @@ for (var index = 0; index < PlcDrivers.All.Length; index++)
                 Equal("22.5", await plc.ReadAsync(address, "Double", 1));
                 return;
             }
-            await plc.WriteAsync(address, "Int16", "-123");
-            Equal("-123", await plc.ReadAsync(address, "Int16", 1, true));
+            // The 13.0.4 LS CPU encoder expands a negative word to a longer frame.
+            // Verify rejection before the socket, then run the usual table and simulation checks.
+            string initial = driver.IsLsCpu ? "32767" : "-123";
+            await plc.WriteAsync(address, "Int16", initial);
+            Equal(initial, await plc.ReadAsync(address, "Int16", 1, true));
+            if (driver.IsLsCpu)
+            {
+                long sent = plc.Simulator.Traffic.Counters.Received;
+                await MustFail(() => plc.WriteAsync(address, "Int16", "-123"));
+                if (sent != plc.Simulator.Traffic.Counters.Received) throw new Exception("Negative LS CPU write sent");
+                Equal(initial, await plc.ReadAsync(address, "Int16", 1));
+            }
             await plc.WriteAsync(address, "Int16", "654", true);
             Equal("654", await plc.ReadAsync(address, "Int16", 1));
             var tag = new TagDefinition("value", address, "short");
