@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Xbr.Sdk</PackageId>
+    <Description>Portable XBR industrial communication clients, protocol codecs and loopback simulators.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>industrial;communication;plc;modbus;xbr</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
