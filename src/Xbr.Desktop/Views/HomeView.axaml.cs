@@ -42,8 +42,13 @@ public partial class HomeView : UserControl
 
     private void ShowLanding(bool reference)
     {
-        HslLanding.IsVisible = reference;
-        ModernLanding.IsVisible = !reference;
+        // Only keep the selected landing in the document tree. Docking the
+        // page again should not restyle all controls in the other layout.
+        Control selected = reference ? HslLanding : ModernLanding;
+        Control hidden = reference ? ModernLanding : HslLanding;
+        if (hidden.Parent == LandingPage) LandingPage.Children.Remove(hidden);
+        selected.IsVisible = true;
+        if (selected.Parent == null) LandingPage.Children.Add(selected);
     }
 
     public void Navigate(int index)

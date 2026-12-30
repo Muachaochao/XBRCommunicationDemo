@@ -38,6 +38,12 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         CloseClient(); ResetBatch();
         var driver = PlcDrivers.All[protocol];
         options ??= driver.Defaults();
+        if (driver.IsLsCpu)
+        {
+            if (options.Serial != null || !LsCpuBench.IsLocal(host, port))
+                throw new InvalidOperationException("LS CPU 仅可连接当前工作台的回环模拟服务。按 F5 启动联调。");
+            host = "127.0.0.1";
+        }
         if (driver.IsMotor)
         {
             if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)) host = "127.0.0.1";
@@ -110,6 +116,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         {
             MrcBenchClient local => $"UDP {local.Snapshot.Port} · {local.RPITime} ms",
             HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor => $"UDP {motor.CipIoPort} · {motor.RPITime} ms",
+            LsCpuBenchClient => "本机透传 · 单字",
             SiemensWebApi web => web.UseHttps ? "HTTPS" : "本机模拟 · HTTP",
             SiemensS7Net s => $"PDU {s.PDULength} B",
             OmronFinsNet f => $"SA1 {f.SA1}  ·  DA1 {f.DA1}",
@@ -117,7 +124,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
         };
         connectionMessage?.Invoke($"已连接 {Protocols[protocol]} {host}:{port}");
     });
-    public Task DisconnectAsync() => Run(() => { CloseClient(); Traffic.Change(false, null); });
+    public Task DisconnectAsync() => gate.ReleaseResourceAsync(() => client != null, () => { CloseClient(); Traffic.Change(false, null); });
     public Task StartServerAsync(int protocol, int port, PlcOptions? options = null)
     {
         Validate(protocol, port);

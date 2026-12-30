@@ -138,14 +138,14 @@ public sealed class FanucCncService
     private static string Matched(DeviceServer host) => Api.Matched.GetValue(host) is { } last
         ? (string?)ExportNode(last).Attribute("name") ?? "" : "未匹配";
 
-    public Task StopAsync() => gate.LockAsync(() => Task.Run(() =>
+    public Task StopAsync() => gate.ReleaseResourceAsync(() => server != null, () =>
     {
         var prior = server;
         server = null;
         Port = 0;
         try { prior?.ServerClose(); }
         finally { prior?.Dispose(); }
-    }));
+    });
 
     private static FanucSeries0i Open(string host, int port, int connectTimeout, int receiveTimeout)
     {
@@ -161,7 +161,7 @@ public sealed class FanucCncService
         client = null;
         client = Open(host, port, connectTimeout, receiveTimeout);
     }));
-    public Task DisconnectAsync() => gate.LockAsync(() => Task.Run(() => { client?.ConnectClose(); client = null; }));
+    public Task DisconnectAsync() => gate.ReleaseResourceAsync(() => client != null, () => { client?.ConnectClose(); client = null; });
     public Task<string> ReadAsync(int index) => gate.LockAsync(() => Task.Run(() =>
     {
         var result = Reads[index].Read(client ?? throw new InvalidOperationException("请先连接设备。"));

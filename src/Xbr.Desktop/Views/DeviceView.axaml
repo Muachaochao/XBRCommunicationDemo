@@ -109,20 +109,38 @@
               </arc:Button>
             </Grid>
             <StackPanel Spacing="12" IsVisible="{Binding !CompactConnection}">
-              <WrapPanel Classes="fields" IsVisible="{Binding ShowSerialFields}" IsEnabled="{Binding CanEditConnection}">
-                <StackPanel Spacing="4" Width="136" ><TextBlock Text="连接通道" Classes="caption"/><ComboBox ItemsSource="{Binding SerialKinds}" SelectedIndex="{Binding SerialKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="SerialChannel"/></StackPanel>
-                <StackPanel Spacing="4" Width="84" IsVisible="{Binding UsingCom}"><TextBlock Text="数据位" Classes="caption"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding SerialDataBits, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-                <StackPanel Spacing="4" Width="127" IsVisible="{Binding UsingCom}"><TextBlock Text="校验位" Classes="caption"/><ComboBox ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-                <StackPanel Spacing="4" Width="88" IsVisible="{Binding UsingCom}"><TextBlock Text="停止位" Classes="caption"/><ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
-                <arc:Button Variant="Secondary" Command="{Binding RefreshSerialPortsCommand}" VerticalAlignment="Bottom" Size="Medium" IsVisible="{Binding UsingCom}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="刷新串口" VerticalAlignment="Center"/></StackPanel></arc:Button>
-                <TextBlock Text="串口协议通过 TCP 收发，模拟服务仅使用本机端口。" Classes="caption" IsVisible="{Binding !UsingCom}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
-              </WrapPanel>
+              <views:DeferredPanel IsVisible="{Binding ShowSerialFields}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <WrapPanel Classes="fields" IsEnabled="{Binding CanEditConnection}">
+                      <StackPanel Spacing="4" Width="136" ><TextBlock Text="连接通道" Classes="caption"/><ComboBox ItemsSource="{Binding SerialKinds}" SelectedIndex="{Binding SerialKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="SerialChannel"/></StackPanel>
+                      <StackPanel Spacing="4" Width="84" IsVisible="{Binding UsingCom}"><TextBlock Text="数据位" Classes="caption"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding SerialDataBits, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                      <StackPanel Spacing="4" Width="127" IsVisible="{Binding UsingCom}"><TextBlock Text="校验位" Classes="caption"/><ComboBox ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                      <StackPanel Spacing="4" Width="88" IsVisible="{Binding UsingCom}"><TextBlock Text="停止位" Classes="caption"/><ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" /></StackPanel>
+                      <arc:Button Variant="Secondary" Command="{Binding RefreshSerialPortsCommand}" VerticalAlignment="Bottom" Size="Medium" IsVisible="{Binding UsingCom}"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/><TextBlock Text="刷新串口" VerticalAlignment="Center"/></StackPanel></arc:Button>
+                      <TextBlock Text="串口协议通过 TCP 收发，模拟服务仅使用本机端口。" Classes="caption" IsVisible="{Binding !UsingCom}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                    </WrapPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <Grid ColumnDefinitions="2*,*,Auto,Auto,Auto" IsVisible="{Binding HasClientFields}" ColumnSpacing="10">
-                <StackPanel Spacing="4" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}">
-                  <TextBlock Text="串口" Classes="caption"/>
-                  <AutoCompleteBox x:Name="ComPort" ItemsSource="{Binding SerialPorts}" Text="{Binding SerialName, Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="选择或输入 COM 口"/>
-                </StackPanel>
-                <StackPanel Spacing="4" Grid.Column="1" IsVisible="{Binding UsingCom}" IsEnabled="{Binding CanEditConnection}"><TextBlock Text="波特率" Classes="caption"/><TextBox Text="{Binding BaudRate}" /></StackPanel>
+                <views:DeferredPanel IsVisible="{Binding UsingCom}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <StackPanel Spacing="4" IsEnabled="{Binding CanEditConnection}">
+                        <TextBlock Text="串口" Classes="caption"/>
+                        <AutoCompleteBox x:Name="ComPort" ItemsSource="{Binding SerialPorts}" Text="{Binding SerialName, Mode=TwoWay}" MinimumPrefixLength="0" PlaceholderText="选择或输入 COM 口"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
+                <views:DeferredPanel Grid.Column="1" IsVisible="{Binding UsingCom}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <StackPanel Spacing="4" IsEnabled="{Binding CanEditConnection}"><TextBlock Text="波特率" Classes="caption"/><TextBox Text="{Binding BaudRate}" /></StackPanel>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
                 <StackPanel Spacing="4" IsVisible="{Binding !UsingCom}">
                   <TextBlock Text="{Binding EndpointLabel}" Classes="caption"/>
                   <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Host}" x:Name="HostField"/>
@@ -131,14 +149,26 @@
                   <TextBlock Text="端口" Classes="caption"/>
                   <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Port}"/>
                 </StackPanel>
-                <StackPanel Spacing="4" Width="154" Grid.Column="2" IsVisible="{Binding HasMeterId}">
-                <TextBlock Text="表地址" Classes="caption"/>
-                <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
-              </StackPanel>
-              <StackPanel Spacing="4" Width="74" Grid.Column="2" IsVisible="{Binding HasStation}">
-                  <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
-                  <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="ClientStation"/>
-                </StackPanel>
+                <views:DeferredPanel Grid.Column="2" IsVisible="{Binding HasMeterId}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <StackPanel Spacing="4" Width="154">
+                      <TextBlock Text="表地址" Classes="caption"/>
+                      <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="MeterStation" MaxLength="{Binding MeterIdLength}"/>
+                    </StackPanel>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
+              <views:DeferredPanel Grid.Column="2" IsVisible="{Binding HasStation}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <StackPanel Spacing="4" Width="74">
+                        <TextBlock Text="{Binding StationCaption}" Classes="caption"/>
+                        <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Station}" x:Name="ClientStation"/>
+                      </StackPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="10">
                   <arc:Button Variant="Primary" Command="{Binding ConnectCommand}" x:Name="ConnectButton" Size="Medium" IsVisible="{Binding !IsConnected}" IsEnabled="{Binding CanEditConnection}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -160,20 +190,42 @@
                   </StackPanel>
                 </ToggleButton>
               </Grid>
-              <Grid ColumnDefinitions="Auto,1*,1*,1.4*" ColumnSpacing="9" IsVisible="{Binding ShowApiLogin}">
-                <arc:Badge Content="HTTPS" Tone="Info" VerticalAlignment="Center"/>
-                <TextBox x:Name="SiemensUser" Grid.Column="1" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiUser,Mode=TwoWay}" PlaceholderText="用户名" AutomationProperties.Name="Web API 用户名"/>
-                <TextBox x:Name="SiemensPassword" Grid.Column="2" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiPassword,Mode=TwoWay}" PasswordChar="●" PlaceholderText="密码" AutomationProperties.Name="Web API 密码"/>
-                <TextBlock Grid.Column="3" Text="模拟连接不发送登录信息，密码不保存。" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
-              </Grid>
-              <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsMpi}" ColumnSpacing="9">
-                <arc:Badge Content="MPI 实验性" Tone="Warning" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                  <arc:Switch VerticalAlignment="Center" x:Name="MpiHandshakeSwitch" IsChecked="{Binding MpiHandshake,Mode=TwoWay}" IsEnabled="{Binding CanQuickStart}" AutomationProperties.Name="握手检查"/>
-                  <TextBlock Text="握手检查" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" Text="HSL 标注此驱动未通过实机测试。F5 使用本机 TCP 透传，不打开 COM 口。" VerticalAlignment="Center"/>
-              </Grid>
+              <views:DeferredPanel IsVisible="{Binding ShowApiLogin}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,1*,1*,1.4*" ColumnSpacing="9">
+                      <arc:Badge Content="HTTPS" Tone="Info" VerticalAlignment="Center"/>
+                      <TextBox x:Name="SiemensUser" Grid.Column="1" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiUser,Mode=TwoWay}" PlaceholderText="用户名" AutomationProperties.Name="Web API 用户名"/>
+                      <TextBox x:Name="SiemensPassword" Grid.Column="2" IsReadOnly="{Binding !CanEditConnection}" Text="{Binding ApiPassword,Mode=TwoWay}" PasswordChar="●" PlaceholderText="密码" AutomationProperties.Name="Web API 密码"/>
+                      <TextBlock Grid.Column="3" Text="模拟连接不发送登录信息，密码不保存。" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
+              <views:DeferredPanel IsVisible="{Binding IsLsCpu}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <arc:Badge Content="LS CPU · 本机演示" Tone="Warning" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap" Text="按 F5 联调。D100、T100 可读写单个 Int16（写 0–32767），MB100 只读。其余地址为原表示例，不打开实体串口。" VerticalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
+              <views:DeferredPanel IsVisible="{Binding IsMpi}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="9">
+                      <arc:Badge Content="MPI 实验性" Tone="Warning" VerticalAlignment="Center"/>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <arc:Switch VerticalAlignment="Center" x:Name="MpiHandshakeSwitch" IsChecked="{Binding MpiHandshake,Mode=TwoWay}" IsEnabled="{Binding CanQuickStart}" AutomationProperties.Name="握手检查"/>
+                        <TextBlock Text="握手检查" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" Text="HSL 标注此驱动未通过实机测试。F5 使用本机 TCP 透传，不打开 COM 口。" VerticalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding IsMotor}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">
@@ -202,17 +254,23 @@
                   </DataTemplate>
                 </views:DeferredPanel.Template>
               </views:DeferredPanel>
-              <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsAbb}">
-                <StackPanel Spacing="4">
-                  <TextBlock Text="RWS 用户名" Classes="caption"/>
-                  <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotUser}" PlaceholderText="控制器用户"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="4">
-                  <TextBlock Text="口令" Classes="caption"/>
-                  <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotPassword}" PasswordChar="●" PlaceholderText="仅用于本次会话"/>
-                </StackPanel>
-                <TextBlock Grid.Column="2" Text="登录信息不写入保存列表" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
-              </Grid>
+              <views:DeferredPanel IsVisible="{Binding IsAbb}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="RWS 用户名" Classes="caption"/>
+                        <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotUser}" PlaceholderText="控制器用户"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="口令" Classes="caption"/>
+                        <TextBox IsReadOnly="{Binding IsConnected}" Text="{Binding RobotPassword}" PasswordChar="●" PlaceholderText="仅用于本次会话"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="登录信息不写入保存列表" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding #OptionsButton.IsChecked}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">

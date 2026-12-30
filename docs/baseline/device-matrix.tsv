@@ -65,7 +65,7 @@ Omron Plc[欧姆龙]	FormOmronHostLinkServer	HostLink Server	Avalonia	PASS TCP D
 Omron Plc[欧姆龙]	FormOmronHostLinkCModeServer	Cmode Server	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLsisFEnet	LSis Fast Enet	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLsisCnet	LSis Cnet	Avalonia	PASS Serial protocol over loopback TCP M100 Int16 write/read 123 and 2 tags
-LSis Plc	FormLsisCpu	LSis Cpu	Classic	See ClassicCatalog
+LSis Plc	FormLsisCpu	LSis Cpu	Avalonia	PASS Serial protocol over loopback TCP D100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLsisCnetOverTcp	LSis Cnet OverTcp	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
 LSis Plc	FormLSisServer	LSis Virtual Server	Avalonia	PASS TCP MB100 Int16 write/read 123 and 2 tags
 Cimon[西蒙]	FormCimonHmiProtocol	HmiProtocol	Avalonia	PASS TCP D100 Int16 write/read 123 and 2 tags

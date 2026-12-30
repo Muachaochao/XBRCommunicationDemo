@@ -63,7 +63,8 @@ internal static partial class Program
     }
 
     private static Control Named(string name) => window.GetVisualDescendants().OfType<Control>()
-        .First(control => control.Name == name && control.IsEffectivelyVisible);
+        .FirstOrDefault(control => control.Name == name && control.IsEffectivelyVisible)
+        ?? throw new InvalidOperationException($"Expected visible control {name} in the active document.");
 
     private static void Click(Control control, int clicks = 1)
     {
@@ -796,6 +797,8 @@ internal static partial class Program
         if (args.Contains("--repeat")) { CheckTimedWrites(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--bytes")) { VerifyByteInspector(shell); return 0; }
             if (args.Contains("--documents")) { CheckDocumentLayout(shell); return 0; }
+            if (args.Contains("--render-profile")) { CheckRenderProfile(shell, args.Contains("--baseline")); return 0; }
+            if (args.Contains("--ls-cpu")) { CheckLsCpu(shell); return 0; }
             if (args.Contains("--mpi")) { CheckMpi(shell); return 0; }
             if (args.Contains("--siemens-api")) { CheckSiemensApi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--kuka")) { CheckKuka(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
@@ -815,7 +818,7 @@ internal static partial class Program
             if (args.Contains("--terminal")) { VerifyTerminal(shell); return 0; }
             if (args.Contains("--freedom")) { VerifyFreedom(shell); return 0; }
             if (args.Contains("--cjt")) { VerifyCjt(shell); return 0; }
-            if (args.Contains("--device-xml")) { CheckDeviceXml(args.Contains("--baseline"), args.Contains("--classic-xml")); return 0; }
+            if (args.Contains("--device-xml") || args.Contains("--classic-xml")) { CheckDeviceXml(args.Contains("--baseline"), args.Contains("--classic-xml")); return 0; }
             if (args.Contains("--bookmarks")) { CheckBookmarks(shell, store); return 0; }
             if (args.Contains("--servers")) { VerifyServerCenter(shell); return 0; }
             if (args.Contains("--server-matrix")) { CheckListenerMatrix(shell, args.Contains("--baseline")); return 0; }

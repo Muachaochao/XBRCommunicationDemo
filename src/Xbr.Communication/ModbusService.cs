@@ -41,7 +41,7 @@ public sealed class ModbusService : TraceableDevice
         try { previous?.ConnectClose(); }
         finally { Traffic.Detach(); previous?.Dispose(); }
     }
-    public async Task DisconnectAsync() => await Execute(() => { ReleaseClient(); Traffic.Change(false, null); return true; });
+    public Task DisconnectAsync() => gate.ReleaseResourceAsync(() => client != null, () => { ReleaseClient(); Traffic.Change(false, null); });
     public Task<string> ReadAsync(string address, string type, ushort count, string? encoding = null) => Execute(() =>
         DeviceValues.Read(client ?? throw new InvalidOperationException("请先连接设备。"), address, type, count, encoding));
 

@@ -63,6 +63,7 @@ FormOmronHostLinkServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
 FormOmronHostLinkCModeServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
 FormLsisFEnet	PASS	PASS	PASS	9	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,CpuType,CompanyID,Slot,BaseNo
 FormLsisCnet	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
+FormLsisCpu	PASS	PASS	PASS	12	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station
 FormLsisCnetOverTcp	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station
 FormLSisServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,CpuType
 FormCimonHmiProtocol	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station

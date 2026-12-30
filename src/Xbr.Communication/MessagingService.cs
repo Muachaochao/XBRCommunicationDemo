@@ -98,7 +98,7 @@ public sealed class MessagingService(MessagingDefinition definition)
         Message?.Invoke($"监听 127.0.0.1:{Port}");
     }));
 
-    public Task StopAsync() => gate.LockAsync(() => Task.Run(() =>
+    public Task StopAsync() => gate.ReleaseResourceAsync(() => server != null || broker != null, () =>
     {
         var prior = broker;
         var old = server;
@@ -107,7 +107,7 @@ public sealed class MessagingService(MessagingDefinition definition)
         Port = 0;
         prior?.ServerClose();
         old?.ServerClose();
-    }));
+    });
 
     public Task ConnectAsync(MessagingOptions options) => gate.LockAsync(() => Task.Run(() =>
     {
@@ -161,7 +161,8 @@ public sealed class MessagingService(MessagingDefinition definition)
         }
     }));
 
-    public Task DisconnectAsync() => gate.LockAsync(() => Task.Run(Disconnect));
+    public Task DisconnectAsync() => gate.ReleaseResourceAsync(
+        () => mqtt != null || socket != null || sync != null || qa != null, Disconnect);
     private void Disconnect()
     {
         var oldMqtt = mqtt; mqtt = null;

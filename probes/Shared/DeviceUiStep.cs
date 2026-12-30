@@ -197,6 +197,7 @@ internal sealed class DeviceUiStep
         ["FormDeltaDvpSerial"] = "D100",
         ["FormDeltaDvpSerialAscii"] = "D100",
         ["FormLsisCnet"] = "M100",
+        ["FormLsisCpu"] = "D100",
         ["FormSiemensFW"] = "M100",
         ["FormFanucRobot"] = "D1",
         ["FormYASKAWAMemobusTcpNet"] = "100",
@@ -215,6 +216,17 @@ internal sealed class DeviceUiStep
     public static IEnumerable<DeviceUiStep> ForPlc(string form)
     {
         var address = Devices[form];
+        if (form == "FormLsisCpu")
+        {
+            foreach (var sample in new[] { "D100", "T100" })
+            {
+                yield return new DeviceUiStep("Int16", "short", sample);
+                yield return new DeviceUiStep("Int16", "short", sample, value: sample == "D100" ? "456" : "789");
+                yield return new DeviceUiStep("Int16", "short", sample);
+            }
+            yield return new DeviceUiStep("Int16", "short", "MB100");
+            yield break;
+        }
         if (form == "FormRkcTemperatureControllerOverTcp" || form == "FormRkcTemperatureController")
         {
             yield return new DeviceUiStep("Double", "double", address);

@@ -19,9 +19,10 @@ public partial class MainViewModel
     [ObservableProperty] private int writeSuccessCount;
     [ObservableProperty] private int writeFailureCount;
     public bool IsStringType => DataType == "String";
-    public bool LengthEditable => DataType != "S7 STRING";
+    public bool LengthEditable => !IsLsCpu && DataType != "S7 STRING";
     public string WriteTarget => SeparateWriteAddress ? WriteAddress : Address;
-    public string WriteHint => DataType switch
+    public bool CanSubmitWrite => CanOperate && (!IsLsCpu || WriteTarget.Trim() is "D100" or "T100");
+    public string WriteHint => IsLsCpu ? "仅支持 D100、T100 单个整数，范围 0–32767" : DataType switch
     {
         "String" or "S7 STRING" => "输入要写入的文本",
         "Byte" => "0 至 255 或字节数组 [1,2,3]",
@@ -39,13 +40,28 @@ public partial class MainViewModel
         }
     }
 
+    [RelayCommand]
+    private void ChooseLsSample(string address)
+    {
+        if (!IsLsCpu || address is not ("D100" or "T100" or "MB100")) return;
+        Address = address;
+        Length = "1";
+        DataType = "Int16";
+    }
+
+    private void NotifyWriteTarget()
+    {
+        OnPropertyChanged(nameof(WriteTarget));
+        if (IsLsCpu) OnPropertyChanged(nameof(CanSubmitWrite));
+    }
+
     partial void OnSeparateWriteAddressChanged(bool value)
     {
         if (value && string.IsNullOrWhiteSpace(WriteAddress)) WriteAddress = Address;
-        OnPropertyChanged(nameof(WriteTarget));
+        NotifyWriteTarget();
     }
-    partial void OnAddressChanged(string value) => OnPropertyChanged(nameof(WriteTarget));
-    partial void OnWriteAddressChanged(string value) { OnPropertyChanged(nameof(WriteTarget)); if (IsFreedom) OnPropertyChanged(nameof(FreeTxPreview)); }
+    partial void OnAddressChanged(string value) => NotifyWriteTarget();
+    partial void OnWriteAddressChanged(string value) { NotifyWriteTarget(); if (IsFreedom) OnPropertyChanged(nameof(FreeTxPreview)); }
     partial void OnLengthChanged(string value) => OnPropertyChanged(nameof(InputLength));
     partial void OnStringLengthChanged(string value) => OnPropertyChanged(nameof(InputLength));
     partial void OnDataTypeChanged(string value)

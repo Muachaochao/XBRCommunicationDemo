@@ -147,7 +147,8 @@ public sealed partial class RobotService
         DeviceValues.Check(result);
     }));
 
-    public Task DisconnectAsync() => gate.LockAsync(() => Task.Run(DisconnectCore));
+    public Task DisconnectAsync() => gate.ReleaseResourceAsync(
+        () => tcp != null || abb != null || hyundai != null || rcx != null || yrcUdp != null, DisconnectCore);
     private void DisconnectCore()
     {
         if (!usingSimulator) hyundai?.Dispose();

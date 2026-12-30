@@ -101,7 +101,7 @@ internal static partial class Program
                 }
             }
             vm.SelectedTab = 0;
-            Press("DisconnectButton");
+            Press(vm.CompactConnection ? "CompactDisconnect" : "DisconnectButton");
             Check(!vm.IsConnected, "Disconnect did not complete");
             return new(values.ToArray(), fixture?.Frames.ToArray() ?? [], fixture?.Responses.ToArray() ?? [], presets);
 

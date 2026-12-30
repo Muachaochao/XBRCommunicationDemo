@@ -98,6 +98,7 @@ public partial class MainViewModel
             DestinationTsap = defaults.DestinationTsap?.ToString("X4") ?? "";
             StringReverse = ServerStringReverse = defaults.StringReverse;
             DataType = "Int16";
+            if (IsLsCpu) { Types = ["Int16"]; LocalType = "Int16"; BatchCount = "2"; }
             if (IsRkc) { Types = ["Double"]; LocalType = DataType = "Double"; }
             if (IsS7) Types = [.. Types, "S7 STRING"];
             RawHex = "";
@@ -130,6 +131,11 @@ public partial class MainViewModel
             if (page.IsServer) SelectedTab = ServerTab;
             return;
         }
+        if (IsLsCpu)
+        {
+            SetLsSamples();
+            return;
+        }
         SimulationRows.Add(new() { Name = "计数器", Address = InitialAddress, TimeMilliseconds = "100", Expression = "x * 10", Mark = "Int64" });
         SimulationRows.Add(new()
         {
@@ -153,6 +159,13 @@ public partial class MainViewModel
         }
         if (page.IsServer) SelectedTab = ServerTab;
         else if (IsSiemensApi) SelectedTab = SiemensApiTab;
+    }
+
+    private void SetLsSamples()
+    {
+        SimulationRows.Clear();
+        SimulationRows.Add(new() { Name = "数据区", Address = "D100", TimeMilliseconds = "200", Expression = "(short)(52 + 9 * Math.Sin(x / 9.0))", Mark = "Int16" });
+        SimulationRows.Add(new() { Name = "计时区", Address = "T100", TimeMilliseconds = "200", Expression = "(short)(35 + 6 * Math.Cos(x / 7.0))", Mark = "Int16" });
     }
 
     private string InitialAddress => Driver?.ExampleAddress(PlcSeries) ?? ServerMappings[ServerMappingIndex] switch
@@ -350,6 +363,7 @@ public partial class MainViewModel
                 SimulationRows.Clear();
                 foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
             }
+            else if (IsLsCpu) SetLsSamples();
             else if (IsMotor)
             {
                 MotorHardware = false;
@@ -420,7 +434,7 @@ public partial class MainViewModel
                         Name = source.Name,
                         Address = source.Address,
                         Expression = IsDelixi || IsAiBus ? "x / 10.0" : "",
-                        Unit = IsDlt || IsDelixi || IsAiBus ? source.Mark : IsRkc || IsMotor ? "" : "°C",
+                        Unit = IsDlt || IsDelixi || IsAiBus || IsLsCpu ? source.Mark : IsRkc || IsMotor ? "" : "°C",
                         DataTypeCode = IsRkc || IsDlt ? "double" : "short",
                         IsPlotted = true,
                         CurveColor = Tags.Count == 0 ? "#2875ED" : "#00A37A"

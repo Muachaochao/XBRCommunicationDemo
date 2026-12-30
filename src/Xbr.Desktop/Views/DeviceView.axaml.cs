@@ -53,9 +53,14 @@ public partial class DeviceView : UserControl
     }
     private void SaveDevice(object? sender, RoutedEventArgs e) => SaveRequested?.Invoke();
     private void OpenOriginal(object? sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+    internal double InitialPaneWidth { get; init; }
+
     private void FitDocument()
     {
-        var available = Math.Max(654, BodyScroll.Bounds.Width - 32);
+        // Reuse the visible tab's width until our first arrange. This avoids
+        // measuring a full-width register table at its minimum first.
+        double width = BodyScroll.Bounds.Width > 0 ? BodyScroll.Bounds.Width : InitialPaneWidth;
+        var available = Math.Max(654, width - 32);
         PageBody.Width = boundViewModel is { FixedPanel: true, ExpandCurve: false } ? Math.Min(960, available) : available;
     }
 

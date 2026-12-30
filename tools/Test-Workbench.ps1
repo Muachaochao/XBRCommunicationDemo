@@ -40,6 +40,7 @@ try {
     Invoke-WorkbenchDotnet ($smoke + '--explorer')
     Invoke-WorkbenchDotnet ($smoke + '--sheet')
     Invoke-WorkbenchDotnet ($smoke + '--mpi')
+    Invoke-WorkbenchDotnet ($smoke + '--ls-cpu')
     Invoke-WorkbenchDotnet ($smoke + '--documents')
     Invoke-WorkbenchDotnet ($smoke + '--bytes')
     if ($SkipPublished) {
@@ -93,6 +94,8 @@ try {
         Invoke-WorkbenchDotnet @('build','probes/DesktopSmoke','-c','Release','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
         $measure = @('run','--no-build','-c','Release','--project','probes/DesktopSmoke','--','--timings')
         if ($Baseline) { $measure += '--baseline' }
+        Invoke-WorkbenchDotnet $measure
+        $measure[$measure.IndexOf('--timings')] = '--render-profile'
         Invoke-WorkbenchDotnet $measure
     }
 }

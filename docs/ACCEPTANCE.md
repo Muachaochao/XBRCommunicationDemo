@@ -10,11 +10,11 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 196 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [204/204，另有 34 项走经典窗口](baseline/device-matrix.tsv) |
-| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [143/143 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 92 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
-| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [107 个客户端、291 项](baseline/published-defaults.tsv) |
-| PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [95 个窗体、637 次按钮操作、736 个请求和 729 个应答](baseline/published-plc.json) |
-| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [178 个窗体、1,341 个共同字段、102 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
+| 原生入口 | 197 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [205/205，另有 33 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [144/144 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 93 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
+| 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [108 个客户端、297 项](baseline/published-defaults.tsv) |
+| PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [96 个窗体、644 次按钮操作、743 个请求和 736 个应答](baseline/published-plc.json) |
+| 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [179 个窗体、1,353 个共同字段、103 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
 | Modbus 按钮 | 原版 EXE 中的真实窗体与 Avalonia 逐步操作，比较结果和帧 | [58/58](baseline/published-modbus.json)，含拒绝输入的零报文检查 |
 | 按类型读写 | 原版单点操作与新版类型按钮，整数数组与 16 至 64 位进制显示 | [22/22](baseline/published-register-display.json)，另验 S7 单字节相邻值和 [61 个 C# 示例编译](REGISTER-OPS.md) |
 | 定时读写 | 原版按钮和定时事件逐帧比对，核对区间、写入次数、错误和中止 | [14/14](baseline/published-timer.json)，另验跨页停止、断开、读失败继续与零请求取消 |
@@ -36,6 +36,7 @@
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
 | IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
 | [西门子 Web API](SIEMENS-API.md) | 3 项预设、4 组显示和 13 条 JSON-RPC 调用比较，回环 HTTP、空登录字段。84 项界面检查 | [72 项通信](baseline/siemens-api.json)，[原版对照](baseline/published-siemens-api.json)，[小窗口](baseline/screenshots/siemens-api-small.png) |
+| [LS CPU](LS-CPU.md) | 本机 D100 和 T100 单字读写、MB100 只读。7 对原版请求响应一致 | [58 项通信](baseline/ls-cpu.json)、[52 项界面](baseline/screenshots/ls-cpu-small.png)，未打开物理串口 |
 | [西门子 MPI](SIEMENS-MPI.md) | HSL 驱动标为实验性。原版预置回环管道，两端 7 次操作、16 个请求、9 个应答。仅联调，未开物理串口 | [46 项通信](baseline/serial-plc.json)，[双实例界面](baseline/screenshots/mpi-frames.png) |
 | [东方马达 MRC01 / MRCU](ORIENTAL-MOTOR.md) | [77 个地址、3 对完整 UDP 数据与暂停行为](baseline/published-motor.json)、[双实例、越界与断流](baseline/motor.json) | [单字节检查和 F11 全览](baseline/screenshots/motor-focus.png) |
 | [KUKA](KUKA.md) | 两个原版窗体默认参数、地址、显示值、读写报文和新版概览 | [244 项](baseline/published-kuka.json)，35 对完整请求响应一致，程序演练仅限本机 |
@@ -56,11 +57,12 @@
 | 通信监视 | [多设备切换、两端四帧配对](baseline/activity.json)、[12 组原版日志输出](baseline/published-journal.json) | [F7、Ctrl+L 及操作说明](ACTIVITY.md) |
 | 工作台设置 | [7 个原版默认项、2 种时间格式、6 次 Bool 读数和报文](baseline/published-preferences.json) | [8 个开关、定时失败、跨页生效、退出与窗口恢复](WORKBENCH-SETTINGS.md) |
 | UI 自动检查 | 菜单、快捷键、停靠、独立连接、搜索、保存、主题及缩放 | DesktopSmoke 通过，[Skia 渲染截图](baseline/screenshots)。100%、125%、150%、200% 由离屏窗口设置渲染比例 |
-| 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | [离屏首帧报告](baseline/ui-timings.json)，首次加载单列。无网络及图像编码，包含 Skia 绘制 |
+| 交互计时 | Release 下滚动列表筛选、开页、关页、切标签和文档切换，热态 P95 目标 200 ms | r28 热态开页 P95 为 228.64 ms，未达到 200 ms。[本轮记录](baseline/ui-open-trials.json)及[历史通过记录](baseline/ui-timings.json)。首次加载单列，含 Skia 绘制 |
 | 端口释放 | 本机 UDP 客户端启动、回读、关闭，立即重新绑定相同端口 | 五个 UDP 协议各六轮，30/30。现代机器人 UDP 单独验证关页重绑 |
 | 限制线程池并发 | 设置 `DOTNET_PROCESSOR_COUNT=2`，10 条连接各 20 点，20 秒内各至少 32 轮，0 失败 | [每条 40 轮、8,000 个请求](baseline/monitoring-dual-core.json)，验证 Modbus 异步采集。限制的是 .NET 可见处理器数量 |
 | [8 小时通信](SOAK.md) | 10 路各 20 点，检查点值和服务端请求总数 | [567,810 轮、11,356,200 次请求、0 失败](baseline/monitoring-soak-8h.json)，20 点扫描 P95 为 4.33 ms |
 | [8 小时离屏桌面](SOAK.md) | 三个独立模拟服务、四档缩放、点值与关闭状态。此项使用较早的独立界面构建 | [480 轮切换、581,396 个点值、0 错误](baseline/ui-simulation-soak8h.json) |
+| 30 分钟界面复测 | 三个文档、六点连续采集，记录每次切换分段时间和后台图表通知 | [36,500 个点值，0 错误，隐藏图表更新 0 次](baseline/ui-soak-30m.json)，[计时说明](SOAK.md) |
 | 30 分钟压力 | 10 条连接，每条 20 个点，目标间隔 500 ms，0 失败 | [35,521 轮、710,420 个请求](baseline/monitoring-soak.json)，单连接一轮扫描 P50 2.72 ms、P95 5.37 ms |
 
 各套用例存在交集，不能将总数相加作为协议覆盖率。验收在独立回环端口执行。EFORT、ABB、KUKA 等场景使用协议应答样本，串口协议通过网络管道联调，未使用实体串口或现场设备。

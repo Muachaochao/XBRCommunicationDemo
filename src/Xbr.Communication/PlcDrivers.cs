@@ -92,6 +92,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
+    public bool IsLsCpu => Form == "FormLsisCpu";
     public bool IsSiemensApi => Form == "FormSiemensWebApi";
     public bool IsMotor => Form == "FormOrientalMotorCip";
     public bool IsEstun => Form == "FormEstunTcp";
@@ -109,6 +110,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         "FormPanasonicMewOverTcp" or "FormPanasonicMew" => "R0",
         "FormFujiSPBOverTcp" or "FormFujiSPB" or "FormInovanceSerialOverTcp" or "FormInovanceSerial" or "FormDeltaSerialOverTcp" => "M100",
         "FormAllenBrandlyPCCC" => "A9:0",
+        "FormLsisCpu" => "MB100",
         _ => Address
     };
     public string BatchAddress => Form == "FormLsisCnet" ? "MW100" : ReadAddress;
@@ -183,6 +185,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         var station = options.Station;
         switch (serialClient)
         {
+            case LSCpu endpoint: endpoint.Station = station; break;
             case LSCnet endpoint: endpoint.Station = station; break;
             case MelsecFxLinks endpoint:
                 endpoint.Station = station; endpoint.Format = options.FrameFormat;
@@ -507,6 +510,7 @@ public static class PlcDrivers
         new("FormDeltaDvpSerialAscii", null, "台达 Modbus ASCII · 串口", "D100", 502, () => new DeltaSerialAscii(), () => new ModbusTcpServer(), serial: true),
         new("FormMelsecRBinary", null, "三菱 iQ-R · MC Binary", "D100", 6000, () => new MelsecMcRNet(), () => new McRServer()),
         new("FormLsisCnetOverTcp", null, "LSIS Cnet · TCP", "MB100", 2000, () => new LSCnetOverTcp(), () => new LsCnetServer()),
+        new("FormLsisCpu", null, "LSIS CPU · 本机透传", "D100", 6000, () => new LsCpuBenchClient(), () => new LsCpuBench(), serial: true),
         new("FormLsisCnet", null, "LSIS Cnet · 串口", "M100", 2000, () => new LSCnet(), () => new LsCnetServer(), serial: true),
         new("FormKeyenceKvOld", null, "基恩士 KV · 旧型号", "DM100", 8501, () => new LegacyKvClient(), () => new KeyenceNanoServer()),
         new("FormAllenBrandlyMicroCip", null, "罗克韦尔 Micro CIP", "A1", 44818, () => new AllenBradleyMicroCip(), () => new MicroCipServer()),

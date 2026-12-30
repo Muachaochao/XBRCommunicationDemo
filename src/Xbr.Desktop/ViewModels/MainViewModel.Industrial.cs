@@ -14,8 +14,9 @@ public partial class MainViewModel
     public DeviceNode Page { get; }
     public PlcDriver? Driver => driverIndex >= 0 ? PlcDrivers.All[driverIndex] : null;
     public bool IsIndustrial => Driver != null;
+    public bool IsLsCpu => Driver?.IsLsCpu == true;
     public bool IsMpi => Page.Key == "FormSiemensMPI";
-    public bool CanChangeBindAddress => !IsMpi && !IsMotor && !IsSiemensApi;
+    public bool CanChangeBindAddress => !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
     [ObservableProperty] private bool mpiHandshake = true;
     public bool ShowRegisterTabs => !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
@@ -71,6 +72,7 @@ public partial class MainViewModel
         "FormDTSU6606" => "寄存器 768 起共 23 个字  ·  详见电参数",
         "FormYuDianAIBus" => "Int16 长度 1 读参数，4 读 PV、SV、状态和参数值",
         "FormKeyenceKvOld" => "DM100 字寄存器  ·  R1.00 继电器。旧 KV 数组逐项读写，中断时已写入的值会保留。",
+        "FormLsisCpu" => "D100 和 T100 可读写一个 Int16（写 0–32767）  ·  MB100 只读  ·  其余为原版参考",
         "FormLsisCnet" or "FormLsisCnetOverTcp" => "M100  ·  MB100 字节  ·  MW100 字  ·  站号必须与模拟器一致",
         "FormMelsecRBinary" => "D100 字寄存器  ·  M100 位寄存器  ·  iQ-R 二进制扩展地址",
         "FormTurckReaderNet" or "FormTurckReaderServer" => "100 字节地址  ·  100.1 位地址  ·  在 RFID 载码体中查看数据块",

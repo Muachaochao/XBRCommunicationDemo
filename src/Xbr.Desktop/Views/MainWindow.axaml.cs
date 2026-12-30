@@ -193,7 +193,12 @@ public partial class MainWindow : Window
     {
         var page = vm.Page;
         var previous = Workbench.ActivePane;
-        var view = new DeviceView { DataContext = vm };
+        var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
+        var view = new DeviceView
+        {
+            InitialPaneWidth = (group?.ActivePane?.Content as Control)?.Bounds.Width ?? 0,
+            DataContext = vm
+        };
         var title = showPort ? $"{(vm.CenterListener ? vm.DisplayName : vm.DeviceTitle)}  ·  {(vm.IsServerRunning ? vm.ServerPort : vm.Port)}" : vm.DisplayName;
         var pane = new DockPane("session-" + Guid.NewGuid().ToString("N"), title, view)
         {
@@ -220,11 +225,10 @@ public partial class MainWindow : Window
         view.SizeChanged += (_, _) => QueueTitleLayout();
         Model.Track(vm);
         ActivityMonitor?.Add(vm, () => FullTitle(pane));
-        var group = activeDocument?.Group is { IsDocumentGroup: true } current ? current : home.Group;
         Workbench.Open(pane, group != null ? DockTarget.Into(group) : DockTarget.DocumentArea(DockPosition.Center));
         var selected = activate || previous == null ? pane : previous;
-        Workbench.Activate(selected);
-        ActivateDocument(selected);
+        if (Workbench.ActivePane != selected) Workbench.Activate(selected);
+        if (activeDocument != selected) ActivateDocument(selected);
         Model.Remember(page);
         Model.Notify($"已打开 {FullTitle(pane)}  ·  {page.Group}");
     }
@@ -243,7 +247,7 @@ public partial class MainWindow : Window
                     vm.Terminal.Transport = debug.Transport;
                 Model.Notify(vm.IsUtility ? "正在运行示例…" : "正在启动本机联调…");
                 await vm.StartDemoAsync();
-                if (!closing && Model.ActiveSession == vm) Model.Notify(vm.LastAction, vm.HasError);
+                if (!closing) Model.ShowDemoState(vm);
             }
         }
         catch (Exception ex) { Model.Notify(ex.GetBaseException().Message, true); }

@@ -82,6 +82,7 @@ FormOmronConnectedCip	FormOmronConnectedCip	TCP	PASS	A1 Int16 write/read 123	PAS
 FormOmronHostLink	FormOmronHostLink	TCP	PASS	D100 Int16 write/read 123	PASS
 FormOmronHostLinkCMode	FormOmronHostLinkCMode	TCP	PASS	D100 Int16 write/read 123	PASS
 FormLsisCnet	FormLsisCnet	TCP	PASS	M100 Int16 write/read 123	PASS
+FormLsisCpu	FormLsisCpu	TCP	PASS	D100 Int16 write/read 123	PASS
 FormLsisCnetOverTcp	FormLsisCnetOverTcp	TCP	PASS	MB100 Int16 write/read 123	PASS
 FormKeyenceBinary	FormKeyenceBinary	TCP	PASS	D100 Int16 write/read 123	PASS
 FormKeyenceAscii	FormKeyenceAscii	TCP	PASS	D100 Int16 write/read 123	PASS

@@ -4,6 +4,9 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Xbr.Communication;
 
+await LsCpuChecks.Run(args.Contains("--baseline"));
+if (args.Contains("--ls-cpu")) return;
+
 var index = PlcDrivers.Find("FormSiemensMPI");
 var driver = PlcDrivers.All[index];
 int total = 0;

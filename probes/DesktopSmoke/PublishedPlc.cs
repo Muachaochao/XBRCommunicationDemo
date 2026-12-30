@@ -77,7 +77,8 @@ internal static partial class Program
         var results = new List<object>();
         int failures = 0, clicks = 0, rx = 0, tx = 0;
         Directory.CreateDirectory("artifacts");
-        const string partialLog = "artifacts/published-plc-progress.jsonl";
+        var partialLog = requested.Length == 0 ? "artifacts/published-plc-progress.jsonl" :
+            $"artifacts/published-plc-subset-{Environment.ProcessId}.jsonl";
         using var journal = new StreamWriter(partialLog, false) { AutoFlush = true };
         foreach (string key in targets)
         {

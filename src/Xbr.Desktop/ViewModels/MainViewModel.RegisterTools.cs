@@ -17,16 +17,17 @@ public partial class MainViewModel
     [ObservableProperty] private string replyFilter = "";
     [ObservableProperty] private bool foldReplies;
 
-    public bool HasTypeButtons => ShowRegisterTabs && !IsFreedom && !IsDlt && !IsCjt && !IsRkc;
+    public bool HasTypeButtons => ShowRegisterTabs && !IsLsCpu && !IsFreedom && !IsDlt && !IsCjt && !IsRkc;
+    public bool HasRegisterCode => HasTypeButtons || IsLsCpu;
     public bool UseTypeButtons => HasTypeButtons && RegisterLayout == 1;
     public bool ShowReplyHistory => ReplySection == 1;
-    public bool ShowReplyCode => ReplySection == 2 && HasTypeButtons;
+    public bool ShowReplyCode => ReplySection == 2 && HasRegisterCode;
     public string IoStats => registerLog.Summary;
     public string HistoryCount => $"保留 {registerLog.Stored} 条";
     private string? cachedReply;
     public bool CanCopyReply => ReplyText.Length != 0;
     public string ReplyText => cachedReply ??= ShowReplyHistory ? registerLog.Render(ReplyRadix, FoldReplies, ReplyFilter, boolAsBits, ClockPattern) :
-        HasTypeButtons && registerLog.Last is { } last && last.Result == Result ? last.Display(ReplyRadix, bits: boolAsBits) : Result;
+        HasRegisterCode && registerLog.Last is { } last && last.Result == Result ? last.Display(ReplyRadix, bits: boolAsBits) : Result;
 
     public string ReplyCode
     {

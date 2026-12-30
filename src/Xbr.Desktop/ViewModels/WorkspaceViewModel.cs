@@ -184,7 +184,42 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
         catch (Exception ex) { Notify("保存工作台配置失败 · " + ex.Message, true); }
     }
 
-    public void Notify(string message, bool error = false) { Status = message; IsError = error; }
+    private MainViewModel? statusSource;
+
+    public void Notify(string message, bool error = false)
+    {
+        statusSource = null;
+        Status = message;
+        IsError = error;
+    }
+
+    public void ShowDemoState(MainViewModel document)
+    {
+        if (ActiveSession != document) return;
+        if (document.HasError || !document.ShowRegisterTabs || !document.IsMonitoring)
+        {
+            Notify(document.LastAction, document.HasError);
+            return;
+        }
+        statusSource = document;
+        IsError = false;
+        UpdateDemoState(document);
+    }
+
+    private void UpdateDemoState(MainViewModel document)
+    {
+        string service = !document.IsServerRunning ? "服务已停" :
+            document.IsSimulating ? "模拟运行中" : "模拟已暂停";
+        string monitor = document.IsMonitoring ? $"采集周期 {document.TableInterval} ms" :
+            document.IsPolling ? "轮询中" : "采集已停";
+        string client = document.IsConnected ? "已连接" : "已断开";
+        Status = $"{document.Page.Label} · {client} · {service} · {monitor}";
+    }
+
+    partial void OnActiveSessionChanged(MainViewModel? value)
+    {
+        if (statusSource != null && value != statusSource) Notify(value?.Page.Label ?? "就绪");
+    }
     public void Track(MainViewModel document)
     {
         if (!documents.Add(document)) return;
@@ -206,6 +241,10 @@ public sealed partial class WorkspaceViewModel : ViewModelBase
     }
     private void DocumentChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (statusSource is { } source && sender == source && args.PropertyName is nameof(MainViewModel.IsConnected)
+            or nameof(MainViewModel.IsServerRunning) or nameof(MainViewModel.IsSimulating)
+            or nameof(MainViewModel.IsMonitoring) or nameof(MainViewModel.IsPolling))
+            UpdateDemoState(source);
         if (sender is MainViewModel vm && args.PropertyName is nameof(MainViewModel.IsServerRunning)
             or nameof(MainViewModel.ServerStatus) or nameof(MainViewModel.IsBusy) or nameof(MainViewModel.ServerPort)
             or nameof(MainViewModel.ServerTransportIndex) or nameof(MainViewModel.LoopbackOnly) or nameof(MainViewModel.IsConnected))

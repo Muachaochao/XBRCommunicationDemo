@@ -85,6 +85,7 @@ public sealed class ModbusServerService
     {
         if (server is not null) throw new InvalidOperationException("服务端已启动。");
         if (driver.Form == "FormSiemensMPI" && !options.LoopbackOnly) throw new InvalidOperationException("MPI 透传模拟只支持本机回环。");
+        if (driver.IsLsCpu && !options.LoopbackOnly) throw new InvalidOperationException("LS CPU 透传模拟只支持本机回环。");
         if (driver.IsSiemensApi && !options.LoopbackOnly) throw new InvalidOperationException("Web API 模拟器只支持本机回环。");
         if (driver.IsMotor && !options.LoopbackOnly) throw new InvalidOperationException("MRC 模拟控制器只支持本机回环。");
         var next = driver.CreateServer(options);
@@ -96,6 +97,7 @@ public sealed class ModbusServerService
         try
         {
             next.ServerStart(port, !driver.Udp);
+            if (next is LsCpuBench ls) ls.Register(port);
             if (next is SiemensApiBench api) api.Register(port);
         }
         catch { traffic.Detached(); next.ServerClose(); next.Dispose(); throw; }
@@ -128,6 +130,7 @@ public sealed class ModbusServerService
             await StopSimulationCoreAsync();
             if (server is null) return;
             var instance = server;
+            if (instance is LsCpuBench ls) ls.Unregister(Port);
             if (instance is SiemensApiBench api) api.Unregister(Port);
             try { await Task.Run(instance.ServerClose); }
             finally
@@ -285,6 +288,17 @@ public sealed class ModbusServerService
 
 internal static class SemaphoreExtensions
 {
+    // Check resource ownership under the same gate as connect/start. An idle
+    // document only needs its local state cleared. Leave actual device close
+    // and listener shutdown off the UI thread and await them to completion.
+    public static Task ReleaseResourceAsync(this SemaphoreSlim gate, Func<bool> hasResource, Action release)
+        => gate.LockAsync(() =>
+        {
+            if (hasResource()) return Task.Run(release);
+            release();
+            return Task.CompletedTask;
+        });
+
     public static async Task<T> LockAsync<T>(this SemaphoreSlim gate, Func<Task<T>> action)
     {
         await gate.WaitAsync();

@@ -132,7 +132,7 @@ namespace Xbr.Communication
                 "FormXinJEInternalTcp" when form == "FormXinJEInternalServer" => Plc.XINJE.Helper.GetXinJEInternalServerAddress(),
                 "FormXinJEInternalTcp" => Plc.XINJE.Helper.GetXinJEInternalAddress(),
                 "FormBeckhoffAdsNet" => Plc.Beckhoff.Helper.GetDeviceAddressExamples(),
-                "FormLsisCnet" or "FormLsisCnetOverTcp" => Plc.Lsis.Helper.GetLsisCnetAddress(),
+                "FormLsisCpu" or "FormLsisCnet" or "FormLsisCnetOverTcp" => Plc.Lsis.Helper.GetLsisCnetAddress(),
                 "FormMelsecRBinary" => Plc.Melsec.Helper.GetMcAddress(),
                 "FormKeyenceKvOld" => Plc.Keyence.Helper.GetKeyenceKvOld(),
                 "FormTurckReaderNet" => [

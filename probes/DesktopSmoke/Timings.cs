@@ -59,6 +59,8 @@ internal static partial class Program
                 foreach (var form in forms)
                 {
                     var duration = MeasureFrame(() => window.OpenDevice(form));
+                    if (Environment.GetEnvironmentVariable("XBR_TRACE_UI") == "1")
+                        Console.WriteLine($"Open {round} {form} {duration:F2}");
                     if (round == 0) cold.Add(form, duration); else open.Add(duration);
                     var session = shell.ActiveSession!;
                     Check(session.Page.Key == form && !session.IsConnected, $"Could not open {form}");

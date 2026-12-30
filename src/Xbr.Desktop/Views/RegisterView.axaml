@@ -58,15 +58,32 @@
                   <StackPanel Orientation="Horizontal" Spacing="5"><i:LucideIcon Kind="BookOpen" Size="15"/><TextBlock Text="地址示例"/></StackPanel>
                 </arc:Button>
                 <arc:Button x:Name="FillFreedom" Command="{Binding FillFreedomCommand}" IsVisible="{Binding IsFreedom}" Variant="Ghost">填入 Modbus 示例</arc:Button>
-                <SelectableTextBlock VerticalAlignment="Center" Text="{Binding AddressHint}" Foreground="{DynamicResource StudioAccent}"/>
+                <views:DeferredPanel IsVisible="{Binding IsLsCpu}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <arc:Button x:Name="LsSampleD" Variant="Secondary" Command="{Binding ChooseLsSampleCommand}" CommandParameter="D100">D100</arc:Button>
+                        <arc:Button x:Name="LsSampleT" Variant="Secondary" Command="{Binding ChooseLsSampleCommand}" CommandParameter="T100">T100</arc:Button>
+                        <arc:Button x:Name="LsSampleM" Variant="Secondary" Command="{Binding ChooseLsSampleCommand}" CommandParameter="MB100">MB100 · 只读</arc:Button>
+                      </StackPanel>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
+                <SelectableTextBlock IsVisible="{Binding !IsLsCpu}" VerticalAlignment="Center" Text="{Binding AddressHint}" Foreground="{DynamicResource StudioAccent}"/>
                 <CheckBox IsChecked="{Binding SeparateWriteAddress, Mode=TwoWay}" VerticalAlignment="Center" x:Name="SeparateAddress" Margin="8,0,0,0" Content="独立写入地址" IsVisible="{Binding !IsFreedom}"/>
               </WrapPanel>
-              <WrapPanel Classes="fields" IsVisible="{Binding IsStringType}">
-                <TextBlock Classes="caption" Text="读取编码" VerticalAlignment="Center"/>
-                <ComboBox MinWidth="125" SelectedItem="{Binding ReadEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
-                <TextBlock Classes="caption" IsVisible="{Binding !IsFreedom}" Text="写入编码" VerticalAlignment="Center"/>
-                <ComboBox IsVisible="{Binding !IsFreedom}" MinWidth="125" SelectedItem="{Binding WriteEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
-              </WrapPanel>
+              <views:DeferredPanel IsVisible="{Binding IsStringType}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <WrapPanel Classes="fields">
+                      <TextBlock Classes="caption" Text="读取编码" VerticalAlignment="Center"/>
+                      <ComboBox MinWidth="125" SelectedItem="{Binding ReadEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
+                      <TextBlock Classes="caption" IsVisible="{Binding !IsFreedom}" Text="写入编码" VerticalAlignment="Center"/>
+                      <ComboBox IsVisible="{Binding !IsFreedom}" MinWidth="125" SelectedItem="{Binding WriteEncoding, Mode=TwoWay}" ItemsSource="{Binding TextEncodings}"/>
+                    </WrapPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding UseTypeButtons}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">
@@ -91,10 +108,16 @@
               </views:DeferredPanel>
               <TextBlock Text="{Binding MeterWriteHint}" IsVisible="{Binding IsDlt}" TextWrapping="Wrap" Classes="caption"/>
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsEnabled="{Binding NumericWrite}" IsVisible="{Binding !IsFreedom}">
-                <StackPanel Spacing="4" IsVisible="{Binding SeparateWriteAddress}" Width="166">
-                  <TextBlock Text="写入地址" Classes="caption"/>
-                  <AutoCompleteBox Text="{Binding WriteAddress, Mode=TwoWay}" ItemsSource="{Binding AddressHistory}" FilterMode="Contains" MinimumPrefixLength="0" HorizontalAlignment="Stretch"/>
-                </StackPanel>
+                <views:DeferredPanel IsVisible="{Binding SeparateWriteAddress}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <StackPanel Spacing="4" Width="166">
+                        <TextBlock Text="写入地址" Classes="caption"/>
+                        <AutoCompleteBox Text="{Binding WriteAddress, Mode=TwoWay}" ItemsSource="{Binding AddressHistory}" FilterMode="Contains" MinimumPrefixLength="0" HorizontalAlignment="Stretch"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
                 <StackPanel Grid.Column="1" Spacing="4">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Text="写入值" Classes="caption"/>
@@ -102,7 +125,7 @@
                   </StackPanel>
                   <TextBox Text="{Binding WriteValue}" PlaceholderText="{Binding WriteHint}" ToolTip.Tip="{Binding WriteHint}"/>
                 </StackPanel>
-                <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="WriteButton" Grid.Column="2" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">
+                <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="WriteButton" Grid.Column="2" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding CanSubmitWrite}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <i:LucideIcon Kind="Upload" Size="15" VerticalAlignment="Center"/>
                     <TextBlock Text="写入" VerticalAlignment="Center"/>
@@ -131,22 +154,28 @@
                   </DataTemplate>
                 </views:DeferredPanel.Template>
               </views:DeferredPanel>
-              <StackPanel IsVisible="{Binding IsFreedom}" Spacing="7">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                  <StackPanel Spacing="4">
-                    <TextBlock Classes="caption" Text="写入报文 · Hex"/>
-                    <TextBox x:Name="FreeWriteFrame" Text="{Binding WriteAddress}" Classes="mono" PlaceholderText="输入含写入值的完整请求报文"/>
-                  </StackPanel>
-                  <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="FreeWrite" Grid.Column="1" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">发送写入报文</arc:Button>
-                </Grid>
-                <TextBlock Text="{Binding FreeTxPreview}" Classes="caption" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                  <TextBlock Text="完整应答" Classes="caption"/>
-                  <TextBlock Grid.Column="1" Text="{Binding FreeInfo}" Classes="caption"/>
-                  <arc:CopyButton Grid.Column="2" IsIconOnly="False" Value="{Binding FreeResponse}" IsEnabled="{Binding !!FreeResponse.Length}" Label="复制应答" CopiedLabel="已复制" FailedLabel="复制失败"/>
-                </Grid>
-                <TextBox Classes="mono" AcceptsReturn="True" Height="60" TextWrapping="Wrap" IsReadOnly="True" Text="{Binding FreeResponse, Mode=OneWay}"/>
-              </StackPanel>
+              <views:DeferredPanel IsVisible="{Binding IsFreedom}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <StackPanel Spacing="7">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                          <TextBlock Classes="caption" Text="写入报文 · Hex"/>
+                          <TextBox x:Name="FreeWriteFrame" Text="{Binding WriteAddress}" Classes="mono" PlaceholderText="输入含写入值的完整请求报文"/>
+                        </StackPanel>
+                        <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="FreeWrite" Grid.Column="1" Size="Medium" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">发送写入报文</arc:Button>
+                      </Grid>
+                      <TextBlock Text="{Binding FreeTxPreview}" Classes="caption" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <TextBlock Text="完整应答" Classes="caption"/>
+                        <TextBlock Grid.Column="1" Text="{Binding FreeInfo}" Classes="caption"/>
+                        <arc:CopyButton Grid.Column="2" IsIconOnly="False" Value="{Binding FreeResponse}" IsEnabled="{Binding !!FreeResponse.Length}" Label="复制应答" CopiedLabel="已复制" FailedLabel="复制失败"/>
+                      </Grid>
+                      <TextBox Classes="mono" AcceptsReturn="True" Height="60" TextWrapping="Wrap" IsReadOnly="True" Text="{Binding FreeResponse, Mode=OneWay}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <WrapPanel Classes="fields">
                 <TextBlock Text="轮询间隔" Classes="label"/>
                 <TextBox Width="74" Text="{Binding Interval}" IsEnabled="{Binding !IsPolling}"/>
@@ -206,7 +235,7 @@
                 <arc:SegmentedControl SelectedIndex="{Binding ReplySection, Mode=TwoWay}" HorizontalAlignment="Left" x:Name="ReplySection">
                   <arc:SegmentedItem Content="当前结果" x:Name="ReplyCurrent"/>
                   <arc:SegmentedItem Content="读写记录" x:Name="ReplyHistory"/>
-                  <arc:SegmentedItem Content="C# 示例" x:Name="ReplyExample" IsVisible="{Binding HasTypeButtons}"/>
+                  <arc:SegmentedItem Content="C# 示例" x:Name="ReplyExample" IsVisible="{Binding HasRegisterCode}"/>
                 </arc:SegmentedControl>
                 <arc:SegmentedControl SelectedIndex="{Binding ReplyRadix, Mode=TwoWay}" x:Name="ReplyRadix" HorizontalAlignment="Left" IsVisible="{Binding !ShowReplyCode}" Margin="4,0">
                   <arc:SegmentedItem Content="Dec" x:Name="ReplyDec"/>

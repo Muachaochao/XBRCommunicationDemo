@@ -85,6 +85,7 @@ FormDeltaDvpSerial	502	1	9600	7	1	Even	PASS
 FormDeltaDvpSerialAscii	502	1	9600	7	1	Even	PASS
 FormMelsecRBinary	6000	-	-	-	-	-	PASS
 FormLsisCnetOverTcp	2000	1	-	-	-	-	PASS
+FormLsisCpu	6000	1	9600	8	1	None	PASS
 FormLsisCnet	2000	1	9600	8	1	None	PASS
 FormKeyenceKvOld	8501	-	-	-	-	-	PASS
 FormAllenBrandlyMicroCip	44818	-	-	-	-	-	PASS
