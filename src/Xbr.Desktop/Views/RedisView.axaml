@@ -1,0 +1,320 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.RedisView" x:DataType="vm:RedisPanel">
+<StackPanel Spacing="7">
+  <Border Background="{DynamicResource StudioMuted}" CornerRadius="7" Padding="12,9" IsVisible="{Binding HasConfirmation}">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="9">
+      <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      <arc:Button Variant="Secondary" Command="{Binding CancelConfirmationCommand}" Size="Medium" x:Name="RdCancel" Grid.Column="1" VerticalAlignment="Bottom">取消</arc:Button>
+      <arc:Button Variant="Primary" Command="{Binding ConfirmCommand}" Size="Medium" x:Name="RdConfirm" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">确认执行</arc:Button>
+    </Grid>
+  </Border>
+  <TabControl x:Name="RdTabs" Classes="device" SelectedIndex="{Binding Tab, Mode=TwoWay}">
+    <TabItem Header="客户端">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="1*,1.7*,72,94,90" ColumnSpacing="9">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="写入键" />
+            <TextBox x:Name="RdWriteKey" Text="{Binding WriteKey, Mode=TwoWay}" PlaceholderText="" />
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="写入值" />
+            <TextBox x:Name="RdWriteValue" Text="{Binding Owner.WriteValue, Mode=TwoWay}" PlaceholderText="可写入空字符串" />
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="2">
+            <TextBlock Classes="caption" Text="次数" />
+            <TextBox x:Name="RdWriteCount" Text="{Binding WriteCount, Mode=TwoWay}" PlaceholderText="" />
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding SetCommand}" Size="Medium" x:Name="RdSet" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">SET 写入</arc:Button>
+          <StackPanel Grid.Column="4" Spacing="7">
+            <TextBlock Classes="caption" Text="耗时 · ms" />
+            <SelectableTextBlock Text="{Binding WriteElapsed}" FontFamily="Consolas" Margin="0,6,0,7"/>
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="1*,1.7*,72,94,90" ColumnSpacing="9">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="读取键" />
+            <TextBox x:Name="RdReadKey" Text="{Binding ReadKey, Mode=TwoWay}" PlaceholderText="" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Classes="caption" Text="读取结果" />
+            <TextBlock Text="{Binding Response}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="0,6,0,6"/>
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="2">
+            <TextBlock Classes="caption" Text="次数" />
+            <TextBox x:Name="RdReadCount" Text="{Binding ReadCount, Mode=TwoWay}" PlaceholderText="" />
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding GetCommand}" Size="Medium" x:Name="RdGet" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">GET 读取</arc:Button>
+          <StackPanel Grid.Column="4" Spacing="7">
+            <TextBlock Classes="caption" Text="耗时 · ms" />
+            <SelectableTextBlock Text="{Binding ReadElapsed}" FontFamily="Consolas" Margin="0,6,0,7"/>
+          </StackPanel>
+        </Grid>
+        <WrapPanel Classes="fields">
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdEXISTS"  VerticalAlignment="Bottom" CommandParameter="EXISTS" IsEnabled="{Binding CanAct}">EXISTS</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdPERSIST"  VerticalAlignment="Bottom" CommandParameter="PERSIST" IsEnabled="{Binding CanAct}">PERSIST</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdINCR"  VerticalAlignment="Bottom" CommandParameter="INCR" IsEnabled="{Binding CanAct}">INCR</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdDECR"  VerticalAlignment="Bottom" CommandParameter="DECR" IsEnabled="{Binding CanAct}">DECR</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdSTRLEN"  VerticalAlignment="Bottom" CommandParameter="STRLEN" IsEnabled="{Binding CanAct}">STRLEN</arc:Button>
+        </WrapPanel>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBox x:Name="RdCommand" Text="{Binding CommandText, Mode=TwoWay}" PlaceholderText="GET A · 带空格的参数请加引号" FontFamily="Consolas"/>
+          <arc:Button Variant="Primary" Command="{Binding CommandLineCommand}" Size="Medium" x:Name="RdExecute" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="执行命令" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding ClearOutputCommand}" Size="Medium" x:Name="RdClear" Grid.Column="2" VerticalAlignment="Bottom">清空</arc:Button>
+        </Grid>
+        <WrapPanel Classes="fields">
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdLPUSH"  VerticalAlignment="Bottom" CommandParameter="LPUSH" IsEnabled="{Binding CanAct}">随机追加 B</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdLTRIM"  VerticalAlignment="Bottom" CommandParameter="LTRIM" IsEnabled="{Binding CanAct}">保留 B 前 3 项</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdLLEN"  VerticalAlignment="Bottom" CommandParameter="LLEN" IsEnabled="{Binding CanAct}">列表长度 · 写入键</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding QuickCommand}" Size="Medium" x:Name="RdPUBLISH"  VerticalAlignment="Bottom" CommandParameter="PUBLISH" IsEnabled="{Binding CanAct}">发布写入键</arc:Button>
+        </WrapPanel>
+        <Border Background="{DynamicResource StudioMuted}" Padding="12,6" CornerRadius="6">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{Binding Outcome}" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccent}" FontWeight="SemiBold"/>
+            <CheckBox Grid.Column="1" x:Name="RdShowRaw" IsChecked="{Binding ShowRaw, Mode=TwoWay}" Content="RESP2 原文"/>
+          </Grid>
+        </Border>
+        <TextBox x:Name="RdOutput" Text="{Binding Display, Mode=OneWay}" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" FontFamily="Consolas" IsReadOnly="True" Height="109" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="浏览器">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="104,Auto,*,Auto,Auto" ColumnSpacing="8">
+          <ComboBox x:Name="RdDbIndex" ItemsSource="{Binding Databases}" SelectedIndex="{Binding DbIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" IsEnabled="{Binding CanAct}"/>
+          <arc:Button Variant="Secondary" Command="{Binding SwitchDbCommand}" Size="Medium" x:Name="RdSwitchDb" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">切库</arc:Button>
+          <TextBox x:Name="RdFilter" Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="匹配键名 · 如 产线:*" Grid.Column="2"/>
+          <arc:Button Variant="Primary" Command="{Binding BrowseCommand}" Size="Medium" x:Name="RdBrowse" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">刷新</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding SeedCommand}" Size="Medium" x:Name="RdSeed" Grid.Column="4" VerticalAlignment="Bottom"  IsEnabled="{Binding CanSeed}">填充示例</arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="0.85*,2*" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+            <TextBlock Classes="caption" Text="{Binding KeyInfo}" TextWrapping="Wrap"/>
+            <Border Grid.Row="1" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="6" Height="{Binding Owner.RedisTreeHeight}">
+              <TreeView x:Name="RdKeys" ItemsSource="{Binding Roots}" SelectedItem="{Binding TreeSelection, Mode=TwoWay}" IsEnabled="{Binding CanAct}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <TreeView.Styles>
+                  <Style Selector="TreeViewItem" x:DataType="vm:RedisKeyNode">
+                    <Setter Property="IsExpanded" Value="{Binding Expanded, Mode=TwoWay}"/>
+                  </Style>
+                </TreeView.Styles>
+                <TreeView.ItemTemplate>
+                  <TreeDataTemplate x:DataType="vm:RedisKeyNode" ItemsSource="{Binding Children}">
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hint}"/>
+                  </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+              </TreeView>
+            </Border>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="7">
+              <TextBox x:Name="RdRenameTo" Text="{Binding RenameTo, Mode=TwoWay}" PlaceholderText="新键名" ToolTip.Tip="名称已存在时保留原键" />
+              <arc:Button Variant="Secondary" Command="{Binding RenameCommand}" Size="Medium" x:Name="RdRename" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">重命名</arc:Button>
+            </Grid>
+            <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="6">
+              <arc:Button Variant="Secondary" Command="{Binding NewKeyCommand}" Size="Medium" x:Name="RdNew" Grid.Column="0" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}" HorizontalAlignment="Stretch">新增键</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding DeleteKeyCommand}" Size="Medium" x:Name="RdDelete" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}" HorizontalAlignment="Stretch">删除键</arc:Button>
+            </Grid>
+          </Grid>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <Grid ColumnDefinitions="*,105,Auto" ColumnSpacing="7">
+              <TextBox x:Name="RdName" Text="{Binding KeyName, Mode=TwoWay}" PlaceholderText="键名" ToolTip.Tip="{Binding KeyName}" />
+              <ComboBox x:Name="RdType" ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex, Mode=TwoWay}" Grid.Column="1" HorizontalAlignment="Stretch"/>
+              <arc:Button Variant="Secondary" Command="{Binding InspectKeyCommand}" Size="Medium" x:Name="RdInspect" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">读取</arc:Button>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Text="{Binding ValueInfo}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              <CheckBox Content="降序" IsVisible="{Binding IsOrdered}" Grid.Column="1" x:Name="RdDescending" IsChecked="{Binding Descending, Mode=TwoWay}"/>
+            </Grid>
+            <DataGrid x:Name="RdElements" ItemsSource="{Binding Elements}" SelectedItem="{Binding SelectedElement, Mode=TwoWay}" IsReadOnly="True" RowHeight="31" Height="{Binding Owner.RedisElementHeight}" CanUserResizeColumns="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="com:RedisElement" Header="索引" Binding="{Binding Position}" Width="68"/>
+                <DataGridTextColumn x:DataType="com:RedisElement" Header="字段 / 成员" Binding="{Binding Name}" Width="1*"/>
+                <DataGridTextColumn x:DataType="com:RedisElement" Header="值 / 分数" Binding="{Binding Value}" Width="1.2*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+              <StackPanel IsVisible="{Binding HasMember}" Spacing="4" Width="135">
+                <TextBlock Classes="caption" Text="{Binding MemberLabel}" />
+                <TextBox x:Name="RdMember" Text="{Binding Member, Mode=TwoWay}" PlaceholderText="" />
+              </StackPanel>
+              <StackPanel Spacing="5" Grid.Column="1">
+                <TextBlock Classes="caption" Text="{Binding ValueLabel}" />
+                <TextBox x:Name="RdValueText" Text="{Binding ValueText, Mode=TwoWay}" PlaceholderText="" />
+              </StackPanel>
+              <arc:Button Size="Medium" Grid.Column="2" x:Name="RdSaveItem" Content="{Binding SaveLabel}" Command="{Binding SaveElementCommand}" IsEnabled="{Binding CanAct}" Variant="Primary" VerticalAlignment="Bottom"/>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <arc:Button Variant="Secondary" Command="{Binding NewMemberCommand}" Size="Medium" x:Name="RdNewItem"  VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">新增行</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding PushFirstCommand}" Size="Medium" x:Name="RdPushFirst"  VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}" IsVisible="{Binding IsList}">插入头部</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding DeleteElementCommand}" Size="Medium" x:Name="RdRemoveItem"  VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">移除选中行</arc:Button>
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="7">
+              <TextBlock Classes="caption" Text="TTL · 秒" VerticalAlignment="Center"/>
+              <TextBox x:Name="RdTtl" Text="{Binding TtlSeconds, Mode=TwoWay}" PlaceholderText="" Grid.Column="1"/>
+              <arc:Button Variant="Secondary" Command="{Binding SetTtlCommand}" Size="Medium" x:Name="RdSetTtl" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">设置有效期</arc:Button>
+              <arc:Button Variant="Secondary" Command="{Binding PersistCommand}" Size="Medium" x:Name="RdPersist" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">永久</arc:Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="订阅">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="频道" />
+            <TextBox x:Name="RdTopic" Text="{Binding Topic, Mode=TwoWay}" PlaceholderText="" />
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding SubscribeTopicCommand}" Size="Medium" x:Name="RdSubscribe" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">订阅</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding UnsubscribeTopicCommand}" Size="Medium" x:Name="RdUnsubscribe" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">取消订阅</arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBox x:Name="RdPublishText" Text="{Binding PublishText, Mode=TwoWay}" PlaceholderText="向上方频道发送文本" />
+          <arc:Button Variant="Secondary" Command="{Binding PublishTopicCommand}" Size="Medium" x:Name="RdPublish" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}">发布消息</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding ClearMessagesCommand}" Size="Medium" x:Name="RdClearMessages" Grid.Column="2" VerticalAlignment="Bottom">清空</arc:Button>
+        </Grid>
+        <Border Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="6">
+          <SelectableTextBlock Text="{Binding Subscriptions}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" TextWrapping="Wrap"/>
+        </Border>
+        <DataGrid x:Name="RdMessages" ItemsSource="{Binding Messages}" SelectedItem="{Binding SelectedMessage, Mode=TwoWay}" IsReadOnly="True" RowHeight="31" Height="{Binding Owner.RedisGridHeight}" CanUserResizeColumns="True" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="com:RedisNotice" Header="接收时间" Binding="{Binding Clock}" Width="130"/>
+            <DataGridTextColumn x:DataType="com:RedisNotice" Header="频道" Binding="{Binding Topic}" Width="152"/>
+            <DataGridTextColumn x:DataType="com:RedisNotice" Header="消息" Binding="{Binding Message}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBox x:Name="RdMessageDetail" Text="{Binding MessageDetail, Mode=OneWay}" TextWrapping="Wrap" Height="66" IsReadOnly="True" AcceptsReturn="True" VerticalContentAlignment="Top"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="数据复制">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+          <Border Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="6">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="caption" Text="源库 · Redis 1" />
+              <SelectableTextBlock Text="{Binding SourceLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="6">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="caption" Text="目标库 · Redis 2" />
+              <SelectableTextBlock Text="{Binding TargetStatus}" ToolTip.Tip="{Binding TargetStatus}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Grid ColumnDefinitions="1.35*,84,64,*,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="目标地址" />
+            <TextBox x:Name="RdTargetHost" Text="{Binding TargetHost, Mode=TwoWay}" PlaceholderText="IP 或主机名" IsReadOnly="{Binding !CanTarget}"/>
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="端口" />
+            <TextBox x:Name="RdTargetPort" Text="{Binding TargetPort, Mode=TwoWay}" PlaceholderText="" IsReadOnly="{Binding !CanTarget}"/>
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="2">
+            <TextBlock Classes="caption" Text="DB" />
+            <TextBox x:Name="RdTargetDb" Text="{Binding TargetDb, Mode=TwoWay}" PlaceholderText="" IsReadOnly="{Binding !CanTarget}"/>
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="3">
+            <TextBlock Classes="caption" Text="认证密码" />
+            <TextBox x:Name="RdTargetPassword" Text="{Binding TargetPassword, Mode=TwoWay}" PlaceholderText="可选，不保存" IsReadOnly="{Binding !CanTarget}" PasswordChar="●"/>
+          </StackPanel>
+          <arc:Button Variant="Secondary" Command="{Binding OpenTargetCommand}" Size="Medium" x:Name="RdOpenTarget" Grid.Column="4" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}" IsVisible="{Binding !TargetOpen}">连接目标</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding CloseTargetCommand}" Size="Medium" x:Name="RdCloseTarget" Grid.Column="4" VerticalAlignment="Bottom"  IsEnabled="{Binding CanAct}" IsVisible="{Binding TargetOpen}">断开目标</arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,112,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="匹配源键" />
+            <TextBox x:Name="RdPattern" Text="{Binding Pattern, Mode=TwoWay}" PlaceholderText="" IsEnabled="{Binding !Syncing}"/>
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="间隔 · ms" />
+            <TextBox x:Name="RdInterval" Text="{Binding Interval, Mode=TwoWay}" PlaceholderText="" IsEnabled="{Binding !Syncing}"/>
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding CopyOnceCommand}" Size="Medium" x:Name="RdCopyOnce" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding CanCopy}">立即同步</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding StartSyncCommand}" Size="Medium" x:Name="RdStartSync" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding CanCopy}" IsVisible="{Binding !Syncing}">定时同步</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding StopSyncCommand}" Size="Medium" x:Name="RdStopSync" Grid.Column="3" VerticalAlignment="Bottom"   IsVisible="{Binding Syncing}">停止同步</arc:Button>
+        </Grid>
+        <Border Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="6">
+          <SelectableTextBlock Text="{Binding CopySummary}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" TextWrapping="Wrap"/>
+        </Border>
+        <ListBox x:Name="RdCopyLog" ItemsSource="{Binding CopyLog}" Height="150" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="6"/>
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+          <arc:Button Variant="Secondary" Command="{Binding ClearCopyLogCommand}" Size="Medium" x:Name="RdClearCopy"  VerticalAlignment="Bottom">清空记录</arc:Button>
+          <arc:Button Variant="Ghost" Command="{Binding ClearDbCommand}" Size="Medium" x:Name="RdFlushSource" Grid.Column="2" VerticalAlignment="Bottom" CommandParameter="source" IsEnabled="{Binding CanAct}">清空源库</arc:Button>
+          <arc:Button Variant="Ghost" Command="{Binding ClearDbCommand}" Size="Medium" x:Name="RdFlushTarget" Grid.Column="3" VerticalAlignment="Bottom" CommandParameter="target" IsEnabled="{Binding CanCopy}">清空目标库</arc:Button>
+        </Grid>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="本机服务">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="9">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="本机端口 · TCP" />
+            <TextBox x:Name="RdServerPort" Text="{Binding Owner.ServerPort, Mode=TwoWay}" PlaceholderText="" IsReadOnly="{Binding Owner.IsServerRunning}"/>
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding Owner.StartServerCommand}" Size="Medium" x:Name="RdStart" Grid.Column="1" VerticalAlignment="Bottom"  IsEnabled="{Binding !Owner.IsServerRunning}">启动服务</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding Owner.StopServerCommand}" Size="Medium" x:Name="RdStop" Grid.Column="2" VerticalAlignment="Bottom"  IsEnabled="{Binding Owner.IsServerRunning}">停止服务</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding Owner.UseSimulatorAsClientCommand}" Size="Medium" x:Name="RdFill" Grid.Column="3" VerticalAlignment="Bottom"  IsEnabled="{Binding Owner.CanEditConnection}">填入客户端</arc:Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding IsPair}">
+          <TextBlock Classes="caption" Text="{Binding ReplicaInfo}" VerticalAlignment="Center"/>
+          <CheckBox x:Name="RdTargetTrace" Grid.Column="1" IsChecked="{Binding TargetTrace, Mode=TwoWay}" Content="查看目标库"/>
+        </Grid>
+        <Border Background="{DynamicResource StudioMuted}" Padding="12,9" CornerRadius="6">
+          <SelectableTextBlock Text="{Binding ServerState}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" TextWrapping="Wrap"/>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
+          <TextBlock Classes="caption" Text="本机收发 · 最近 256 条，单帧预览 1024 字节，不记录认证内容。" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <arc:Button Variant="Secondary" Command="{Binding ClearFramesCommand}" Size="Medium" x:Name="RdClearFrames" Grid.Column="1" VerticalAlignment="Bottom">清空报文</arc:Button>
+        </Grid>
+        <DataGrid x:Name="RdFrames" ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame, Mode=TwoWay}" IsReadOnly="True" RowHeight="31" Height="{Binding Owner.RedisGridHeight}" CanUserResizeColumns="True" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="com:RedisTraffic" Header="时间" Binding="{Binding Clock}" Width="142"/>
+            <DataGridTextColumn x:DataType="com:RedisTraffic" Header="连接" Binding="{Binding Session}" Width="135"/>
+            <DataGridTextColumn x:DataType="com:RedisTraffic" Header="命令" Binding="{Binding Command}" Width="126"/>
+            <DataGridTextColumn x:DataType="com:RedisTraffic" Header="参数" Binding="{Binding Key}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBox x:Name="RdFrameText" Text="{Binding FrameText, Mode=OneWay}" TextWrapping="Wrap" Height="91" FontFamily="Consolas" IsReadOnly="True" AcceptsReturn="True" VerticalContentAlignment="Top"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="历史记录">
+      <StackPanel Spacing="9" Margin="0,9,0,0">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="caption" Text="客户端操作 · 保留最近 300 条结果" VerticalAlignment="Center"/>
+          <arc:Button Variant="Secondary" Command="{Binding ClearHistoryCommand}" Size="Medium" x:Name="RdClearHistory" Grid.Column="1" VerticalAlignment="Bottom">清空历史</arc:Button>
+        </Grid>
+        <DataGrid x:Name="RdHistory" ItemsSource="{Binding History}"  IsReadOnly="True" RowHeight="31" Height="313" CanUserResizeColumns="True" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:RedisHistory" Header="时间" Binding="{Binding Clock}" Width="127"/>
+            <DataGridTextColumn x:DataType="vm:RedisHistory" Header="命令" Binding="{Binding Operation}" Width="102"/>
+            <DataGridTextColumn x:DataType="vm:RedisHistory" Header="键 / 频道" Binding="{Binding Key}" Width="1*"/>
+            <DataGridTextColumn x:DataType="vm:RedisHistory" Header="结果" Binding="{Binding Result}" Width="1.45*"/>
+            <DataGridTextColumn x:DataType="vm:RedisHistory" Header="耗时 ms" Binding="{Binding Elapsed}" Width="102"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="代码示例">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:RedisPanel">
+            <StackPanel Margin="0,9" Spacing="7">
+              <arc:Button Variant="Secondary" Command="{Binding UpdateExampleCommand}" Size="Medium" x:Name="RdExample" Grid.Column="0" VerticalAlignment="Bottom"  HorizontalAlignment="Left">更新示例</arc:Button>
+              <arc:CodeBlock Language="csharp" Code="{Binding Example}" FileName="Redis.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+            </StackPanel>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
+  </TabControl>
+</StackPanel>
+</UserControl>

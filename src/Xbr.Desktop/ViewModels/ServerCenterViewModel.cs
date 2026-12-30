@@ -13,7 +13,7 @@ public sealed record ServerChoice(DeviceNode Page)
     public static bool Available(DeviceNode page)
     {
         if (!page.IsNative) return false;
-        if (page.IsServer || page.Key == "FormKnx" || FieldDeviceService.KindOf(page.Key)!=null || ReaderService.Title(page.Key) != null) return true;
+        if (page.IsServer || DeviceCatalog.RedisTitle(page.Key) != null || page.Key == "FormKnx" || FieldDeviceService.KindOf(page.Key)!=null || ReaderService.Title(page.Key) != null) return true;
         int index = PlcDrivers.Find(page.Key);
         if (index >= 0) return PlcDrivers.All[index].ServerForm == null;
         if (DeviceCatalog.ModbusMapping(page.Key) != null) return page.Key != "FormModbus";
@@ -27,6 +27,8 @@ public sealed record ServerChoice(DeviceNode Page)
     public string Hint => !Derived ? "按原版独立服务端创建，本机回环访问。" :
         driverIndex >= 0 && PlcDrivers.All[driverIndex].IsSerial || Page.Key is "FormShineInLight" or "FormEcFanMachine" or "FormCJT188" or "FormFreedomSerial"
             ? "串口协议通过本机 TCP 透传，无需打开 COM 口。" :
+        Page.Key == "FormRedisCopy" ? "启动两个独立的 Redis 练习库，分别监听本机 TCP 端口。" :
+        DeviceCatalog.RedisTitle(Page.Key) != null ? "本机 Redis 练习库，含 16 个数据库、5 种值类型和频道订阅。" :
         Page.Key == "FormKnx" ? "本机 UDP 网关及布尔组值，配对时自动创建本机 Modbus TCP 映射。" :
         Page.Key == "FormSiemensS7Plus" ? "使用本机 S7-1200 回环和示例工程练习 Browser。不能作为 S7-PLUS 协议服务端。" :
         Page.Key == "FormOrientalMotorCip" ? "TCP 连接与 UDP 周期数据。输入和输出各 172 字节，仅限本机。" :
@@ -46,7 +48,7 @@ public sealed record ServerChoice(DeviceNode Page)
         "FormIEC104Server" => "IEC 60870-5-104",
         "FormFanucCncServer" => "FANUC 0i CNC",
         "FormTcpServer" => "TCP / UDP 调试",
-        _ => FieldDeviceService.Title(Page.Key) ?? InputReceiver.Title(Page.Key) ?? ReaderService.Title(Page.Key) ?? RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
+        _ => DeviceCatalog.RedisTitle(Page.Key) ?? FieldDeviceService.Title(Page.Key) ?? InputReceiver.Title(Page.Key) ?? ReaderService.Title(Page.Key) ?? RobotDefinition.ForPage(Page.Key)?.Title ?? CjtMeterService.Title(Page.Key) ?? FreedomService.Title(Page.Key) ?? Page.Label
     };
 
     public bool Matches(string normalized) => DeviceCatalog.NormalizeQuery(

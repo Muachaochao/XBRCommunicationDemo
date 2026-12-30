@@ -120,6 +120,10 @@ FormDeltaSerialAsciiOverTcp	FormDeltaSerialAsciiOverTcp	TCP	PASS	D100 Int16 writ
 FormDeltaDvpTcpNet	FormDeltaDvpTcpNet	TCP	PASS	D100 UInt16 write/read 123	PASS
 FormOrientalMotorCip	FormOrientalMotorCip	TCP	PASS	MRC UDP bidirectional cycle: output 321 / input 456	PASS
 FormkossiCip	FormkossiCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormRedisClient	FormRedisClient	TCP	PASS	Redis local Redis Client SET GET 320	PASS
+FormRedisMain	FormRedisMain	TCP	PASS	Redis local Redis Browser SET GET 320	PASS
+FormRedisSubscribe	FormRedisSubscribe	TCP	PASS	Redis local Redis Subscribe SET GET 320	PASS
+FormRedisCopy	FormRedisCopy	TCP	PASS	Redis local Redis Copy SET GET 320	PASS
 FormEfort	FormEfort	TCP	PASS	Six pose values and seven joints	PASS
 FormEfortPrevious	FormEfortPrevious	TCP	PASS	Six pose values and seven joints	PASS
 FormKuka	FormKuka	TCP	PASS	R1 write/read 123	PASS

@@ -68,7 +68,7 @@ public partial class MainViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsEditingCurve))] private TagRow? editingCurve;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(PlotHeight), nameof(PlotButtonTitle), nameof(TemperatureButtonTitle))]
     private bool expandCurve;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(S7GridHeight), nameof(KnxListHeight))] private double plotViewport;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PlotPanelHeight), nameof(S7GridHeight), nameof(KnxListHeight), nameof(RedisGridHeight), nameof(RedisElementHeight), nameof(RedisTreeHeight))] private double plotViewport;
     public bool CanExpandPlot => ShowRegisterTabs && (SelectedTab == 3 || SelectedTab == 0 && IsDam && ThermalGrid || IsMotor && SelectedTab == MotorTab);
     public string PlotButtonTitle => ExpandCurve ? "还原" : "放大";
     public double PlotPanelHeight => ExpandCurve ? Math.Max(368, PlotViewport - 106) : double.NaN;

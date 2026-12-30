@@ -190,6 +190,18 @@
                   </StackPanel>
                 </ToggleButton>
               </Grid>
+              <views:DeferredPanel IsVisible="{Binding IsRedis}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,60,*,Auto" ColumnSpacing="10" IsEnabled="{Binding CanEditConnection}">
+                      <arc:Badge Content="Redis  ·  DB" Tone="Info" VerticalAlignment="Center"/>
+                      <TextBox Grid.Column="1" x:Name="RdDb" Text="{Binding Redis.Database, Mode=TwoWay}" AutomationProperties.Name="Redis 数据库编号"/>
+                      <TextBox Grid.Column="2" x:Name="RdPassword" Text="{Binding Redis.Password, Mode=TwoWay}" PasswordChar="●" PlaceholderText="认证密码 · 可选，不保存" AutomationProperties.Name="Redis 密码"/>
+                      <CheckBox Grid.Column="3" x:Name="RdShort" VerticalAlignment="Center" IsChecked="{Binding Redis.ShortConnection, Mode=TwoWay}" Content="短连接" ToolTip.Tip="每条命令独立连接。订阅会单独保持连接。"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding IsKnx}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">

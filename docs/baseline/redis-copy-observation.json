@@ -1,0 +1,35 @@
+{
+  "version": "13.0.4",
+  "form": "FormRedisCopy",
+  "transport": "127.0.0.1, source DB0, destination DB1",
+  "fixture": [
+    "SET A 123",
+    "HSET X:state run 1 stop 0",
+    "RPUSH X:line a b c",
+    "SADD X:alarm TEMP HIGH",
+    "ZADD X:order 2 b 3 a"
+  ],
+  "operations": [
+    "SELECT(0)",
+    "SELECT(1)",
+    "DBSIZE()",
+    "KEYS(*)",
+    "TYPE(A)",
+    "GET(A)",
+    "SET(A)",
+    "TYPE(X:alarm)",
+    "SMEMBERS(X:alarm)",
+    "DEL(X:alarm)",
+    "SADD(X:alarm)",
+    "TYPE(X:line)",
+    "LRANGE(X:line)",
+    "LLEN(X:line)",
+    "DEL(X:line)",
+    "RPUSH(X:line)",
+    "TYPE(X:order)",
+    "ZRANGE(X:order)",
+    "DEL(X:order)"
+  ],
+  "observation": "5 second timeout in the isolated WinForms helper waiting for Copy Finish. No ZADD observed after DEL(X:order). See FormRedisCopy.cs for the nested index.",
+  "native": "Five data types copied and compared in published-redis.json. Classic process used only synthetic loopback data."
+}

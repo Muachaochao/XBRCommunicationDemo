@@ -67,7 +67,15 @@ public static class DeviceCatalog
         "FormSeqCreate" => "流水号生成器",
         _ => null
     };
-    public static bool IsNative(string form) => FieldDeviceService.KindOf(form)!=null || WebDeviceServer.Supports(form) || SecsService.Supports(form) || OpenProtocolService.Supports(form) || InputReceiver.Title(form) != null || ReaderService.Title(form) != null || CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
+    public static string? RedisTitle(string key) => key switch
+    {
+        "FormRedisClient" => "Redis · 客户端",
+        "FormRedisMain" => "Redis · 浏览器",
+        "FormRedisSubscribe" => "Redis · 订阅",
+        "FormRedisCopy" => "Redis · 数据复制",
+        _ => null
+    };
+    public static bool IsNative(string form) => RedisTitle(form) != null || FieldDeviceService.KindOf(form)!=null || WebDeviceServer.Supports(form) || SecsService.Supports(form) || OpenProtocolService.Supports(form) || InputReceiver.Title(form) != null || ReaderService.Title(form) != null || CjtMeterService.Title(form) != null || FreedomService.Title(form) != null || TerminalTitle(form) != null || UtilityTitle(form) != null || ModbusMapping(form) != null || PlcDrivers.Find(form) >= 0 || RobotDefinition.ForPage(form) != null ||
         MessagingDefinition.ForPage(form) != null || form is "FormIEC104" or "FormIEC104Server" or "FormKnx" ||
         form == "FormCncFanuc" || form == "FormFanucCncServer" && FanucCncService.Available;
 

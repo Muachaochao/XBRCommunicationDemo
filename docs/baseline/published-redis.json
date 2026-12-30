@@ -1,0 +1,230 @@
+{
+  "checks": 281,
+  "localOnly": true,
+  "snapshots": [
+    {
+      "page": "FormRedisClient",
+      "comparison": "defaults, displayed values and exact bytes",
+      "original": {
+        "Values": [
+          "123",
+          "124",
+          "$3\r\n123\r\n"
+        ],
+        "Requests": [
+          "2A330D0A24330D0A5345540D0A24310D0A410D0A24330D0A3132330D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A320D0A24360D0A4558495354530D0A24310D0A410D0A",
+          "2A320D0A24370D0A504552534953540D0A24310D0A410D0A",
+          "2A320D0A24340D0A494E43520D0A24310D0A410D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A320D0A24340D0A444543520D0A24310D0A410D0A",
+          "2A320D0A24360D0A5354524C454E0D0A24310D0A410D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A330D0A24370D0A5055424C4953480D0A24310D0A410D0A24330D0A3132330D0A",
+          "2A330D0A24350D0A4C505553480D0A24310D0A420D0A24330D0A3436370D0A",
+          "2A340D0A24350D0A4C5452494D0D0A24310D0A420D0A24310D0A300D0A24310D0A320D0A",
+          "2A320D0A24340D0A4C4C454E0D0A24310D0A420D0A"
+        ],
+        "Responses": [
+          "2B4F4B0D0A",
+          "24330D0A3132330D0A",
+          "3A310D0A",
+          "3A300D0A",
+          "3A3132340D0A",
+          "24330D0A3132340D0A",
+          "3A3132330D0A",
+          "3A330D0A",
+          "24330D0A3132330D0A",
+          "3A300D0A",
+          "3A310D0A",
+          "2B4F4B0D0A",
+          "3A310D0A"
+        ],
+        "Presets": [
+          "127.0.0.1",
+          "6379",
+          "0",
+          "A",
+          "A",
+          "0",
+          "1",
+          "1",
+          "GET A"
+        ]
+      },
+      "current": {
+        "Values": [
+          "123",
+          "124",
+          "$3\r\n123\r\n"
+        ],
+        "Requests": [
+          "2A330D0A24330D0A5345540D0A24310D0A410D0A24330D0A3132330D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A320D0A24360D0A4558495354530D0A24310D0A410D0A",
+          "2A320D0A24370D0A504552534953540D0A24310D0A410D0A",
+          "2A320D0A24340D0A494E43520D0A24310D0A410D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A320D0A24340D0A444543520D0A24310D0A410D0A",
+          "2A320D0A24360D0A5354524C454E0D0A24310D0A410D0A",
+          "2A320D0A24330D0A4745540D0A24310D0A410D0A",
+          "2A330D0A24370D0A5055424C4953480D0A24310D0A410D0A24330D0A3132330D0A",
+          "2A330D0A24350D0A4C505553480D0A24310D0A420D0A24330D0A3436370D0A",
+          "2A340D0A24350D0A4C5452494D0D0A24310D0A420D0A24310D0A300D0A24310D0A320D0A",
+          "2A320D0A24340D0A4C4C454E0D0A24310D0A420D0A"
+        ],
+        "Responses": [
+          "2B4F4B0D0A",
+          "24330D0A3132330D0A",
+          "3A310D0A",
+          "3A300D0A",
+          "3A3132340D0A",
+          "24330D0A3132340D0A",
+          "3A3132330D0A",
+          "3A330D0A",
+          "24330D0A3132330D0A",
+          "3A300D0A",
+          "3A310D0A",
+          "2B4F4B0D0A",
+          "3A310D0A"
+        ],
+        "Presets": [
+          "127.0.0.1",
+          "6379",
+          "0",
+          "A",
+          "A",
+          "0",
+          "1",
+          "1",
+          "GET A"
+        ]
+      }
+    },
+    {
+      "page": "FormRedisSubscribe",
+      "comparison": "defaults, displayed values and exact bytes",
+      "original": {
+        "Values": [
+          "A=XBR-123"
+        ],
+        "Requests": [
+          "2A320D0A24390D0A5355425343524942450D0A24310D0A410D0A",
+          "2A330D0A24370D0A5055424C4953480D0A24310D0A410D0A24370D0A5842522D3132330D0A",
+          "2A320D0A2431310D0A554E5355425343524942450D0A24310D0A410D0A"
+        ],
+        "Responses": [
+          "2A330D0A24390D0A7375627363726962650D0A24310D0A410D0A3A310D0A",
+          "3A310D0A",
+          "2A330D0A2431310D0A756E7375627363726962650D0A24310D0A410D0A3A300D0A"
+        ],
+        "Presets": [
+          "127.0.0.1",
+          "6379",
+          "0",
+          "A"
+        ]
+      },
+      "current": {
+        "Values": [
+          "A=XBR-123"
+        ],
+        "Requests": [
+          "2A320D0A24390D0A5355425343524942450D0A24310D0A410D0A",
+          "2A330D0A24370D0A5055424C4953480D0A24310D0A410D0A24370D0A5842522D3132330D0A",
+          "2A320D0A2431310D0A554E5355425343524942450D0A24310D0A410D0A"
+        ],
+        "Responses": [
+          "2A330D0A24390D0A7375627363726962650D0A24310D0A410D0A3A310D0A",
+          "3A310D0A",
+          "2A330D0A2431310D0A756E7375627363726962650D0A24310D0A410D0A3A300D0A"
+        ],
+        "Presets": [
+          "127.0.0.1",
+          "6379",
+          "0",
+          "A"
+        ]
+      }
+    },
+    {
+      "page": "FormRedisMain",
+      "comparison": "database count and keys, paged SCAN instead of KEYS",
+      "original": [
+        "16",
+        "db0 (5)",
+        "A",
+        "X:alarm",
+        "X:line",
+        "X:order",
+        "X:state"
+      ],
+      "current": [
+        "16",
+        "db0 (5)",
+        "A",
+        "X:alarm",
+        "X:line",
+        "X:order",
+        "X:state"
+      ]
+    },
+    {
+      "page": "FormRedisCopy",
+      "comparison": "logical key types, fields, order and values",
+      "defaults": [
+        "127.0.0.1",
+        "6379",
+        "0",
+        "0",
+        "6379",
+        "0",
+        "1000"
+      ],
+      "original": [
+        "A string =123",
+        "X:alarm set HIGH=HIGH,TEMP=TEMP",
+        "X:line list 0=a,1=b,2=c",
+        "X:state hash run=1,stop=0"
+      ],
+      "current": [
+        "A string =123",
+        "X:alarm set HIGH=HIGH,TEMP=TEMP",
+        "X:line list 0=a,1=b,2=c",
+        "X:state hash run=1,stop=0"
+      ]
+    },
+    {
+      "page": "FormRedisCopy",
+      "comparison": "logical key types, fields, order and values",
+      "defaults": [
+        "127.0.0.1",
+        "6379",
+        "0",
+        "0",
+        "6379",
+        "0",
+        "1000"
+      ],
+      "original": [
+        "ranked zset a=3"
+      ],
+      "current": [
+        "ranked zset a=3"
+      ]
+    },
+    {
+      "page": "FormRedisCopy",
+      "comparison": "five mixed types, native only",
+      "current": [
+        "A string =123",
+        "X:alarm set HIGH=HIGH,TEMP=TEMP",
+        "X:line list 0=a,1=b,2=c",
+        "X:order zset b=2,a=3",
+        "X:state hash run=1,stop=0"
+      ]
+    }
+  ],
+  "note": "Random LPUSH number replayed via command input, random control verified separately. Browser compares DB and key results. Copy compares four types plus a single-key one-member zset independently."
+}

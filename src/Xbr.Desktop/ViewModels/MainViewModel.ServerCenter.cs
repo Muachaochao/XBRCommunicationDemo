@@ -68,10 +68,16 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsKnx || IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsField || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsRedis || IsKnx || IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsField || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (Redis != null)
+        {
+            var requests = Redis.Server.Commands + Redis.Replica.Commands;
+            var replies = Redis.Server.Replies + Redis.Replica.Replies;
+            return ((Redis.Server.Connections + Redis.Replica.Connections).ToString(), requests.ToString("N0"), replies.ToString("N0"));
+        }
         if (Knx != null)
         {
             var gw = Knx.Service.Gateway;
@@ -172,6 +178,7 @@ public partial class MainViewModel
         vm.FxNewVersion = FxNewVersion;
         vm.ReaderBlockSize = ReaderBlockSize;
         if (vm.IsDf1) { vm.DestinationNode = DestinationNode; vm.SourceNode = SourceNode; }
+        if (Redis != null) vm.Redis?.Practice(Redis);
         vm.Knx?.Practice();
         if (vm.IsFreedom) vm.FillFreedom();
         if (vm.IsCjt) { vm.CjtType = CjtType; vm.MeterFe = MeterFe; }
@@ -207,6 +214,7 @@ public partial class MainViewModel
         else if (IsReceiver) ReceiverTab = 0;
         else if (Field!=null) Field.Tab=1;
         else if (IsReader) ReaderTab = 1;
+        else if (Redis != null) Redis.Tab = RedisPanel.Local;
         else if (Knx != null) Knx.Tab = 2;
         else if (IsIec) IecTab = 1;
         else if (IsCnc) CncTab = 1;

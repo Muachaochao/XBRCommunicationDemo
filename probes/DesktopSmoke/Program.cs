@@ -643,6 +643,14 @@ internal static partial class Program
                     operation = "MRC01/MRCU loopback TCP plus UDP I/O, two tags and output readback";
                 }
                 else if (vm.IsRfid) operation = CheckCarrier(vm);
+                else if (vm.Redis is { } redis)
+                {
+                    Check(vm.Result == "123" && redis.Source.IsConnected && redis.Server.Port > 0, vm.LastAction);
+                    if (redis.Tab == RedisPanel.Subscribe) WaitUntil(() => redis.Messages.Count == 1, "Redis notification");
+                    if (redis.Tab == RedisPanel.Browser) Check(redis.Keys.Length == 6 && redis.Elements.Length == 3, "Redis browse");
+                    if (redis.Tab == RedisPanel.Copy) Check(redis.SyncCount == 1 && redis.Destination.IsConnected, "Redis copy");
+                    operation = "Redis RESP2 local " + vm.Page.Label + ", sample keys and GET A";
+                }
                 else if (vm.Knx != null)
                 {
                     Check(vm.Result == "1" && vm.Knx.Service.IsConnected && vm.Knx.Service.ReadBridge(vm.Address) == 1, vm.LastAction);
@@ -810,6 +818,7 @@ internal static partial class Program
             if (args.Contains("--siemens-api")) { CheckSiemensApi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--kuka")) { CheckKuka(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--motor")) { CheckMotor(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--redis")) { CheckRedis(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--knx")) { CheckKnx(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--log-net")) { CheckLogWorkshop(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--activity")) { if (args.Contains("--classic-io")) CheckInstalledJournal(args.Contains("--baseline")); CheckActivity(shell, args.Contains("--baseline")); return 0; }

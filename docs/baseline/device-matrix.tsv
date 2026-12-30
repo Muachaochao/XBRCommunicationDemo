@@ -142,10 +142,10 @@ Orientalmotor[东方马达]	FormOrientalMotorCip	MRC01/MRCU[机器人控制器]	
 KossiC[科伺]	FormkossiCip	EIP	Avalonia	PASS TCP A1 Int16 write/read 123 and 2 tags
 ID Card[身份证]	FormSAMSerial	SAM Serial	Classic	See ClassicCatalog
 ID Card[身份证]	FormSAMTcpNet	SAM Tcp	Classic	See ClassicCatalog
-Redis	FormRedisClient	Redis Client	Classic	See ClassicCatalog
-Redis	FormRedisMain	Redis Browser	Classic	See ClassicCatalog
-Redis	FormRedisSubscribe	Redis Subscribe	Classic	See ClassicCatalog
-Redis	FormRedisCopy	Redis Copy	Classic	See ClassicCatalog
+Redis	FormRedisClient	Redis Client	Avalonia	PASS Redis RESP2 local Redis Client, sample keys and GET A
+Redis	FormRedisMain	Redis Browser	Avalonia	PASS Redis RESP2 local Redis Browser, sample keys and GET A
+Redis	FormRedisSubscribe	Redis Subscribe	Avalonia	PASS Redis RESP2 local Redis Subscribe, sample keys and GET A
+Redis	FormRedisCopy	Redis Copy	Avalonia	PASS Redis RESP2 local Redis Copy, sample keys and GET A
 MQTT	FormMqttServer	Mqtt Server	Avalonia	PASS MQTT publish/receive
 MQTT	FormMqttClient	Mqtt Client	Avalonia	PASS MQTT publish/receive
 MQTT	FormMqttSyncClient	Mqtt RPC Client	Avalonia	PASS MQTT 同步通信 publish/receive

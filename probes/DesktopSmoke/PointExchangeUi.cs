@@ -91,6 +91,7 @@ internal static partial class Program
         var root = new XElement("DataTable", new XAttribute("Interval", "1230"), new XAttribute("SleepTime", 3),
             new XAttribute("Vendor", "kept"), new XElement(points[0].ToXml()));
         root.Element("DataTableItem")!.SetAttributeValue("Custom", "metadata");
+        Directory.CreateDirectory(Path.GetDirectoryName(vm.TablePath)!);
         root.Save(vm.TablePath);
         try
         {

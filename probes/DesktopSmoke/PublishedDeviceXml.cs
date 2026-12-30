@@ -11,7 +11,7 @@ internal static partial class Program
     {
         foreach (var page in DeviceCatalog.Pages.Values.Where(p => p.IsNative))
         {
-            if (DeviceCatalog.UtilityTitle(page.Key) != null || DeviceCatalog.TerminalTitle(page.Key) != null ||
+            if (DeviceCatalog.RedisTitle(page.Key) != null || DeviceCatalog.UtilityTitle(page.Key) != null || DeviceCatalog.TerminalTitle(page.Key) != null ||
                 MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormVibrationSensorClient" or "FormSickBarCode" or "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
                     or "FormSiemensMPI" or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server" or "FormKnx")
                 continue;

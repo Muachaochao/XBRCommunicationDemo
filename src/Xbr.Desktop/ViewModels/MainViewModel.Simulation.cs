@@ -71,6 +71,7 @@ public partial class MainViewModel
         if (IsReceiver) { InitializeReceiver(); return; }
         if (IsField) { InitializeField(); return; }
         if (IsReader) { InitializeReader(); return; }
+        if (IsRedis) { InitializeRedis(); return; }
         if (IsKnx) { InitializeKnx(); return; }
         if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
@@ -207,6 +208,7 @@ public partial class MainViewModel
             else if (Field!=null) await Field.StartServerAsync(port);
             else if (IsReader) await StartReaderServer(port);
             else if (IsCjt) StartCjtServer(port);
+            else if (Redis != null) { LoopbackOnly = true; await Redis.StartAsync(port); }
             else if (Knx != null) { LoopbackOnly = true; Knx.Service.Gateway.Start(port); Knx.Refresh(); }
             else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
             else if (IsMessaging) await StartMessageServer(port);
@@ -260,6 +262,7 @@ public partial class MainViewModel
         if (Tightening != null) { Tightening.Tab = 0; return; }
         if (Field!=null) { Station=ServerStation; Field.Tab=0; return; }
         if (IsReader) { ReaderTab = 0; return; }
+        if (Redis != null) { Redis.Practice(Redis); Log($"已填入本机 Redis {Host}:{Port}"); return; }
         if (Knx != null) { Knx.Practice(); Log($"已填入本机 KNX 网关 {Host}:{Port}"); return; }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
@@ -329,6 +332,7 @@ public partial class MainViewModel
             if (IsReceiver) { await StartReceiverDemo(); return; }
             if (IsField) { await DemoField(); return; }
             if (IsReader) { await StartReaderDemo(); return; }
+            if (IsRedis) { await StartRedisExerciseAsync(); return; }
             if (IsKnx) { await StartKnxExerciseAsync(); return; }
             if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
@@ -576,6 +580,7 @@ public partial class MainViewModel
         else if (Field!=null) await Field.StopServerAsync();
         else if (IsReader) { if (scanner != null) await scanner.Simulator.StopAsync(); }
         else if (IsCjt) await StopCjtServerAsync();
+        else if (Redis != null) await Redis.StopAsync();
         else if (Knx != null) { await Knx.Service.Gateway.StopAsync(); Knx.Refresh(); }
         else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
         else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }

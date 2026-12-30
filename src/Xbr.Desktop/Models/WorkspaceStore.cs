@@ -24,6 +24,8 @@ public sealed record OpenBookmark(string ConnectRevision, bool AutomaticAck, boo
 
 public sealed record FieldBookmark(int Station,int ServerStation,decimal ReadChannel=1,decimal Interval=2,bool AutoReconnect=true);
 
+public sealed record RedisConnectionInfo(string Database, bool ShortConnection, string WriteKey, string ReadKey,
+    string Topic, string Pattern, string TargetHost, string TargetPort, string TargetDb, string Interval);
 public sealed record KnxBookmark(string BridgePort, bool Mirror, string ConversionInput, string LocalGroup);
 public sealed record ConnectionBookmark(
     string Id, string Form, string Name, string Host, int Port,
@@ -33,7 +35,7 @@ public sealed record ConnectionBookmark(
     int? ConnectionTimeout = null, int? ResponseTimeout = null,
     string? SeparateTarget = null, string ReadEncoding = "ASCII", string WriteEncoding = "ASCII",
     string Length = "1", string StringLength = "10", IecBookmark? Iec = null, TerminalBookmark? Terminal = null, CjtOptions? Cjt = null, TrendSettings? Trend = null, BatchSettings? Batch = null,
-    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null, HttpBookmark? Http = null, FieldBookmark? Field = null, KnxBookmark? Knx = null)
+    ReceiverBookmark? Receiver = null, OpenBookmark? Open = null, SecsBookmark? Secs = null, HttpBookmark? Http = null, FieldBookmark? Field = null, KnxBookmark? Knx = null, RedisConnectionInfo? Redis = null)
 {
     public static string ValidateName(string name)
     {

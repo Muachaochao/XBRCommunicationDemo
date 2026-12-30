@@ -136,7 +136,7 @@ internal static partial class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormKnx" or "FormKuka" or "FormKukaTcp" or "FormSiemensWebApi" or "FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormRedisClient" or "FormRedisMain" or "FormRedisSubscribe" or "FormRedisCopy" or "FormKnx" or "FormKuka" or "FormKukaTcp" or "FormSiemensWebApi" or "FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -146,6 +146,8 @@ internal static partial class PublishedFormRunner
         var ns = target switch
         {
             "FourierTransform" or "FourierFilter" or "FormPid" => "HslCommunicationDemo.Algorithms",
+            "FormRedisMain" => "HslRedisDesktop",
+            "FormRedisCopy" => "HslCommunicationDemo.Redis",
             "FormKnx" => "HslCommunicationDemo.PLC",
             "FormSecsHsmsServer" => "HslCommunicationDemo.PLC.Secs",
             "FormLogRender" => "HslCommunicationDemo.DemoControl",
@@ -162,6 +164,8 @@ internal static partial class PublishedFormRunner
         };
         using var logFolder = target == "FormLogNet" ? new JournalFolder() : null;
         using var journal = target == "FormLogRender" ? new HslCommunication.LogNet.LogNetSingle("") { ConsoleOutput = false } : null;
+        if (target == "FormRedisMain" && System.IO.File.Exists(System.IO.Path.Combine(Application.StartupPath, "redisConnect.txt")))
+            throw new InvalidOperationException("Redis browser checks require an empty test profile");
         var formType = assembly.GetType(ns + "." + target, true);
         using var form = (Form)(journal == null ? Activator.CreateInstance(formType) : Activator.CreateInstance(formType, journal));
         form.ShowInTaskbar = false;
@@ -741,6 +745,7 @@ internal static partial class PublishedFormRunner
         if (target == "FormLogNet") { DriveJournal(form); return; }
         if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+        if (target is "FormRedisClient" or "FormRedisMain" or "FormRedisSubscribe" or "FormRedisCopy") { DriveRedis(form, target, port); return; }
         if (target == "FormKnx") { DriveKnx(form, port); return; }
         if (target is "FormKuka" or "FormKukaTcp") { DriveKuka(form, target, port); return; }
         if (target == "FormSiemensWebApi") { DriveSiemensApi(form, port); return; }

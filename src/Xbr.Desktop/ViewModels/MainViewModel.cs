@@ -54,7 +54,7 @@ public partial class MainViewModel : ViewModelBase
         if (IsMotor) MotorConnection(value);
         if (IsSiemensApi) ApiSessionChanged(value);
         Browser?.ConnectionChanged();
-        CompactConnection = value && (IsKnx || IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
+        CompactConnection = value && (IsRedis || IsKnx || IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
         Kuka?.ConnectionChanged();
         OnPropertyChanged(nameof(CanFoldConnection));
         OnPropertyChanged(nameof(ConnectionSummary));
@@ -65,7 +65,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { Knx?.RefreshState(); Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
+    private void Refresh() { Redis?.RefreshState(); Knx?.RefreshState(); Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
     private void Log(string value)
     {
         LastAction = value;
@@ -118,6 +118,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsReader) await ConnectReader();
         else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
         else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
+        else if (Redis != null) await Redis.ConnectAsync();
         else if (Knx != null) await Knx.ConnectAsync();
         else if (IsIec)
         {
@@ -149,7 +150,7 @@ public partial class MainViewModel : ViewModelBase
         else await service.ConnectAsync(Options(), IsModbusUdp);
         if (HasClientTrace) ResetTraceAfterConnect();
         IsConnected = true;
-        Status = IsHttp ? $"已启用 HTTP 客户端 · {Host}:{Port}" : IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
+        Status = Redis?.ShortConnection == true ? $"短连接就绪 · {Host}:{Port}" : IsHttp ? $"已启用 HTTP 客户端 · {Host}:{Port}" : IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
         Log(Status);
     }
     [RelayCommand] private Task Disconnect() => Run(DisconnectCore);
@@ -167,6 +168,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
         else if (instrument != null) await instrument.DisconnectAsync();
         else if (freedom != null) await freedom.DisconnectAsync();
+        else if (Redis != null) await Redis.DisconnectAsync();
         else if (Knx != null) await Knx.DisconnectAsync();
         else if (IsIec) await Iec.DisconnectAsync();
         else if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
@@ -202,6 +204,7 @@ public partial class MainViewModel : ViewModelBase
         Field?.Dispose();
         Utility?.Cancel();
         Terminal?.Cancel();
+        Redis?.Cancel();
         Refresh();
         await StopSearch();
         if (pending != null) await pending.Task;

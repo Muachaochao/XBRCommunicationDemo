@@ -149,6 +149,25 @@ internal static partial class Program
 
     private static string VerifyPairExchange(MainViewModel server, MainViewModel client)
     {
+        if (client.Redis is { } redis && server.Redis is { } hostDb)
+        {
+            client.WriteValue = "320";
+            Execute(redis.SetCommand); Execute(redis.GetCommand);
+            Check(client.Result == "320" && hostDb.Server.Commands >= 2, "Redis "+client.LastAction);
+            if (redis.Tab == RedisPanel.Subscribe)
+            {
+                redis.PublishText = "test";
+                Execute(redis.SubscribeTopicCommand); Execute(redis.PublishTopicCommand);
+                WaitUntil(() => redis.Messages.Count == 1, "Redis subscribe");
+            }
+            if (redis.Tab == RedisPanel.Browser) { Execute(redis.BrowseCommand); Check(redis.Elements.Single().Value == "320", "Redis browse"); }
+            if (redis.Tab == RedisPanel.Copy)
+            {
+                Execute(redis.CopyOnceCommand); Check(redis.HasConfirmation, "Redis confirm");
+                Execute(redis.ConfirmCommand); Check(redis.SyncCount == 1 && hostDb.Replica.Commands > 0 && !client.HasError, "Redis copy");
+            }
+            return "Redis local " + client.Page.Label + " SET GET 320";
+        }
         if (client.Knx is { } knx && server.Knx is { } gateway)
         {
             client.WriteValue = "1";
