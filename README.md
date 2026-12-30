@@ -86,7 +86,7 @@
 | [图尔克 RFID](docs/baseline/screenshots/turck-rfid.png) | 载码体 UID、块明细、ASCII、跨块读写与虚拟读写器 |
 | [客户端收发](docs/baseline/screenshots/client-frames.png) | TX/RX、时间与内容筛选，Modbus 功能码、异常和地址解读，选中发送帧可填入编辑器 |
 
-[逐项设备清单](docs/baseline/device-matrix.tsv) · [PLC 报文对照](docs/baseline/published-plc.json) · [Modbus 报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [组件与源码来源](docs/UPSTREAM.md)
+[逐项设备清单](docs/baseline/device-matrix.tsv) · [PLC 报文对照](docs/baseline/published-plc.json) · [Modbus 报文对照](docs/baseline/published-modbus.json) · [验收标准与证据](docs/ACCEPTANCE.md) · [8 小时回环与界面长测](docs/SOAK.md) · [组件与源码来源](docs/UPSTREAM.md)
 
 本机模拟通过的范围以记录为准。未进行实物 PLC、物理串口、现场机器人或整套原版全部操作的验收。界面上的经典窗口标志可用于打开原版示例中保留的功能。
 
