@@ -20,7 +20,7 @@ public partial class MainViewModel
         server?.Validate();
         return new(id, Page.Key, name.Trim(), Host, port, modbus, IsField || IsFreedom || IsCjt ? DeviceChannelOptions() : IsIndustrial ? IndustrialOptions() : null,
             IsMessaging ? (IsMqtt ? PublishTopic : MessagePath) : Address, DataType, TableSnapshot(), Tags.Select(row => new SeriesStyle(row.IsPlotted, row.CurveColor, row.CurveDashed)).ToArray(),
-            ServerPort, Field!=null?Field.Server:IsReader ? ReaderTab == 1 : IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
+            ServerPort, IsKnx ? Knx?.Tab == 2 : Field!=null?Field.Server:IsReader ? ReaderTab == 1 : IsIec ? IecTab == 1 : IsMessaging ? MessageTab == 1 :
                 IsCnc ? CncTab == 1 : IsRobot ? RobotTab == 1 : SelectedTab == ServerTab, server, IsIndustrial ? IndustrialOptions(true) : null,
             HasRobotUnit ? RobotUnit : null, int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout),
             SeparateWriteAddress ? WriteAddress : null, ReadEncoding, WriteEncoding, Length, StringLength,
@@ -29,7 +29,7 @@ public partial class MainViewModel
             ShowRegisterTabs ? new(BatchAddress, BatchCount, BatchDisplay, BatchLineCount, BatchReverse, BatchParseEnabled,
                 BatchParseRows.Select(row => row.Definition()).ToArray()) : null,
             IsReceiver ? new(IsUdp, InputRemote, InputRemotePort, ScalePort, ScaleLimit, IncludeScaleTime) : null, Tightening?.Snapshot(), Secs?.Snapshot(), Web?.Snapshot(),
-            Field==null?null:new FieldBookmark(int.Parse(Station), int.Parse(ServerStation),Field.ReadChannel,Field.Interval,Field.AutoReconnect));
+            Field==null?null:new FieldBookmark(int.Parse(Station), int.Parse(ServerStation),Field.ReadChannel,Field.Interval,Field.AutoReconnect), Knx?.Snapshot());
     }
 
     private ModbusServerOptions ServerOptions() => new(
@@ -60,6 +60,12 @@ public partial class MainViewModel
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
         SelectedTab = saved.IsServer ? ServerTab : 0;
+        if (Knx != null)
+        {
+            Knx.Restore(saved.Knx, saved.IsServer);
+            LoopbackOnly = true;
+            return;
+        }
         if (Web != null)
         {
             if (saved.Http is { } prefs) Web.Restore(prefs);

@@ -16,13 +16,13 @@ public partial class MainViewModel
     public bool IsIndustrial => Driver != null;
     public bool IsLsCpu => Driver?.IsLsCpu == true;
     public bool IsMpi => Page.Key == "FormSiemensMPI";
-    public bool CanChangeBindAddress => !IsS7Plus && !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
+    public bool CanChangeBindAddress => !IsKnx && !IsS7Plus && !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
     [ObservableProperty] private bool mpiHandshake = true;
-    public bool ShowRegisterTabs => !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
+    public bool ShowRegisterTabs => !IsKnx && !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
     public bool IsModbusUdp => Page.Key == "FormModbusUdp";
     public bool IsRtu => Driver?.IsRtu == true;
-    public bool IsUdp => IsSick && ServerTransportIndex == 1 || Page.Key == "FormFreedomUdpNet" || Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
+    public bool IsUdp => IsKnx || IsSick && ServerTransportIndex == 1 || Page.Key == "FormFreedomUdpNet" || Terminal?.IsUdp == true || IsModbusUdp || IsYrcUdp || IsHyundai || Driver?.Udp == true;
     public bool IsOmronUdp => Driver?.Form == "FormOmronUdp";
     public bool IsKossi => Page.Key == "FormkossiCip";
     public bool IsRfid => Driver?.Form == "FormTurckReaderNet";
@@ -60,7 +60,7 @@ public partial class MainViewModel
     public bool IsAiBus => Page.Key == "FormYuDianAIBus";
     public bool HasFormat => IsNanjingDcs || IsFreedom || IsFins || IsModbus || IsRtu;
     public bool HasStringReverse => HasFormat || IsMc;
-    public string DeviceTitle => IsField ? FieldDeviceService.Title(Page.Key)! : IsHttp ? "HTTP · Web API" : IsSecs ? "SECS/GEM · HSMS" : IsOpenProtocol ? "Open Protocol · 拧紧控制器" : IsReceiver ? InputReceiver.Title(Page.Key)! : IsReader ? ReaderService.Title(Page.Key)! : IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
+    public string DeviceTitle => IsKnx ? "KNX · UDP" : IsField ? FieldDeviceService.Title(Page.Key)! : IsHttp ? "HTTP · Web API" : IsSecs ? "SECS/GEM · HSMS" : IsOpenProtocol ? "Open Protocol · 拧紧控制器" : IsReceiver ? InputReceiver.Title(Page.Key)! : IsReader ? ReaderService.Title(Page.Key)! : IsCjt ? CjtMeterService.Title(Page.Key)! : IsFreedom ? FreedomService.Title(Page.Key)! : IsTerminal ? Models.DeviceCatalog.TerminalTitle(Page.Key)! : IsUtility ? Models.DeviceCatalog.UtilityTitle(Page.Key)! : IsIec ? "IEC 60870-5-104" : IsMessaging ? Messaging!.Title : IsCnc ? "FANUC 0i 数控机床" : Robot?.Title ?? Driver?.Label ?? (Page.Key is "FormModbus" or "FormModbusServer" ? "Modbus TCP" : Page.Label);
     public string LengthUnit => IsS7 ? "批量长度按字节" : "批量长度按协议地址单位";
     public string AddressHint => Page.Key switch
     {
@@ -119,7 +119,7 @@ public partial class MainViewModel
     [ObservableProperty] private string negotiated = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionSummary), nameof(ConnectionToggleHint))]
     private bool compactConnection;
-    public bool CanFoldConnection => IsConnected && HasClientFields && (ShowRegisterTabs || IsKuka);
+    public bool CanFoldConnection => IsConnected && HasClientFields && (ShowRegisterTabs || IsKuka || IsKnx);
     public string ConnectionToggleHint => CompactConnection ? "展开连接参数" : "收起连接参数";
     public string ConnectionSummary => CompactConnection
         ? (UsingCom ? $"{SerialName} · {BaudRate}" : $"{Host}:{Port}") + (Negotiated.Length == 0 ? "" : Environment.NewLine + Negotiated)

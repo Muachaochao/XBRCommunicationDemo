@@ -10,8 +10,8 @@
 |---|---|---|
 | 原版设备树 | 分组、窗体类型、标题、顺序逐行相同 | 源码 47 组 237 页，安装包 47 组 238 页，ClassicCatalog 严格比对通过 |
 | 经典窗口 | 在不连接设备的条件下能够构造官方源码中的全部页面 | 237/237，含资源装载。没有逐项点击经典页面的全部命令 |
-| 原生入口 | 198 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [206/206，另有 32 项走经典窗口](baseline/device-matrix.tsv) |
-| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [145/145 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 94 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
+| 原生入口 | 199 项通信示例核对本机交互，8 项本地工具核对转换、算法和日志结果。关闭后无连接或采集 | [207/207，另有 31 项走经典窗口](baseline/device-matrix.tsv) |
+| 虚拟服务器面板 | 同协议多实例在不同端口独立读写，配套客户端、停止、重启和释放端口 | [146/146 配对和数据交换](baseline/server-center.tsv)，[小窗口](baseline/screenshots/server-center-small.png)及[51 个服务端和 95 个联调模拟的分类](baseline/screenshots/server-adapters.png) |
 | 原版默认参数 | 原版构造后对照端口、站号或帧号、串口格式 | [109 个客户端、298 项](baseline/published-defaults.tsv) |
 | PLC 窗体操作 | 两端各自操作同类模拟器，对照预填地址、结果与服务端应用帧 | [96 个窗体、644 次按钮操作、743 个请求和 736 个应答](baseline/published-plc.json) |
 | 设备列表 | 原版窗体加载后另存，再由新版解析。独立检验嵌套分组、重复导入和删除 | [180 个窗体、1,361 个共同字段、104 张点表](baseline/published-devices.tsv)，[范围说明](DEVICE-LIST.md) |
@@ -36,6 +36,7 @@
 | DL/T 电表 | 三种电表的网络、串口管道、模拟值、非法精度、类型与写后回读 | [54/54](baseline/meters.json) |
 | IEC 104 | 总召、变化上送、六类点值、控制反馈、报文与端口释放 | [19/19](baseline/iec104.json) |
 | [西门子 Web API](SIEMENS-API.md) | 3 项预设、4 组显示和 13 条 JSON-RPC 调用比较，回环 HTTP、空登录字段。84 项界面检查 | [72 项通信](baseline/siemens-api.json)，[原版对照](baseline/published-siemens-api.json)，[小窗口](baseline/screenshots/siemens-api-small.png) |
+| [KNX](KNX.md) | 六组地址转换、开关量读写、镜像与转发、保活、通道中断释放 | [通信与回环](baseline/knx.json)和 [117 项界面验收](baseline/published-knx.json)。原版按钮与新版 4 条组请求和 4 条通知一致，原版固定端口的服务未启动 |
 | [西门子 S7-PLUS](S7-PLUS.md) | 数据块、结构和数组地址、路径、读写、点表、轮询、会话隔离 | [103 项通信](baseline/s7-plus.json)、[125 项界面](baseline/screenshots/s7-plus-small.png)。本机使用 S7-1200 练习，没有 S7-PLUS 实机报文对照 |
 | [LS CPU](LS-CPU.md) | 本机 D100 和 T100 单字读写、MB100 只读。7 对原版请求响应一致 | [58 项通信](baseline/ls-cpu.json)、[52 项界面](baseline/screenshots/ls-cpu-small.png)，未打开物理串口 |
 | [西门子 MPI](SIEMENS-MPI.md) | HSL 驱动标为实验性。原版预置回环管道，两端 7 次操作、16 个请求、9 个应答。仅联调，未开物理串口 | [46 项通信](baseline/serial-plc.json)，[双实例界面](baseline/screenshots/mpi-frames.png) |

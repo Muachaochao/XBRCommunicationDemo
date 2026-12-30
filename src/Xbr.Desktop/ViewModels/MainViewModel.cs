@@ -54,7 +54,7 @@ public partial class MainViewModel : ViewModelBase
         if (IsMotor) MotorConnection(value);
         if (IsSiemensApi) ApiSessionChanged(value);
         Browser?.ConnectionChanged();
-        CompactConnection = value && (IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
+        CompactConnection = value && (IsKnx || IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
         Kuka?.ConnectionChanged();
         OnPropertyChanged(nameof(CanFoldConnection));
         OnPropertyChanged(nameof(ConnectionSummary));
@@ -65,7 +65,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
+    private void Refresh() { Knx?.RefreshState(); Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
     private void Log(string value)
     {
         LastAction = value;
@@ -118,6 +118,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsReader) await ConnectReader();
         else if (IsCjt) await Cjt.ConnectAsync(IsSerial, Host, int.Parse(Port), DeviceChannelOptions(), WaterOptions());
         else if (freedom != null) await freedom.ConnectAsync(Page.Key, Host, int.Parse(Port), DeviceChannelOptions());
+        else if (Knx != null) await Knx.ConnectAsync();
         else if (IsIec)
         {
             await Iec.ConnectAsync(Host, int.Parse(Port), ushort.Parse(Station), int.Parse(ConnectTimeout), int.Parse(ReceiveTimeout));
@@ -166,6 +167,7 @@ public partial class MainViewModel : ViewModelBase
         else if (IsReader) { if (scanner != null) await scanner.DisconnectAsync(); }
         else if (instrument != null) await instrument.DisconnectAsync();
         else if (freedom != null) await freedom.DisconnectAsync();
+        else if (Knx != null) await Knx.DisconnectAsync();
         else if (IsIec) await Iec.DisconnectAsync();
         else if (IsMessaging) { await Messenger.DisconnectAsync(); ResetSubscriptions(); }
         else if (IsCnc) await Cnc.DisconnectAsync();

@@ -1,0 +1,50 @@
+{
+  "checks": 85,
+  "hardware": false,
+  "reference": "HSL 13.0.4 KnxUdp on loopback, independent of the WinForms UI comparison",
+  "heartbeat": true,
+  "addressCases": [
+    {
+      "Text": "0/0/0",
+      "Offset": 0,
+      "Original": 1
+    },
+    {
+      "Text": "1/1/1",
+      "Offset": 2305,
+      "Original": 2306
+    },
+    {
+      "Text": "1/2/3",
+      "Offset": 2563,
+      "Original": 2564
+    },
+    {
+      "Text": "15/7/255",
+      "Offset": 32767,
+      "Original": 32768
+    },
+    {
+      "Text": "16/0/0",
+      "Offset": 32768,
+      "Original": -32767
+    },
+    {
+      "Text": "31/7/255",
+      "Offset": 65535,
+      "Original": 0
+    }
+  ],
+  "originalCommands": [
+    "061004200015040100001100BCE000000901010000",
+    "061004200015040101001100BCE000000901010081",
+    "061004200015040102001100BCE000000901010000",
+    "061004200015040103001100BCE000000901010080"
+  ],
+  "nativeCommands": [
+    "061004200015040100001100BCE000000901010000",
+    "061004200015040101001100BCE000000901010081",
+    "061004200015040102001100BCE000000901010000",
+    "061004200015040103001100BCE000000901010080"
+  ]
+}

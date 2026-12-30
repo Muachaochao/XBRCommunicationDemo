@@ -643,6 +643,11 @@ internal static partial class Program
                     operation = "MRC01/MRCU loopback TCP plus UDP I/O, two tags and output readback";
                 }
                 else if (vm.IsRfid) operation = CheckCarrier(vm);
+                else if (vm.Knx != null)
+                {
+                    Check(vm.Result == "1" && vm.Knx.Service.IsConnected && vm.Knx.Service.ReadBridge(vm.Address) == 1, vm.LastAction);
+                    operation = "KNX UDP switch 1, group read and local Modbus TCP mirror";
+                }
                 else if (vm.IsIec)
                 {
                     Check(vm.IecTotal == 600 && vm.IecComplete == 1 && vm.IecRows[1].Value == "23.5", vm.LastAction);
@@ -805,6 +810,7 @@ internal static partial class Program
             if (args.Contains("--siemens-api")) { CheckSiemensApi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--kuka")) { CheckKuka(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--motor")) { CheckMotor(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--knx")) { CheckKnx(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--log-net")) { CheckLogWorkshop(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--activity")) { if (args.Contains("--classic-io")) CheckInstalledJournal(args.Contains("--baseline")); CheckActivity(shell, args.Contains("--baseline")); return 0; }
         if (args.Contains("--preferences")) { CheckPreferences(shell, store, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

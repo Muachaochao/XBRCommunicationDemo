@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.KnxView" x:DataType="vm:KnxPanel">
+  <TabControl x:Name="KnxTabs" Classes="device" SelectedIndex="{Binding Tab, Mode=TwoWay}">
+    <TabItem Header="测试工具">
+      <StackPanel Spacing="10" Margin="0,8,0,0">
+        <Grid ColumnDefinitions="*,120,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="组地址"/>
+            <TextBox Text="{Binding Owner.Address, Mode=TwoWay}" x:Name="KnxGroup" />
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="数据 · 0 或 1"/>
+            <TextBox Text="{Binding Owner.WriteValue, Mode=TwoWay}" x:Name="KnxValue" />
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding ReadGroupCommand}" Size="Medium" x:Name="KnxRead" Grid.Column="2" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.CanOperate}" >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="ArrowDownToLine" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="读取" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding WriteGroupCommand}" Size="Medium" x:Name="KnxWrite" Grid.Column="3" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.CanOperate}" >
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <i:LucideIcon Kind="ArrowUpFromLine" Size="15" VerticalAlignment="Center"/>
+              <TextBlock Text="Bool 写入" VerticalAlignment="Center"/>
+            </StackPanel>
+          </arc:Button>
+        </Grid>
+        <Border Background="{DynamicResource StudioMuted}" Padding="13,9" CornerRadius="6">
+          <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="5" Grid.Column="0">
+              <TextBlock Classes="caption" Text="最新组值"/>
+              <SelectableTextBlock Text="{Binding Latest}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Latest}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+            </StackPanel>
+            <StackPanel Spacing="5" Grid.Column="1">
+              <TextBlock Classes="caption" Text="Modbus 映射"/>
+              <SelectableTextBlock Text="{Binding MirrorResult}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MirrorResult}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+            </StackPanel>
+            <arc:Button Variant="Secondary" Command="{Binding InspectMirrorCommand}" Size="Medium" x:Name="InspectKnx" Grid.Column="2" VerticalAlignment="Bottom" IsEnabled="{Binding CanInspect}" >检查映射</arc:Button>
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding Instruction}" Classes="caption" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+          <TextBlock VerticalAlignment="Center" Text="{Binding Statistics}" FontWeight="SemiBold"/>
+          <arc:Button Variant="Ghost" Command="{Binding UseSelectedCommand}" Size="Medium" x:Name="ApplyKnxRow" Grid.Column="1" VerticalAlignment="Bottom" IsEnabled="{Binding HasValue}" >填入组地址</arc:Button>
+          <arc:Button Size="Medium" Variant="Secondary" x:Name="PauseKnx" Grid.Column="2" Content="{Binding PauseLabel}" Command="{Binding PauseListCommand}"/>
+          <arc:Button Variant="Secondary" Command="{Binding ClearListCommand}" Size="Medium" x:Name="ClearKnx" Grid.Column="3" VerticalAlignment="Bottom"  >清空</arc:Button>
+        </Grid>
+        <DataGrid Height="{Binding Owner.KnxListHeight}" RowHeight="31" x:Name="KnxValues" ItemsSource="{Binding Values}" SelectedItem="{Binding Selected, Mode=TwoWay}" IsReadOnly="True" CanUserResizeColumns="True" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="时间" Binding="{Binding Clock}" Width="133"/>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="组地址" Binding="{Binding Address}" Width="106"/>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="寄存器偏移" Binding="{Binding Register}" Width="111"/>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="长度" Binding="{Binding Length}" Width="71"/>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="数据" Binding="{Binding Value}" Width="72"/>
+            <DataGridTextColumn x:DataType="com:KnxReading" Header="HEX" Binding="{Binding Data}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="地址转换器">
+      <StackPanel Spacing="14" Margin="0,12">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="9">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="组地址"/>
+            <TextBox Text="{Binding ConversionInput, Mode=TwoWay}" x:Name="KnxConvertText" />
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding ConvertAddressCommand}" Size="Medium" x:Name="KnxConvert" Grid.Column="1" VerticalAlignment="Bottom"  >地址转换</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding ApplyAddressCommand}" Size="Medium" x:Name="KnxApply" Grid.Column="2" VerticalAlignment="Bottom" IsEnabled="{Binding CanApply}" >填入读写</arc:Button>
+        </Grid>
+        <Border Padding="16" Background="{DynamicResource StudioMuted}" CornerRadius="7">
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <StackPanel Spacing="5" Grid.Column="0">
+              <TextBlock Classes="caption" Text="原版 Modbus 编号"/>
+              <SelectableTextBlock Text="{Binding Original}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Original}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+            </StackPanel>
+            <StackPanel Spacing="5" Grid.Column="1">
+              <TextBlock Classes="caption" Text="寄存器偏移 · 从 0 开始"/>
+              <SelectableTextBlock Text="{Binding Register}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Register}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+            </StackPanel>
+            <StackPanel Spacing="5" Grid.Column="2">
+              <TextBlock Classes="caption" Text="组地址 · HEX"/>
+              <SelectableTextBlock Text="{Binding Hex}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hex}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding ConversionStatus}" Classes="caption" TextWrapping="Wrap"/>
+        <TextBlock Text="Modbus TCP 映射" Classes="title"/>
+        <Grid ColumnDefinitions="Auto,104,Auto,*" ColumnSpacing="12">
+          <CheckBox IsEnabled="{Binding Owner.CanEditConnection}" x:Name="EnableKnxBridge" IsChecked="{Binding Mirror, Mode=TwoWay}" Content="本机监听" VerticalAlignment="Bottom"/>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="TCP 端口"/>
+            <TextBox Text="{Binding BridgePort, Mode=TwoWay}" x:Name="KnxMirrorPort" IsEnabled="{Binding CanMirror}"/>
+          </StackPanel>
+          <CheckBox Grid.Column="2" x:Name="EnableKnxForward" IsEnabled="{Binding CanMirror}" IsChecked="{Binding Forward, Mode=TwoWay}" Content="转发本机写入" VerticalAlignment="Bottom"/>
+        </Grid>
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="连接时只在 127.0.0.1 开启映射。收到组值后更新对应保持寄存器。启用转发时，FC06 和 FC16 写入的第一个寄存器值 0、1 会发送到 KNX 组地址。修改选项前请先断开。"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="本机网关">
+      <StackPanel Spacing="14" Margin="0,10">
+        <Grid ColumnDefinitions="162,Auto,Auto,Auto,*" ColumnSpacing="9">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="UDP 端口"/>
+            <TextBox Text="{Binding Owner.ServerPort, Mode=TwoWay}" x:Name="KnxGatewayPort" IsReadOnly="{Binding Owner.IsServerRunning}"/>
+          </StackPanel>
+          <arc:Button Variant="Primary" Command="{Binding Owner.StartServerCommand}" Size="Medium" x:Name="KnxStart" Grid.Column="1" VerticalAlignment="Bottom" IsEnabled="{Binding !Owner.IsServerRunning}" >启动网关</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding Owner.StopServerCommand}" Size="Medium" x:Name="KnxStop" Grid.Column="2" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.IsServerRunning}" >停止网关</arc:Button>
+          <arc:Button Variant="Secondary" Command="{Binding Owner.UseSimulatorAsClientCommand}" Size="Medium" x:Name="KnxFill" Grid.Column="3" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.CanEditConnection}" >填入客户端</arc:Button>
+        </Grid>
+        <Border Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Owner.ServerStatus}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="1" Text="{Binding LocalInfo}"/>
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,126,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="5" Grid.Column="0">
+            <TextBlock Classes="caption" Text="网关组地址"/>
+            <TextBox Text="{Binding LocalGroup, Mode=TwoWay}" x:Name="KnxLocalGroup" />
+          </StackPanel>
+          <StackPanel Spacing="5" Grid.Column="1">
+            <TextBlock Classes="caption" Text="数据 · 0 或 1"/>
+            <TextBox Text="{Binding LocalValue, Mode=TwoWay}" x:Name="KnxLocalValue" />
+          </StackPanel>
+          <arc:Button Variant="Secondary" Command="{Binding LocalGetCommand}" Size="Medium" x:Name="KnxInspect" Grid.Column="2" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.IsServerRunning}" >读取缓存</arc:Button>
+          <arc:Button Variant="Primary" Command="{Binding LocalSetCommand}" Size="Medium" x:Name="KnxPublish" Grid.Column="3" VerticalAlignment="Bottom" IsEnabled="{Binding Owner.IsServerRunning}" >发送组值</arc:Button>
+        </Grid>
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="仅监听本机回环地址，支持布尔组值。发送组值会更新缓存并通知已连接的客户端。F6 可独立启动多个网关和配套客户端。"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="收发报文">
+      <StackPanel Spacing="9" Margin="0,8">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+          <CheckBox IsChecked="{Binding GatewayTraffic, Mode=TwoWay}" Content="查看本机网关" x:Name="KnxTrafficSource"/>
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Channel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" Classes="caption" Text="最近 300 条" VerticalAlignment="Center"/>
+        </Grid>
+        <DataGrid ItemsSource="{Binding Frames}" SelectedItem="{Binding CurrentFrame, Mode=TwoWay}" Height="233" RowHeight="31" x:Name="KnxFrames" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="com:KnxFrame" Header="时间" Binding="{Binding Clock}" Width="130"/>
+            <DataGridTextColumn x:DataType="com:KnxFrame" Header="方向" Binding="{Binding Direction}" Width="73"/>
+            <DataGridTextColumn x:DataType="com:KnxFrame" Header="报文" Binding="{Binding Kind}" Width="111"/>
+            <DataGridTextColumn x:DataType="com:KnxFrame" Header="HEX" Binding="{Binding Hex}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBox IsReadOnly="True" Text="{Binding Sample, Mode=OneWay}" TextWrapping="Wrap" MinHeight="57" x:Name="KnxHex" FontFamily="Consolas"/>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="代码示例">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:KnxPanel">
+            <StackPanel Margin="0,9" Spacing="7">
+              <arc:Button Variant="Secondary" Command="{Binding UpdateExampleCommand}" Size="Medium" x:Name="KnxExample" Grid.Column="0" VerticalAlignment="Bottom"  HorizontalAlignment="Left">更新示例</arc:Button>
+              <arc:CodeBlock Language="csharp" Code="{Binding Example}" FileName="Knx.cs" CopyLabel="复制代码" ShowLineNumbers="True"/>
+            </StackPanel>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

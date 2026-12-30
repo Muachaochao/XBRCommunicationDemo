@@ -71,6 +71,7 @@ public partial class MainViewModel
         if (IsReceiver) { InitializeReceiver(); return; }
         if (IsField) { InitializeField(); return; }
         if (IsReader) { InitializeReader(); return; }
+        if (IsKnx) { InitializeKnx(); return; }
         if (IsIec) { InitializeIec(); return; }
         if (IsMessaging) { InitializeMessaging(); return; }
         if (IsCnc) { InitializeCnc(directory); return; }
@@ -206,6 +207,7 @@ public partial class MainViewModel
             else if (Field!=null) await Field.StartServerAsync(port);
             else if (IsReader) await StartReaderServer(port);
             else if (IsCjt) StartCjtServer(port);
+            else if (Knx != null) { LoopbackOnly = true; Knx.Service.Gateway.Start(port); Knx.Refresh(); }
             else if (IsIec) await Iec.StartAsync(port, byte.Parse(ServerStation), int.Parse(IecCount), LoopbackOnly);
             else if (IsMessaging) await StartMessageServer(port);
             else if (IsCnc) await Cnc.StartAsync(port, CncSnapshot());
@@ -258,6 +260,7 @@ public partial class MainViewModel
         if (Tightening != null) { Tightening.Tab = 0; return; }
         if (Field!=null) { Station=ServerStation; Field.Tab=0; return; }
         if (IsReader) { ReaderTab = 0; return; }
+        if (Knx != null) { Knx.Practice(); Log($"已填入本机 KNX 网关 {Host}:{Port}"); return; }
         if (IsIec || IsCnc || IsRobot || IsMessaging)
         {
             if (IsIec) { Station = ServerStation; IecTab = 0; }
@@ -326,6 +329,7 @@ public partial class MainViewModel
             if (IsReceiver) { await StartReceiverDemo(); return; }
             if (IsField) { await DemoField(); return; }
             if (IsReader) { await StartReaderDemo(); return; }
+            if (IsKnx) { await StartKnxExerciseAsync(); return; }
             if (IsIec) { await StartIecDemo(); return; }
             if (IsMessaging) { await StartMessagingDemo(); return; }
             LoopbackOnly = true;
@@ -572,6 +576,7 @@ public partial class MainViewModel
         else if (Field!=null) await Field.StopServerAsync();
         else if (IsReader) { if (scanner != null) await scanner.Simulator.StopAsync(); }
         else if (IsCjt) await StopCjtServerAsync();
+        else if (Knx != null) { await Knx.Service.Gateway.StopAsync(); Knx.Refresh(); }
         else if (IsIec) { await Iec.StopAsync(); RefreshIec(true); }
         else if (IsMessaging) { await Messenger.StopAsync(); Peers.Clear(); }
         else if (IsCnc) await Cnc.StopAsync();

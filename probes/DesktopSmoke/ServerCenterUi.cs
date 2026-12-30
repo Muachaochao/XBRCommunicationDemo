@@ -149,6 +149,17 @@ internal static partial class Program
 
     private static string VerifyPairExchange(MainViewModel server, MainViewModel client)
     {
+        if (client.Knx is { } knx && server.Knx is { } gateway)
+        {
+            client.WriteValue = "1";
+            Execute(knx.WriteGroupCommand);
+            Execute(knx.ReadGroupCommand);
+            Check(client.Result == "1" && knx.Service.ReadBridge(client.Address) == 1 && gateway.Service.Gateway.Clients == 1, "KNX mirror");
+            gateway.LocalValue = "0";
+            Execute(gateway.LocalSetCommand);
+            WaitUntil(() => knx.Service.ReadBridge(client.Address) == 0, "gateway update");
+            return "KNX group 1/1/1 write 1, read and UDP notification to Modbus 2305";
+        }
         if (client.Terminal is { } terminal && server.Terminal is { } listener)
         {
             terminal.TxText = "41 42 43 44";

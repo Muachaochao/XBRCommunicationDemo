@@ -20,7 +20,7 @@ public partial class MainViewModel
     public bool HasRobotUnit => IsRobot && !IsKuka && !IsTelemetry;
     public string EndpointLabel => IsHyundai ? "本地监听地址" : "主机地址";
     public string ActiveLabel => IsHttp ? "已启用" : "已连接";
-    public string ConnectLabel => IsHttp ? "启用客户端" : IsHyundai ? "开始接收" : "连接设备";
+    public string ConnectLabel => IsKnx ? "启动系统" : IsHttp ? "启用客户端" : IsHyundai ? "开始接收" : "连接设备";
     public string DisconnectLabel => IsHttp ? "关闭客户端" : IsHyundai ? "停止接收" : "断开连接";
     public bool HasPose => RobotPose.Length != 0;
     public bool HasJoints => RobotJoints.Length != 0;

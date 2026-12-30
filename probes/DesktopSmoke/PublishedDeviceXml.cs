@@ -13,7 +13,7 @@ internal static partial class Program
         {
             if (DeviceCatalog.UtilityTitle(page.Key) != null || DeviceCatalog.TerminalTitle(page.Key) != null ||
                 MessagingDefinition.ForPage(page.Key) != null || page.Key is "FormVibrationSensorClient" or "FormSickBarCode" or "FormABBWebApi" or "FormAbbServer" or "FormFanucCncServer"
-                    or "FormSiemensMPI" or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server")
+                    or "FormSiemensMPI" or "FormEstunTcp" or "FormHyundaiUdp" or "FormIEC104Server" or "FormKnx")
                 continue;
             var vm = new MainViewModel(page);
             try

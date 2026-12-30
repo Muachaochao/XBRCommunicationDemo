@@ -12,9 +12,9 @@ try {
     Invoke-WorkbenchDotnet @('build','XBRCommunicationDemo.slnx','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     Invoke-WorkbenchDotnet @('build','probes/ClassicCatalog','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
     foreach ($name in @('ClassicCatalog','ModbusMatrix','MonitoringIntegration','ServerSimulationIntegration',
-        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','LogIntegration','MotorIntegration','SerialPlcIntegration','S7PlusIntegration','SiemensApiIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
+        'RobotIntegration','FanucCncIntegration','MessagingIntegration','OpenProtocolIntegration','SecsIntegration','HttpIntegration','SignalIntegration','FieldIntegration','LogIntegration','MotorIntegration','SerialPlcIntegration','S7PlusIntegration','KnxIntegration','SiemensApiIntegration','MeterIntegration','Iec104Integration','UtilityIntegration','TerminalIntegration','FreedomIntegration','CjtMeterIntegration','ClientTrafficIntegration')) {
         $run = @('run','--no-build','--project',("probes/" + $name))
-        if ($Baseline -and $name -in @('MotorIntegration','SerialPlcIntegration','S7PlusIntegration','SiemensApiIntegration')) { $run += @('--','--baseline') }
+        if ($Baseline -and $name -in @('MotorIntegration','SerialPlcIntegration','S7PlusIntegration','KnxIntegration','SiemensApiIntegration')) { $run += @('--','--baseline') }
         Invoke-WorkbenchDotnet $run
     }
     Invoke-WorkbenchDotnet @('build','probes/RegisterExamples','-v:q','-m:1','-nr:false','-p:UseSharedCompilation=false')
@@ -53,6 +53,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--activity')
         Invoke-WorkbenchDotnet ($smoke + '--log-net')
         Invoke-WorkbenchDotnet ($smoke + '--motor')
+        Invoke-WorkbenchDotnet ($smoke + '--knx')
         Invoke-WorkbenchDotnet ($smoke + '--siemens-api')
         Invoke-WorkbenchDotnet ($smoke + '--kuka')
         Invoke-WorkbenchDotnet ($smoke + '--preferences')
@@ -75,6 +76,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--activity' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--log-net' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--motor' + '--classic-io')
+        Invoke-WorkbenchDotnet ($smoke + '--knx' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--siemens-api' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--kuka' + '--classic-io')
         Invoke-WorkbenchDotnet ($smoke + '--preferences' + '--classic-io')

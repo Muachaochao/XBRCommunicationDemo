@@ -149,6 +149,7 @@ public partial class DeviceView : UserControl
             { IsReceiver: true } => new ReceiverView(),
             { Field: { } field } => new FieldView { DataContext = field },
             { IsReader: true } => new ReaderView(),
+            { Knx: { } knx } => new KnxView { DataContext = knx },
             { IsIec: true } => new Iec104View(),
             { IsMessaging: true } => new MessagingView(),
             { IsCnc: true } => new CncView(),

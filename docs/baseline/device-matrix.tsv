@@ -235,5 +235,5 @@ Algorithms [算法]	FormHslCertificate	Cert [Hsl证书]	Classic	See ClassicCatal
 Special [特殊协议]	FormOpenProtocol	Open Protocol	Avalonia	PASS MID 0001, 0060, 0010 -> 0011 IDs 001,002
 Special [特殊协议]	FormOpenProtocolServer	Open ProtocolServer	Avalonia	PASS MID 0001, 0060, 0010 -> 0011 IDs 001,002
 Special [特殊协议]	FormDcsNanJingAuto	南京自动化 DCS	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
-Special [特殊协议]	FormKnx	Knx	Classic	See ClassicCatalog
+Special [特殊协议]	FormKnx	Knx	Avalonia	PASS KNX UDP switch 1, group read and local Modbus TCP mirror
 Special [特殊协议]	FormEcFanMachine	FFU用EC风机	Avalonia	PASS Read emergency, minimum and maximum rpm

@@ -143,4 +143,5 @@ FormCJT188	FormCJT188	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
 FormCJT188OverTcp	FormCJT188OverTcp	TCP	PASS	CJ/T188 read current flow 1234.56	PASS
 FormYuDianAIBus	FormYuDianAIBus	TCP	PASS	10 Int16 write/read 123	PASS
 FormDcsNanJingAuto	FormDcsNanJingAuto	TCP	PASS	100 Int16 write/read 123	PASS
+FormKnx	FormKnx	UDP	PASS	KNX group 1/1/1 write 1, read and UDP notification to Modbus 2305	PASS
 FormEcFanMachine	FormEcFanMachine	TCP	PASS	Read 3 fan speeds	PASS

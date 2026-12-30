@@ -68,10 +68,15 @@ public partial class MainViewModel
         if (!IsServerRunning) throw new InvalidOperationException(LastAction);
     }
 
-    internal bool HasServerCounters => IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsField || IsReader || ShowRegisterTabs && !IsCjt;
+    internal bool HasServerCounters => IsKnx || IsHttp || IsSecs || IsOpenProtocol || IsReceiver || IsField || IsReader || ShowRegisterTabs && !IsCjt;
     internal (string Peers, string Received, string Sent) ListenerStats()
     {
         if (!IsServerRunning || !HasServerCounters) return ("—", "—", "—");
+        if (Knx != null)
+        {
+            var gw = Knx.Service.Gateway;
+            return (gw.Clients.ToString(), gw.Received.ToString("N0"), gw.Sent.ToString("N0"));
+        }
         if (Web != null)
         {
             var count = Web.Service.Count.ToString("N0");
@@ -167,6 +172,7 @@ public partial class MainViewModel
         vm.FxNewVersion = FxNewVersion;
         vm.ReaderBlockSize = ReaderBlockSize;
         if (vm.IsDf1) { vm.DestinationNode = DestinationNode; vm.SourceNode = SourceNode; }
+        vm.Knx?.Practice();
         if (vm.IsFreedom) vm.FillFreedom();
         if (vm.IsCjt) { vm.CjtType = CjtType; vm.MeterFe = MeterFe; }
         if (vm.IsModbus) vm.ServerMappingIndex = vm.AddressMappingIndex = ServerMappingIndex;
@@ -201,6 +207,7 @@ public partial class MainViewModel
         else if (IsReceiver) ReceiverTab = 0;
         else if (Field!=null) Field.Tab=1;
         else if (IsReader) ReaderTab = 1;
+        else if (Knx != null) Knx.Tab = 2;
         else if (IsIec) IecTab = 1;
         else if (IsCnc) CncTab = 1;
         else if (IsRobot) RobotTab = 1;

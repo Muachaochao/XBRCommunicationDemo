@@ -190,6 +190,18 @@
                   </StackPanel>
                 </ToggleButton>
               </Grid>
+              <views:DeferredPanel IsVisible="{Binding IsKnx}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <WrapPanel Classes="fields">
+                      <arc:Badge Tone="Info" Content="KNXnet/IP" VerticalAlignment="Center"/>
+                      <CheckBox Content="本机 Modbus 端口" IsChecked="{Binding Knx.Mirror, Mode=TwoWay}" IsEnabled="{Binding CanEditConnection}" VerticalAlignment="Center"/>
+                      <TextBox Width="80" Text="{Binding Knx.BridgePort, Mode=TwoWay}" IsEnabled="{Binding Knx.CanMirror}"/>
+                      <CheckBox Content="转发本机写入" IsChecked="{Binding Knx.Forward, Mode=TwoWay}" IsEnabled="{Binding Knx.CanMirror}" VerticalAlignment="Center" ToolTip.Tip="启用后，映射端口的 FC06 / FC16 写入可改变 KNX 组值"/>
+                    </WrapPanel>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding ShowApiLogin}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">
