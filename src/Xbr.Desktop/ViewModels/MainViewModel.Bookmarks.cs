@@ -59,7 +59,7 @@ public partial class MainViewModel
         ServerPort = saved.ServerPort;
         if (saved.ConnectionTimeout is > 0) ConnectTimeout = saved.ConnectionTimeout.Value.ToString();
         if (saved.ResponseTimeout is > 0) ReceiveTimeout = saved.ResponseTimeout.Value.ToString();
-        SelectedTab = saved.IsServer ? ServerTab : 0;
+        SelectedTab = saved.IsServer ? ServerTab : IsCipBrowser ? CipBrowserTab : 0;
         if (Redis != null)
         {
             Redis.Restore(saved.Redis, saved.IsServer);
@@ -218,6 +218,7 @@ public partial class MainViewModel
             BitToWord = plc.BitToWord;
             Rack = plc.Rack.ToString();
             Slot = plc.Slot.ToString();
+        CipRoute = HasCipBrowser ? plc.CipRoute : "";
             Pdu = plc.Pdu.ToString();
             LocalTsap = plc.LocalTsap?.ToString("X4") ?? "";
             DestinationTsap = plc.DestinationTsap?.ToString("X4") ?? "";

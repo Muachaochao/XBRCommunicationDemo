@@ -208,6 +208,7 @@ public static partial class HslDeviceList
             ReceiveUntilEmpty = f.Flag("ReceiveUntilEmpty"),
             CopySid = f.Flag("CopySID", true),
             CreateTagWithWrite = f.Flag("CreateTagWithWrite", true),
+            CipRoute = driver.HasCipBrowser ? f.Value("XbrCipRoute") : "",
             ContextCheck = f.Flag("Context"),
             ContextAutoIncrement = f.Flag("XbrContextAutoIncrement"),
             RemoteWrite = f.Flag("RemoteWrite", true),
@@ -289,6 +290,7 @@ public static partial class HslDeviceList
             set("ReceiveUntilEmpty", p.ReceiveUntilEmpty); set("NetNumber", p.Source); set("DA1", p.Destination?.ToString() ?? "");
             set("GCT", p.GatewayCount); set("SID", p.ServiceId);
         }
+        if (driver.HasCipBrowser && p.CipRoute.Length > 0) set("XbrCipRoute", p.CipRoute);
         if (driver.IsCip) { set("Slot", p.Slot); set("Context", p.ContextCheck); set("XbrContextAutoIncrement", p.ContextAutoIncrement); }
         if (key is "FormOmronHostLink" or "FormOmronHostLinkOverTcp")
         { set("UnitNumber", p.Unit); set("PCUnitNumber", 0); set("DeviceId", p.ServiceId); }

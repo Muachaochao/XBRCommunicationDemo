@@ -975,5 +975,14 @@
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
     </TabItem>
+    <TabItem x:Name="CipBrowseTab" Header="CIP Browser" IsVisible="{Binding HasCipBrowser}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:CipBrowserView DataContext="{Binding CipTags}"/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
   </TabControl>
 </UserControl>

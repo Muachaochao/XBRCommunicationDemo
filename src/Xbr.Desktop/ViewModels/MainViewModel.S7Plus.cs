@@ -67,20 +67,5 @@ public partial class MainViewModel
         Log("已填入读取地址 · " + Address);
     }
 
-    internal void AddS7Variable(S7Symbol field, string code)
-    {
-        if (!CanEditTable) throw new InvalidOperationException("请先停止采集，再修改数据表。");
-        var row = Tags.FirstOrDefault(r => r.Address == field.Address && r.DataTypeCode == code);
-        if (row == null)
-        {
-            if (Tags.Count >= 200) throw new InvalidOperationException("数据表最多 200 项。");
-            row = new() { Name = field.Name, Address = field.Address, DataTypeCode = code };
-            TrackRow(row);
-            Tags.Add(row);
-        }
-        SelectedTag = row;
-        TableStatus = $"{Tags.Count} 个点位";
-        SelectedTab = 2;
-        Log($"数据表已定位到 {row.Name} · {field.Address}");
-    }
+    internal void AddS7Variable(S7Symbol field, string code) => AddBrowserPoint(field.Name, field.Address, code);
 }

@@ -111,6 +111,8 @@ public sealed partial class IndustrialPlcService : TraceableDevice
                 udp.Port = port;
             }
             else throw new NotSupportedException(driver.Label);
+            if (driver.HasCipBrowser && next is HslCommunication.Profinet.AllenBradley.AllenBradleyNet ab)
+                cipDirectory = new CipDirectory(ab);
             if (driver.IsS7Plus) symbols = new S7Project(next);
             client = next;
         }
@@ -163,6 +165,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
     private void CloseClient()
     {
         var previous = client;
+        cipDirectory = null;
         symbols = null;
         client = null;
         controller = null;

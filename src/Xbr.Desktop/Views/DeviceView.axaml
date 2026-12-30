@@ -149,6 +149,22 @@
                   <TextBlock Text="端口" Classes="caption"/>
                   <TextBox IsReadOnly="{Binding !CanEditConnection}" Text="{Binding Port}"/>
                 </StackPanel>
+                <views:DeferredPanel Grid.Column="2" IsVisible="{Binding HasCipBrowser}">
+                  <views:DeferredPanel.Template>
+                    <DataTemplate x:DataType="vm:MainViewModel">
+                      <Grid ColumnDefinitions="58,146" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="槽号" Classes="caption"/>
+                          <TextBox x:Name="CipSlot" Text="{Binding Slot}" IsReadOnly="{Binding !CanEditConnection}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock Text="MessageRouter" Classes="caption"/>
+                          <TextBox x:Name="CipRouter" Text="{Binding CipRoute}" IsReadOnly="{Binding !CanEditConnection}" PlaceholderText="默认由槽号路由"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </views:DeferredPanel.Template>
+                </views:DeferredPanel>
                 <views:DeferredPanel Grid.Column="2" IsVisible="{Binding HasMeterId}">
                   <views:DeferredPanel.Template>
                     <DataTemplate x:DataType="vm:MainViewModel">
@@ -430,7 +446,7 @@
                         </StackPanel>
                       </WrapPanel>
                       <WrapPanel Classes="fields" IsVisible="{Binding CanChooseSlot}">
-                        <StackPanel Spacing="4" Width="100" ><TextBlock Text="槽号 Slot" Classes="caption"/><TextBox Text="{Binding Slot}" /></StackPanel>
+                        <StackPanel Spacing="4" Width="100" IsVisible="{Binding !HasCipBrowser}"><TextBlock Text="槽号 Slot" Classes="caption"/><TextBox Text="{Binding Slot}" /></StackPanel>
                         <CheckBox Content="上下文 ID 递增" IsChecked="{Binding ContextAutoIncrement}" IsVisible="{Binding IsKossi}"/>
                         <CheckBox Content="检查上下文 ID" IsChecked="{Binding ContextCheck}" />
                       </WrapPanel>

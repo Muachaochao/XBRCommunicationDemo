@@ -167,7 +167,9 @@ public partial class MainViewModel
             SimulationRows[1].Expression = IsRkc ? "36.5 + Math.Cos(x / 5.0)" : "(short)r.Next(0, 1000)";
             foreach (var row in SimulationRows) row.Mark = IsRkc ? "Double" : "Int16";
         }
+        if (HasCipBrowser) CipTags = new(this, industrial);
         if (page.IsServer) SelectedTab = ServerTab;
+        else if (IsCipBrowser) { Host = "127.0.0.1"; LoopbackOnly = true; SelectedTab = CipBrowserTab; }
         else if (IsSiemensApi) SelectedTab = SiemensApiTab;
     }
 
@@ -243,6 +245,7 @@ public partial class MainViewModel
         if (IsConnected) { AppendSimulationLog("请先断开当前客户端。"); return; }
         if (IsSerial) SerialKindIndex = 1;
         Host = ServerIpv6 ? "::1" : "127.0.0.1";
+        if (HasCipBrowser) CipRoute = "";
         Port = IsUdp && HasSecondPort ? ServerSecondaryPort : ServerPort;
         if (IsCjt)
         {
@@ -282,7 +285,7 @@ public partial class MainViewModel
         else { MeterIdentifiers = Address; MeterFe = ServerMeterFe; }
         Status = "未连接";
         Log($"已填入本机模拟器 {Host}:{Port}");
-        SelectedTab = 0;
+        SelectedTab = IsCipBrowser ? CipBrowserTab : 0;
     }
     [RelayCommand]
     private Task LocalRead() => Run(async () =>
@@ -467,6 +470,12 @@ public partial class MainViewModel
                     TagFirstBlock = (100 / int.Parse(ReaderBlockSize)).ToString();
                     await ReadCarrier(true);
                     SelectedTab = 14;
+                }
+                else if (IsCipBrowser)
+                {
+                    if (CipTags == null || CipTags.Rows.Length != 20) throw new InvalidOperationException("CIP 模拟器未返回 20 个标签。");
+                    await CipTags.ShowValuesCore();
+                    SelectedTab = CipBrowserTab;
                 }
                 else if (Browser != null)
                 {

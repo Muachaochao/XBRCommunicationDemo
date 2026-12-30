@@ -85,6 +85,7 @@ public sealed class ModbusServerService
     {
         if (server is not null) throw new InvalidOperationException("服务端已启动。");
         if (driver.Form == "FormSiemensMPI" && !options.LoopbackOnly) throw new InvalidOperationException("MPI 透传模拟只支持本机回环。");
+        if (driver.IsCipBrowser && !options.LoopbackOnly) throw new InvalidOperationException("CIP 标签浏览练习仅支持本机回环。");
         if (driver.IsS7Plus && !options.LoopbackOnly) throw new InvalidOperationException("符号练习仅支持本机 S7-1200 回环服务。");
         if (driver.IsLsCpu && !options.LoopbackOnly) throw new InvalidOperationException("LS CPU 透传模拟只支持本机回环。");
         if (driver.IsSiemensApi && !options.LoopbackOnly) throw new InvalidOperationException("Web API 模拟器只支持本机回环。");
