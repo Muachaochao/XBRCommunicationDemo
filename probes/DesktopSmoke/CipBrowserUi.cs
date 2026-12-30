@@ -223,7 +223,7 @@ internal static partial class Program
             Hit("CipStopMonitor");
             WaitUntil(() => !practice.IsMonitoring && browser.CanWrite && browser.CanAdd, "enable edits after stopping");
             Test(!vm.IsMonitoring && Named("CipWrite").IsEffectivelyEnabled && Named("CipAdd").IsEffectivelyEnabled, "edit lock released");
-            Execute(vm.StartTableCommand);
+            vm.StartTableCommand.Execute(null);
             WaitUntil(() => practice.IsMonitoring, "resume monitoring");
             Await(window.CloseDocumentsAsync());
             Test(!practice.IsConnected && !practice.IsServerRunning && !practice.IsMonitoring && shell.DocumentCount == 0,
