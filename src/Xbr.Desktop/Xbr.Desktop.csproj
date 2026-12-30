@@ -15,6 +15,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ClassicOutput>$(MSBuildThisFileDirectory)..\Xbr.Classic\bin\$(Configuration)\net481</ClassicOutput>
     <IncludeClassic Condition="'$(IncludeClassic)' == '' and Exists('$(HslReferenceDirectory)\HslControls.dll') and Exists('$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.dll') and Exists('$(HslReferenceDirectory)\WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll') and Exists('$(HslReferenceDirectory)\DynamicExpresso.Core.dll') and Exists('$(HslReferenceDirectory)\zxing.dll')">true</IncludeClassic>
+    <!-- Xbr.Classic 是解决方案外的可选引用，构建配置需要与 ClassicOutput 一致。 -->
+    <ShouldUnsetParentConfigurationAndPlatform Condition="'$(IncludeClassic)' == 'true'">false</ShouldUnsetParentConfigurationAndPlatform>
   </PropertyGroup>
 
   <ItemGroup>
