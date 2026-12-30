@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Product>XBR CLI</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Xbr.Sdk/Xbr.Sdk.csproj" />
+  </ItemGroup>
+</Project>

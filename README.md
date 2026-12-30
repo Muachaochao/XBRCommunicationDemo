@@ -1,5 +1,15 @@
 # XBR 通信工作台
 
+## XBR 独立版
+
+开发自己的工业通信项目，请从 [Xbr.Sdk 与独立工作台](standalone/README.md) 开始。构建入口为 [standalone/Xbr.slnx](standalone/Xbr.slnx)。该目录可以单独复制和编译。基础 SDK 面向 .NET 8，桌面和命令行面向 .NET 10。
+
+在仓库根目录运行 `dotnet run --project standalone/src/Xbr.Studio -c Release -- --demo modbus-tcp`，可通过本机回环查看点表、趋势和收发报文。运行 `./tools/Test-XbrIndependent.ps1` 独立验收并生成发布包。驱动覆盖、数据证据和未验收项见[独立版验收](docs/INDEPENDENCE.md)。
+
+## 兼容版
+
+下文保留原有工作台的功能、安装和迁移记录。兼容版的原生页面覆盖率仅表示界面迁移进度。
+
 从 [HslCommunication 示例](README.upstream.md) 迁移到 **Avalonia 12 桌面端**。工作台用 TKCode.Arc 的停靠布局、组件和图表，标准控件和数据表使用 Semi.Avalonia 主题。界面状态通过 CommunityToolkit.Mvvm 管理，通信服务调用本机 HSL 库。
 
 ![HSL 起始页](docs/baseline/screenshots/hsl-start.png)

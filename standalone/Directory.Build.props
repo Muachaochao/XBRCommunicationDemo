@@ -1,0 +1,25 @@
+<Project>
+  <!-- This directory is a complete build root. It deliberately imports no parent settings. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix>preview.1</VersionSuffix>
+    <Authors>XBR</Authors>
+    <Company>XBR</Company>
+    <Product>XBR Communication</Product>
+    <IsPackable>false</IsPackable>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(XbrRuntimePatch)' != '' And ('$(MSBuildProjectName)' == 'Xbr.Studio' Or '$(MSBuildProjectName)' == 'Xbr.Cli')">
+    <RuntimeFrameworkVersion>$(XbrRuntimePatch)</RuntimeFrameworkVersion>
+  </PropertyGroup>
+</Project>

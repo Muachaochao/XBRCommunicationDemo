@@ -1,0 +1,317 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:Xbr.Studio" x:Class="Xbr.Studio.StudioWindow" Title="XBR Studio  ·  工业通信工作台"
+        Width="1376" Height="876" MinWidth="1000" MinHeight="665" WindowStartupLocation="CenterScreen" Icon="/Assets/Xbr.ico">
+  <Grid>
+    <Grid x:Name="Shell" ColumnDefinitions="226,*">
+      <Border Background="#101E34">
+        <Grid RowDefinitions="82,42,37,*,60">
+          <StackPanel Orientation="Horizontal" Margin="22,0" Spacing="12" VerticalAlignment="Center">
+            <Border CornerRadius="10" Background="#2667ED" Width="40" Height="40">
+              <Canvas Width="32" Height="32">
+                <Path Fill="White" Data="M2,5 L10,5 L16,12 L22,5 L30,5 L20,16 L30,27 L22,27 L16,20 L10,27 L2,27 L12,16 Z"/>
+                <Path Fill="#6AF4DB" Data="M22,5 L30,5 L20,16 L16,12 Z"/>
+              </Canvas>
+            </Border>
+            <StackPanel Spacing="1">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="XBR" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Studio" FontSize="20" Foreground="#D4E1F8"/>
+              </StackPanel>
+              <TextBlock Text="工业通信工作台" FontSize="11" Foreground="#94A9C5" LetterSpacing="1"/>
+            </StackPanel>
+          </StackPanel>
+          <Border Grid.Row="1" CornerRadius="7" Background="#1D304A" Margin="14,1,14,5">
+            <Grid ColumnDefinitions="30,*,41">
+              <s:Symbol Kind="search" Foreground="#94ABC9" Margin="5,0,0,0"/>
+              <TextBox x:Name="Search" Grid.Column="1" PlaceholderText="搜索驱动" PlaceholderForeground="#A9BCD6" Background="Transparent" BorderThickness="0"
+                       Foreground="#EDF5FF" Padding="1,0" FontSize="13" MaxLength="64"/>
+              <TextBlock Grid.Column="2" Text="Ctrl K" Foreground="#A9BCD6" FontSize="11"/>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="21,2">
+            <TextBlock Text="设备驱动" Foreground="#DAE3F1" FontWeight="SemiBold"/>
+            <TextBlock x:Name="DriverCount" Grid.Column="1" FontSize="12" Foreground="#9BB0D0"/>
+          </Grid>
+          <ScrollViewer x:Name="DriverScroller" Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="DriverList" Margin="12,0,12,14" Spacing="2"/>
+          </ScrollViewer>
+          <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="#293C56" Padding="20,0">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+              <s:Symbol Kind="chip" Width="19" Height="19" Foreground="#79B6FF"/>
+              <TextBlock Text="XBR SDK" Grid.Column="1" Foreground="#D4DFF0" FontWeight="SemiBold"/>
+              <TextBlock x:Name="SdkVersion" Grid.Column="2" Foreground="#94AACB" FontSize="11"/>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+      <Grid x:Name="RightPane" Grid.Column="1" RowDefinitions="68,*,34">
+        <Border Background="White" BorderThickness="0,0,0,1" BorderBrush="#DFE6F0" Padding="23,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="13">
+              <TextBlock x:Name="DriverTitle" Text="Modbus TCP" FontSize="21" FontWeight="SemiBold" MaxWidth="290" TextTrimming="CharacterEllipsis"/>
+              <Border x:Name="StateBadge" Background="#EFF3F8" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="#8495AC"/>
+                  <TextBlock x:Name="StateLabel" Text="未连接" FontSize="12" Foreground="#5F7089"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="TargetLabel" Classes="mono caption" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button x:Name="OpenConfig" Classes="quiet" ToolTip.Tip="打开连接和点表  Ctrl+O"><StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol Kind="folder"/><TextBlock x:Name="OpenCaption" Text="打开"/></StackPanel></Button>
+              <Button x:Name="SaveConfig" Classes="quiet" ToolTip.Tip="另存连接和点表  Ctrl+S"><StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol Kind="save"/><TextBlock x:Name="SaveCaption" Text="保存"/></StackPanel></Button>
+              <Border Width="1" Background="#DEE4EE" Height="20" Margin="5,0,9,0"/>
+              <Button x:Name="Demo" Classes="primary" Height="36" ToolTip.Tip="启动全新的本机回环模拟器，不使用现场参数">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <s:Symbol Kind="play" Width="15" Height="15"/>
+                  <TextBlock Text="本机联调"/>
+                  <TextBlock Text="F5" Foreground="#C9DFFF" FontSize="11"/>
+                </StackPanel>
+              </Button>
+              <Button x:Name="Disconnect" Classes="danger" IsVisible="False"><StackPanel Orientation="Horizontal" Spacing="7"><s:Symbol Kind="stop"/><TextBlock Text="断开连接"/></StackPanel></Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Grid x:Name="ContentArea" Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,52,*">
+          <Border x:Name="ConnectionBar" Classes="panel" Padding="17,13,17,15">
+            <Grid ColumnDefinitions="2.4*,1*,1.1*,1.4*,Auto,Auto" ColumnSpacing="12">
+              <Grid x:Name="EndpointEditor" Grid.ColumnSpan="4" ColumnDefinitions="2.4*,1*,1.1*,1.4*" ColumnSpacing="12">
+                <StackPanel Spacing="6">
+                  <TextBlock x:Name="HostCaption" Classes="caption" Text="主机地址"/>
+                  <TextBox x:Name="Host" Classes="mono" MaxLength="255" Text="127.0.0.1"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <TextBlock x:Name="PortCaption" Classes="caption" Text="端口"/>
+                  <TextBox x:Name="Port" Classes="mono" MaxLength="7" Text="502"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="6">
+                  <TextBlock x:Name="StationCaption" Classes="caption" Text="站号"/>
+                  <TextBox x:Name="Station" Classes="mono" MaxLength="3" Text="1"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="6">
+                  <TextBlock Classes="caption" Text="字节序"/>
+                  <ComboBox x:Name="OrderBox"/>
+                </StackPanel>
+              </Grid>
+              <Button x:Name="Settings" Grid.Column="4" VerticalAlignment="Bottom" Padding="10,0" ToolTip.Tip="传输方式、超时及协议参数">
+                <StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol Kind="settings"/><TextBlock x:Name="SettingsCaption" Text="参数"/></StackPanel>
+              </Button>
+              <Button x:Name="Connect" Grid.Column="5" Classes="soft" VerticalAlignment="Bottom">
+                <StackPanel Orientation="Horizontal" Spacing="7"><s:Symbol Kind="plug"/><TextBlock x:Name="ConnectCaption" Text="连接设备"/></StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+          <Border x:Name="ActiveBar" Classes="panel" IsVisible="False" Padding="17,12">
+            <Grid ColumnDefinitions="1.85*,1.25*,1.1*,1.1*,1*" ColumnSpacing="10">
+              <StackPanel Spacing="5">
+                <TextBlock Classes="caption" Text="通信端点"/>
+                <TextBlock Classes="mono" x:Name="ActiveEndpoint" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Classes="caption" Text="传输方式"/>
+                <TextBlock x:Name="ActiveTransport" FontWeight="Medium"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="5">
+                <TextBlock Classes="caption" x:Name="ActiveRouteLabel" Text="设备站号"/>
+                <TextBlock x:Name="ActiveRoute" Classes="mono" FontSize="14"/>
+              </StackPanel>
+              <StackPanel Grid.Column="3" Spacing="5">
+                <TextBlock Classes="caption" Text="字节序"/>
+                <TextBlock x:Name="ActiveOrder" Classes="mono" FontSize="14"/>
+              </StackPanel>
+              <StackPanel Grid.Column="4" Spacing="5">
+                <TextBlock Classes="caption" Text="已采集轮数"/>
+                <TextBlock x:Name="ActiveRounds" Classes="mono" FontSize="14" FontWeight="SemiBold" Text="0"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="2,2,0,6">
+            <StackPanel Orientation="Horizontal" Spacing="22">
+              <Button x:Name="MonitorTab" Classes="tab active"><StackPanel Orientation="Horizontal" Spacing="7"><s:Symbol Kind="wave"/><TextBlock Text="数据监控"/></StackPanel></Button>
+              <Button x:Name="FramesTab" Classes="tab"><StackPanel Orientation="Horizontal" Spacing="7"><s:Symbol Kind="trace"/><TextBlock Text="收发报文"/><TextBlock x:Name="FrameCount" FontSize="11" Text="0"/></StackPanel></Button>
+              <Button x:Name="CodeTab" Classes="tab"><StackPanel Orientation="Horizontal" Spacing="7"><s:Symbol Kind="code"/><TextBlock Text="SDK 示例"/></StackPanel></Button>
+            </StackPanel>
+            <StackPanel x:Name="PollTools" Grid.Column="1" Orientation="Horizontal" Spacing="9">
+              <s:Symbol Kind="clock" Foreground="#7B8AA2"/>
+              <ComboBox x:Name="Period" Width="115" Height="31" MinHeight="30" ToolTip.Tip="采集间隔"/>
+              <Button x:Name="PollButton" Padding="12,0" Height="31">
+                <StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol x:Name="PollIcon" Kind="play"/><TextBlock x:Name="PollLabel" Text="开始采集"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Grid x:Name="MonitorView" Grid.Row="2" RowDefinitions="Auto,1.12*,1*" RowSpacing="12">
+            <Border x:Name="ReadBar" Classes="panel" Padding="16,11,16,12">
+              <Grid ColumnDefinitions="1.5*,1.19*,.75*,Auto,1,1.7*,Auto,Auto" ColumnSpacing="10">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="设备地址" Classes="caption"/>
+                  <TextBox x:Name="Address" Classes="mono" Text="100" MaxLength="96"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5">
+                  <TextBlock Text="类型" Classes="caption"/>
+                  <ComboBox x:Name="TypeBox" MinWidth="82"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="5">
+                  <TextBlock x:Name="CountLabel" Text="数量" Classes="caption"/>
+                  <TextBox x:Name="Quantity" Text="1" MaxLength="3"/>
+                </StackPanel>
+                <Button x:Name="Read" Grid.Column="3" Classes="primary" Content="读取" VerticalAlignment="Bottom" Padding="17,0"/>
+                <Border Grid.Column="4" Background="#E3E8F1" Margin="0,4,0,0"/>
+                <StackPanel Grid.Column="5" Spacing="5">
+                  <TextBlock Text="写入值" Classes="caption"/>
+                  <TextBox x:Name="WriteValue" PlaceholderText="输入数值" MaxLength="4096" Classes="mono"/>
+                </StackPanel>
+                <Button x:Name="Write" Grid.Column="6" Content="写入" VerticalAlignment="Bottom"/>
+                <Button x:Name="AddPoint" Grid.Column="7" Classes="soft" Padding="10,0" VerticalAlignment="Bottom" ToolTip.Tip="把当前地址和类型加入点表">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><s:Symbol Kind="plus"/><TextBlock x:Name="AddCaption" Text="加入点表"/></StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+            <Border Classes="panel" Grid.Row="1">
+              <Grid x:Name="PointGrid" RowDefinitions="44,31,*">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="17,0,10,0" ColumnSpacing="10">
+                  <TextBlock Classes="section" Text="实时点表"/>
+                  <TextBlock x:Name="PointTotal" Classes="caption" Grid.Column="1"/>
+                  <TextBlock x:Name="Readback" Grid.Column="2" Foreground="#1B62D4" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"/>
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5">
+                    <Button x:Name="EditPoint" Classes="quiet" Height="30" ToolTip.Tip="编辑选中的点位"><TextBlock Text="编辑"/></Button>
+                    <Button x:Name="RemovePoint" Classes="quiet" Height="30" ToolTip.Tip="删除选中的点位"><s:Symbol Kind="remove"/></Button>
+                    <Border Width="1" Height="16" Background="#DFE5ED" Margin="3,0"/>
+                    <Button x:Name="ExportCsv" Classes="quiet" Height="30"><StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol Kind="export"/><TextBlock Text="导出 CSV"/></StackPanel></Button>
+                  </StackPanel>
+                </Grid>
+                <Border Grid.Row="1" Background="#F5F7FB" BorderThickness="0,1,0,1" BorderBrush="#EBF0F6">
+                  <Grid Margin="19,0" ColumnDefinitions="1.52*,1.13*,1.05*,1.15*,.95*,1.2*">
+                    <TextBlock Text="点位名称" Classes="caption"/>
+                    <TextBlock Grid.Column="1" Text="地址" Classes="caption"/>
+                    <TextBlock Grid.Column="2" Text="数据类型" Classes="caption"/>
+                    <TextBlock Grid.Column="3" Text="当前值" Classes="caption"/>
+                    <TextBlock Grid.Column="4" Text="质量" Classes="caption"/>
+                    <TextBlock Grid.Column="5" Text="更新时间" Classes="caption"/>
+                  </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" x:Name="PointScroller">
+                  <StackPanel x:Name="PointRows"/>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+            <Border Classes="panel" Grid.Row="2">
+              <Grid RowDefinitions="44,*">
+                <Grid Margin="17,0,14,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
+                  <TextBlock Classes="section" Text="实时趋势"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+                    <Border Width="16" Height="3" Background="#2369EC" CornerRadius="2"/>
+                    <TextBlock x:Name="LegendOne" Classes="caption" MaxWidth="142" TextTrimming="CharacterEllipsis"/>
+                    <Border x:Name="SecondSwatch" Width="16" Height="3" Background="#10A58D" CornerRadius="2" Margin="10,0,0,0"/>
+                    <TextBlock x:Name="LegendTwo" Classes="caption" MaxWidth="142" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="caption" x:Name="SpanLabel" Text="最近 120 次采样"/>
+                    <Button x:Name="ClearTrend" Classes="quiet" ToolTip.Tip="清除当前曲线"><s:Symbol Kind="reset"/></Button>
+                  </StackPanel>
+                </Grid>
+                <s:TrendPlot x:Name="Plot" Grid.Row="1" Margin="12,0,14,8"/>
+                <Border x:Name="ChartEmpty" Grid.Row="1" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="16,7">
+                  <StackPanel Orientation="Horizontal" Spacing="9"><s:Symbol Kind="chart" Foreground="#748AAA"/><TextBlock x:Name="ChartHint" Classes="caption" Text="按 F5 启动本机联调，或连接设备后开始采集"/></StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+          </Grid>
+          <Border Grid.Row="2" x:Name="FrameView" IsVisible="False" Classes="panel">
+            <Grid RowDefinitions="59,*,35">
+              <Grid Margin="16,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                <TextBlock Classes="section" Text="报文跟踪"/>
+                <TextBox Grid.Column="1" x:Name="FrameFilter" PlaceholderText="筛选十六进制或 TX / RX" MaxLength="96" MaxWidth="380" HorizontalAlignment="Left" MinWidth="220"/>
+                <Button Grid.Column="2" x:Name="Freeze" Content="暂停滚动"/>
+                <Button Grid.Column="3" x:Name="CopyFrames" Content="复制"/>
+                <Button Grid.Column="4" x:Name="ClearFrames" Content="清空"/>
+              </Grid>
+              <TextBox x:Name="FrameText" Grid.Row="1" Background="#101E33" Foreground="#D7E9FF" Margin="15,0" BorderThickness="0"
+                       Classes="mono multi" Padding="15" IsReadOnly="True" IsUndoEnabled="False" AcceptsReturn="True" VerticalAlignment="Stretch" VerticalContentAlignment="Top" TextWrapping="Wrap"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+              <TextBlock x:Name="FrameHint" Grid.Row="2" Margin="16,0" Classes="caption" Text="保留最近 500 帧。TX 为发送，RX 为接收。"/>
+            </Grid>
+          </Border>
+          <Border Grid.Row="2" x:Name="CodeView" IsVisible="False" Classes="panel">
+            <Grid RowDefinitions="60,*,42">
+              <Grid Margin="17,0" ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="CodeCaption" Classes="section" Text="C#   ·   Xbr.Sdk"/>
+                <Button Grid.Column="1" x:Name="CopyCode" Classes="soft">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><s:Symbol Kind="copy"/><TextBlock Text="复制示例"/></StackPanel>
+                </Button>
+              </Grid>
+              <TextBox x:Name="CodeText" Classes="mono multi" Grid.Row="1" VerticalAlignment="Stretch" IsUndoEnabled="False" VerticalContentAlignment="Top" Padding="18,15" FontSize="14"
+                       BorderThickness="0" Background="#111F35" Foreground="#D8EBFF" Margin="16,0" IsReadOnly="True" AcceptsReturn="True"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+              <TextBlock x:Name="CodeHelp" Grid.Row="2" Margin="17,0" Classes="caption" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+          </Border>
+        </Grid>
+        <Border Grid.Row="2" Background="#FFFFFF" BorderThickness="0,1,0,0" BorderBrush="#DBE3F0">
+          <Grid Margin="20,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="15">
+            <s:Symbol Kind="wave" x:Name="NoticeSymbol" Foreground="#276CE6"/>
+            <TextBlock x:Name="Notice" Grid.Column="1" Classes="caption" Text="就绪。选择驱动后，按 F5 可在本机试用。" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="TxCount" Grid.Column="2" Classes="caption mono" Text="TX  0"/>
+            <TextBlock x:Name="RxCount" Grid.Column="3" Classes="caption mono" Text="RX  0"/>
+            <TextBlock x:Name="Elapsed" Grid.Column="4" Classes="caption" Text="扫描  —"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border x:Name="Overlay" Background="#730C1B32" IsVisible="False">
+      <Border Classes="panel" Width="505" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24,20,24,22" CornerRadius="14">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="DialogTitle" FontSize="18" FontWeight="SemiBold"/>
+            <Button Grid.Column="1" x:Name="CloseOverlay" Classes="quiet" ToolTip.Tip="取消"><s:Symbol Kind="close"/></Button>
+          </Grid>
+          <StackPanel x:Name="OptionsPanel" Spacing="13" IsVisible="False">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+              <StackPanel Spacing="6"><TextBlock Text="传输方式" Classes="caption"/><ComboBox x:Name="Transport"/></StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="超时 (ms)" Classes="caption"/><TextBox x:Name="TimeoutBox" MaxLength="6"/></StackPanel>
+            </Grid>
+            <Grid x:Name="NodeEditor" ColumnDefinitions="*,*" ColumnSpacing="14">
+              <StackPanel Spacing="6"><TextBlock x:Name="NodeCaption" Classes="caption"/><TextBox x:Name="NodeValue" MaxLength="3"/></StackPanel>
+            </Grid>
+            <StackPanel x:Name="SerialEditor" Spacing="12">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <StackPanel Spacing="6"><TextBlock Text="串口名称" Classes="caption"/><TextBox x:Name="SerialName" MaxLength="128"/></StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="波特率" Classes="caption"/><TextBox x:Name="Baud" MaxLength="7"/></StackPanel>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <StackPanel Spacing="6"><TextBlock Text="数据位" Classes="caption"/><ComboBox x:Name="Bits"/></StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="校验" Classes="caption"/><ComboBox x:Name="ParityBox"/></StackPanel>
+                <StackPanel Grid.Column="2" Spacing="6"><TextBlock Text="停止位" Classes="caption"/><ComboBox x:Name="StopBitsBox"/></StackPanel>
+              </Grid>
+            </StackPanel>
+            <StackPanel x:Name="ModbusEditor" Spacing="5">
+              <CheckBox x:Name="OneBasedBox" Content="地址从 1 开始"/>
+              <CheckBox x:Name="MultipleBox" Content="单个保持寄存器也使用功能码 16 写入"/>
+            </StackPanel>
+            <TextBlock x:Name="SettingHint" Classes="caption" TextWrapping="Wrap"/>
+          </StackPanel>
+          <StackPanel x:Name="PointPanel" IsVisible="False" Spacing="13">
+            <StackPanel Spacing="5"><TextBlock Text="点位名称" Classes="caption"/><TextBox x:Name="PointName" MaxLength="48"/></StackPanel>
+            <Grid ColumnDefinitions="1.5*,1.2*,.8*" ColumnSpacing="12">
+              <StackPanel Spacing="5"><TextBlock Text="设备地址" Classes="caption"/><TextBox x:Name="PointAddress" MaxLength="96"/></StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5"><TextBlock Text="类型" Classes="caption"/><ComboBox x:Name="PointType"/></StackPanel>
+              <StackPanel Grid.Column="2" Spacing="5"><TextBlock Text="数量" Classes="caption"/><TextBox x:Name="PointCount" MaxLength="3"/></StackPanel>
+            </Grid>
+          </StackPanel>
+          <StackPanel x:Name="WarningPanel" IsVisible="False" Spacing="12">
+            <Border Background="#FFF2EA" CornerRadius="8" Padding="14,12">
+              <TextBlock x:Name="WarningTitle" TextWrapping="Wrap" Foreground="#9B4216"/>
+            </Border>
+            <ScrollViewer MaxHeight="248" HorizontalScrollBarVisibility="Disabled">
+              <TextBlock x:Name="WarningInfo" TextWrapping="Wrap" LineHeight="23"/>
+            </ScrollViewer>
+          </StackPanel>
+          <TextBlock x:Name="DialogError" TextWrapping="Wrap" Foreground="#C43B35" IsVisible="False"/>
+          <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+            <Button x:Name="CancelDialog" Content="取消"/>
+            <Button x:Name="ApplyDialog" Classes="primary" Content="确认"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

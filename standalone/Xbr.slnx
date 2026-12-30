@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Xbr.Sdk/Xbr.Sdk.csproj" />
+    <Project Path="src/Xbr.Serial/Xbr.Serial.csproj" />
+    <Project Path="src/Xbr.Cli/Xbr.Cli.csproj" />
+    <Project Path="src/Xbr.Studio/Xbr.Studio.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Xbr.Checks/Xbr.Checks.csproj" />
+    <Project Path="tests/Xbr.Studio.Checks/Xbr.Studio.Checks.csproj" />
+  </Folder>
+</Solution>
