@@ -16,7 +16,7 @@ public partial class MainViewModel
     public bool IsIndustrial => Driver != null;
     public bool IsLsCpu => Driver?.IsLsCpu == true;
     public bool IsMpi => Page.Key == "FormSiemensMPI";
-    public bool CanChangeBindAddress => !IsRedis && !IsKnx && !IsS7Plus && !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
+    public bool CanChangeBindAddress => !IsCipBrowser && !IsRedis && !IsKnx && !IsS7Plus && !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
     [ObservableProperty] private bool mpiHandshake = true;
     public bool ShowRegisterTabs => !IsRedis && !IsKnx && !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
@@ -84,6 +84,7 @@ public partial class MainViewModel
         IsS7 ? "M100   ·   M200.0   ·   DB1.0" :
         IsMc ? "D100   ·   M100   ·   X10   ·   Y10" :
         IsFins ? "D100   ·   D100.0   ·   W100   ·   H100" :
+        IsCipBrowser ? "OUT   ·   TEST.Temperature   ·   TIMER1.PRE" :
         IsCip ? "A1   ·   A1[0]   ·   A5" :
         IsFanuc ? "D1   ·   D10   ·   I1   ·   Q1" :
         IsModbus ? "100   ·   s=2;100   ·   x=4;100   ·   100.0" : Driver?.ExampleAddress(PlcSeries) ?? "";
@@ -117,7 +118,7 @@ public partial class MainViewModel
     [ObservableProperty] private string robotEncoding = "UTF8";
     [ObservableProperty] private int selectedTab;
     [ObservableProperty] private string negotiated = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionSummary), nameof(ConnectionToggleHint))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionSummary), nameof(ConnectionToggleHint), nameof(CipGridHeight))]
     private bool compactConnection;
     public bool CanFoldConnection => IsConnected && HasClientFields && (ShowRegisterTabs || IsKuka || IsKnx || IsRedis);
     public string ConnectionToggleHint => CompactConnection ? "展开连接参数" : "收起连接参数";
@@ -172,6 +173,7 @@ public partial class MainViewModel
             MpiHandshake = MpiHandshake,
             UseStation = UseKeyenceStation,
             CreateTagWithWrite = CreateTagWithWrite,
+            CipRoute = HasCipBrowser && !server ? CipRoute : "",
             ContextCheck = ContextCheck,
             ContextAutoIncrement = ContextAutoIncrement,
             ReaderBlockSize = IsRfid && server ? int.Parse(ReaderBlockSize) : 8,

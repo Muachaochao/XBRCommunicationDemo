@@ -58,6 +58,7 @@ public sealed record PlcOptions
     public bool CreateTagWithWrite { get; init; } = true;
     public bool ContextAutoIncrement { get; init; }
     public int ReaderBlockSize { get; init; } = 8;
+    public string CipRoute { get; init; } = "";
     public bool ContextCheck { get; init; }
     public byte Station { get; init; } = 1;
     public byte Source { get; init; } = 1;
@@ -148,7 +149,9 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
     public bool IsS7 => Form.StartsWith("FormSiemensS", StringComparison.Ordinal);
     public bool IsMc => Form is "FormMelsecRBinary" or "FormMelsecBinary" or "FormMelsecAscii" or "FormKeyenceBinary" or "FormKeyenceAscii" or "FormPanasonicBinary" or "FormMelsecUdp" or "FormMelsecAsciiUdp";
     public bool IsFins => Form is "FormOmron" or "FormOmronUdp";
-    public bool IsCip => Form is "FormAllenBrandlyMicroCip" or "FormkossiCip" or "FormAllenBrandly" or "FormOmronCip" or "FormMelsecCipNet"
+    public bool IsCipBrowser => Form == "FormAllenBrandlyBrowser";
+    public bool HasCipBrowser => IsCipBrowser || Form == "FormAllenBrandly";
+    public bool IsCip => IsCipBrowser || Form is "FormAllenBrandlyMicroCip" or "FormkossiCip" or "FormAllenBrandly" or "FormOmronCip" or "FormMelsecCipNet"
         or "FormOmronConnectedCip" or "FormAllenBrandlyConnectedCip" or "FormInovanceConnectedCip";
     public bool IsDlt => Form.StartsWith("FormDLT", StringComparison.Ordinal);
     public bool IsDlt698 => Form.StartsWith("FormDLT698", StringComparison.Ordinal);
@@ -266,6 +269,13 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
             motor.ActualTimeout = settings.ActualTimeout;
             return motor;
         }
+        MessageRouter? router = null;
+        if (HasCipBrowser && !string.IsNullOrWhiteSpace(options.CipRoute))
+        {
+            if (options.CipRoute.Length > 256) throw new ArgumentException("MessageRouter 最大长度为 256。");
+            try { router = new MessageRouter(options.CipRoute.Trim()); }
+            catch (Exception ex) { throw new ArgumentException("请检查 MessageRouter · " + ex.Message, ex); }
+        }
         var client = clientFactory();
         if (IsDlt)
         {
@@ -301,6 +311,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
                 cip.ContextIdAutoIncrement = options.ContextAutoIncrement;
                 break;
             case AllenBradleyNet cip:
+                if (router != null) cip.MessageRouter = router;
                 cip.Slot = options.Slot;
                 cip.ContextCheck = options.ContextCheck;
                 break;
@@ -384,7 +395,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         if (IsDlt) options.Meter?.Validate();
         if (Form == "FormTurckReaderNet" && options.ReaderBlockSize is < 1 or > 64)
             throw new ArgumentOutOfRangeException(nameof(options.ReaderBlockSize), "每块字节数应为 1 至 64。");
-        var server = serverFactory();
+        var server = HasCipBrowser && options.LoopbackOnly ? new RockwellLabServer() : serverFactory();
         if (server is Df1PipeServer df1) df1.Settings = options;
         if (server is LsCnetServer ls) ls.Station = options.Station;
         if (server is ReaderServer reader) reader.BytesOfBlock = options.ReaderBlockSize;
@@ -527,7 +538,8 @@ public static class PlcDrivers
         new("FormOrientalMotorCip", null, "东方马达 MRC01 / MRCU", "input[48]", 44818, () => new MrcBenchClient(), () => new MrcBenchServer()),
         new("FormSiemensMPI", null, "西门子 MPI · 串口", "M100", 2000, () => new SiemensMPI(), () => new MpiBenchServer(), serial: true),
         new("FormSiemensWebApi", null, "西门子 Web API", SiemensApi.Sample, 443, () => new SiemensWebApi(), () => new SiemensApiBench()),
-        .. DltMeter.Drivers
+        .. DltMeter.Drivers,
+        new("FormAllenBrandlyBrowser", null, "罗克韦尔 CIP Browser", "A1", 44818, () => new AllenBradleyNet(), () => new RockwellLabServer())
     ];
 
     public static int Find(string form) => Array.FindIndex(All, d => d.Form == form || d.ServerForm == form);

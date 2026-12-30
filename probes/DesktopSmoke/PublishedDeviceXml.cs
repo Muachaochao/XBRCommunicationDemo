@@ -53,6 +53,7 @@ internal static partial class Program
                 if (vm.IsModbus || vm.IsRtu || vm.IsNanjingDcs) { vm.Station = "9"; vm.ServerStation = "9"; vm.FormatIndex = 1; vm.AddressZero = false; vm.StringReverse = true; }
                 if (vm.IsModbus) { vm.BatchLength = "64"; vm.Broadcast = "249"; vm.Disable06 = true; vm.StationCheck = false; }
                 if (vm.HasLinkFormat) vm.FrameFormat = vm.FrameFormats[^1];
+                if (vm.IsCipBrowser) { vm.Slot = "5"; vm.CipRoute = "1.0.1.5"; }
                 if (vm.IsS7Classic) { vm.Rack = "1"; vm.Slot = "4"; vm.S7Type = 2; vm.LocalTsap = "0102"; }
                 if (vm.IsMc) { vm.NetworkNumber = "1"; vm.NetworkStation = "3"; vm.TargetIo = "04FE"; }
                 if (vm.IsDf1) { vm.SourceNode = "16"; vm.DestinationNode = "19"; }
@@ -120,12 +121,14 @@ internal static partial class Program
             try
             {
                 vm.Restore(row);
+                if (vm.IsCipBrowser)
+                    Check(vm.CipRoute == "1.0.1.5" && vm.Slot == "5" && vm.SelectedTab == MainViewModel.CipBrowserTab, "CIP Browser XML");
                 if (vm.IsMotor) Check(vm.MotorRunIdle == "26" && vm.MotorRpi == "50" && vm.MotorTimeout == "4" && !vm.MotorHardware, "MRC XML");
                 var copy = vm.Snapshot(row.Id, row.Name);
                 Check(vm.CanQuickStart && !vm.IsConnected && !vm.IsMonitoring && !vm.IsServerRunning, "XML had side effects " + row.Form);
                 var second = FromDeviceXml(ToDeviceXml([copy])).Items.Single();
                 Check(row.Form == second.Form && row.Port == second.Port && row.ServerPort == second.ServerPort &&
-                    row.Plc?.Motor == second.Plc?.Motor && row.Plc?.FrameFormat == second.Plc?.FrameFormat && row.Plc?.Serial == second.Plc?.Serial && row.Modbus?.DataFormat == second.Modbus?.DataFormat &&
+                    row.Plc?.CipRoute == second.Plc?.CipRoute && row.Plc?.Motor == second.Plc?.Motor && row.Plc?.FrameFormat == second.Plc?.FrameFormat && row.Plc?.Serial == second.Plc?.Serial && row.Modbus?.DataFormat == second.Modbus?.DataFormat &&
                     row.Table.Tags.Count == second.Table.Tags.Count && row.Address == second.Address, "XML restore: " + row.Form);
             }
             finally { Await(vm.CloseAsync()); }
@@ -151,6 +154,8 @@ internal static partial class Program
                 if (a.Equals(b, StringComparison.OrdinalIgnoreCase)) continue;
                 errors.Add(key + "=" + a + " vs " + b);
             }
+            if (form == "FormAllenBrandlyBrowser" && (row?.Plc?.Slot != 5 || row.Port != 12402 || row.Host != "127.0.0.1"))
+                errors.Add("CIP browser slot or endpoint");
             if (form == "FormHttpClient" && (row?.Http is not { Https: true, Latin1: true } http ||
                 http.Request.Headers is not [{ Key: "X-Cell", Description: "工位" }, { Enabled: false }] ||
                 http.Request.Fields is not [{ Key: "value", Value: "306" }] || http.Saved is not [{ Path: "/Submit", Method: "POST", Body: "{\"id\":5}", Headers.Length: 2, Fields.Length: 1 }]))

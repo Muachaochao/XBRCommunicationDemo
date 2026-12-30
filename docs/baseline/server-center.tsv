@@ -95,6 +95,7 @@ FormPanasonicBinary	FormPanasonicBinary	TCP	PASS	D100 Int16 write/read 123	PASS
 FormPanasonicMew	FormPanasonicMew	TCP	PASS	DT100 Int16 write/read 123	PASS
 FormAllenBrandlyConnectedCip	FormAllenBrandlyConnectedCip	TCP	PASS	A1 Int16 write/read 123	PASS
 FormAllenBrandlyMicroCip	FormAllenBrandlyMicroCip	TCP	PASS	A1 Int16 write/read 123	PASS
+FormAllenBrandlyBrowser	FormAllenBrandlyBrowser	TCP	PASS	A1 Int16 write/read 123	PASS
 FormAllenBrandlySLC	FormAllenBrandlySLC	TCP	PASS	A9:0 Int16 write/read 123	PASS
 FormAllenBradleyDF1Serial	FormAllenBradleyDF1Serial	TCP	PASS	N7:0 Int16 write/read 123	PASS
 FormYASKAWAMemobusUdpNet	FormYASKAWAMemobusUdpNet	UDP	PASS	100 Int16 write/read 123	PASS

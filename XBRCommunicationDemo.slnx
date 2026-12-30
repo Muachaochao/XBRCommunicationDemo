@@ -17,6 +17,7 @@
     <Project Path="probes/FieldIntegration/FieldIntegration.csproj" />
     <Project Path="probes/LogIntegration/LogIntegration.csproj" />
     <Project Path="probes/MotorIntegration/MotorIntegration.csproj" />
+    <Project Path="probes/CipBrowserIntegration/CipBrowserIntegration.csproj" />
     <Project Path="probes/RedisIntegration/RedisIntegration.csproj" />
     <Project Path="probes/KnxIntegration/KnxIntegration.csproj" />
     <Project Path="probes/SerialPlcIntegration/SerialPlcIntegration.csproj" />

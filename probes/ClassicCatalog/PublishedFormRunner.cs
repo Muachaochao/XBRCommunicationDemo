@@ -42,7 +42,7 @@ internal static partial class PublishedFormRunner
             data = Child<TextBox>(form, "textBox16").Text;
             stop = Child<TextBox>(form, "textBox17").Text;
         }
-        else if (key == "FormSiemensWebApi" || key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
+        else if (key == "FormAllenBrandlyBrowser" || key == "FormSiemensWebApi" || key == "FormDcsNanJingAuto" || key == "FormFanucRobot" || key == "FormEstunTcp" || key == "FormMelsecCipNet")
             port = Child<TextBox>(form, "textBox2").Text;
         else
         {
@@ -136,7 +136,7 @@ internal static partial class PublishedFormRunner
 
     public static int Run(Assembly assembly, int port, int format, string target = "FormModbus", bool display = false, bool timed = false, bool electrical = false, bool preferences = false)
     {
-        if (target is not ("FormRedisClient" or "FormRedisMain" or "FormRedisSubscribe" or "FormRedisCopy" or "FormKnx" or "FormKuka" or "FormKukaTcp" or "FormSiemensWebApi" or "FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
+        if (target is not ("FormAllenBrandlyBrowser" or "FormRedisClient" or "FormRedisMain" or "FormRedisSubscribe" or "FormRedisCopy" or "FormKnx" or "FormKuka" or "FormKukaTcp" or "FormSiemensWebApi" or "FormOrientalMotorCip" or "FormLogNet" or "FormLogRender" or "FormShineInLight" or "FormEcFanMachine" or "FormVibrationSensorClient" or "FormDAM3601" or "FourierTransform" or "FourierFilter" or "FormPid" or "FormHttpClient" or "FormHttpServer" or "FormSecsGem" or "FormSecsHsmsServer" or "FormOpenProtocol" or "FormOpenProtocolServer" or "FormModbus" or "FormKeyenceSR2000" or "FormKeyenceDLEN1" or "FormSickBarCode" or "FormToledoTcpServer") && !DeviceUiStep.Devices.ContainsKey(target))
             throw new ArgumentException("Unknown test form");
         Console.OutputEncoding = new UTF8Encoding(false);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -746,6 +746,7 @@ internal static partial class PublishedFormRunner
         if (target == "FormLogRender") { DriveLogRender(form); return; }
         if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         if (target is "FormRedisClient" or "FormRedisMain" or "FormRedisSubscribe" or "FormRedisCopy") { DriveRedis(form, target, port); return; }
+        if (target == "FormAllenBrandlyBrowser") { DriveCipBrowser(form, port); return; }
         if (target == "FormKnx") { DriveKnx(form, port); return; }
         if (target is "FormKuka" or "FormKukaTcp") { DriveKuka(form, target, port); return; }
         if (target == "FormSiemensWebApi") { DriveSiemensApi(form, port); return; }

@@ -54,7 +54,8 @@ public partial class MainViewModel : ViewModelBase
         if (IsMotor) MotorConnection(value);
         if (IsSiemensApi) ApiSessionChanged(value);
         Browser?.ConnectionChanged();
-        CompactConnection = value && (IsRedis || IsKnx || IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
+        if (!value) CipTags?.Reset();
+        CompactConnection = value && (IsCipBrowser || IsRedis || IsKnx || IsSiemensApi || IsS7Plus || IsKuka || IsLsCpu);
         Kuka?.ConnectionChanged();
         OnPropertyChanged(nameof(CanFoldConnection));
         OnPropertyChanged(nameof(ConnectionSummary));
@@ -65,7 +66,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { Redis?.RefreshState(); Knx?.RefreshState(); Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
+    private void Refresh() { CipTags?.Update(); Redis?.RefreshState(); Knx?.RefreshState(); Browser?.RefreshState(); Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanSubmitWrite)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
     private void Log(string value)
     {
         LastAction = value;
@@ -152,6 +153,7 @@ public partial class MainViewModel : ViewModelBase
         IsConnected = true;
         Status = Redis?.ShortConnection == true ? $"短连接就绪 · {Host}:{Port}" : IsHttp ? $"已启用 HTTP 客户端 · {Host}:{Port}" : IsHyundai ? $"监听中 · {Host}:{Port}" : UsingCom ? $"已连接 · {SerialName} · {BaudRate}" : $"已连接 · {Host}:{Port}";
         Log(Status);
+        if (CipTags != null && (IsCipBrowser || SelectedTab == CipBrowserTab)) await CipTags.RefreshCore();
     }
     [RelayCommand] private Task Disconnect() => Run(DisconnectCore);
     private async Task DisconnectCore()
@@ -205,6 +207,7 @@ public partial class MainViewModel : ViewModelBase
         Utility?.Cancel();
         Terminal?.Cancel();
         Redis?.Cancel();
+        CipTags?.Cancel();
         Refresh();
         await StopSearch();
         if (pending != null) await pending.Task;

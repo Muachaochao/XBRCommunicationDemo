@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.CipBrowserView" x:DataType="vm:CipBrowser">
+  <StackPanel Spacing="7" Margin="0,6,0,4">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <arc:Badge Content="{Binding Mode}" Tone="Info" Size="Small" VerticalAlignment="Center"/>
+      <TextBlock Classes="title" Grid.Column="1" Text="{Binding Location}" ToolTip.Tip="{Binding Location}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      <TextBlock Classes="caption" Grid.Column="2" Text="{Binding CountInfo}" VerticalAlignment="Center"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+      <TextBox x:Name="CipRegex" Text="{Binding Filter}" PlaceholderText="按正则筛选左树，如 ^(TEST|TIMER1)$" IsEnabled="{Binding !Reading}" KeyDown="FilterKeyDown"/>
+      <arc:Button Variant="Secondary" Command="{Binding RefreshCommand}" x:Name="CipRefresh" Grid.Column="1" Size="Medium" IsEnabled="{Binding Ready}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="刷新目录" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Ghost" Command="{Binding ParentFolderCommand}" x:Name="CipParent" Grid.Column="2" Size="Medium" IsEnabled="{Binding CanGoUp}">上一级</arc:Button>
+      <Panel Grid.Column="3">
+        <arc:Button Variant="Primary" Command="{Binding ShowValuesCommand}" x:Name="CipShow" Size="Medium" IsVisible="{Binding !Reading}" IsEnabled="{Binding CanShow}" ToolTip.Tip="读取当前表的标签或整块结构。Values 会读取所有根标签，包含左树未匹配的条目。">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <i:LucideIcon Kind="Database" Size="15" VerticalAlignment="Center"/>
+            <TextBlock Text="显示数值" VerticalAlignment="Center"/>
+          </StackPanel>
+        </arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding CancelCommand}" x:Name="CipCancel" Size="Medium" IsVisible="{Binding Reading}">停止读取</arc:Button>
+      </Panel>
+    </Grid>
+    <Grid Height="{Binding Owner.CipGridHeight}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.2*" MinWidth="140" MaxWidth="370"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="3.6*" MinWidth="378"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="{DynamicResource StudioMuted}" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+        <TreeView x:Name="CipTree" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Roots}" SelectedItem="{Binding Current, Mode=OneWay}" SelectionChanged="SelectBranch" IsEnabled="{Binding Ready}" Padding="3">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem" x:DataType="vm:CipItem">
+              <Setter Property="IsExpanded" Value="{Binding Expanded, Mode=TwoWay}"/>
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="vm:CipItem" ItemsSource="{Binding Children}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{Binding Path}">
+                <i:LucideIcon Kind="{Binding Icon}" Size="14" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </Grid>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+      <Panel Grid.Column="2">
+        <DataGrid x:Name="CipGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+        IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True"
+        FrozenColumnCount="1" DoubleTapped="OpenItem" KeyDown="RowKeyDown" RowHeight="30" IsEnabled="{Binding !Reading}">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:CipItem" Header="序号" Binding="{Binding Number}" Width="56"/>
+            <DataGridTemplateColumn Header="" Width="36">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:CipItem">
+                  <i:LucideIcon Kind="{Binding Icon}" Size="14" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn x:DataType="vm:CipItem" Header="名称" Binding="{Binding Name}" Width="1.5*" MinWidth="120"/>
+            <DataGridTextColumn x:DataType="vm:CipItem" Header="TypeCode" Binding="{Binding Code}" Width="96"/>
+            <DataGridTextColumn x:DataType="vm:CipItem" Header="类型" Binding="{Binding TypeName}" Width="98"/>
+            <DataGridTextColumn x:DataType="vm:CipItem" Header="当前值" Binding="{Binding DisplayValue}" Width="*" MinWidth="99"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="{Binding Empty}" Classes="caption" IsVisible="{Binding !HasRows}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Panel>
+    </Grid>
+    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding ShowPaging}">
+      <arc:Button Size="Small" Variant="Ghost" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrev}">上一页</arc:Button>
+      <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Range}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <arc:Button Size="Small" Variant="Ghost" Grid.Column="2" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}">下一页</arc:Button>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+      <TextBox x:Name="CipPath" IsReadOnly="True" Text="{Binding Path, Mode=OneWay}" ToolTip.Tip="{Binding Path}" PlaceholderText="选择完整标签地址"/>
+      <arc:Button x:Name="CipOpen" Size="Medium" Grid.Column="1" Content="{Binding PrimaryLabel}" IsEnabled="{Binding CanOpen}" Command="{Binding ActivateCommand}"/>
+      <arc:Button Variant="Secondary" Command="{Binding ApplyCommand}" x:Name="CipUse" Size="Medium" Grid.Column="2" IsEnabled="{Binding CanApply}">填入读写</arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding AddPointCommand}" x:Name="CipAdd" Size="Medium" Grid.Column="3" IsEnabled="{Binding CanAdd}">加入点表</arc:Button>
+      <arc:Button x:Name="CipStopMonitor" Size="Medium" Grid.Column="4" Content="停采" Command="{Binding Owner.StopTableCommand}" IsVisible="{Binding Owner.IsMonitoring}"/>
+    </Grid>
+    <Grid ColumnDefinitions="1.35*,*,Auto" ColumnSpacing="7">
+      <SelectableTextBlock Text="{Binding Detail}" Foreground="{DynamicResource StudioAccent}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Detail}"/>
+      <TextBox x:Name="CipInput" Grid.Column="1" Text="{Binding WriteText}" IsEnabled="{Binding CanWrite}" PlaceholderText="单个待写值"/>
+      <arc:Button Variant="Secondary" Command="{Binding WriteCommand}" x:Name="CipWrite" Size="Medium" Grid.Column="2" IsEnabled="{Binding CanWrite}">写入并回读</arc:Button>
+    </Grid>
+    <SelectableTextBlock x:Name="CipFeedback" Classes="caption" Text="{Binding Info}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Info}"/>
+  </StackPanel>
+</UserControl>

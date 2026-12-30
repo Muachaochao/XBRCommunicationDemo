@@ -108,3 +108,4 @@ FormDLT645With1997OverTcp	2000	-	-	-	-	-	PASS
 FormDLT698	2000	-	9600	8	1	Even	PASS
 FormDLT698OverTcp	2000	-	-	-	-	-	PASS
 FormDLT698TcpNet	2000	-	-	-	-	-	PASS
+FormAllenBrandlyBrowser	44818	-	-	-	-	-	PASS
