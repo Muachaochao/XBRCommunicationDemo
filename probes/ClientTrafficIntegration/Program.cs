@@ -286,6 +286,57 @@ await Verify("Journal / drain, UTF-8 text, line boundaries and file failure", as
     Assert(!string.IsNullOrEmpty(fail.Error), "Writer failure not exposed");
 });
 
+await Verify("只读字节查看 · 四种端序与非对齐偏移", () =>
+{
+    byte[] data = [0x00, 1, 2, 3, 4, 5, 6, 7, 8, 0xFF];
+    var bytes = new ByteInspection(data);
+    data[1] = 99;
+    var first = bytes.Page(0); first[1] = 32;
+    Same("01 02 03 04 05 06 07 08", bytes.At(1, 0).Hex);
+    string[] expected = ["0102030405060708", "0201040306050807", "0708050603040102", "0807060504030201"];
+    string[] words = ["01020304", "02010403", "03040102", "04030201"];
+    for (int i = 0; i < 4; i++)
+    {
+        var result = bytes.At(1, i);
+        Same(expected[i], ulong.Parse(result.Unsigned64).ToString("X16"));
+        Same(words[i], uint.Parse(result.Unsigned32).ToString("X8"));
+        Same(i % 2 == 0 ? "258" : "513", result.Unsigned16);
+    }
+    return Task.CompletedTask;
+});
+await Verify("只读字节查看 · IEEE 754、末尾不足、位及文本", () =>
+{
+    var bytes = new ByteInspection(Convert.FromHexString("3F80000040040000000000004142FF"));
+    Same("1", bytes.At(0, 0).Single);
+    Same("2.5", bytes.At(4, 0).Double);
+    Same("-1", bytes.At(14, 0).Signed8);
+    Same("11111111", bytes.At(14, 0).Bits);
+    Same("AB?", bytes.At(12, 0).Text);
+    Same("—", bytes.At(14, 3).Unsigned16);
+    Same("—", bytes.At(12, 0).Signed32);
+    Same("—", bytes.At(8, 0).Double);
+    Same("工控", new ByteInspection(System.Text.Encoding.UTF8.GetBytes("工控")).At(0, 0, "UTF8").Text);
+    var boundary = new ByteInspection(Enumerable.Range(0, 257).Select(n => (byte)n).ToArray());
+    Assert(boundary.Page(0).Length == 128 && boundary.Page(128).Length == 128 && boundary.Page(256).Length == 1, "page sizes");
+    Assert(boundary.Find("7F 80", 1) == 127 && boundary.Find("00", 1) == 256 && boundary.Find("00", 257) == 0 && boundary.Find("11 11", 0) == -1, "find");
+    try { boundary.Find("F", 0); throw new Exception("odd digit accepted"); } catch (FormatException) { }
+    try { bytes.At(15, 0); throw new Exception("out of range"); } catch (ArgumentOutOfRangeException) { }
+    return Task.CompletedTask;
+});
+await Verify("只读字节查看 · Modbus 数据定位与错误帧", () =>
+{
+    foreach (var (hex, tx, index) in new (string, bool, int)[]{
+        ("00010000000701030400010002",false,9), ("000100000006010300000002",true,-1),
+        ("000100000006010600641234",true,10), ("000100000006010600641234",false,10),
+        ("00010000000B0110006400020400010002",true,13), ("000100000006011000640002",false,-1),
+        ("00010000000F011700640002006900020400010002",true,17),
+        ("000100000003018302",false,-1), ("00010000000501030300AA",false,-1),
+        ("00010000000B0110006400090400010002",true,-1),
+        ("00010000000501030211",false,-1), ("not hex",true,-1)
+    }) Assert(ModbusFrameInfo.DataOffset(hex, tx) == index, hex);
+    return Task.CompletedTask;
+});
+
 Directory.CreateDirectory("docs/baseline");
 var report = new { total = checks.Count, passed = failures == 0, failures, checks };
 await File.WriteAllTextAsync("docs/baseline/client-traffic.json", JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));

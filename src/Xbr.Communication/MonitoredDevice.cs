@@ -29,6 +29,7 @@ public abstract class MonitoredDevice
 
     private byte[] batchBuffer = [];
     public int BatchByteCount => batchBuffer.Length;
+    public ByteInspection CaptureBatch() => new(batchBuffer);
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetACP();
     public Task<string> ReadBatchAsync(string address, ushort count, string display, bool reverse = false, int lineCount = -1) => Execute(() =>
     {

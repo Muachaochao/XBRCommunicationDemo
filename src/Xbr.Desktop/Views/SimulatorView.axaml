@@ -206,6 +206,7 @@
               <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding FrameCount}"/>
               <arc:CopyButton Value="{Binding SelectedFrameHex}" Label="复制报文" CopiedLabel="已复制" FailedLabel="复制失败"
                               IsEnabled="{Binding !!SelectedFrameHex.Length}" IsIconOnly="False"/>
+              <arc:Button x:Name="InspectServerBytes" Variant="Secondary" Content="查看字节" Command="{Binding InspectServerFrameCommand}" IsEnabled="{Binding CanInspectServer}"/>
               <arc:Button Variant="Ghost" Content="清空记录" Command="{Binding ClearServerFramesCommand}"/>
             </WrapPanel>
             <TextBlock Text="电表写帧可能包含认证信息，此类记录默认关闭。" Classes="caption" IsVisible="{Binding IsDlt}" TextWrapping="Wrap"/>

@@ -35,7 +35,7 @@ public partial class MainViewModel
     [ObservableProperty] private InitialPoint[] initialPoints = [];
     private int connectionGeneration;
     private int confirmedGeneration;
-    public bool TableOverlay => SheetOpen || InitialReview;
+    public bool TableOverlay => SheetOpen || InitialReview || Inspection != null;
 
     [RelayCommand]
     private void PreviewInitial()

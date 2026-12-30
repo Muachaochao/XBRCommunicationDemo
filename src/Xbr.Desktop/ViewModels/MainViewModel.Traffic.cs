@@ -23,7 +23,7 @@ public partial class MainViewModel
     [ObservableProperty] private ServerPeer[] serverPeers = [];
     [ObservableProperty] private ServerFrame[] serverFrames = [];
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedFrameHex), nameof(SelectedFrameHint))]
+    [NotifyPropertyChangedFor(nameof(SelectedFrameHex), nameof(SelectedFrameHint), nameof(CanInspectServer))]
     private ServerFrame? selectedFrame;
     public string SelectedFrameHex => SelectedFrame?.Hex ?? "";
     public string SelectedFrameHint => SelectedFrame == null ? "选中报文查看十六进制数据" :

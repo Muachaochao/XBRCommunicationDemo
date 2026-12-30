@@ -23,6 +23,8 @@
 
 ![按类型读写](docs/baseline/screenshots/read-by-type.png)
 
+从批量读取、客户端报文或模拟服务端点开[字节查看器](docs/BYTE-INSPECTOR.md)，可以按偏移对照四种字节序、整数、浮点、位和文本。点击[定位数据区](docs/baseline/screenshots/bytes-response-small.png)可跳到 Modbus 有效载荷。
+
 ## 用电子表格编辑点表
 
 选择“数据表”，停止采集后打开“电子表格”，可以从 Excel 粘贴点位、向下填充、撤销，再核对变更。应用点表不会向设备发指令。XML 和 HSL CSV 支持从剪贴板追加，初始值单独预览和确认写入。详见[点表操作与报文对照](docs/POINT-TABLE.md)。

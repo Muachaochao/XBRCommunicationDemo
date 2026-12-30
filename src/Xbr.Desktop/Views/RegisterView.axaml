@@ -265,12 +265,15 @@
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="10" IsEnabled="{Binding CanOperate}">
                 <CheckBox Content="按字反转显示" IsChecked="{Binding BatchReverse}"/>
-                <arc:Button Variant="Primary" Content="批量读取" Command="{Binding ReadBatchCommand}"/>
+                <arc:Button Variant="Primary" x:Name="ReadBatchButton" Content="批量读取" Command="{Binding ReadBatchCommand}"/>
                 <arc:Button Variant="Secondary" Content="重新解析缓存" Command="{Binding RenderBatchCommand}"/>
                 <arc:Button Variant="Secondary" Content="批量写入" IsVisible="{Binding CanWriteBatch}" Command="{Binding WriteBatchCommand}"/>
               </StackPanel>
               <TextBlock Classes="caption" Text="{Binding LengthUnit}"/>
-              <TextBlock Text="{Binding BatchInfo}" Classes="caption"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{Binding BatchInfo}" Classes="caption" VerticalAlignment="Center"/>
+                <arc:Button Grid.Column="1" Variant="Secondary" x:Name="InspectBatchBytes" Command="{Binding InspectBatchCommand}" IsEnabled="{Binding CanInspectBatch}" Content="查看原始字节" ToolTip.Tip="打开上次读取的字节快照，可将偏移加入解析子表"/>
+              </Grid>
               <TextBox Text="{Binding BatchContent}" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" Height="150" SelectionStart="{Binding BatchSelectionStart, Mode=OneWay}" SelectionEnd="{Binding BatchSelectionEnd, Mode=OneWay}"/>
               <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                 <TextBox Text="{Binding BatchSearch}" PlaceholderText="查找文本或正则"/>

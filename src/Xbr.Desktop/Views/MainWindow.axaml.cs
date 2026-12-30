@@ -475,6 +475,12 @@ public partial class MainWindow : Window
     private void KeyShortcut(object? sender, KeyEventArgs e)
     {
         if (QuickOpen.IsOpen || OptionsDrawer.IsOpen || QuitDialog.IsOpen) return;
+        if (Model.ActiveSession?.Inspection is { } info && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            info.BackCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
         if (Model.ActiveSession?.SheetOpen == true && e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) return;
         if (e.KeyModifiers == KeyModifiers.Control)
         {

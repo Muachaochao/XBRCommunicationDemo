@@ -48,6 +48,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsConnectedChanged(bool value)
     {
         connectionGeneration++;
+        if (value) { LastBatchSource = ""; BatchInfo = "未读取"; }
         if (value && IsDelixi) ResetPower();
         if (value && IsDam) ResetTemperatures();
         if (IsMotor) MotorConnection(value);

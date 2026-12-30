@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.ByteInspectorView" x:DataType="vm:ByteInspectorViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.byteHeader">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSubtle}"/>
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell.changed">
+      <Setter Property="Foreground" Value="{DynamicResource StudioAccent}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell:pointerover">
+      <Setter Property="Background" Value="{DynamicResource StudioMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.byteCell.chosen">
+      <Setter Property="Background" Value="#2162C6"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="SelectableTextBlock.numeric">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontFamily" Value="Consolas,monospace"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudioInk}"/>
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource StudioSurface}" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" Margin="10" Padding="15,10" CornerRadius="10">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="字节查看器" FontSize="16" FontWeight="SemiBold"/>
+            <arc:Badge Content="只读快照" Tone="Info" Size="Small"/>
+            <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="228" ToolTip.Tip="{Binding Title}"/>
+          </StackPanel>
+          <TextBlock Classes="caption" Text="{Binding Description}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Description}"/>
+        </StackPanel>
+        <arc:Button x:Name="PayloadOffset" Content="定位数据区" Command="{Binding DataStartCommand}" Grid.Column="1" IsVisible="{Binding HasPayload}" Variant="Secondary" VerticalAlignment="Center"/>
+        <arc:Button Grid.Column="2" x:Name="CloseBytes" Variant="Secondary" Command="{Binding BackCommand}" ToolTip.Tip="返回原页面  Esc" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <i:LucideIcon Kind="ArrowLeft" Size="15" VerticalAlignment="Center"/>
+            <TextBlock Text="返回"/>
+          </StackPanel>
+        </arc:Button>
+      </Grid>
+      <ScrollViewer x:Name="ByteScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="ByteStack" MinWidth="610" Spacing="7" Margin="0,0,8,3">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
+            <arc:Button x:Name="BytePagePrev" Size="Small" Content="上一页" Variant="Secondary" Command="{Binding PreviousCommand}" IsEnabled="{Binding HasPrevious}" ToolTip.Tip="Page Up"/>
+            <TextBlock Grid.Column="1" Text="{Binding PageLabel}" FontFamily="Consolas" VerticalAlignment="Center" MinWidth="105" TextAlignment="Center" MaxWidth="164" TextTrimming="CharacterEllipsis"/>
+            <arc:Button x:Name="BytePageNext" Grid.Column="2" Size="Small" Content="下一页" Variant="Secondary" Command="{Binding NextCommand}" IsEnabled="{Binding HasNext}" ToolTip.Tip="Page Down"/>
+            <TextBox Grid.Column="3" x:Name="FindHex" Text="{Binding Search,Mode=TwoWay}" PlaceholderText="十六进制，如 01 03" MaxLength="384" KeyDown="FindKey"/>
+            <arc:Button Grid.Column="4" x:Name="LocateHex" Variant="Secondary" Command="{Binding FindCommand}" Content="查找下一个"/>
+          </Grid>
+          <views:PacketByteGrid x:Name="PacketGrid" Bytes="{Binding Page}" Start="{Binding Origin}" Offset="{Binding LocalOffset,Mode=TwoWay}" AutomationProperties.Name="字节快照，方向键移动，翻页键换页"/>
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="caption" Text="偏移" VerticalAlignment="Center"/>
+            <arc:NumberField x:Name="BytePosition" Grid.Column="1" Minimum="0" Maximum="{Binding Maximum}" Step="1" Value="{Binding Offset, Mode=TwoWay}" Width="139" MaximumFractionDigits="0" Size="Small"/>
+            <arc:SegmentedControl x:Name="ByteOrder" Grid.Column="2" SelectedIndex="{Binding Order,Mode=TwoWay}" HorizontalAlignment="Left" ToolTip.Tip="{Binding OrderHint}">
+              <arc:SegmentedItem x:Name="Order0" Content="ABCD"/>
+              <arc:SegmentedItem x:Name="Order1" Content="BADC"/>
+              <arc:SegmentedItem x:Name="Order2" Content="CDAB"/>
+              <arc:SegmentedItem x:Name="Order3" Content="DCBA"/>
+            </arc:SegmentedControl>
+            <arc:CopyButton Grid.Column="3" Value="{Binding Sample.Hex}" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" ToolTip.Tip="复制从当前偏移开始的最多 8 字节"/>
+          </Grid>
+          <Border Background="{DynamicResource StudioMuted}" CornerRadius="6" Padding="10,7">
+            <Grid x:Name="DecodedValues" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*" ColumnSpacing="22" RowSpacing="5">
+              <Grid Grid.Row="0" Grid.Column="0" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Int8" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Signed8}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Signed8}"/>
+              </Grid>
+              <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="UInt8" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Unsigned8}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Unsigned8}"/>
+              </Grid>
+              <Grid Grid.Row="1" Grid.Column="0" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Int16" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Signed16}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Signed16}"/>
+              </Grid>
+              <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="UInt16" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Unsigned16}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Unsigned16}"/>
+              </Grid>
+              <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Int32" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Signed32}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Signed32}"/>
+              </Grid>
+              <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="UInt32" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Unsigned32}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Unsigned32}"/>
+              </Grid>
+              <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Int64" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Signed64}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Signed64}"/>
+              </Grid>
+              <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="UInt64" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Unsigned64}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Unsigned64}"/>
+              </Grid>
+              <Grid Grid.Row="4" Grid.Column="0" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Float" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Single}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Single}"/>
+              </Grid>
+              <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="Double" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Double}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sample.Double}"/>
+              </Grid>
+              <Grid Grid.Row="5" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="位 7–0" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Bits}"/>
+              </Grid>
+              <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="62,*" ColumnSpacing="5">
+                <TextBlock Classes="caption" Text="原始值" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Column="1" Classes="numeric" Text="{Binding Sample.Hex}"/>
+              </Grid>
+            </Grid>
+          </Border>
+          <Grid ColumnDefinitions="122,*" ColumnSpacing="12">
+            <ComboBox x:Name="ByteEncoding" ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding,Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+            <SelectableTextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Sample.Text}" FontFamily="Consolas,Microsoft YaHei UI" MaxLines="1" TextTrimming="CharacterEllipsis" ToolTip.Tip="从选中位置按原始顺序预览最多 32 字节，控制字符用中点表示"/>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SelectedLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding OrderHint}" Classes="caption" IsVisible="{Binding !HasStatus}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Status}" Foreground="{DynamicResource StudioAccent}" IsVisible="{Binding HasStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"/>
+        </StackPanel>
+        <ComboBox Grid.Column="1" x:Name="InspectionColumn" ItemsSource="{Binding Columns}" Width="98" SelectedItem="{Binding Column,Mode=TwoWay}" IsVisible="{Binding CanAdd}"/>
+        <arc:Button Grid.Column="2" x:Name="AddOffset" Command="{Binding AddRowCommand}" IsVisible="{Binding CanAdd}" Content="加入解析子表" Variant="Primary" ToolTip.Tip="添加类型和字节偏移，重新解析时采用设备字节序"/>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

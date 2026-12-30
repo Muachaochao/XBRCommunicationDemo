@@ -21,6 +21,24 @@ public static class ModbusFrameInfo
         return Decode(Convert.FromHexString(buffer.ToString()), request);
     }
 
+    // Offer a payload shortcut only when the complete, supported ADU is present.
+    // A quantity or an address echoed by a write response is not register data.
+    public static int DataOffset(string hex, bool request)
+    {
+        if (Describe(hex, request).Length == 0) return -1;
+        var data = Convert.FromHexString(string.Concat(hex.Where(c => !char.IsWhiteSpace(c))));
+        return data[7] switch
+        {
+            1 or 2 when !request && data[8] > 0 => 9,
+            3 or 4 or 23 when !request && data[8] > 0 && data[8] % 2 == 0 => 9,
+            5 or 6 when data.Length == 12 => 10,
+            15 when request && data.Length > 13 && data[12] == (data[10] * 256 + data[11] + 7) / 8 => 13,
+            16 when request && data.Length > 13 && data[12] == (data[10] * 256 + data[11]) * 2 => 13,
+            23 when request && data.Length > 17 && data[16] == (data[14] * 256 + data[15]) * 2 => 17,
+            _ => -1
+        };
+    }
+
     private static string Decode(byte[] frame, bool request)
     {
         int Word(int offset) => BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(offset));

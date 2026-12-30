@@ -389,6 +389,13 @@
       </Grid>
     </Border>
   </Grid>
+  <ContentControl Content="{Binding Inspection}" IsVisible="{Binding !!Inspection}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.ContentTemplate>
+      <DataTemplate x:DataType="vm:ByteInspectorViewModel">
+        <views:ByteInspectorView/>
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
   <ContentControl IsVisible="{Binding SheetOpen}" Content="{Binding PointSheet}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
     <ContentControl.ContentTemplate>
       <DataTemplate x:DataType="vm:PointSheetViewModel">

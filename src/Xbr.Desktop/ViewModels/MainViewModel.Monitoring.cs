@@ -77,7 +77,11 @@ public partial class MainViewModel
     [RelayCommand]
     private Task ReadBatch() => Run(async () =>
     {
-        var start = System.Diagnostics.Stopwatch.StartNew(); BatchContent = await Monitor.ReadBatchAsync(BatchAddress, ushort.Parse(BatchCount), BatchDisplay, BatchReverse, ParseBatchLineCount());
+        string source = BatchAddress;
+        var start = System.Diagnostics.Stopwatch.StartNew();
+        BatchContent = await Monitor.ReadBatchAsync(source, ushort.Parse(BatchCount), BatchDisplay, BatchReverse, ParseBatchLineCount());
+        LastBatchSource = source;
+        OnPropertyChanged(nameof(CanInspectBatch));
         BatchInfo = $"{Monitor.BatchByteCount} 字节 · {start.Elapsed.TotalMilliseconds:F0} ms"; Log("批量读取完成");
         await RefreshBatchAnalysisAsync();
     });
@@ -113,7 +117,7 @@ public partial class MainViewModel
             int index;
             if (BatchSearchRegex)
             {
-                var matches = Regex.Matches(BatchContent, BatchSearch);
+                var matches = Regex.Matches(BatchContent, BatchSearch, RegexOptions.None, TimeSpan.FromMilliseconds(250));
                 if (matches.Count == 0) { batchSearchIndex = 0; BatchSearchInfo = "没有匹配"; return; }
                 if (batchSearchIndex >= matches.Count) { batchSearchIndex = 0; BatchSearchInfo = "已到末尾，再次查找从开头开始"; return; }
                 var match = matches[batchSearchIndex++]; index = match.Index; BatchSelectionStart = index; BatchSelectionEnd = index + match.Length;
@@ -128,6 +132,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) { BatchSearchInfo = ex.Message; batchSearchIndex = 0; }
     }
+    partial void OnBatchContentChanged(string value) { batchSearchIndex = 0; BatchSearchInfo = ""; }
     partial void OnBatchSearchChanged(string value) { batchSearchIndex = 0; BatchSearchInfo = ""; }
     partial void OnBatchSearchRegexChanged(bool value) { batchSearchIndex = 0; BatchSearchInfo = ""; }
     partial void OnCurveWindowMinutesChanged(string value) => RefreshCurve();

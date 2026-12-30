@@ -23,7 +23,7 @@ public partial class MainViewModel
     [ObservableProperty] private string traceCount = "0 / 200";
     [ObservableProperty] private ClientFrame[] traceRows = [];
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TraceContent), nameof(TraceTitle), nameof(CanFillTrace))]
+    [NotifyPropertyChangedFor(nameof(TraceContent), nameof(TraceTitle), nameof(CanFillTrace), nameof(CanInspectTrace))]
     private ClientFrame? selectedTrace;
 
     public string TraceContent => SelectedTrace?.Content ?? "";

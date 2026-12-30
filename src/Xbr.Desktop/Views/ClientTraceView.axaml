@@ -20,11 +20,12 @@ x:Class="Xbr.Desktop.Views.ClientTraceView" x:DataType="vm:MainViewModel">
         <arc:Button Variant="Ghost" Command="{Binding ClearTraceCommand}" x:Name="ClearTrace">清空</arc:Button>
       </StackPanel>
     </Grid>
-    <Grid ColumnDefinitions="124,*,Auto,Auto" ColumnSpacing="9">
+    <Grid ColumnDefinitions="112,*,Auto,Auto,Auto" ColumnSpacing="9">
       <ComboBox ItemsSource="{Binding TraceDirections}" SelectedIndex="{Binding TraceDirection,Mode=TwoWay}" HorizontalAlignment="Stretch" x:Name="TraceDirection"/>
       <TextBox Grid.Column="1" Text="{Binding TraceFilter}" PlaceholderText="搜索时间、内容或功能码" MaxLength="150" x:Name="TraceFilter"/>
       <arc:CopyButton Grid.Column="2" Value="{Binding TraceContent}" Label="复制" CopiedLabel="已复制" FailedLabel="复制失败" IsIconOnly="False" IsEnabled="{Binding !!TraceContent.Length}"/>
-      <arc:Button Variant="Secondary" Command="{Binding FillTraceCommand}" x:Name="FillTrace" Grid.Column="3" IsEnabled="{Binding CanFillTrace}" ToolTip.Tip="仅可填入完整发送帧，不会自动发送。"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/><TextBlock Text="填入发送框" VerticalAlignment="Center"/></StackPanel></arc:Button>
+      <arc:Button Grid.Column="3" x:Name="InspectClientBytes" Command="{Binding InspectClientFrameCommand}" Variant="Secondary" IsEnabled="{Binding CanInspectTrace}" Content="查看字节" ToolTip.Tip="固定当前帧，按偏移分析字节"/>
+      <arc:Button Variant="Secondary" Command="{Binding FillTraceCommand}" x:Name="FillTrace" Grid.Column="4" IsEnabled="{Binding CanFillTrace}" ToolTip.Tip="仅可填入完整发送帧，不会自动发送。"><StackPanel Orientation="Horizontal" Spacing="6"><i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/><TextBlock Text="填入发送框" VerticalAlignment="Center"/></StackPanel></arc:Button>
     </Grid>
     <Panel>
       <DataGrid x:Name="ClientFrameList" ItemsSource="{Binding TraceRows}" SelectedItem="{Binding SelectedTrace,Mode=TwoWay}"

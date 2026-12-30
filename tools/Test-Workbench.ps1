@@ -46,6 +46,7 @@ try {
         Invoke-WorkbenchDotnet ($smoke + '--motor')
 Invoke-WorkbenchDotnet ($smoke + '--mpi')
 Invoke-WorkbenchDotnet ($smoke + '--documents')
+Invoke-WorkbenchDotnet ($smoke + '--bytes')
         Invoke-WorkbenchDotnet ($smoke + '--preferences')
         Invoke-WorkbenchDotnet ($smoke + '--register')
         Invoke-WorkbenchDotnet ($smoke + '--repeat')
