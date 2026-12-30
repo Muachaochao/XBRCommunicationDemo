@@ -92,6 +92,7 @@ public sealed class PlcDriver(string form, string? serverForm, string label, str
         or "FormXinJESerialOverTcp" or "FormDeltaSerialOverTcp" or "FormDeltaSerialAsciiOverTcp" or "FormMegMeetSerialOverTcp"
         or "FormModbusRtu" or "FormModbusAscii" or "FormInovanceSerial" or "FormXinJEXCSerial" or "FormWeConModbusRtu"
         or "FormMegMeetSerial" or "FormInvtModbusRtu" or "FormDeltaDvpSerial" or "FormDeltaDvpSerialAscii";
+    public bool IsS7Plus => Form == "FormSiemensS7Plus";
     public bool IsLsCpu => Form == "FormLsisCpu";
     public bool IsSiemensApi => Form == "FormSiemensWebApi";
     public bool IsMotor => Form == "FormOrientalMotorCip";
@@ -427,6 +428,7 @@ public static class PlcDrivers
         new("FormMelsecBinary", "FormMcServer", "三菱 MC 3E Binary", "D100", 6000, () => new MelsecMcNet(), () => new MelsecMcServer(true)),
         new("FormSiemensS1200", "FormS7Server", "西门子 S7-1200", "M100", 102, () => new SiemensS7Net(SiemensPLCS.S1200), () => new SiemensS7Server()),
         new("FormOmron", "FormOmronServer", "欧姆龙 FINS TCP", "D100", 9600, () => new OmronFinsNet(), () => new OmronFinsServer()),
+        new("FormSiemensS7Plus", null, "西门子 S7-PLUS", S7Training.First, 102, () => new SiemensS7Plus(), () => new S7TrainingServer()),
         new("FormSiemensS1500", null, "西门子 S7-1500", "M100", 102, () => new SiemensS7Net(SiemensPLCS.S1500), () => new SiemensS7Server()),
         new("FormSiemensS300", null, "西门子 S7-300", "M100", 102, () => new SiemensS7Net(SiemensPLCS.S300), () => new SiemensS7Server()),
         new("FormSiemensS400", null, "西门子 S7-400", "M100", 102, () => new SiemensS7Net(SiemensPLCS.S400), () => new SiemensS7Server()),

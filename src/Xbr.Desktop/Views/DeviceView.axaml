@@ -202,6 +202,16 @@
                   </DataTemplate>
                 </views:DeferredPanel.Template>
               </views:DeferredPanel>
+              <views:DeferredPanel IsVisible="{Binding IsS7Plus}">
+                <views:DeferredPanel.Template>
+                  <DataTemplate x:DataType="vm:MainViewModel">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <arc:Badge Content="S7-PLUS" Tone="Info" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap" Text="连接 PLC 后切到 Browser 浏览数据块。F5 使用本机 S7-1200 回环练习符号读写，不提供 S7-PLUS 模拟报文。" VerticalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </views:DeferredPanel.Template>
+              </views:DeferredPanel>
               <views:DeferredPanel IsVisible="{Binding IsLsCpu}">
                 <views:DeferredPanel.Template>
                   <DataTemplate x:DataType="vm:MainViewModel">
@@ -347,6 +357,21 @@
                           <TextBox Text="{Binding TargetIo}"/>
                         </StackPanel>
                         <CheckBox Content="允许按位写字寄存器" IsChecked="{Binding BitToWord}"/>
+                      </WrapPanel>
+                      <WrapPanel Classes="fields" IsVisible="{Binding IsS7Plus}">
+                        <StackPanel Spacing="4" Width="82">
+                          <TextBlock Text="机架号" Classes="caption"/>
+                          <TextBox Text="{Binding Rack}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="82">
+                          <TextBlock Text="槽号" Classes="caption"/>
+                          <TextBox Text="{Binding Slot}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="144">
+                          <TextBlock Text="本地 TSAP · HEX" Classes="caption"/>
+                          <TextBox Text="{Binding LocalTsap}" PlaceholderText="留空"/>
+                        </StackPanel>
+                        <TextBlock Text="与原版一致，这三项只保存到配置。" Classes="caption" VerticalAlignment="Center"/>
                       </WrapPanel>
                       <WrapPanel Classes="fields" IsVisible="{Binding IsS7Classic}">
                         <StackPanel Spacing="4" Width="80">

@@ -112,6 +112,7 @@ public abstract class MonitoredDevice
         RequireValueWrite();
         tag.Validate(); var c = ActiveClient ?? throw new InvalidOperationException("请先连接设备。");
         LsCpuBenchClient.RequireInt16(c, tag.DataTypeCode);
+        S7Training.ValidateType(c, tag.Address, tag.DataTypeCode);
         var culture = CultureInfo.InvariantCulture; var array = hslTable ? tag.Length >= 0 : tag.Length > 0;
         if(hslTable && tag.DataTypeCode=="ulong")
             throw new NotSupportedException("HSL 13.0.4 点表不支持写入 ulong，可使用读写页。");
@@ -176,6 +177,7 @@ public abstract class MonitoredDevice
         var address = PrepareRead(tag.Address);
         var c = ActiveClient!;
         LsCpuBenchClient.RequireInt16(c, tag.DataTypeCode);
+        S7Training.ValidateType(c, tag.Address, tag.DataTypeCode);
         var len = tag.Length;
         // For simultaneous Modbus sessions avoid blocking the same ThreadPool
         // that completes network I/O. Other drivers may implement only sync reads.

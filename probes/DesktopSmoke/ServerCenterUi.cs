@@ -298,6 +298,16 @@ internal static partial class Program
         Execute(client.ReadCommand);
         Check(!client.HasError && double.TryParse(client.Result, out var value) && Math.Abs(value - 123.0) < 0.001,
             client.Address + " read: " + client.Result + " " + client.LastAction);
+        if (client.IsS7Plus)
+        {
+            var browser = client.Browser!;
+            Check(browser.Mode.Contains("S7-1200"), "S7-PLUS practice not labeled");
+            Execute(browser.BrowseCommand);
+            Execute(browser.OpenEntryCommand);
+            Execute(browser.ReadPageCommand);
+            Check(browser.Entries.Length == 7 && browser.Entries[0].Value == "123", "S7 practice Browser");
+            return "S7-1200 practice only: typed write/read 123 + browse DB1";
+        }
         return $"{client.Address} {client.DataType} write/read 123";
     }
 

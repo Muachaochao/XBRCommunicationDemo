@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.S7BrowserView" x:DataType="vm:S7Browser">
+  <StackPanel Spacing="7" Margin="0,6,0,4">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <arc:Badge x:Name="BrowserMode" Content="{Binding Mode}" Tone="Info" Size="Small" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Connection}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Connection}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Range}" VerticalAlignment="Center"/>
+    </Grid>
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto,64,Auto" ColumnSpacing="6">
+      <arc:Button Variant="Primary" Command="{Binding BrowseCommand}" x:Name="BrowseBlocks" Size="Medium" IsEnabled="{Binding Ready}" >
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="Database" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="浏览 DB" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding ParentFolderCommand}" x:Name="ParentBranch" Size="Medium" IsEnabled="{Binding CanGoUp}" Grid.Column="1">上一级</arc:Button>
+      <TextBox x:Name="SymbolFilter" Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="筛选本页" Grid.Column="2" MinWidth="76"/>
+      <arc:Button Variant="Secondary" Command="{Binding ReadPageCommand}" x:Name="ReadSymbolPage" Size="Medium" IsEnabled="{Binding CanRefresh}" Grid.Column="3">读本页</arc:Button>
+      <TextBox Grid.Column="4" Text="{Binding Period, Mode=TwoWay}" x:Name="SymbolPeriod" IsEnabled="{Binding !Refreshing}" ToolTip.Tip="刷新间隔，单位毫秒" HorizontalContentAlignment="Center"/>
+      <Panel Grid.Column="5">
+        <arc:Button Variant="Secondary" Command="{Binding StartRefreshCommand}" x:Name="StartSymbolRefresh" Size="Medium" IsEnabled="{Binding CanRefresh}" IsVisible="{Binding !Refreshing}" ToolTip.Tip="按上方间隔刷新可见变量，切换页面时停止">自动刷新</arc:Button>
+        <arc:Button Variant="Secondary" Command="{Binding Owner.StopPollingCommand}" x:Name="StopSymbolRefresh" Size="Medium" IsEnabled="{Binding Refreshing}" IsVisible="{Binding Refreshing}">停止刷新</arc:Button>
+      </Panel>
+    </Grid>
+    <Grid Height="{Binding Owner.S7GridHeight}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="128" MaxWidth="366"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="3.8*" MinWidth="451"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="{DynamicResource StudioMuted}" BorderBrush="{DynamicResource StudioRule}" BorderThickness="1" CornerRadius="5" MinWidth="115" ClipToBounds="True">
+        <TreeView x:Name="SymbolTree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Current, Mode=OneWay}" SelectionChanged="SelectBranch" IsEnabled="{Binding Ready}" Padding="3">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem" x:DataType="vm:S7Folder">
+              <Setter Property="IsExpanded" Value="{Binding Expanded, Mode=TwoWay}"/>
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="vm:S7Folder" ItemsSource="{Binding Children}">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+      <Panel Grid.Column="2">
+        <DataGrid x:Name="SymbolGrid" ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True" FrozenColumnCount="1" DoubleTapped="ActivateRow" KeyDown="RowKeyDown" RowHeight="30">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="名称" Binding="{Binding Field.Caption}" Width="108" MinWidth="102"/>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="LID" Binding="{Binding Field.Address}" Width="134" MinWidth="128"/>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="TypeCode" Binding="{Binding Field.Code}" Width="96" MinWidth="92"/>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="类型" Binding="{Binding Field.Description}" Width="109" MinWidth="103"/>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="当前值" Binding="{Binding Value}" Width="*" MinWidth="90"/>
+            <DataGridTextColumn x:DataType="vm:S7Entry" Header="Tag" Binding="{Binding Field.Path}" Width="2*" MinWidth="184"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="{Binding EmptyHint}" Classes="caption" IsVisible="{Binding !HasEntries}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Panel>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5">
+      <TextBlock Text="{Binding Location}" Classes="title" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      <arc:Button Variant="Ghost" Command="{Binding PreviousPageCommand}" x:Name="EarlierSymbols" Size="Medium" IsEnabled="{Binding CanPrevious}" Grid.Column="1">上一页</arc:Button>
+      <arc:Button Variant="Ghost" Command="{Binding NextPageCommand}" x:Name="LaterSymbols" Size="Medium" IsEnabled="{Binding CanNext}" Grid.Column="2">下一页</arc:Button>
+      <arc:Button x:Name="OpenSymbol" Grid.Column="3" Size="Medium" Variant="Primary" Content="{Binding PrimaryLabel}" IsEnabled="{Binding CanSelect}" Command="{Binding OpenEntryCommand}"/>
+      <arc:Button Variant="Secondary" Command="{Binding UseAddressCommand}" x:Name="UseSymbol" Size="Medium" IsEnabled="{Binding CanApply}" Grid.Column="4" ToolTip.Tip="复制数字 LID 和类型到读写页，不发送报文">填入读写</arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding AddToTableCommand}" x:Name="AddSymbol" Size="Medium" IsEnabled="{Binding CanAdd}" Grid.Column="5" ToolTip.Tip="采集停止后可添加标量。已存在时定位到该行。">加入点表</arc:Button>
+      <arc:Button Variant="Secondary" x:Name="StopSymbolTable" Size="Medium" Grid.Column="6" Content="停采" Command="{Binding Owner.StopTableCommand}" IsVisible="{Binding Owner.IsMonitoring}"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto,144,Auto" ColumnSpacing="7">
+      <TextBox x:Name="SymbolName" Text="{Binding VariableName, Mode=TwoWay}" PlaceholderText="输入符号名或选中变量" IsEnabled="{Binding Ready}"/>
+      <arc:Button Variant="Secondary" Command="{Binding ResolveNameCommand}" x:Name="ResolveSymbol" Size="Medium" IsEnabled="{Binding Ready}" Grid.Column="1">转 LID</arc:Button>
+      <TextBox x:Name="SymbolLid" Grid.Column="2" IsReadOnly="True" Text="{Binding Resolved, Mode=OneWay}" PlaceholderText="LID"/>
+      <arc:Button Variant="Secondary" Command="{Binding UsePathCommand}" x:Name="UseSymbolName" Size="Medium" IsEnabled="{Binding CanApplyPath}" Grid.Column="3" ToolTip.Tip="将选中行已验证的 Tag 填入读写页">用符号名</arc:Button>
+    </Grid>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <TextBlock Classes="caption" x:Name="BrowserMessage" Text="{Binding Message}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Message}"/>
+      <SelectableTextBlock Grid.Column="1" x:Name="SelectedSymbolInfo" Text="{Binding Selected.Info}" Foreground="{DynamicResource StudioAccent}" FontSize="12" MaxWidth="310" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Selected.Field.Path}"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

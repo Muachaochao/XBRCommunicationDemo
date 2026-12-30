@@ -2,6 +2,7 @@ Form	Port	Station/Frame/Unit	Baud	Data bits	Stop bits	Parity	Compared with EXE
 FormMelsecBinary	6000	-	-	-	-	-	PASS
 FormSiemensS1200	102	-	-	-	-	-	PASS
 FormOmron	9600	-	-	-	-	-	PASS
+FormSiemensS7Plus	102	-	-	-	-	-	PASS
 FormSiemensS1500	102	-	-	-	-	-	PASS
 FormSiemensS300	102	-	-	-	-	-	PASS
 FormSiemensS400	102	-	-	-	-	-	PASS

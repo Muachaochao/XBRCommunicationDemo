@@ -16,7 +16,7 @@ public partial class MainViewModel
     public bool IsIndustrial => Driver != null;
     public bool IsLsCpu => Driver?.IsLsCpu == true;
     public bool IsMpi => Page.Key == "FormSiemensMPI";
-    public bool CanChangeBindAddress => !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
+    public bool CanChangeBindAddress => !IsS7Plus && !IsLsCpu && !IsMpi && !IsMotor && !IsSiemensApi;
     [ObservableProperty] private bool mpiHandshake = true;
     public bool ShowRegisterTabs => !IsField && !IsHttp && !IsSecs && !IsOpenProtocol && !IsReceiver && !IsReader && !IsRobot && !IsCnc && !IsMessaging && !IsIec && !IsUtility && !IsTerminal;
     public bool IsModbus => !IsIndustrial && ShowRegisterTabs && !IsFreedom && !IsCjt;
@@ -47,8 +47,9 @@ public partial class MainViewModel
     public bool IsRkc => Driver?.IsRkc == true;
     public bool CanChooseSlot => IsCip && !Page.Key.Contains("ConnectedCip", StringComparison.Ordinal);
     public bool IsMc => Driver?.IsMc == true;
+    public bool IsS7Plus => Driver?.IsS7Plus == true;
     public bool IsS7 => Driver?.IsS7 == true;
-    public bool IsS7Classic => IsS7 && Driver!.Form is not ("FormSiemensS200" or "FormSiemensS200Smart");
+    public bool IsS7Classic => IsS7 && !IsS7Plus && Driver!.Form is not ("FormSiemensS200" or "FormSiemensS200Smart");
     public bool IsS7Micro => Driver?.Form == "FormSiemensS200";
     public bool IsFins => Driver?.IsFins == true;
     public bool IsFx => Driver?.Form is "FormMelsecSerialOverTcp" or "FormMelsecSerial";
@@ -79,6 +80,7 @@ public partial class MainViewModel
         _ => RegisterAddressHint
     };
     private string RegisterAddressHint => IsCjt ? "90-1F 当前流量   ·   D1-20 上月结算量   ·   写入仅支持 Hex" : IsFreedom ? "stx=n; 表示跳过响应前 n 字节。写入值必须包含在报文内。" : IsRkc ? "M1 测量值（只读）   ·   S1 设定值   ·   A1 报警设定" :
+        IsS7Plus ? "8A0E0001.A   ·   在 Browser 选择变量或解析符号名" :
         IsS7 ? "M100   ·   M200.0   ·   DB1.0" :
         IsMc ? "D100   ·   M100   ·   X10   ·   Y10" :
         IsFins ? "D100   ·   D100.0   ·   W100   ·   H100" :

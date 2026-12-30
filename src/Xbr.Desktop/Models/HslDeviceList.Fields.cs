@@ -194,7 +194,9 @@ public static partial class HslDeviceList
             Rack = f.Byte("Rack"),
             Slot = f.Byte("Slot", defaults.Slot),
             ConnectionType = type == 0 ? null : type,
-            LocalTsap = f.Word("LocalTSAP", defaults.LocalTsap),
+            LocalTsap = driver.IsS7Plus && f.Value("LocalTSAP") is { Length: > 0 } local
+                ? ushort.Parse(local.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? local[2..] : local, NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+                : f.Word("LocalTSAP", defaults.LocalTsap),
             DestinationTsap = f.Word("XbrDestinationTSAP", defaults.DestinationTsap),
             Pdu = f.Number("Pdu", -1, -1, 65535),
             Unit = f.Byte("UnitNumber"),
@@ -267,7 +269,11 @@ public static partial class HslDeviceList
                 else set("PlcType", Array.IndexOf(driver.SeriesNames, p.Series));
             }
         }
-        if (driver.IsS7)
+        if (driver.IsS7Plus)
+        {
+            set("Rack", p.Rack); set("Slot", p.Slot); set("LocalTSAP", p.LocalTsap?.ToString("X4") ?? "");
+        }
+        else if (driver.IsS7)
         {
             set("Rack", p.Rack); set("Slot", p.Slot); set("ConnectType", p.ConnectionType?.ToString() ?? "");
             set("LocalTSAP", p.LocalTsap?.ToString() ?? ""); set("XbrDestinationTSAP", p.DestinationTsap); set("Pdu", p.Pdu);

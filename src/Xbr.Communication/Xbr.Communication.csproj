@@ -6,6 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="S7PlusIntegration" />
     <Reference Include="HslCommunication" HintPath="$(HslReferenceDirectory)\HslCommunication.dll" />
     <Reference Include="Newtonsoft.Json" HintPath="$(HslReferenceDirectory)\Newtonsoft.Json.dll" />
     <None Include="$(HslReferenceDirectory)\HslCommunicationDemo.exe"

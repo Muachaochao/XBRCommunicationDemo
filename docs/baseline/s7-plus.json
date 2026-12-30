@@ -1,0 +1,93 @@
+{
+  "checks": 103,
+  "hardware": false,
+  "driver": "HSL 13.0.4 SiemensS7Plus",
+  "protocolExercised": "HSL S7-1200 on loopback, synthetic project only",
+  "pathSamples": [
+    "8A0E0001.A",
+    "8A0E0001.15.10",
+    "8A0E0001.15.7.1",
+    "8A0E0001.15.7.1.A"
+  ],
+  "variables": [
+    {
+      "Name": "入口温度",
+      "Path": "'过程数据'.'入口温度'",
+      "Address": "8A0E0001.A",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "出口温度",
+      "Path": "'过程数据'.'出口温度'",
+      "Address": "8A0E0001.E",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "就绪",
+      "Path": "'过程数据'.'就绪'",
+      "Address": "8A0E0001.10",
+      "ValueType": "Bool"
+    },
+    {
+      "Name": "流量",
+      "Path": "'过程数据'.'流量'",
+      "Address": "8A0E0001.12",
+      "ValueType": "Float"
+    },
+    {
+      "Name": "累计件数",
+      "Path": "'过程数据'.'累计件数'",
+      "Address": "8A0E0001.14",
+      "ValueType": "Int32"
+    },
+    {
+      "Name": "采样[0]",
+      "Path": "'过程数据'.'采样'[0]",
+      "Address": "8A0E0001.18.0",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "采样[1]",
+      "Path": "'过程数据'.'采样'[1]",
+      "Address": "8A0E0001.18.1",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "采样[2]",
+      "Path": "'过程数据'.'采样'[2]",
+      "Address": "8A0E0001.18.2",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "采样[3]",
+      "Path": "'过程数据'.'采样'[3]",
+      "Address": "8A0E0001.18.3",
+      "ValueType": "Int16"
+    },
+    {
+      "Name": "工装号",
+      "Path": "'过程数据'.'工位'.'工装号'",
+      "Address": "8A0E0001.20.1",
+      "ValueType": "UInt16"
+    },
+    {
+      "Name": "合格数",
+      "Path": "'过程数据'.'工位'.'合格数'",
+      "Address": "8A0E0001.20.2",
+      "ValueType": "Int32"
+    },
+    {
+      "Name": "功率",
+      "Path": "'能耗'.'功率'",
+      "Address": "8A0E03E8.12",
+      "ValueType": "Float"
+    },
+    {
+      "Name": "累计电量",
+      "Path": "'能耗'.'累计电量'",
+      "Address": "8A0E03E8.16",
+      "ValueType": "Int32"
+    }
+  ],
+  "plusWireComparison": false
+}

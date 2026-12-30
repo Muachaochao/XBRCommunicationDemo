@@ -34,6 +34,7 @@ FormSiemensPPIOverTcp	PASS	PASS	PASS	6	PipeSetting,IP,Port,ConnectTimeOut,Receiv
 FormS7Server	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
 FormSiemensPPIServer	PASS	PASS	-	5	Port,TcpUdpBoth,IpV4V6,LocalIp,Station
 FormFetchWriteServer	PASS	PASS	-	4	Port,TcpUdpBoth,IpV4V6,LocalIp
+FormSiemensS7Plus	PASS	PASS	PASS	8	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Rack,Slot,LocalTSAP
 FormModbus	PASS	PASS	PASS	13	PipeSetting,IP,Port,ConnectTimeOut,ReceiveTimeOut,Station,AddressStartWithZero,DataFormat,StringReverse,BroadcastStation,StationCheckMatch,WordReadBatchLength,DisableFunctionCode06
 FormModbusUdp	PASS	PASS	PASS	9	PipeSetting,IP,Port,ReceiveTimeOut,Station,AddressStartWithZero,DataFormat,StringReverse,BroadcastStation
 FormModbusRtu	PASS	PASS	PASS	17	PipeSetting,ComPort,BaudRate,DataBit,StopBit,Parity,PipeSleepTime,RtsEnable,DtrEnable,ReceiveTimeOut,IsClearCacheBeforeRead,Station,AddressStartWithZero,DataFormat,StringReverse,CRC16,StationCheckMacth

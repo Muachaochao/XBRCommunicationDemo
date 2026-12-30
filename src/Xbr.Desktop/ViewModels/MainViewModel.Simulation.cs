@@ -100,7 +100,7 @@ public partial class MainViewModel
             DataType = "Int16";
             if (IsLsCpu) { Types = ["Int16"]; LocalType = "Int16"; BatchCount = "2"; }
             if (IsRkc) { Types = ["Double"]; LocalType = DataType = "Double"; }
-            if (IsS7) Types = [.. Types, "S7 STRING"];
+            if (IsS7 && !IsS7Plus) Types = [.. Types, "S7 STRING"];
             RawHex = "";
         }
         else
@@ -129,6 +129,14 @@ public partial class MainViewModel
             if (IsDlt698) WriteValue = LocalValue = "[222,223,224]";
             foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
             if (page.IsServer) SelectedTab = ServerTab;
+            return;
+        }
+        if (IsS7Plus)
+        {
+            Browser = new(this, industrial);
+            BatchCount = "2";
+            LocalType = "Int16";
+            SetS7Samples();
             return;
         }
         if (IsLsCpu)
@@ -363,6 +371,7 @@ public partial class MainViewModel
                 SimulationRows.Clear();
                 foreach (var sample in MeterSamples()) SimulationRows.Add(sample);
             }
+            else if (IsS7Plus) SetS7Samples();
             else if (IsLsCpu) SetLsSamples();
             else if (IsMotor)
             {
@@ -451,6 +460,11 @@ public partial class MainViewModel
                     await ReadCarrier(true);
                     SelectedTab = 14;
                 }
+                else if (Browser != null)
+                {
+                    await Browser.LoadPracticeAsync();
+                    SelectedTab = S7BrowserTab;
+                }
                 else if (IsSiemensApi)
                 {
                     UseApiExamples();
@@ -474,7 +488,7 @@ public partial class MainViewModel
     private void AddSimulationRow()
     {
         if (IsSimulating) return;
-        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsDlt ? LocalAddress : IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * SimulationStride) };
+        var row = new SimulationRow { Name = $"点位{SimulationRows.Count + 1}", Address = IsS7Plus ? S7Training.SampleAddress(SimulationRows.Count) : IsDlt ? LocalAddress : IsRkc ? "S1" : NextAddress(InitialAddress, SimulationRows.Count * SimulationStride) };
         SimulationRows.Add(row); SelectedSimulationRow = row;
     }
     [RelayCommand] private void RemoveSimulationRow() { if (!IsSimulating && SelectedSimulationRow is not null) SimulationRows.Remove(SelectedSimulationRow); }

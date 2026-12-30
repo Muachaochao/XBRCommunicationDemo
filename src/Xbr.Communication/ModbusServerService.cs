@@ -85,6 +85,7 @@ public sealed class ModbusServerService
     {
         if (server is not null) throw new InvalidOperationException("服务端已启动。");
         if (driver.Form == "FormSiemensMPI" && !options.LoopbackOnly) throw new InvalidOperationException("MPI 透传模拟只支持本机回环。");
+        if (driver.IsS7Plus && !options.LoopbackOnly) throw new InvalidOperationException("符号练习仅支持本机 S7-1200 回环服务。");
         if (driver.IsLsCpu && !options.LoopbackOnly) throw new InvalidOperationException("LS CPU 透传模拟只支持本机回环。");
         if (driver.IsSiemensApi && !options.LoopbackOnly) throw new InvalidOperationException("Web API 模拟器只支持本机回环。");
         if (driver.IsMotor && !options.LoopbackOnly) throw new InvalidOperationException("MRC 模拟控制器只支持本机回环。");
@@ -97,6 +98,7 @@ public sealed class ModbusServerService
         try
         {
             next.ServerStart(port, !driver.Udp);
+            if (next is S7TrainingServer training) training.Register(port);
             if (next is LsCpuBench ls) ls.Register(port);
             if (next is SiemensApiBench api) api.Register(port);
         }
@@ -130,6 +132,7 @@ public sealed class ModbusServerService
             await StopSimulationCoreAsync();
             if (server is null) return;
             var instance = server;
+            if (instance is S7TrainingServer training) training.Unregister(Port);
             if (instance is LsCpuBench ls) ls.Unregister(Port);
             if (instance is SiemensApiBench api) api.Unregister(Port);
             try { await Task.Run(instance.ServerClose); }

@@ -51,7 +51,9 @@ public sealed partial class IndustrialPlcService : TraceableDevice
             else if (options.Motor?.UseHardware != true)
                 throw new InvalidOperationException("当前为本机联调。连接控制器会持续发送输出，请先核对连接对象和控制器状态。");
         }
-        var next = driver.CreateClient(options);
+        bool symbolsLab = driver.IsS7Plus && S7TrainingServer.IsLocal(host, port);
+        if (symbolsLab) host = "127.0.0.1";
+        var next = symbolsLab ? new S7TrainingClient() : driver.CreateClient(options);
         try
         {
             if (next is HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor and not MrcBenchClient)
@@ -109,6 +111,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
                 udp.Port = port;
             }
             else throw new NotSupportedException(driver.Label);
+            if (driver.IsS7Plus) symbols = new S7Project(next);
             client = next;
         }
         catch { controller = null; Traffic.Detach(); next.Dispose(); throw; }
@@ -118,6 +121,8 @@ public sealed partial class IndustrialPlcService : TraceableDevice
             HslCommunication.Profinet.OrientalMotor.OrientalMotorEipNet motor => $"UDP {motor.CipIoPort} · {motor.RPITime} ms",
             LsCpuBenchClient => "本机透传 · 单字",
             SiemensWebApi web => web.UseHttps ? "HTTPS" : "本机模拟 · HTTP",
+            S7TrainingClient => S7Training.Notice,
+            SiemensS7Plus plus => $"PDU {plus.PDULength} B · 会话 0x{plus.SessionID:X8}",
             SiemensS7Net s => $"PDU {s.PDULength} B",
             OmronFinsNet f => $"SA1 {f.SA1}  ·  DA1 {f.DA1}",
             _ => ""
@@ -158,6 +163,7 @@ public sealed partial class IndustrialPlcService : TraceableDevice
     private void CloseClient()
     {
         var previous = client;
+        symbols = null;
         client = null;
         controller = null;
         try

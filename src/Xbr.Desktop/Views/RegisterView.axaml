@@ -966,5 +966,14 @@
         </views:DeferredPanel.Template>
       </views:DeferredPanel>
     </TabItem>
+    <TabItem x:Name="S7BrowseTab" Header="Browser" IsVisible="{Binding IsS7Plus}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:S7BrowserView DataContext="{Binding Browser}"/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
   </TabControl>
 </UserControl>

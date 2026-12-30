@@ -720,7 +720,7 @@ internal static partial class Program
                     Execute(vm.ReadCommand);
                     Check(!vm.HasError && double.TryParse(vm.Result, out var value) && Math.Abs(value - 123d) < 0.001, vm.LastAction);
                     if (vm.IsSerial) Check(!vm.UsingCom, "Unexpected physical serial port");
-                    operation = $"{(vm.IsSerial ? "Serial protocol over loopback TCP" : vm.IsUdp ? "UDP" : "TCP")} {vm.Address} {vm.DataType} write/read 123 and 2 tags";
+                    operation = $"{(vm.IsS7Plus ? "S7-1200 training project on loopback TCP" : vm.IsSerial ? "Serial protocol over loopback TCP" : vm.IsUdp ? "UDP" : "TCP")} {vm.Address} {vm.DataType} write/read 123 and 2 tags";
                 }
                 Check(!vm.HasError, vm.LastAction);
                 Await(vm.CloseAsync());
@@ -799,6 +799,7 @@ internal static partial class Program
             if (args.Contains("--documents")) { CheckDocumentLayout(shell); return 0; }
             if (args.Contains("--recent")) { CheckRecentWrites(shell, store); return 0; }
             if (args.Contains("--render-profile")) { CheckRenderProfile(shell, args.Contains("--baseline")); return 0; }
+            if (args.Contains("--s7-plus")) { CheckS7Plus(shell); return 0; }
             if (args.Contains("--ls-cpu")) { CheckLsCpu(shell); return 0; }
             if (args.Contains("--mpi")) { CheckMpi(shell); return 0; }
             if (args.Contains("--siemens-api")) { CheckSiemensApi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }

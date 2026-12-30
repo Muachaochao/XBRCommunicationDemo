@@ -13,6 +13,7 @@ internal static class DeviceValues
     public static string Read(IReadWriteNet device, string address, string type, ushort count, string? encoding = null)
     {
         LsCpuBenchClient.RequireInt16(device, type);
+        S7Training.ValidateType(device, address, type);
         if (count == 0) throw new ArgumentException("长度必须大于零。");
         return type switch
         {
@@ -40,6 +41,7 @@ internal static class DeviceValues
     public static void Write(IReadWriteNet device, string address, string type, string text, string? encoding = null)
     {
         LsCpuBenchClient.RequireInt16(device, type);
+        S7Training.ValidateType(device, address, type);
         if (type != "Double" && DltMeter.Handles(device)) DltMeter.RequireNumeric();
         var value = ParseWriteValue(type, text);
         if (DltMeter.Handles(device))

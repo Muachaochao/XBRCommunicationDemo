@@ -35,7 +35,7 @@ Siemens Plc [西门子]	FormSiemensMPI	MPI	Avalonia	PASS Serial protocol over lo
 Siemens Plc [西门子]	FormS7Server	S7 Virtual Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormSiemensPPIServer	S7 PPI Server	Avalonia	PASS TCP V100 Int16 write/read 123 and 2 tags
 Siemens Plc [西门子]	FormFetchWriteServer	Fetch Write Server	Avalonia	PASS TCP M100 Int16 write/read 123 and 2 tags
-Siemens Plc [西门子]	FormSiemensS7Plus	S7-PLUS	Classic	See ClassicCatalog
+Siemens Plc [西门子]	FormSiemensS7Plus	S7-PLUS	Avalonia	PASS S7-1200 training project on loopback TCP 8A0E0001.A Int16 write/read 123 and 2 tags
 Modbus	FormModbus	Modbus Tcp	Avalonia	PASS TCP 100 Int16 write/read 123 and 2 tags
 Modbus	FormModbusUdp	Modbus Udp	Avalonia	PASS UDP 100 Int16 write/read 123 and 2 tags
 Modbus	FormModbusRtu	Modbus Rtu	Avalonia	PASS Serial protocol over loopback TCP 100 Int16 write/read 123 and 2 tags
