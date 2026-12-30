@@ -78,6 +78,7 @@
 | [西门子 Web API](docs/SIEMENS-API.md) | 多变量读取、原始字节、时间与 CPU 状态、[小窗口联调](docs/baseline/screenshots/siemens-api-small.png)，回环测试不使用现场登录信息 |
 | [西门子 MPI](docs/SIEMENS-MPI.md) | 实验性回环、握手、块号与位读、拆包和确认帧、[双实例报文](docs/baseline/screenshots/mpi-frames.png) |
 | [东方马达 MRC01 / MRCU](docs/ORIENTAL-MOTOR.md) | 本机 TCP 和 UDP 周期通信、两区读写、77 条地址示例、[F11 字节检查](docs/baseline/screenshots/motor-focus.png) |
+| [KUKA](docs/KUKA.md) | [七项运行概览](docs/baseline/screenshots/kuka-overview-small.png)、25 项可检索地址、坐标解析、单写与写后回读、会话、代码和本机演练 |
 | [机器人](docs/baseline/screenshots/efort.png) | 原版机器人分组 13 个入口，含 ABB、FANUC、KUKA、安川、雅马哈、埃斯顿、EFORT 新旧版与现代 UDP |
 | [FANUC 0i 数控](docs/baseline/screenshots/cnc-editor.png) | 查询、45 个示例节点、编辑、XML 导入导出、20 项自检 |
 | [消息通信](docs/baseline/screenshots/mqtt-client.png) | MQTT 发布订阅、保留消息、同步通信，WebSocket 文本、二进制、广播与问答 |

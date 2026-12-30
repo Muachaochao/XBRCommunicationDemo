@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.KukaOverview" x:DataType="vm:KukaPanel">
+  <StackPanel Margin="0,10" Spacing="10">
+    <Grid ColumnDefinitions="Auto,76,*,Auto,Auto" ColumnSpacing="8">
+      <TextBlock VerticalAlignment="Center" Classes="caption" Text="间隔 / ms"/>
+      <TextBox Grid.Column="1" x:Name="KukaPeriod" Text="{Binding Owner.Interval,Mode=TwoWay}" IsReadOnly="{Binding Owner.IsPolling}"/>
+      <TextBlock Grid.Column="2" Text="{Binding Clock}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Clock}" MaxLines="1"/>
+      <arc:Button Variant="Secondary" Command="{Binding Owner.RefreshKukaStatusCommand}" x:Name="KukaSnapshot" Grid.Column="3" IsEnabled="{Binding Owner.CanOperate}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="RefreshCw" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="读取概览" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Primary" Command="{Binding Owner.StartRobotRefreshCommand}" x:Name="KukaPlay" Grid.Column="4" IsEnabled="{Binding Owner.CanOperate}" IsVisible="{Binding !Owner.IsPolling}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="Play" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="连续刷新" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+      <arc:Button Variant="Secondary" Command="{Binding Owner.StopPollingCommand}" x:Name="KukaStop" Grid.Column="4" IsVisible="{Binding Owner.IsPolling}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="Square" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="停止刷新" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+    </Grid>
+    <Border Background="{DynamicResource StudioMuted}" CornerRadius="8" Padding="20" x:Name="KukaWaiting" IsVisible="{Binding !HasOverview}">
+      <StackPanel Spacing="6">
+        <TextBlock FontWeight="SemiBold" Text="运行概览 · 7 项只读变量"/>
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="连接后点读取概览，查看控制器模式、程序与点动倍率、工具、输出位及坐标。连续刷新按设置的间隔循环读取。"/>
+      </StackPanel>
+    </Border>
+    <ContentControl HorizontalContentAlignment="Stretch" Content="{Binding Overview}" IsVisible="{Binding HasOverview}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:KukaReading">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,*,1.65*" ColumnSpacing="12">
+              <arc:Gauge x:Name="KukaProgramRatio" Value="{Binding ProgramPercent}" Minimum="0" Maximum="100" Label="程序倍率" Height="172" Width="146"/>
+              <arc:Gauge Grid.Column="1" Value="{Binding JogPercent}" Minimum="0" Maximum="100" Label="点动倍率" Height="172" Width="146"/>
+              <StackPanel Grid.Column="2" Spacing="7" VerticalAlignment="Center">
+                <Border Padding="10,6" Background="{DynamicResource StudioMuted}" CornerRadius="6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="运行模式" VerticalAlignment="Center" Classes="caption"/>
+                    <TextBlock Text="{Binding Operation}" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"/>
+                  </Grid>
+                </Border>
+                <Border Padding="10,6" Background="{DynamicResource StudioMuted}" CornerRadius="6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="当前工具" VerticalAlignment="Center" Classes="caption"/>
+                    <TextBlock Text="{Binding Tool}" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"/>
+                  </Grid>
+                </Border>
+                <Border Padding="10,6" Background="{DynamicResource StudioMuted}" CornerRadius="6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="数字输出 1" VerticalAlignment="Center" Classes="caption"/>
+                    <TextBlock Text="{Binding Output}" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"/>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <TextBlock x:Name="KukaAxesHeading" Text="关节位置" FontWeight="SemiBold"/>
+              <TextBlock Grid.Column="1" Text="$AXIS_ACT" Classes="caption"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Axes}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="com:KukaField">
+                  <Border CornerRadius="6" Padding="9,7" Margin="0,0,5,0" Background="{DynamicResource StudioMuted}">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" Classes="caption" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Unit}" Grid.Column="1" Classes="caption"/>
+                      </Grid>
+                      <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}" Foreground="{DynamicResource StudioAccent}"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <TextBlock Text="末端位姿" FontWeight="SemiBold"/>
+              <TextBlock Grid.Column="1" Text="$POS_ACT" Classes="caption"/>
+            </Grid>
+            <ItemsControl x:Name="KukaPositions" ItemsSource="{Binding Position}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="com:KukaField">
+                  <Border CornerRadius="6" Padding="9,7" Margin="0,0,5,0" Background="{DynamicResource StudioMuted}">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" Classes="caption" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Unit}" Grid.Column="1" Classes="caption"/>
+                      </Grid>
+                      <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}" Foreground="{DynamicResource StudioInk}"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+  </StackPanel>
+</UserControl>

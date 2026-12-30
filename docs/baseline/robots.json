@@ -1,14 +1,10 @@
 {
   "passed": true,
-  "total": 102,
+  "total": 142,
   "failures": 0,
   "reports": [
     {
       "name": "KukaProxy loopback",
-      "passed": true
-    },
-    {
-      "name": "KukaProxy $MODE_OP",
       "passed": true
     },
     {
@@ -24,11 +20,15 @@
       "passed": true
     },
     {
-      "name": "KukaProxy $POS_ACT",
+      "name": "KukaProxy $AUT",
       "passed": true
     },
     {
-      "name": "KukaProxy $ACT_TOOL",
+      "name": "KukaProxy $AXIS_INT",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $MODE_OP",
       "passed": true
     },
     {
@@ -36,7 +36,87 @@
       "passed": true
     },
     {
+      "name": "KukaProxy $ACC_C",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $ACT_TOOL",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $COSYS",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $COUNT_I[32]",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $PHGINFO",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $POS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $POS_FOR",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $PRO_IP.NAME[32]",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $PRO_IP.SNR_C",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $PRO_START",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $ROBROOT",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $ROBTRAFO",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $TIME_POS[1]",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $TOOL.A",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $KR_SERIALNO",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $MODEL_NAME",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy $JUS_TOOL_NO",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy tool_data[1]",
+      "passed": true
+    },
+    {
       "name": "KukaProxy R1",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy KUKA positions and axis names",
+      "passed": true
+    },
+    {
+      "name": "KukaProxy KRL components and order",
       "passed": true
     },
     {
@@ -68,11 +148,11 @@
       "passed": true
     },
     {
-      "name": "KukaTcp $POS_ACT",
+      "name": "KukaTcp $AUT",
       "passed": true
     },
     {
-      "name": "KukaTcp $ACT_TOOL",
+      "name": "KukaTcp $AXIS_INT",
       "passed": true
     },
     {
@@ -80,7 +160,87 @@
       "passed": true
     },
     {
+      "name": "KukaTcp $ACC_C",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $ACT_TOOL",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $COSYS",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $COUNT_I[32]",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $PHGINFO",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $POS_ACT",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $POS_FOR",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $PRO_IP.NAME[32]",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $PRO_IP.SNR_C",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $PRO_START",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $ROBROOT",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $ROBTRAFO",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $TIME_POS[1]",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $TOOL.A",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $KR_SERIALNO",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $MODEL_NAME",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp $JUS_TOOL_NO",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp tool_data[1]",
+      "passed": true
+    },
+    {
       "name": "KukaTcp R1",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp KUKA positions and axis names",
+      "passed": true
+    },
+    {
+      "name": "KukaTcp KRL components and order",
       "passed": true
     },
     {

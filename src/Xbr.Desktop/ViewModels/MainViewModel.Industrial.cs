@@ -115,7 +115,7 @@ public partial class MainViewModel
     [ObservableProperty] private string negotiated = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionSummary), nameof(ConnectionToggleHint))]
     private bool compactConnection;
-    public bool CanFoldConnection => IsConnected && HasClientFields && ShowRegisterTabs;
+    public bool CanFoldConnection => IsConnected && HasClientFields && (ShowRegisterTabs || IsKuka);
     public string ConnectionToggleHint => CompactConnection ? "展开连接参数" : "收起连接参数";
     public string ConnectionSummary => CompactConnection
         ? (UsingCom ? $"{SerialName} · {BaudRate}" : $"{Host}:{Port}") + (Negotiated.Length == 0 ? "" : Environment.NewLine + Negotiated)

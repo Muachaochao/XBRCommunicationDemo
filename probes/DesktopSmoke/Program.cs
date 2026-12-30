@@ -103,7 +103,9 @@ internal static partial class Program
             var vm = new MainViewModel(entry);
             if (vm.ShowRegisterTabs && !vm.IsFanuc) Check(vm.HasExamples && vm.AddressResults.Length > 0, "Address examples missing for " + entry.Key);
             Check(vm.CanEditConnection && !vm.CanOperate, $"Disconnected state: {entry.Key}");
-            Check(vm.SelectedTab == (entry.IsServer ? MainViewModel.ServerTab : 0), $"Wrong initial tab: {entry.Key}");
+            int initial = entry.IsServer ? MainViewModel.ServerTab :
+                entry.Key == "FormSiemensWebApi" ? MainViewModel.SiemensApiTab : 0;
+            Check(vm.SelectedTab == initial, $"Wrong initial tab: {entry.Key}");
             Await(vm.CloseAsync());
         }
         Console.WriteLine($"Catalog: {shell.FamilyCount} groups, {shell.PageCount} pages, {shell.NativeCount} native sessions, all icons decoded.");
@@ -357,7 +359,8 @@ internal static partial class Program
         Capture("abb");
         var kuka = window.OpenDevice("FormKuka");
         Await(kuka.StartDemoAsync());
-        Check(kuka.Result == "#T1", "KUKA variable read failed: " + kuka.LastAction);
+        Check(kuka.Result == "60" && kuka.Address == "$OV_PRO", "KUKA variable read failed: " + kuka.LastAction);
+        kuka.WriteVariable = "R1";
         kuka.RobotValue = "456";
         Execute(kuka.WriteRobotCommand);
         Check(kuka.Result == "456", "KUKA variable write failed");
@@ -795,6 +798,7 @@ internal static partial class Program
             if (args.Contains("--documents")) { CheckDocumentLayout(shell); return 0; }
             if (args.Contains("--mpi")) { CheckMpi(shell); return 0; }
             if (args.Contains("--siemens-api")) { CheckSiemensApi(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
+            if (args.Contains("--kuka")) { CheckKuka(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--motor")) { CheckMotor(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--log-net")) { CheckLogWorkshop(shell, args.Contains("--classic-io"), args.Contains("--baseline")); return 0; }
             if (args.Contains("--activity")) { if (args.Contains("--classic-io")) CheckInstalledJournal(args.Contains("--baseline")); CheckActivity(shell, args.Contains("--baseline")); return 0; }

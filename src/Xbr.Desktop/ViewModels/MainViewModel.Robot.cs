@@ -79,6 +79,7 @@ public partial class MainViewModel
             ServerTransportIndex = 1;
             WriteVariable = "I000";
         }
+        if (IsKuka) InitializeKuka();
         Address = RobotRequests[0].Address;
         DataType = "String";
         RobotTab = Page.IsServer ? 1 : 0;
@@ -117,7 +118,7 @@ public partial class MainViewModel
     private async Task ReadRobotCore()
     {
         var key = Address.Trim();
-        Result = await Controller.ReadAsync(key, RobotUnit.Trim());
+        Result = await ReadRobotVariable(key);
         if (Controller.Coordinates is { } data)
         {
             string[] labels = ["X", "Y", "Z", "Rx", "Ry", "Rz"];
@@ -131,7 +132,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void StartRobotRefresh()
     {
-        if (!CanOperate || !IsTelemetry) return;
+        if (!CanOperate || !IsTelemetry && !IsKuka) return;
         if (!int.TryParse(Interval, out var delay) || delay < 50)
         {
             HasError = true;
@@ -152,7 +153,8 @@ public partial class MainViewModel
             while (!token.IsCancellationRequested)
             {
                 var timer = System.Diagnostics.Stopwatch.StartNew();
-                await ReadRobotCore();
+                if (Kuka != null) await Kuka.ReadOverviewAsync(Controller, token);
+                else await ReadRobotCore();
                 Elapsed = $"{timer.Elapsed.TotalMilliseconds:F1} ms";
                 await Task.Delay(delay, token);
             }
@@ -165,9 +167,10 @@ public partial class MainViewModel
     [RelayCommand]
     private Task WriteRobot() => Run(async () =>
     {
-        await Controller.WriteAsync(WriteVariable.Trim(), RobotValue);
-        Result = await Controller.ReadAsync(WriteVariable.Trim());
-        Log($"写入并回读 {WriteVariable} → {Result}");
+        string key = WriteVariable.Trim();
+        await WriteRobotVariable(key, RobotValue);
+        Result = await ReadRobotVariable(key);
+        Log($"写入并回读 {key} → {Result}");
     });
 
     [RelayCommand]
@@ -188,6 +191,7 @@ public partial class MainViewModel
     private void ResetVariables()
     {
         Controller.Simulator.Reset();
+        if (Kuka != null) Kuka.ProgramState = "未启动";
         LocalVariable = "R1";
         VariableValue = Controller.Simulator.GetVariable(LocalVariable);
         AppendSimulationLog("已恢复默认变量");

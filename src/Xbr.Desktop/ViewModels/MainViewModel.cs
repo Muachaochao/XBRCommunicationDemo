@@ -53,7 +53,8 @@ public partial class MainViewModel : ViewModelBase
         if (value && IsDam) ResetTemperatures();
         if (IsMotor) MotorConnection(value);
         if (IsSiemensApi) ApiSessionChanged(value);
-        CompactConnection = value && IsSiemensApi;
+        CompactConnection = value && (IsSiemensApi || IsKuka);
+        Kuka?.ConnectionChanged();
         OnPropertyChanged(nameof(CanFoldConnection));
         OnPropertyChanged(nameof(ConnectionSummary));
         OnPropertyChanged(nameof(ReadActions));
@@ -63,7 +64,7 @@ public partial class MainViewModel : ViewModelBase
     }
     partial void OnIsBusyChanged(bool value) => Refresh();
     partial void OnIsPollingChanged(bool value) { Refresh(); RefreshRepeats(); }
-    private void Refresh() { ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
+    private void Refresh() { Kuka?.RefreshState(); ReceiverChanged(); Terminal?.Requery(); OnPropertyChanged(nameof(CanQuickStart)); OnPropertyChanged(nameof(CanEditTable)); OnPropertyChanged(nameof(CanEditConnection)); OnPropertyChanged(nameof(CanOperate)); OnPropertyChanged(nameof(CanDisconnect)); OnPropertyChanged(nameof(CanUseApi)); }
     private void Log(string value)
     {
         LastAction = value;

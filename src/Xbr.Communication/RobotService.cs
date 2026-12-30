@@ -40,12 +40,8 @@ public sealed partial class RobotService
         new("RAPID 任务", "tasks"), new("伺服使能", "servo"), new("事件日志", "log"),
         new("数字量输入", "ioin"), new("数字量输出", "ioout"), new("自定义地址", "")
     ];
-    public static readonly RobotRequest[] KukaRequests =
-    [
-        new("运行模式", "$MODE_OP"), new("程序倍率", "$OV_PRO"), new("点动倍率", "$OV_JOG"),
-        new("当前轴位置", "$AXIS_ACT"), new("实际位置", "$POS_ACT"), new("当前工具", "$ACT_TOOL"),
-        new("输出位 1", "$OUT[1]"), new("用户变量", "R1"), new("自定义变量", "")
-    ];
+    public static readonly RobotRequest[] KukaRequests = KukaCatalog.Requests(false);
+    private static readonly RobotRequest[] KukaProxyRequests = KukaCatalog.Requests(true);
     private readonly SemaphoreSlim gate = new(1, 1);
     private NetworkDoubleBase? tcp;
     private ABBWebApiClient? abb;

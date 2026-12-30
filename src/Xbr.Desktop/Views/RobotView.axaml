@@ -8,7 +8,7 @@ xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
 x:Class="Xbr.Desktop.Views.RobotView" x:DataType="vm:MainViewModel">
   <TabControl Classes="device" SelectedIndex="{Binding RobotTab, Mode=TwoWay}">
     <TabItem Header="机器人数据">
-      <StackPanel Spacing="14" Margin="0,16,0,12">
+      <StackPanel Spacing="10" Margin="0,12">
         <Grid ColumnDefinitions="1.1*,1.3*,Auto,Auto" ColumnSpacing="10">
           <StackPanel Spacing="4">
             <TextBlock Text="数据项目" Classes="caption"/>
@@ -22,13 +22,13 @@ x:Class="Xbr.Desktop.Views.RobotView" x:DataType="vm:MainViewModel">
           </StackPanel>
           <StackPanel Spacing="4" Grid.Column="1">
             <TextBlock Text="{Binding RobotAddressLabel}" Classes="caption"/>
-            <TextBox Text="{Binding Address}" IsReadOnly="{Binding IsTelemetry}"/>
+            <TextBox x:Name="RobotReadAddress" Text="{Binding Address}" IsReadOnly="{Binding IsTelemetry}"/>
           </StackPanel>
           <StackPanel Spacing="4" Width="114" Grid.Column="2" IsVisible="{Binding HasRobotUnit}">
             <TextBlock Text="{Binding RobotUnitLabel}" Classes="caption"/>
             <TextBox Text="{Binding RobotUnit}"/>
           </StackPanel>
-          <arc:Button Variant="Primary" Command="{Binding ReadRobotCommand}" Size="Medium" Grid.Column="3" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">
+          <arc:Button x:Name="RobotRead" Variant="Primary" Command="{Binding ReadRobotCommand}" Size="Medium" Grid.Column="3" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <i:LucideIcon Kind="Download" Size="15" VerticalAlignment="Center"/>
               <TextBlock Text="读取" VerticalAlignment="Center"/>
@@ -38,13 +38,16 @@ x:Class="Xbr.Desktop.Views.RobotView" x:DataType="vm:MainViewModel">
         <Grid ColumnDefinitions="1.1*,1.3*,Auto" ColumnSpacing="10" IsVisible="{Binding CanWriteVariable}">
           <StackPanel Spacing="4">
             <TextBlock Text="写入变量" Classes="caption"/>
-            <TextBox Text="{Binding WriteVariable}"/>
+            <TextBox x:Name="RobotWriteAddress" Text="{Binding WriteVariable}"/>
           </StackPanel>
           <StackPanel Spacing="4" Grid.Column="1">
             <TextBlock Text="变量值" Classes="caption"/>
-            <TextBox Text="{Binding RobotValue}"/>
+            <TextBox x:Name="RobotWriteValue" Text="{Binding RobotValue}"/>
           </StackPanel>
-          <arc:Button Grid.Column="2" Variant="Secondary" Size="Medium" VerticalAlignment="Bottom" Click="WriteChecked" IsEnabled="{Binding CanOperate}">写入并回读</arc:Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Bottom" IsEnabled="{Binding CanOperate}">
+            <arc:Button x:Name="KukaWriteOnce" Variant="Secondary" Click="WriteChecked" IsVisible="{Binding IsKuka}">写入</arc:Button>
+            <arc:Button x:Name="RobotWriteVerify" Variant="Secondary" Click="WriteChecked">写入并回读</arc:Button>
+          </StackPanel>
         </Grid>
         <TextBlock Classes="caption" IsVisible="{Binding CanWriteVariable}" Text="{Binding VariableHint}" TextWrapping="Wrap"/>
         <WrapPanel IsVisible="{Binding IsTelemetry}" ItemSpacing="9" LineSpacing="5">
@@ -86,12 +89,25 @@ x:Class="Xbr.Desktop.Views.RobotView" x:DataType="vm:MainViewModel">
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <views:DeferredPanel IsVisible="{Binding IsKuka}">
+          <views:DeferredPanel.Template>
+            <DataTemplate x:DataType="vm:MainViewModel">
+              <StackPanel Spacing="9">
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsPolling}">
+                  <TextBlock Text="正在连续读取概览，停止刷新后可单独读写。" Classes="caption" VerticalAlignment="Center"/>
+                  <arc:Button Grid.Column="1" Content="停止刷新" Command="{Binding StopPollingCommand}"/>
+                </Grid>
+                <views:KukaOutput DataContext="{Binding Kuka}"/>
+              </StackPanel>
+            </DataTemplate>
+          </views:DeferredPanel.Template>
+        </views:DeferredPanel>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding !IsKuka}">
           <TextBlock Text="读取结果" Classes="title"/>
           <TextBlock Grid.Column="1" Text="上次耗时" Classes="caption"/>
           <TextBlock Grid.Column="2" Text="{Binding Elapsed}" VerticalAlignment="Center" Classes="code"/>
         </Grid>
-        <TextBox Classes="mono" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Result}"
+        <TextBox Classes="mono" IsVisible="{Binding !IsKuka}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Result}"
         VerticalContentAlignment="Top" Background="{DynamicResource StudioMuted}" MinHeight="180" MaxHeight="340"/>
       </StackPanel>
     </TabItem>
@@ -136,9 +152,39 @@ x:Class="Xbr.Desktop.Views.RobotView" x:DataType="vm:MainViewModel">
           <arc:Button Variant="Secondary" Command="{Binding WriteLocalVariableCommand}" Grid.Column="3" VerticalAlignment="Bottom">设置</arc:Button>
           <arc:Button Variant="Secondary" Command="{Binding ResetVariablesCommand}" Grid.Column="4" VerticalAlignment="Bottom">重置</arc:Button>
         </Grid>
+        <StackPanel Spacing="9" IsVisible="{Binding IsKukaTcp}">
+          <Separator/>
+          <TextBlock FontWeight="SemiBold" Text="程序演练 · 仅本机变量"/>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="只改变当前模拟器的程序名称、程序段号和执行标志，不向控制器发送指令。按 F5 进入联调后可用。"/>
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" ColumnSpacing="7" IsEnabled="{Binding Kuka.CanRehearse}">
+            <TextBox Text="{Binding Kuka.ProgramName,Mode=TwoWay}" MaxLength="32" PlaceholderText="程序名"/>
+            <arc:Button x:Name="LabStart" Grid.Column="1" Command="{Binding RehearseKukaCommand}" CommandParameter="Start">启动</arc:Button>
+            <arc:Button Variant="Secondary" x:Name="LabStop" Grid.Column="2" Command="{Binding RehearseKukaCommand}" CommandParameter="Stop">停止</arc:Button>
+            <arc:Button Variant="Secondary" x:Name="LabReset" Grid.Column="3" Command="{Binding RehearseKukaCommand}" CommandParameter="Reset">复位</arc:Button>
+            <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="caption" Text="{Binding Kuka.ProgramState}" TextTrimming="CharacterEllipsis"/>
+          </Grid>
+        </StackPanel>
         <TextBlock Text="服务日志" Classes="title"/>
         <TextBox Text="{Binding SimulationLog}" Classes="mono" IsReadOnly="True" Height="178" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True"/>
       </StackPanel>
+    </TabItem>
+    <TabItem Header="地址示例" IsVisible="{Binding IsKuka}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:KukaAddresses DataContext="{Binding Kuka}"/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
+    </TabItem>
+    <TabItem Header="运行概览" IsVisible="{Binding IsKuka}">
+      <views:DeferredPanel>
+        <views:DeferredPanel.Template>
+          <DataTemplate x:DataType="vm:MainViewModel">
+            <views:KukaOverview DataContext="{Binding Kuka}"/>
+          </DataTemplate>
+        </views:DeferredPanel.Template>
+      </views:DeferredPanel>
     </TabItem>
   </TabControl>
 </UserControl>

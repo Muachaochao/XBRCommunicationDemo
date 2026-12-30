@@ -34,14 +34,7 @@ public sealed partial class RobotSimulator
     {
         variables.Clear();
         yrcVariables.Clear();
-        variables["$MODE_OP"] = "#T1";
-        variables["$OV_PRO"] = "60";
-        variables["$OV_JOG"] = "25";
-        variables["$AXIS_ACT"] = "{A1 0.0,A2 -90.0,A3 90.0,A4 0.0,A5 45.0,A6 0.0}";
-        variables["$POS_ACT"] = "{X 515.0,Y 0.0,Z 712.0,A 90.0,B 0.0,C 0.0}";
-        variables["$ACT_TOOL"] = "1";
-        variables["$OUT[1]"] = "FALSE";
-        variables["R1"] = "10";
+        SeedKukaVariables();
     }
     public string GetVariable(string name) => variables.TryGetValue(name, out var value) ? value : "";
     public void SetVariable(string name, string value)
@@ -189,6 +182,7 @@ public sealed partial class RobotSimulator
         bytes.CopyTo(reply, 7);
         reply[^2] = (byte)(success ? 1 : 0);
         reply[^1] = reply[^2];
+        TraceKuka(writing, key, [.. header, .. body], reply);
         await stream.WriteAsync(reply, token);
         Message?.Invoke($"{(writing ? "写" : "读")} · {key}");
     }
@@ -220,7 +214,9 @@ public sealed partial class RobotSimulator
         }
         else if (!request.StartsWith("00", StringComparison.Ordinal)) return false;
         var value = variables.TryGetValue(key, out var item) ? item : "UNKNOWN";
-        await stream.WriteAsync(Encoding.ASCII.GetBytes((write ? "OK" : value) + "\r\n"), token);
+        var reply = Encoding.ASCII.GetBytes((write ? "OK" : value) + "\r\n");
+        TraceKuka(write, key, data[..length], reply);
+        await stream.WriteAsync(reply, token);
         Message?.Invoke($"{(write ? "写" : "读")} · {key}");
         return true;
     }

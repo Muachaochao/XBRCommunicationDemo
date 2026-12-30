@@ -38,7 +38,8 @@
 | [西门子 Web API](SIEMENS-API.md) | 3 项预设、4 组显示和 13 条 JSON-RPC 调用比较，回环 HTTP、空登录字段。84 项界面检查 | [72 项通信](baseline/siemens-api.json)，[原版对照](baseline/published-siemens-api.json)，[小窗口](baseline/screenshots/siemens-api-small.png) |
 | [西门子 MPI](SIEMENS-MPI.md) | HSL 驱动标为实验性。原版预置回环管道，两端 7 次操作、16 个请求、9 个应答。仅联调，未开物理串口 | [46 项通信](baseline/serial-plc.json)，[双实例界面](baseline/screenshots/mpi-frames.png) |
 | [东方马达 MRC01 / MRCU](ORIENTAL-MOTOR.md) | [77 个地址、3 对完整 UDP 数据与暂停行为](baseline/published-motor.json)、[双实例、越界与断流](baseline/motor.json) | [单字节检查和 F11 全览](baseline/screenshots/motor-focus.png) |
-| 机器人 | 变量读写、状态和坐标解析、UDP 接收、只读限制 | [102/102](baseline/robots.json)，未发送运动指令 |
+| [KUKA](KUKA.md) | 两个原版窗体默认参数、地址、显示值、读写报文和新版概览 | [244 项](baseline/published-kuka.json)，35 对完整请求响应一致，程序演练仅限本机 |
+| 机器人 | 变量读写、状态和坐标解析、UDP 接收、只读限制 | [142/142](baseline/robots.json)，未发送运动指令 |
 | FANUC 0i | 节点表、程序号、参数读取、XML 加载和自检 | [20/20 自检，45 个节点](baseline/fanuc-cnc.json) |
 | 消息工具 | 订阅、保留消息、取消订阅、问答、广播与二进制帧 | [14/14](baseline/messaging.json) |
 | 纯本地工具 | 四种字节序、字宽边界、文本、正则、文件格式、流水号和四种校验码 | [71/71](baseline/utilities.json)，另测离屏二进制文件往返 |

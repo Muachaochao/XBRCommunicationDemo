@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+xmlns:i="using:TKCode.Arc.Icons.Lucide"
+xmlns:views="using:Xbr.Desktop.Views"
+xmlns:models="using:Xbr.Desktop.Models"
+xmlns:vm="using:Xbr.Desktop.ViewModels" xmlns:com="using:Xbr.Communication"
+x:Class="Xbr.Desktop.Views.KukaAddresses" x:DataType="vm:KukaPanel">
+  <StackPanel Margin="0,12" Spacing="10">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+      <arc:SegmentedControl SelectedIndex="{Binding Group,Mode=TwoWay}" x:Name="KukaCategories">
+        <arc:SegmentedItem Content="全部"/>
+        <arc:SegmentedItem Content="状态"/>
+        <arc:SegmentedItem Content="位姿"/>
+        <arc:SegmentedItem Content="程序"/>
+        <arc:SegmentedItem Content="设备"/>
+      </arc:SegmentedControl>
+      <TextBox x:Name="KukaSearch" Grid.Column="1" Text="{Binding Search,Mode=TwoWay}" PlaceholderText="查找变量或说明"/>
+      <arc:Badge Grid.Column="2" Content="{Binding MatchCount}" VerticalAlignment="Center"/>
+    </Grid>
+    <DataGrid x:Name="KukaVariables" ItemsSource="{Binding Matches}" SelectedItem="{Binding Selected,Mode=TwoWay}" DoubleTapped="TakeVariable" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" RowHeight="28" Height="286">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="com:KukaVariable" Header="变量名称" Binding="{Binding Address}" Width="171"/>
+        <DataGridTextColumn x:DataType="com:KukaVariable" Header="分组" Binding="{Binding Category}" Width="65"/>
+        <DataGridTextColumn x:DataType="com:KukaVariable" Header="数据项目" Binding="{Binding Caption}" Width="129"/>
+        <DataGridTextColumn x:DataType="com:KukaVariable" Header="说明" Binding="{Binding Note}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="caption" Text="双击变量填入读取区，索引 [n] 示例使用 [1]。填入时不会发出请求。"/>
+      <arc:Button Variant="Primary" Command="{Binding ChooseVariableCommand}" Grid.Column="1" x:Name="KukaUseVariable" IsEnabled="{Binding HasSelection}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <i:LucideIcon Kind="ArrowRight" Size="15" VerticalAlignment="Center"/>
+          <TextBlock Text="填入读取" VerticalAlignment="Center"/>
+        </StackPanel>
+      </arc:Button>
+    </Grid>
+  </StackPanel>
+</UserControl>

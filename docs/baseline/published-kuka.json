@@ -1,0 +1,596 @@
+{
+  "checks": 244,
+  "hardware": false,
+  "evidence": [
+    {
+      "key": "FormKuka",
+      "defaults": [
+        "7000",
+        "$OV_PRO",
+        "$OV_PRO",
+        "10",
+        "-"
+      ],
+      "list": [
+        "$OV_PRO",
+        "$OV_JOG",
+        "$AXIS_ACT",
+        "$AUT",
+        "$AXIS_INT",
+        "$MODE_OP",
+        "$OUT[1]",
+        "$ACC_C",
+        "$ACT_TOOL",
+        "$COSYS",
+        "$COUNT_I[32]",
+        "$PHGINFO",
+        "$POS_ACT",
+        "$POS_FOR",
+        "$PRO_IP.NAME[32]",
+        "$PRO_IP.SNR_C",
+        "$PRO_START",
+        "$ROBROOT",
+        "$ROBTRAFO",
+        "$TIME_POS[n]",
+        "$TOOL.A",
+        "$KR_SERIALNO",
+        "$MODEL_NAME",
+        "$JUS_TOOL_NO",
+        "tool_data[1]"
+      ],
+      "readings": [
+        "60",
+        "25",
+        "{A1 0.0,A2 -90.0,A3 90.0,A4 0.0,A5 45.0,A6 0.0}",
+        "FALSE",
+        "{A1 1.0,A2 -85.0,A3 88.0,A4 -2.0,A5 40.0,A6 3.0}",
+        "#T1",
+        "FALSE",
+        "{CP 1.25,ORI1 120.0,ORI2 100.0}",
+        "1",
+        "#WORLD",
+        "128",
+        "XBR SIM KCP 1.0",
+        "{X 515.0,Y 0.0,Z 712.0,A 90.0,B 0.0,C 0.0}",
+        "{X 640.0,Y -150.0,Z 700.0,A 88.0,B 0.0,C 15.0}",
+        "MAIN",
+        "42",
+        "FALSE",
+        "{X 100.0,Y 0.0,Z 20.0,A 0.0,B 0.0,C 0.0}",
+        "XBR_CELL_A",
+        "350",
+        "90.0",
+        "SIM-0001",
+        "XBR_SIM_6",
+        "2",
+        "{X 0.0,Y 0.0,Z 155.0,A 0.0,B 45.0,C 0.0}",
+        "456"
+      ],
+      "original": [
+        {
+          "Sequence": 1,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_PRO",
+          "Request": "0000000A000007244F565F50524F",
+          "Response": "000000080000023630000101"
+        },
+        {
+          "Sequence": 2,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_JOG",
+          "Request": "0001000A000007244F565F4A4F47",
+          "Response": "000100080000023235000101"
+        },
+        {
+          "Sequence": 3,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_ACT",
+          "Request": "0002000C00000924415849535F414354",
+          "Response": "0002003500002F7B413120302E302C4132202D39302E302C41332039302E302C413420302E302C41352034352E302C413620302E307D000101"
+        },
+        {
+          "Sequence": 4,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AUT",
+          "Request": "0003000700000424415554",
+          "Response": "0003000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 5,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_INT",
+          "Request": "0004000C00000924415849535F494E54",
+          "Response": "000400360000307B413120312E302C4132202D38352E302C41332038382E302C4134202D322E302C41352034302E302C413620332E307D000101"
+        },
+        {
+          "Sequence": 6,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODE_OP",
+          "Request": "0005000B000008244D4F44455F4F50",
+          "Response": "00050009000003235431000101"
+        },
+        {
+          "Sequence": 7,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OUT[1]",
+          "Request": "0006000A000007244F55545B315D",
+          "Response": "0006000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 8,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ACC_C",
+          "Request": "00070009000006244143435F43",
+          "Response": "0007002500001F7B435020312E32352C4F524931203132302E302C4F524932203130302E307D000101"
+        },
+        {
+          "Sequence": 9,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ACT_TOOL",
+          "Request": "0008000C000009244143545F544F4F4C",
+          "Response": "0008000700000131000101"
+        },
+        {
+          "Sequence": 10,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$COSYS",
+          "Request": "0009000900000624434F535953",
+          "Response": "0009000C00000623574F524C44000101"
+        },
+        {
+          "Sequence": 11,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$COUNT_I[32]",
+          "Request": "000A000F00000C24434F554E545F495B33325D",
+          "Response": "000A0009000003313238000101"
+        },
+        {
+          "Sequence": 12,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PHGINFO",
+          "Request": "000B000B00000824504847494E464F",
+          "Response": "000B001500000F5842522053494D204B435020312E30000101"
+        },
+        {
+          "Sequence": 13,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_ACT",
+          "Request": "000C000B00000824504F535F414354",
+          "Response": "000C003000002A7B58203531352E302C5920302E302C5A203731322E302C412039302E302C4220302E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 14,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_FOR",
+          "Request": "000D000B00000824504F535F464F52",
+          "Response": "000D003400002E7B58203634302E302C59202D3135302E302C5A203730302E302C412038382E302C4220302E302C432031352E307D000101"
+        },
+        {
+          "Sequence": 15,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_IP.NAME[32]",
+          "Request": "000E00130000102450524F5F49502E4E414D455B33325D",
+          "Response": "000E000A0000044D41494E000101"
+        },
+        {
+          "Sequence": 16,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_IP.SNR_C",
+          "Request": "000F001000000D2450524F5F49502E534E525F43",
+          "Response": "000F00080000023432000101"
+        },
+        {
+          "Sequence": 17,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_START",
+          "Request": "0010000D00000A2450524F5F5354415254",
+          "Response": "0010000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 18,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ROBROOT",
+          "Request": "0011000B00000824524F42524F4F54",
+          "Response": "0011002E0000287B58203130302E302C5920302E302C5A2032302E302C4120302E302C4220302E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 19,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ROBTRAFO",
+          "Request": "0012000C00000924524F42545241464F",
+          "Response": "0012001000000A5842525F43454C4C5F41000101"
+        },
+        {
+          "Sequence": 20,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$TIME_POS[1]",
+          "Request": "0013000F00000C2454494D455F504F535B315D",
+          "Response": "00130009000003333530000101"
+        },
+        {
+          "Sequence": 21,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$TOOL.A",
+          "Request": "0014000A00000724544F4F4C2E41",
+          "Response": "0014000A00000439302E30000101"
+        },
+        {
+          "Sequence": 22,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$KR_SERIALNO",
+          "Request": "0015000F00000C244B525F53455249414C4E4F",
+          "Response": "0015000E00000853494D2D30303031000101"
+        },
+        {
+          "Sequence": 23,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODEL_NAME",
+          "Request": "0016000E00000B244D4F44454C5F4E414D45",
+          "Response": "0016000F0000095842525F53494D5F36000101"
+        },
+        {
+          "Sequence": 24,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$JUS_TOOL_NO",
+          "Request": "0017000F00000C244A55535F544F4F4C5F4E4F",
+          "Response": "0017000700000132000101"
+        },
+        {
+          "Sequence": 25,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "tool_data[1]",
+          "Request": "0018000F00000C746F6F6C5F646174615B315D",
+          "Response": "0018002E0000287B5820302E302C5920302E302C5A203135352E302C4120302E302C422034352E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 26,
+          "Direction": "\u5199\u5165",
+          "Address": "R1",
+          "Request": "0019000A01000252310003343536",
+          "Response": "00190009010003343536000101"
+        },
+        {
+          "Sequence": 27,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "001A00050000025231",
+          "Response": "001A0009000003343536000101"
+        }
+      ],
+      "avalonia": [
+        {
+          "Sequence": 1,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_PRO",
+          "Request": "0000000A000007244F565F50524F",
+          "Response": "000000080000023630000101"
+        },
+        {
+          "Sequence": 2,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_JOG",
+          "Request": "0001000A000007244F565F4A4F47",
+          "Response": "000100080000023235000101"
+        },
+        {
+          "Sequence": 3,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_ACT",
+          "Request": "0002000C00000924415849535F414354",
+          "Response": "0002003500002F7B413120302E302C4132202D39302E302C41332039302E302C413420302E302C41352034352E302C413620302E307D000101"
+        },
+        {
+          "Sequence": 4,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AUT",
+          "Request": "0003000700000424415554",
+          "Response": "0003000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 5,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_INT",
+          "Request": "0004000C00000924415849535F494E54",
+          "Response": "000400360000307B413120312E302C4132202D38352E302C41332038382E302C4134202D322E302C41352034302E302C413620332E307D000101"
+        },
+        {
+          "Sequence": 6,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODE_OP",
+          "Request": "0005000B000008244D4F44455F4F50",
+          "Response": "00050009000003235431000101"
+        },
+        {
+          "Sequence": 7,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OUT[1]",
+          "Request": "0006000A000007244F55545B315D",
+          "Response": "0006000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 8,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ACC_C",
+          "Request": "00070009000006244143435F43",
+          "Response": "0007002500001F7B435020312E32352C4F524931203132302E302C4F524932203130302E307D000101"
+        },
+        {
+          "Sequence": 9,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ACT_TOOL",
+          "Request": "0008000C000009244143545F544F4F4C",
+          "Response": "0008000700000131000101"
+        },
+        {
+          "Sequence": 10,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$COSYS",
+          "Request": "0009000900000624434F535953",
+          "Response": "0009000C00000623574F524C44000101"
+        },
+        {
+          "Sequence": 11,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$COUNT_I[32]",
+          "Request": "000A000F00000C24434F554E545F495B33325D",
+          "Response": "000A0009000003313238000101"
+        },
+        {
+          "Sequence": 12,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PHGINFO",
+          "Request": "000B000B00000824504847494E464F",
+          "Response": "000B001500000F5842522053494D204B435020312E30000101"
+        },
+        {
+          "Sequence": 13,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_ACT",
+          "Request": "000C000B00000824504F535F414354",
+          "Response": "000C003000002A7B58203531352E302C5920302E302C5A203731322E302C412039302E302C4220302E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 14,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_FOR",
+          "Request": "000D000B00000824504F535F464F52",
+          "Response": "000D003400002E7B58203634302E302C59202D3135302E302C5A203730302E302C412038382E302C4220302E302C432031352E307D000101"
+        },
+        {
+          "Sequence": 15,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_IP.NAME[32]",
+          "Request": "000E00130000102450524F5F49502E4E414D455B33325D",
+          "Response": "000E000A0000044D41494E000101"
+        },
+        {
+          "Sequence": 16,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_IP.SNR_C",
+          "Request": "000F001000000D2450524F5F49502E534E525F43",
+          "Response": "000F00080000023432000101"
+        },
+        {
+          "Sequence": 17,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$PRO_START",
+          "Request": "0010000D00000A2450524F5F5354415254",
+          "Response": "0010000B00000546414C5345000101"
+        },
+        {
+          "Sequence": 18,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ROBROOT",
+          "Request": "0011000B00000824524F42524F4F54",
+          "Response": "0011002E0000287B58203130302E302C5920302E302C5A2032302E302C4120302E302C4220302E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 19,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$ROBTRAFO",
+          "Request": "0012000C00000924524F42545241464F",
+          "Response": "0012001000000A5842525F43454C4C5F41000101"
+        },
+        {
+          "Sequence": 20,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$TIME_POS[1]",
+          "Request": "0013000F00000C2454494D455F504F535B315D",
+          "Response": "00130009000003333530000101"
+        },
+        {
+          "Sequence": 21,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$TOOL.A",
+          "Request": "0014000A00000724544F4F4C2E41",
+          "Response": "0014000A00000439302E30000101"
+        },
+        {
+          "Sequence": 22,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$KR_SERIALNO",
+          "Request": "0015000F00000C244B525F53455249414C4E4F",
+          "Response": "0015000E00000853494D2D30303031000101"
+        },
+        {
+          "Sequence": 23,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODEL_NAME",
+          "Request": "0016000E00000B244D4F44454C5F4E414D45",
+          "Response": "0016000F0000095842525F53494D5F36000101"
+        },
+        {
+          "Sequence": 24,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$JUS_TOOL_NO",
+          "Request": "0017000F00000C244A55535F544F4F4C5F4E4F",
+          "Response": "0017000700000132000101"
+        },
+        {
+          "Sequence": 25,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "tool_data[1]",
+          "Request": "0018000F00000C746F6F6C5F646174615B315D",
+          "Response": "0018002E0000287B5820302E302C5920302E302C5A203135352E302C4120302E302C422034352E302C4320302E307D000101"
+        },
+        {
+          "Sequence": 26,
+          "Direction": "\u5199\u5165",
+          "Address": "R1",
+          "Request": "0019000A01000252310003343536",
+          "Response": "00190009010003343536000101"
+        },
+        {
+          "Sequence": 27,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "001A00050000025231",
+          "Response": "001A0009000003343536000101"
+        }
+      ]
+    },
+    {
+      "key": "FormKukaTcp",
+      "defaults": [
+        "9999",
+        "$MODE_OP",
+        "R1",
+        "10",
+        "MAIN"
+      ],
+      "list": [
+        "$MODE_OP",
+        "$OV_PRO",
+        "$AXIS_ACT",
+        "$POS_ACT",
+        "tool_data[1]",
+        "R1"
+      ],
+      "readings": [
+        "#T1",
+        "60",
+        "{A1 0.0,A2 -90.0,A3 90.0,A4 0.0,A5 45.0,A6 0.0}",
+        "{X 515.0,Y 0.0,Z 712.0,A 90.0,B 0.0,C 0.0}",
+        "{X 0.0,Y 0.0,Z 155.0,A 0.0,B 45.0,C 0.0}",
+        "10",
+        "456"
+      ],
+      "original": [
+        {
+          "Sequence": 1,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODE_OP",
+          "Request": "3030244D4F44455F4F50",
+          "Response": "2354310D0A"
+        },
+        {
+          "Sequence": 2,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_PRO",
+          "Request": "3030244F565F50524F",
+          "Response": "36300D0A"
+        },
+        {
+          "Sequence": 3,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_ACT",
+          "Request": "303024415849535F414354",
+          "Response": "7B413120302E302C4132202D39302E302C41332039302E302C413420302E302C41352034352E302C413620302E307D0D0A"
+        },
+        {
+          "Sequence": 4,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_ACT",
+          "Request": "303024504F535F414354",
+          "Response": "7B58203531352E302C5920302E302C5A203731322E302C412039302E302C4220302E302C4320302E307D0D0A"
+        },
+        {
+          "Sequence": 5,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "tool_data[1]",
+          "Request": "3030746F6F6C5F646174615B315D",
+          "Response": "7B5820302E302C5920302E302C5A203135352E302C4120302E302C422034352E302C4320302E307D0D0A"
+        },
+        {
+          "Sequence": 6,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "30305231",
+          "Response": "31300D0A"
+        },
+        {
+          "Sequence": 7,
+          "Direction": "\u5199\u5165",
+          "Address": "R1",
+          "Request": "303152313D343536",
+          "Response": "4F4B0D0A"
+        },
+        {
+          "Sequence": 8,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "30305231",
+          "Response": "3435360D0A"
+        }
+      ],
+      "avalonia": [
+        {
+          "Sequence": 1,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$MODE_OP",
+          "Request": "3030244D4F44455F4F50",
+          "Response": "2354310D0A"
+        },
+        {
+          "Sequence": 2,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$OV_PRO",
+          "Request": "3030244F565F50524F",
+          "Response": "36300D0A"
+        },
+        {
+          "Sequence": 3,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$AXIS_ACT",
+          "Request": "303024415849535F414354",
+          "Response": "7B413120302E302C4132202D39302E302C41332039302E302C413420302E302C41352034352E302C413620302E307D0D0A"
+        },
+        {
+          "Sequence": 4,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "$POS_ACT",
+          "Request": "303024504F535F414354",
+          "Response": "7B58203531352E302C5920302E302C5A203731322E302C412039302E302C4220302E302C4320302E307D0D0A"
+        },
+        {
+          "Sequence": 5,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "tool_data[1]",
+          "Request": "3030746F6F6C5F646174615B315D",
+          "Response": "7B5820302E302C5920302E302C5A203135352E302C4120302E302C422034352E302C4320302E307D0D0A"
+        },
+        {
+          "Sequence": 6,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "30305231",
+          "Response": "31300D0A"
+        },
+        {
+          "Sequence": 7,
+          "Direction": "\u5199\u5165",
+          "Address": "R1",
+          "Request": "303152313D343536",
+          "Response": "4F4B0D0A"
+        },
+        {
+          "Sequence": 8,
+          "Direction": "\u8BFB\u53D6",
+          "Address": "R1",
+          "Request": "30305231",
+          "Response": "3435360D0A"
+        }
+      ]
+    }
+  ]
+}

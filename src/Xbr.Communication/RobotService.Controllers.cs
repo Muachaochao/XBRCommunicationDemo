@@ -36,6 +36,7 @@ public sealed partial class RobotService
         RobotProtocol.Yrc1000 => YrcRequests,
         RobotProtocol.YrcUdp => YrcUdpRequests,
         RobotProtocol.YamahaRcx => YamahaRequests,
+        RobotProtocol.KukaProxy => KukaProxyRequests,
         _ => KukaRequests
     };
 

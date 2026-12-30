@@ -137,8 +137,29 @@ foreach (var protocol in Enum.GetValues<RobotProtocol>())
         }
         else
         {
-            foreach (var req in RobotService.KukaRequests.Where(row => row.Address.Length > 0))
+            foreach (var req in RobotService.Requests(protocol).Where(row => row.Address.Length > 0))
                 await Check($"{protocol} {req.Address}", async () => Expect(await robot.ReadAsync(req.Address), robot.Simulator.GetVariable(req.Address)));
+            await Check($"{protocol} KUKA positions and axis names", async () =>
+            {
+                var axes = KukaCatalog.ParseFields(await robot.ReadAsync("$AXIS_ACT"));
+                if (axes.Length != 6 || axes[1] != new KukaField("A2", "-90", "°")) throw new Exception("Joint angles");
+                var pose = KukaCatalog.ParseFields(await robot.ReadAsync("$POS_ACT"));
+                if (pose.Length != 6 || pose[2] != new KukaField("Z", "712", "mm") || pose[3].Unit != "°") throw new Exception("Pose");
+                var test = KukaCatalog.ParseFields("{E6POS: X -1.2E+2,Y .25, Z 31.2,A -90,B 1,C 3.0,S 2,T 10,E1 0}");
+                if (test.Length != 6 || test[0].Value != "-120" || test[1].Value != "0.25" ||
+                    KukaCatalog.ParseFields("{A1 10,A1 11}").Length > 0 || KukaCatalog.ParseFields("A 20").Length > 0)
+                    throw new Exception("Unexpected KRL field parsing");
+            });
+            await Check($"{protocol} KRL components and order", () =>
+            {
+                const string axes = "{E6AXIS: A2 -20,A6 1,A5 2,A3 3,A4 40,A1 -30,E1 0}";
+                const string pose = "{E6POS: B 3,A -20,C 2,Z 41,Y -90,X 44,S 2,T 10}";
+                if (KukaCatalog.ParsePosition(axes).Length > 0 || KukaCatalog.ParseAxes(pose).Length > 0 ||
+                    KukaCatalog.ParseAxes("{A1 1,A2 2,A3 3,A4 4,A5 5,C 6}").Length > 0 ||
+                    KukaCatalog.ParseAxes(axes)[0].Value != "-30" || KukaCatalog.ParsePosition(pose)[0].Value != "44")
+                    throw new Exception("KRL coordinate type or order");
+                return Task.CompletedTask;
+            });
             await Check($"{protocol} write R1", async () =>
             {
                 await robot.WriteAsync("R1", "246");
